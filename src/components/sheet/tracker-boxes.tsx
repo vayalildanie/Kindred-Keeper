@@ -35,11 +35,11 @@ export function TrackerBoxes({ label, boxes, disabled = false, onChange }: Track
           aria-label={`${label} box ${i + 1}: ${STATE_NAME[box]}`}
           onClick={() => onChange(boxes.map((b, j) => (j === i ? cycleBox(b) : b)))}
           className={cn(
-            "h-7 min-w-7 flex-1 basis-7 rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60",
+            "h-7 min-w-7 flex-1 basis-7 rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60",
             box === "" && "border-border bg-surface",
             box === "superficial" &&
-              "border-[var(--accent)] bg-[repeating-linear-gradient(135deg,var(--accent)_0_2px,transparent_2px_6px)]",
-            box === "aggravated" && "border-[var(--accent)] bg-[var(--accent)]",
+              "border-[var(--clan)] bg-[repeating-linear-gradient(135deg,var(--clan)_0_2px,transparent_2px_6px)]",
+            box === "aggravated" && "border-[var(--clan)] bg-[var(--clan)]",
           )}
         />
       ))}

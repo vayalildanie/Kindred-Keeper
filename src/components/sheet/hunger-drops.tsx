@@ -30,14 +30,14 @@ export function HungerDrops({ value, disabled = false, onChange }: HungerDropsPr
           disabled={disabled}
           aria-label={`Set Hunger to ${i + 1}`}
           onClick={() => onChange(clickRating(value, i))}
-          className="flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Droplet
             aria-hidden="true"
             className={cn(
               "size-6 transition-colors",
               i < value
-                ? "fill-[var(--accent)] text-[var(--accent)]"
+                ? "fill-[var(--clan)] text-[var(--clan)]"
                 : "fill-transparent text-pip-empty",
             )}
           />

@@ -32,6 +32,7 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-clan: var(--clan);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -59,7 +60,8 @@
   --foreground: #e7e3dc;
   --muted-text: #9aa0aa;
   --pip-empty: #2a2c35;
-  --accent: #c81e3a;
+  --clan: #c81e3a;
+  --accent: #15161c;
   --card: #121318;
   --card-foreground: #e7e3dc;
   --popover: #15161c;
@@ -70,7 +72,7 @@
   --secondary-foreground: #e7e3dc;
   --muted: #15161c;
   --muted-foreground: #9aa0aa;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #e7e3dc;
   --destructive: oklch(0.704 0.191 22.216);
   --border: #23252d;
   --input: #23252d;
@@ -93,22 +95,22 @@
 }
 
 /* Per-clan accent; values mirror CLAN_ACCENTS in src/lib/clans.ts */
-[data-clan="brujah"] { --accent: #e2402f; }
-[data-clan="gangrel"] { --accent: #6fae4a; }
-[data-clan="malkavian"] { --accent: #8a5cd0; }
-[data-clan="nosferatu"] { --accent: #8a9a4e; }
-[data-clan="toreador"] { --accent: #e0518f; }
-[data-clan="tremere"] { --accent: #c81e3a; }
-[data-clan="ventrue"] { --accent: #3b74d6; }
-[data-clan="banu-haqim"] { --accent: #c9a13a; }
-[data-clan="hecata"] { --accent: #5fae8f; }
-[data-clan="lasombra"] { --accent: #6c7a9e; }
-[data-clan="ministry"] { --accent: #b58f2e; }
-[data-clan="ravnos"] { --accent: #d97b2e; }
-[data-clan="salubri"] { --accent: #c7a94a; }
-[data-clan="tzimisce"] { --accent: #9e5a5a; }
-[data-clan="caitiff"] { --accent: #8a8f98; }
-[data-clan="thin-blood"] { --accent: #aab2ba; }
+[data-clan="brujah"] { --clan: #e2402f; }
+[data-clan="gangrel"] { --clan: #6fae4a; }
+[data-clan="malkavian"] { --clan: #8a5cd0; }
+[data-clan="nosferatu"] { --clan: #8a9a4e; }
+[data-clan="toreador"] { --clan: #e0518f; }
+[data-clan="tremere"] { --clan: #c81e3a; }
+[data-clan="ventrue"] { --clan: #3b74d6; }
+[data-clan="banu-haqim"] { --clan: #c9a13a; }
+[data-clan="hecata"] { --clan: #5fae8f; }
+[data-clan="lasombra"] { --clan: #6c7a9e; }
+[data-clan="ministry"] { --clan: #b58f2e; }
+[data-clan="ravnos"] { --clan: #d97b2e; }
+[data-clan="salubri"] { --clan: #c7a94a; }
+[data-clan="tzimisce"] { --clan: #9e5a5a; }
+[data-clan="caitiff"] { --clan: #8a8f98; }
+[data-clan="thin-blood"] { --clan: #aab2ba; }
 
 @layer base {
   * {

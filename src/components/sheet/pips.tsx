@@ -31,7 +31,7 @@ export function Pips({ label, value, max = 5, size = "md", disabled = false, onC
           aria-label={`Set ${label} to ${i + 1}`}
           onClick={() => onChange(clickRating(value, i))}
           className={cn(
-            "group flex h-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60",
+            "group flex h-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60",
             size === "md" ? "min-w-6 px-[3px]" : "min-w-6 px-1",
           )}
         >
@@ -40,7 +40,7 @@ export function Pips({ label, value, max = 5, size = "md", disabled = false, onC
             className={cn(
               "block h-2 rounded-[3px] transition-colors",
               size === "md" ? "w-4" : "w-3",
-              i < value ? "bg-[var(--accent)]" : "bg-pip-empty",
+              i < value ? "bg-[var(--clan)]" : "bg-pip-empty",
             )}
           />
         </button>
