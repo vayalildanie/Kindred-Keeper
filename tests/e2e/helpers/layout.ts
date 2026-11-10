@@ -12,16 +12,30 @@ export async function expectTapTargets(
   selector: string,
   min: number,
 ): Promise<void> {
-  const offenders = await page.locator(selector).evaluateAll((els, minSize) => {
+  const visible = page.locator(selector).filter({ visible: true });
+  const count = await visible.count();
+  expect(count, `no visible elements match "${selector}"`).toBeGreaterThan(0);
+  const offenders = await visible.evaluateAll((els, minSize) => {
     return els
       .map((el) => {
         const r = el.getBoundingClientRect();
-        const visible = r.width > 0 && r.height > 0;
+        const labelledBy = el.getAttribute("aria-labelledby");
+        const labelText = labelledBy
+          ? labelledBy
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+              .join(" ")
+              .trim()
+          : "";
         const name =
-          el.getAttribute("aria-label") ?? (el.textContent ?? "").trim() ?? el.tagName;
-        return { visible, name: name || el.tagName, w: r.width, h: r.height, min: minSize };
+          el.getAttribute("aria-label") ||
+          labelText ||
+          (el.textContent ?? "").trim() ||
+          el.getAttribute("title") ||
+          el.tagName;
+        return { name, w: r.width, h: r.height };
       })
-      .filter((t) => t.visible && (t.w < t.min || t.h < t.min))
+      .filter((t) => t.w < minSize || t.h < minSize)
       .map((t) => `${t.name} (${Math.round(t.w)}x${Math.round(t.h)})`);
   }, min);
   expect(offenders, `tap targets below ${min}px: ${offenders.join(", ")}`).toEqual([]);
