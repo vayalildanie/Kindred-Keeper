@@ -6,14 +6,14 @@
 
 **Architecture:** Pure rules logic in `src/lib/rules/` (no React, injected randomness). Presentational components in `src/components/sheet/` are driven only by props and tested with Testing Library. Screens in `src/components/screens/` compose them over an in-memory character; persistence arrives in WP7. Playwright checks layout invariants on three viewports against a production build.
 
-**Tech Stack:** Next.js 16.3.5, React 19.2.4, TypeScript strict, Tailwind CSS v4, shadcn/ui (Base UI), Lucide, `next/font/google`, Vitest + @testing-library/react + jsdom, @playwright/test, Python 3 + uv (backend).
+**Tech Stack:** Next.js 16.4.6, React 19.2.4, TypeScript strict, Tailwind CSS v4, shadcn/ui (Base UI), Lucide, `next/font/google`, Vitest + @testing-library/react + jsdom, @playwright/test, Python 3 + uv (backend).
 
 **Spec:** `sanguinesheet.app/docs/ROADMAP.md` (Decisions + Test-driven UI method); look: canvas https://claude.ai/artifact/NY6425tVCmGYmZ54ahcNQ5 (option A · Nocturne).
 
 ## Global Constraints
 
 - App root: `C:\Users\danie\Documents\Python Sandbox\my_site\kindredkeeper` — its own `git init`, branch `main`, no remote until WP10.
-- Node ≥ 24; `next` `16.3.5`, `react`/`react-dom` `19.2.4` exact; other packages at current versions, locked in `package-lock.json`.
+- Node ≥ 24; `next` `16.4.6`, `react`/`react-dom` `19.2.4` exact; other packages at current versions, locked in `package-lock.json`.
 - Read `node_modules/next/dist/docs/` (App Router, `testing/vitest.md`, `testing/playwright.md`, fonts) before writing Next code.
 - TypeScript strict, no `any`; named exports; 2-space indent.
 - Nothing copied from `sanguinesheet.app/public/`, `sanguine.css`, or its components. Logic is re-implemented from its tests' behaviour.
@@ -37,7 +37,7 @@
 ### Task 1: Scaffold with unit-test harness and provenance guard
 
 **Files:**
-- Create: `kindredkeeper/` via `npx create-next-app@16.3.5 kindredkeeper --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm`
+- Create: `kindredkeeper/` via `npx create-next-app@16.4.6 kindredkeeper --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm`
 - Create: `vitest.config.mts`, `vitest.setup.ts`, `LICENSE`, `src/config/site.ts`, `tests/unit/provenance.test.ts`
 - Modify: `package.json` scripts
 
