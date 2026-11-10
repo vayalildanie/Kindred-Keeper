@@ -26,7 +26,7 @@ export function BottomNav({ active, onSelect, onMore }: BottomNavProps) {
           type="button"
           aria-current={active === key ? "page" : undefined}
           onClick={() => onSelect(key)}
-          className={cn(itemClass, active === key ? "text-clan" : "text-muted-foreground")}
+          className={cn(itemClass, active === key ? "text-clan-text" : "text-muted-foreground")}
         >
           {SCREEN_LABELS[key]}
         </button>

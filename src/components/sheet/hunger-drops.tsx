@@ -14,7 +14,7 @@ export interface HungerDropsProps {
 const MAX = 5;
 
 export function HungerDrops({ value, disabled = false, onChange }: HungerDropsProps) {
-  const { ref, onKeyDown } = useRovingFocus();
+  const { ref, onKeyDown, itemProps } = useRovingFocus(MAX, value - 1);
   return (
     <div
       ref={ref}
@@ -28,9 +28,10 @@ export function HungerDrops({ value, disabled = false, onChange }: HungerDropsPr
           key={i}
           type="button"
           disabled={disabled}
+          {...itemProps(i)}
           aria-label={`Set Hunger to ${i + 1}`}
           onClick={() => onChange(clickRating(value, i))}
-          className="flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-default"
         >
           <Droplet
             aria-hidden="true"

@@ -23,4 +23,14 @@ describe("HungerDrops", () => {
     await userEvent.click(screen.getByRole("button", { name: "Set Hunger to 4" }));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("is one tab stop on the current value", () => {
+    render(<HungerDrops value={2} onChange={() => {}} />);
+    expect(screen.getAllByRole("button").map((b) => b.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+  });
+
+  it("does not dim when locked", () => {
+    render(<HungerDrops value={2} disabled onChange={() => {}} />);
+    for (const b of screen.getAllByRole("button")) expect(b.className).not.toMatch(/opacity/);
+  });
 });

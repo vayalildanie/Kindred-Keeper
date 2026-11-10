@@ -29,7 +29,7 @@ export function ModeToggle({ locked, onChange, size = "sm" }: ModeToggleProps) {
           className={cn(
             "rounded-md px-4 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-clan",
             size === "sm" ? "h-8" : "min-h-11 flex-1",
-            locked === o.isLocked ? "bg-clan text-white" : "text-muted-foreground hover:text-foreground",
+            locked === o.isLocked ? "bg-clan text-clan-fg" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {o.label}

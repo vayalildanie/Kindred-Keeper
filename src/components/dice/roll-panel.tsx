@@ -50,7 +50,7 @@ export function RollPanel({ initialPool, hunger, traits, rng, onRolled }: RollPa
   return (
     <div className="space-y-4">
       {traits && traits.length > 0 && (
-        <p className="text-sm text-muted-text">{traits.join(" + ")}</p>
+        <p className="text-sm text-muted-foreground">{traits.join(" + ")}</p>
       )}
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm">Pool</span>
@@ -66,7 +66,7 @@ export function RollPanel({ initialPool, hunger, traits, rng, onRolled }: RollPa
       </div>
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm">Hunger</span>
-        <span className="text-lg tabular-nums text-clan">{shownHunger}</span>
+        <span className="text-lg tabular-nums text-clan-text">{shownHunger}</span>
       </div>
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm">Difficulty</span>
@@ -81,7 +81,7 @@ export function RollPanel({ initialPool, hunger, traits, rng, onRolled }: RollPa
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={cn(actionButton, "border-clan bg-clan text-white")} onClick={doRoll}>
+        <button type="button" className={cn(actionButton, "border-clan bg-clan text-clan-fg")} onClick={doRoll}>
           Roll {pool} dice
         </button>
         <button
@@ -99,7 +99,7 @@ export function RollPanel({ initialPool, hunger, traits, rng, onRolled }: RollPa
           <>
             <span className="font-display text-5xl leading-none tabular-nums">{summary.successes}</span>
             {summary.label && (
-              <span className="rounded-full border border-clan px-3 py-1 text-sm text-clan">{summary.label}</span>
+              <span className="rounded-full border border-clan px-3 py-1 text-sm text-clan-text">{summary.label}</span>
             )}
           </>
         )}

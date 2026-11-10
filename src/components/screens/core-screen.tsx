@@ -15,7 +15,7 @@ export interface CoreScreenProps {
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-4">
-      <h2 className="mb-3 font-[family-name:var(--font-display)] text-lg tracking-wide text-clan">{title}</h2>
+      <h2 className="mb-3 font-[family-name:var(--font-display)] text-lg tracking-wide text-clan-text">{title}</h2>
       {children}
     </section>
   );

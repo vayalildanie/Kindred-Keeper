@@ -14,7 +14,7 @@ export interface PipsProps {
 }
 
 export function Pips({ label, value, max = 5, size = "md", disabled = false, onChange }: PipsProps) {
-  const { ref, onKeyDown } = useRovingFocus();
+  const { ref, onKeyDown, itemProps } = useRovingFocus(max, value - 1);
   return (
     <div
       ref={ref}
@@ -28,10 +28,11 @@ export function Pips({ label, value, max = 5, size = "md", disabled = false, onC
           key={i}
           type="button"
           disabled={disabled}
+          {...itemProps(i)}
           aria-label={`Set ${label} to ${i + 1}`}
           onClick={() => onChange(clickRating(value, i))}
           className={cn(
-            "group flex h-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60",
+            "group flex h-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-default",
             size === "md" ? "min-w-6 px-[3px]" : "min-w-6 px-1",
           )}
         >

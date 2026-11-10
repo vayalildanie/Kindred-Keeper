@@ -40,3 +40,38 @@ export function contrastRatio(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+const SURFACE = "#121318";
+const ON_FILL = ["#ffffff", "#0b0c10"] as const;
+
+function hex2(n: number): string {
+  return Math.round(n).toString(16).padStart(2, "0");
+}
+
+/** Mixes `hex` toward white by `t` (0..1). */
+function tint(hex: string, t: number): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v + (255 - v) * t);
+  return `#${c.map(hex2).join("")}`;
+}
+
+/** The accent, lightened in 5% steps until it reaches 4.5:1 on the surface (for clan-coloured text). */
+export function clanTextColour(accent: string, surface: string = SURFACE): string {
+  for (let i = 0; i <= 20; i++) {
+    const c = tint(accent, i / 20);
+    if (contrastRatio(c, surface) >= 4.5) return c;
+  }
+  return "#ffffff";
+}
+
+/** White or near-black, whichever contrasts better on the clan fill (for labels on clan fills). */
+export function clanFgColour(accent: string): (typeof ON_FILL)[number] {
+  return contrastRatio(ON_FILL[0], accent) >= contrastRatio(ON_FILL[1], accent) ? ON_FILL[0] : ON_FILL[1];
+}
+
+function mapClans<T>(fn: (accent: string) => T): Record<ClanKey, T> {
+  return Object.fromEntries(Object.entries(CLAN_ACCENTS).map(([k, v]) => [k, fn(v)])) as Record<ClanKey, T>;
+}
+
+export const CLAN_TEXT = mapClans((a) => clanTextColour(a));
+export const CLAN_FG = mapClans(clanFgColour);

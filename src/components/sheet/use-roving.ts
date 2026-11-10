@@ -1,8 +1,14 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
-/** Arrow-key focus movement between the buttons of a group. */
-export function useRovingFocus() {
+/**
+ * Roving tabindex for a group of buttons: the group is one Tab stop (the last-focused
+ * button, else `defaultIndex`), and arrow/Home/End keys move focus within it.
+ */
+export function useRovingFocus(count: number, defaultIndex = 0) {
   const ref = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState<number | null>(null);
+  const stop = Math.min(Math.max(0, focused ?? defaultIndex), Math.max(0, count - 1));
+
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
     if (!keys.includes(e.key)) return;
@@ -17,5 +23,11 @@ export function useRovingFocus() {
     e.preventDefault();
     buttons[next].focus();
   }
-  return { ref, onKeyDown };
+
+  /** Props for the button at index `i`. */
+  function itemProps(i: number) {
+    return { tabIndex: i === stop ? 0 : -1, onFocus: () => setFocused(i) };
+  }
+
+  return { ref, onKeyDown, itemProps };
 }

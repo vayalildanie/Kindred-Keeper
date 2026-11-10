@@ -26,4 +26,20 @@ describe("TrackerBoxes", () => {
     await userEvent.click(btn);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("draws empty boxes with the 3:1 empty-control border (R13)", () => {
+    render(<TrackerBoxes label="Health" boxes={["", "aggravated"]} onChange={() => {}} />);
+    expect(screen.getByRole("button", { name: "Health box 1: empty" })).toHaveClass("border-pip-empty");
+  });
+
+  it("does not dim when locked", () => {
+    render(<TrackerBoxes label="Health" boxes={["", "", ""]} disabled onChange={() => {}} />);
+    const buttons = screen.getAllByRole("button");
+    for (const b of buttons) expect(b.className).not.toMatch(/opacity/);
+  });
+
+  it("has a single tab stop", () => {
+    render(<TrackerBoxes label="Health" boxes={["", "", ""]} onChange={() => {}} />);
+    expect(screen.getAllByRole("button").map((b) => b.tabIndex)).toEqual([0, -1, -1]);
+  });
 });

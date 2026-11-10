@@ -18,7 +18,7 @@ const STATE_NAME: Record<Box, string> = {
 };
 
 export function TrackerBoxes({ label, boxes, disabled = false, onChange }: TrackerBoxesProps) {
-  const { ref, onKeyDown } = useRovingFocus();
+  const { ref, onKeyDown, itemProps } = useRovingFocus(boxes.length);
   return (
     <div
       ref={ref}
@@ -32,11 +32,12 @@ export function TrackerBoxes({ label, boxes, disabled = false, onChange }: Track
           key={i}
           type="button"
           disabled={disabled}
+          {...itemProps(i)}
           aria-label={`${label} box ${i + 1}: ${STATE_NAME[box]}`}
           onClick={() => onChange(boxes.map((b, j) => (j === i ? cycleBox(b) : b)))}
           className={cn(
-            "h-7 min-w-7 flex-1 basis-7 rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-not-allowed disabled:opacity-60",
-            box === "" && "border-border bg-surface",
+            "h-7 min-w-7 flex-1 basis-7 rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-default",
+            box === "" && "border-pip-empty bg-surface",
             box === "superficial" &&
               "border-[var(--clan)] bg-[repeating-linear-gradient(135deg,var(--clan)_0_2px,transparent_2px_6px)]",
             box === "aggravated" && "border-[var(--clan)] bg-[var(--clan)]",

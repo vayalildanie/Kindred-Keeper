@@ -15,16 +15,17 @@ export function DiceTray({ roll }: DiceTrayProps) {
           <div
             key={i}
             data-die={die.hunger ? "hunger" : "regular"}
-            aria-label={die.value === 10 ? "10" : undefined}
+            role="img"
+            aria-label={die.hunger ? `${die.value}, Hunger` : String(die.value)}
             className={cn(
               "flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold tabular-nums",
               die.hunger
                 ? hit
-                  ? "border-clan bg-clan text-white"
-                  : "border-clan bg-transparent text-clan"
+                  ? "border-clan bg-clan text-clan-fg"
+                  : "border-clan bg-transparent text-clan-text"
                 : hit
                   ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-raised text-muted-text",
+                  : "border-border bg-raised text-muted-foreground",
             )}
           >
             {die.value === 10 ? "✦" : die.value}

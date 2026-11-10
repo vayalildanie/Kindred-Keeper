@@ -33,6 +33,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-clan: var(--clan);
+  --color-clan-text: var(--clan-text);
+  --color-clan-fg: var(--clan-fg);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -58,9 +60,11 @@
   --surface: #121318;
   --raised: #15161c;
   --foreground: #e7e3dc;
-  --muted-text: #9aa0aa;
-  --pip-empty: #2a2c35;
+  /* Empty pips and empty tracker-box borders: >= 3:1 on --surface (WCAG 1.4.11, ruling R13). */
+  --pip-empty: #626573;
   --clan: #c81e3a;
+  --clan-text: #d6566b;
+  --clan-fg: #ffffff;
   --accent: #15161c;
   --card: #121318;
   --card-foreground: #e7e3dc;
@@ -94,23 +98,25 @@
   color-scheme: dark;
 }
 
-/* Per-clan accent; values mirror CLAN_ACCENTS in src/lib/clans.ts */
-[data-clan="brujah"] { --clan: #e2402f; }
-[data-clan="gangrel"] { --clan: #6fae4a; }
-[data-clan="malkavian"] { --clan: #8a5cd0; }
-[data-clan="nosferatu"] { --clan: #8a9a4e; }
-[data-clan="toreador"] { --clan: #e0518f; }
-[data-clan="tremere"] { --clan: #c81e3a; }
-[data-clan="ventrue"] { --clan: #3b74d6; }
-[data-clan="banu-haqim"] { --clan: #c9a13a; }
-[data-clan="hecata"] { --clan: #5fae8f; }
-[data-clan="lasombra"] { --clan: #6c7a9e; }
-[data-clan="ministry"] { --clan: #b58f2e; }
-[data-clan="ravnos"] { --clan: #d97b2e; }
-[data-clan="salubri"] { --clan: #c7a94a; }
-[data-clan="tzimisce"] { --clan: #9e5a5a; }
-[data-clan="caitiff"] { --clan: #8a8f98; }
-[data-clan="thin-blood"] { --clan: #aab2ba; }
+/* Per-clan tokens; values mirror CLAN_ACCENTS, CLAN_TEXT and CLAN_FG in src/lib/clans.ts
+   (tests/unit/clans.test.ts keeps them in sync). --clan-text is for clan-coloured text on
+   the surface (>= 4.5:1); --clan-fg is for labels on clan fills (>= 4.5:1). */
+[data-clan="brujah"] { --clan: #e2402f; --clan-text: #e34a39; --clan-fg: #0b0c10; }
+[data-clan="gangrel"] { --clan: #6fae4a; --clan-text: #6fae4a; --clan-fg: #0b0c10; }
+[data-clan="malkavian"] { --clan: #8a5cd0; --clan-text: #966cd5; --clan-fg: #ffffff; }
+[data-clan="nosferatu"] { --clan: #8a9a4e; --clan-text: #8a9a4e; --clan-fg: #0b0c10; }
+[data-clan="toreador"] { --clan: #e0518f; --clan-text: #e0518f; --clan-fg: #0b0c10; }
+[data-clan="tremere"] { --clan: #c81e3a; --clan-text: #d6566b; --clan-fg: #ffffff; }
+[data-clan="ventrue"] { --clan: #3b74d6; --clan-text: #4f82da; --clan-fg: #ffffff; }
+[data-clan="banu-haqim"] { --clan: #c9a13a; --clan-text: #c9a13a; --clan-fg: #0b0c10; }
+[data-clan="hecata"] { --clan: #5fae8f; --clan-text: #5fae8f; --clan-fg: #0b0c10; }
+[data-clan="lasombra"] { --clan: #6c7a9e; --clan-text: #7381a3; --clan-fg: #0b0c10; }
+[data-clan="ministry"] { --clan: #b58f2e; --clan-text: #b58f2e; --clan-fg: #0b0c10; }
+[data-clan="ravnos"] { --clan: #d97b2e; --clan-text: #d97b2e; --clan-fg: #0b0c10; }
+[data-clan="salubri"] { --clan: #c7a94a; --clan-text: #c7a94a; --clan-fg: #0b0c10; }
+[data-clan="tzimisce"] { --clan: #9e5a5a; --clan-text: #ad7373; --clan-fg: #ffffff; }
+[data-clan="caitiff"] { --clan: #8a8f98; --clan-text: #8a8f98; --clan-fg: #0b0c10; }
+[data-clan="thin-blood"] { --clan: #aab2ba; --clan-text: #aab2ba; --clan-fg: #0b0c10; }
 
 @layer base {
   * {

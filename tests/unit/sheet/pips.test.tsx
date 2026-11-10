@@ -47,4 +47,35 @@ describe("Pips", () => {
     await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
     expect(screen.getByRole("button", { name: "Set Strength to 5" })).toHaveFocus();
   });
+
+  it("is one tab stop, landing on the current value (roving tabindex)", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">before</button>
+        <Pips label="Strength" value={3} onChange={() => {}} />
+        <button type="button">after</button>
+      </>,
+    );
+    screen.getByRole("button", { name: "before" }).focus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Set Strength to 3" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Set Strength to 4" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Set Strength to 4" })).toHaveFocus();
+  });
+
+  it("puts the tab stop on the first pip when the value is 0", () => {
+    render(<Pips label="Brawl" value={0} onChange={() => {}} />);
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+  });
+
+  it("does not dim when locked (Play mode)", () => {
+    render(<Pips label="Strength" value={3} disabled onChange={() => {}} />);
+    for (const b of screen.getAllByRole("button")) expect(b.className).not.toMatch(/opacity/);
+  });
 });
