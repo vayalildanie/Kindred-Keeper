@@ -6,7 +6,7 @@ values, and generates JSON Schema. There is currently no HTTP service.
 
 ## Run on Windows
 
-From `sanguinesheet.app`:
+From the repo root:
 
 ```powershell
 cd backend
