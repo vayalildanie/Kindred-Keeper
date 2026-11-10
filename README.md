@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KindredKeeper
 
-## Getting Started
+A character sheet for *Vampire: The Masquerade* 5th Edition: a Next.js progressive web app
+that keeps characters in the browser and works offline. Dark "Nocturne" look with
+per-clan accent colours; top section tabs on desktop, a bottom tab bar on phones.
 
-First, run the development server:
+Status: week-1 foundation. Core and Roll screens work with an in-memory character;
+storage, import/export, the remaining screens and the PWA land in week 2 (see
+[`docs/ROADMAP.md`](docs/ROADMAP.md)).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Layout
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Path | What |
+| --- | --- |
+| `src/lib/rules/` | Dice, ratings and vitals rules (pure, randomness injected) |
+| `src/components/` | Sheet controls, dice tray, screens and the app shell |
+| `src/app/lab/` | Component lab (`/lab`), served by `npm run dev` and test builds (`KK_LAB=1`) |
+| `tests/unit/`, `tests/e2e/` | Vitest + Testing Library; Playwright (desktop, phone, phone-webkit) |
+| `backend/` | Python Progeny interpreter and CLI |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Requires Node 24+ (and [uv](https://docs.astral.sh/uv/) for the backend).
 
-## Learn More
+| What | Command |
+| --- | --- |
+| Dev site | `npm run dev` → http://localhost:3000 (component lab at `/lab`) |
+| Unit + component tests | `npm test` (watch: `npx vitest`) |
+| Browser tests, all viewports | `npm run test:e2e` (one project: `npx playwright test --project=phone`) |
+| Lint + types + unit + build | `npm run check` |
+| Backend tests | `cd backend && uv sync --locked && uv run pytest` |
+| Validate / normalize a sheet | `uv run progeny validate file.json` / `uv run progeny normalize in.json -o out.json` |
 
-To learn more about Next.js, take a look at the following resources:
+`npm run test:e2e` builds and serves on port 3123; stop any stale server on that port first.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT, see [`LICENSE`](LICENSE).

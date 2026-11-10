@@ -41,17 +41,17 @@ Each component or screen is built **outside-in, red → green → refactor**, on
 | --- | --- |
 | `sanguinesheet.app` | Working reference app; last commits `1a9ff8f` (Oct 22) and `6492523` (WP3: owner config, today). |
 | Backend | Progeny 1.0.1 interpreter + CLI, 57 tests pass. |
-| `kindredkeeper/` | Does not exist yet. |
+| `kindredkeeper/` | Week-1 foundation done (WP1–WP5, 2026-11-10): Next 16.4.6 app with rules logic, Nocturne components, responsive shell, Core and Roll screens (in-memory character), backend; `npm run check` and Playwright (desktop, phone, phone-webkit) green. Not pushed yet. |
 | Owner details | Decided: Daniel Vayalil, repo `vayalildanie/kindredkeeper`, feedback `danielvayalil@yahoo.com`, no Ko-fi, no domain yet, cdarkmoon credited for inspiration only. |
 
 ## Work packages
 
 ### Week 1 (Nov 10–16): foundation — plan: `docs/superpowers/plans/2026-11-10-kindredkeeper-foundation.md`
-- [ ] **WP1 Scaffold + test harness:** new app, Vitest, Playwright's three projects, `/lab`, provenance guard, CI.
-- [ ] **WP2 Rules logic:** dice, ratings, vitals, ported test-first.
-- [ ] **WP3 Backend:** Python Progeny package copied in, tests green under uv.
-- [ ] **WP4 Nocturne tokens + components:** theme, clan accents, `Pips`, `TrackerBoxes`, `HungerDrops`, `DiceTray`.
-- [ ] **WP5 App shell + Core and Roll screens:** responsive navigation; Core and Roll work on desktop and phone (in-memory character).
+- [x] **WP1 Scaffold + test harness:** new app, Vitest, Playwright's three projects, `/lab`, provenance guard, CI.
+- [x] **WP2 Rules logic:** dice, ratings, vitals, ported test-first.
+- [x] **WP3 Backend:** Python Progeny package copied in, tests green under uv.
+- [x] **WP4 Nocturne tokens + components:** theme, clan accents, `Pips`, `TrackerBoxes`, `HungerDrops`, `DiceTray`.
+- [x] **WP5 App shell + Core and Roll screens:** responsive navigation; Core and Roll work on desktop and phone (in-memory character).
 
 ### Week 2 (Nov 17–24): data, PWA, ship — plans written at the end of week 1
 - [ ] **WP6 Contract 1.0.2:** old plan Tasks 4–11 (`docs/superpowers/plans/2026-11-05-document-foundation.md`) re-targeted at `kindredkeeper/`: `schema/version.json`, migration chain, generated TS types, normalizer, shared fixtures.
