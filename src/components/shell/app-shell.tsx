@@ -31,12 +31,9 @@ export function AppShell() {
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4">
         <span className="font-[family-name:var(--font-display)] text-xl tracking-wide text-clan">KindredKeeper</span>
         <div className="hidden flex-1 items-center gap-4 md:flex">
-          <button
-            type="button"
-            className="h-8 rounded-md border border-border bg-raised px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-clan"
-          >
+          <span className="inline-flex h-8 items-center rounded-md border border-border bg-raised px-3 text-sm">
             {displayName}
-          </button>
+          </span>
           <TopTabs active={screen} onSelect={setScreen} />
           <div className="ml-auto flex items-center gap-3">
             <ModeToggle locked={character.locked} onChange={actions.setLocked} />

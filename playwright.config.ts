@@ -6,6 +6,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["html"], ["list"]] : "list",
+  // TODO(WP9): commit linux baselines; until then CI skips visual comparisons
+  ignoreSnapshots: !!process.env.CI,
   use: { baseURL: "http://localhost:3123", trace: "on-first-retry" },
   projects: [
     {
