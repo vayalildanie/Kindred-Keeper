@@ -17,10 +17,10 @@ describe("RollPanel", () => {
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("6");
     expect(status).toHaveTextContent("Critical Win");
-    const reroll = screen.getByRole("button", { name: "Reroll · 1 Willpower" });
+    const reroll = screen.getByRole("button", { name: "Reroll · 1 WP" });
     expect(reroll).toBeEnabled();
     await user.click(reroll);
-    expect(screen.getByRole("button", { name: "Reroll · 1 Willpower" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reroll · 1 WP" })).toBeDisabled();
   });
 
   it("caps the pool between 1 and 15", async () => {

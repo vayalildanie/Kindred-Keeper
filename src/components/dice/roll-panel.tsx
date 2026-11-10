@@ -87,16 +87,10 @@ export function RollPanel({ initialPool, hunger, traits, rng, onRolled }: RollPa
         <button
           type="button"
           className={cn(actionButton, "bg-raised hover:bg-muted")}
-          aria-label="Reroll · 1 Willpower"
           disabled={!summary?.canReroll}
           onClick={doReroll}
         >
-          <span aria-hidden="true" className="whitespace-nowrap sm:hidden">
-            Reroll (1 WP)
-          </span>
-          <span aria-hidden="true" className="hidden whitespace-nowrap sm:inline">
-            Reroll · 1 Willpower
-          </span>
+          <span className="whitespace-nowrap">Reroll · 1 WP</span>
         </button>
       </div>
       <DiceTray roll={roll} />
