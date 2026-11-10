@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RollPanel } from "@/components/dice/roll-panel";
 import { HungerDrops } from "@/components/sheet/hunger-drops";
 import { Pips } from "@/components/sheet/pips";
 import { TrackerBoxes } from "@/components/sheet/tracker-boxes";
@@ -9,9 +10,9 @@ import type { Box } from "@/lib/rules/ratings";
 
 const LONG_LABEL = "Persuasion (Seduction, Fast Talk)";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-xl border bg-surface p-4">
+    <section id={id} className="space-y-3 rounded-xl border bg-surface p-4">
       <h2 className="font-heading text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -61,6 +62,9 @@ export function LabSections() {
       </Section>
       <Section title="Hunger drops">
         <HungerDrops value={hunger} onChange={setHunger} />
+      </Section>
+      <Section title="Dice" id="dice">
+        <RollPanel initialPool={8} hunger={2} traits={["Strength", "Brawl"]} />
       </Section>
     </div>
   );
