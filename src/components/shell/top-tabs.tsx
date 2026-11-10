@@ -8,26 +8,24 @@ export interface TopTabsProps {
   onSelect(screen: ScreenKey): void;
 }
 
+/** Desktop section navigation (ruling R14: a nav landmark with aria-current, like BottomNav). */
 export function TopTabs({ active, onSelect }: TopTabsProps) {
   return (
-    <div role="tablist" aria-label="Sheet sections" className="flex items-center gap-1">
+    <nav aria-label="Sheet sections" className="flex items-center gap-1">
       {TOP_TABS.map((key) => (
         <button
           key={key}
           type="button"
-          role="tab"
-          id={`tab-${key}`}
-          aria-selected={active === key}
-          aria-controls="screen-panel"
+          aria-current={active === key ? "page" : undefined}
           onClick={() => onSelect(key)}
           className={cn(
-            "h-8 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-clan",
-            active === key ? "bg-raised text-clan" : "text-muted-foreground hover:text-foreground",
+            "h-8 rounded-md px-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-clan lg:px-3",
+            active === key ? "bg-raised text-clan-text" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {SCREEN_LABELS[key]}
         </button>
       ))}
-    </div>
+    </nav>
   );
 }

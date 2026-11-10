@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +16,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "KindredKeeper",
   description: "Vampire: The Masquerade 5th Edition character sheet — offline, installable.",
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#0b0c10",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

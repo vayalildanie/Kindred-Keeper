@@ -5,6 +5,8 @@ import { RollPanel } from "@/components/dice/roll-panel";
 import { HungerDrops } from "@/components/sheet/hunger-drops";
 import { Pips } from "@/components/sheet/pips";
 import { TrackerBoxes } from "@/components/sheet/tracker-boxes";
+import { useDocumentClan } from "@/components/shell/use-document-clan";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CLAN_ACCENTS, type ClanKey } from "@/lib/clans";
 import type { Box } from "@/lib/rules/ratings";
 
@@ -26,6 +28,8 @@ export function LabSections() {
   const [health, setHealth] = useState<Box[]>(["", "superficial", "aggravated", "", ""]);
   const [hunger, setHunger] = useState(2);
   const [clan, setClan] = useState<ClanKey>("tremere");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  useDocumentClan(clan);
 
   return (
     <div data-clan={clan} className="space-y-8">
@@ -42,6 +46,24 @@ export function LabSections() {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          className="min-h-11 rounded-md bg-clan px-4 text-sm font-medium text-clan-fg"
+        >
+          Open sheet
+        </button>
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+          <SheetContent side="right">
+            <SheetHeader>
+              <SheetTitle>Portalled sheet</SheetTitle>
+              <SheetDescription>Inherits the clan from the document element.</SheetDescription>
+            </SheetHeader>
+            <p data-testid="sheet-clan-sample" className="px-4 text-clan-text">
+              Clan colour
+            </p>
+          </SheetContent>
+        </Sheet>
       </Section>
       <Section title="Pips">
         <div className="flex items-center justify-between gap-3">
