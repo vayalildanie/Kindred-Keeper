@@ -1,0 +1,25 @@
+[project]
+name = "sanguine-progeny"
+version = "0.1.0"
+description = "Versioned Progeny JSON interpreter for the Sanguine character sheet"
+requires-python = ">=3.13"
+dependencies = ["pydantic>=2.12,<3"]
+
+[project.scripts]
+progeny = "sanguine_progeny.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

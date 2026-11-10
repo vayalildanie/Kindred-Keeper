@@ -43,3 +43,11 @@ next-env.d.ts
 # playwright
 /playwright-report/
 /test-results/
+
+# python (backend)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/

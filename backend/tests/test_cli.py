@@ -1,0 +1,41 @@
+import json
+
+from sanguine_progeny.cli import main
+
+
+def test_cli_migration_accepts_bom_and_preserves_files(tmp_path, capsys):
+    source = tmp_path / "old.json"
+    source.write_text('{"version": 11, "name": "Test", "clan": "Hecata"}', encoding="utf-8-sig")
+    before = source.read_bytes()
+    output = tmp_path / "new.json"
+    assert main(["normalize", str(source), "-o", str(output)]) == 0
+    doc = json.loads(output.read_text(encoding="utf-8"))
+    assert doc["version"] == "progeny_1.0.1"
+    assert source.read_bytes() == before
+    assert main(["validate", str(output)]) == 0
+    assert main(["normalize", str(source), "-o", str(source)]) == 1
+    assert source.read_bytes() == before
+    assert main(["normalize", str(source), "-o", str(output)]) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_cli_errors_are_nonzero_and_do_not_create_output(tmp_path, capsys):
+    source = tmp_path / "bad.json"
+    output = tmp_path / "output.json"
+    for contents in ("{", "[]", '{"version": 99}', '{"version": 11, "hunger": 7}'):
+        source.write_text(contents, encoding="utf-8")
+        assert main(["normalize", str(source), "-o", str(output)]) == 1
+        assert not output.exists()
+        assert "error:" in capsys.readouterr().err
+
+
+def test_cli_can_generate_schema_and_a_valid_template(tmp_path):
+    template = tmp_path / "template.json"
+    schema = tmp_path / "schema.json"
+    assert main(["template", "-o", str(template)]) == 0
+    assert main(["validate", str(template)]) == 0
+    assert main(["schema", "-o", str(schema)]) == 0
+    doc = json.loads(schema.read_text(encoding="utf-8"))
+    assert doc["properties"]["version"]["const"] == "progeny_1.0.1"
+    assert "version" in doc["required"]
+    assert doc["additionalProperties"] is True

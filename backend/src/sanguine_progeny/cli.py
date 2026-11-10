@@ -1,0 +1,55 @@
+"""Small CLI: validate/normalize a file, create a template, or emit JSON Schema."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from .defaults import VERSION
+from .interpreter import interpret
+from .models import Character
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command in ("normalize", "validate"):
+        sub = commands.add_parser(command)
+        sub.add_argument("input", type=Path)
+        if command == "normalize":
+            sub.add_argument("-o", "--output", type=Path)
+    for command in ("template", "schema"):
+        sub = commands.add_parser(command)
+        sub.add_argument("-o", "--output", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        if args.command in {"validate", "normalize"}:
+            raw = json.loads(args.input.read_text(encoding="utf-8-sig"))
+            result = interpret(raw)
+            for warning in result.warnings:
+                print(f"warning: {warning}", file=sys.stderr)
+            if args.command == "validate":
+                print(f"Valid: {args.input} → progeny_1.0.1")
+                return 0
+            payload = result.character.model_dump(mode="json")
+        elif args.command == "schema":
+            payload = Character.model_json_schema()
+        else:
+            payload = Character(version=VERSION).model_dump(mode="json")
+        text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        if args.output:
+            # Never overwrite the input, or an existing output, by accident.
+            with args.output.open("x", encoding="utf-8", newline="\n") as output:
+                output.write(text)
+        else:
+            print(text, end="")
+        return 0
+    except (OSError, UnicodeError, ValueError, ValidationError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
