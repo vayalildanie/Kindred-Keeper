@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { blankCharacter } from "@/lib/character/blank";
+import type { Box } from "@/lib/rules/ratings";
 import { useCharacter } from "@/lib/character/use-character";
 
 describe("blankCharacter", () => {
@@ -40,5 +41,11 @@ describe("useCharacter", () => {
     expect(result.current.character.skills.Brawl.value).toBe(2);
     expect(result.current.character.hunger).toBe(4);
     expect(result.current.character.locked).toBe(true);
+  });
+
+  it("normalises a mismatched initial track length", () => {
+    const initial = { ...blankCharacter(), health: ["aggravated", ""] as Box[] };
+    const { result } = renderHook(() => useCharacter(initial));
+    expect(result.current.character.health).toEqual(["aggravated", "", "", ""]);
   });
 });

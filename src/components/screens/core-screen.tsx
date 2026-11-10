@@ -5,11 +5,11 @@ import { Pips } from "@/components/sheet/pips";
 import { TrackerBoxes } from "@/components/sheet/tracker-boxes";
 import { HungerDrops } from "@/components/sheet/hunger-drops";
 import { ATTRIBUTES, SKILLS, type DraftCharacter } from "@/lib/character/blank";
-import { useCharacter } from "@/lib/character/use-character";
+import type { CharacterActions } from "@/lib/character/use-character";
 
 export interface CoreScreenProps {
-  /** Starting character; the screen owns its state via useCharacter. */
-  initial?: DraftCharacter;
+  character: DraftCharacter;
+  actions: CharacterActions;
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -25,8 +25,8 @@ function GroupHeading({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">{children}</h3>;
 }
 
-export function CoreScreen({ initial }: CoreScreenProps) {
-  const { character, setAttribute, setSkill, setHealth, setWillpower, setHunger } = useCharacter(initial);
+export function CoreScreen({ character, actions }: CoreScreenProps) {
+  const { setAttribute, setSkill, setHealth, setWillpower, setHunger } = actions;
   const [filter, setFilter] = useState("");
   const locked = character.locked;
   const q = filter.trim().toLowerCase();
@@ -36,7 +36,7 @@ export function CoreScreen({ initial }: CoreScreenProps) {
     .filter(([, names]) => names.length > 0);
 
   return (
-    <div className="space-y-4" data-clan={character.clan ?? undefined}>
+    <div className="space-y-4">
       <Card title="Attributes">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {Object.entries(ATTRIBUTES).map(([group, names]) => (

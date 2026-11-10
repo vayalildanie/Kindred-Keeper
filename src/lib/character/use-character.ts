@@ -14,8 +14,17 @@ export interface CharacterActions {
   setLocked(locked: boolean): void;
 }
 
+function normalise(c: DraftCharacter): DraftCharacter {
+  const { Stamina, Composure, Resolve } = c.attributes;
+  return {
+    ...c,
+    health: resizeTrack(c.health, healthMax(Stamina)),
+    willpower: resizeTrack(c.willpower, willpowerMax(Composure, Resolve)),
+  };
+}
+
 export function useCharacter(initial?: DraftCharacter): { character: DraftCharacter } & CharacterActions {
-  const [character, setCharacter] = useState<DraftCharacter>(() => initial ?? blankCharacter());
+  const [character, setCharacter] = useState<DraftCharacter>(() => normalise(initial ?? blankCharacter()));
 
   const setAttribute = useCallback((name: AttributeName, value: number) => {
     setCharacter((c) => {
