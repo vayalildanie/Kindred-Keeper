@@ -43,8 +43,16 @@ describe("useCharacter", () => {
     expect(result.current.character.locked).toBe(true);
   });
 
+  it("normalises health and willpower on every change (R12)", () => {
+    const { result } = renderHook(() => useCharacter());
+    act(() => result.current.setHealth(["", "superficial", "aggravated", ""]));
+    expect(result.current.character.health).toEqual(["aggravated", "superficial", "", ""]);
+    act(() => result.current.setWillpower(["", "superficial"]));
+    expect(result.current.character.willpower).toEqual(["superficial", ""]);
+  });
+
   it("normalises a mismatched initial track length", () => {
-    const initial = { ...blankCharacter(), health: ["aggravated", ""] as Box[] };
+    const initial = { ...blankCharacter(), health: ["", "aggravated"] as Box[] };
     const { result } = renderHook(() => useCharacter(initial));
     expect(result.current.character.health).toEqual(["aggravated", "", "", ""]);
   });

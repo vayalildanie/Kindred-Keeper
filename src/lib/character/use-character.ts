@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { Box } from "@/lib/rules/ratings";
-import { healthMax, resizeTrack, willpowerMax } from "@/lib/rules/vitals";
+import { healthMax, normaliseTrack, resizeTrack, willpowerMax } from "@/lib/rules/vitals";
 import { blankCharacter, type AttributeName, type DraftCharacter, type SkillName } from "./blank";
 
 export interface CharacterActions {
@@ -40,8 +40,14 @@ export function useCharacter(initial?: DraftCharacter): { character: DraftCharac
   const setSkill = useCallback((name: SkillName, value: number) => {
     setCharacter((c) => ({ ...c, skills: { ...c.skills, [name]: { ...c.skills[name], value } } }));
   }, []);
-  const setHealth = useCallback((health: Box[]) => setCharacter((c) => ({ ...c, health })), []);
-  const setWillpower = useCallback((willpower: Box[]) => setCharacter((c) => ({ ...c, willpower })), []);
+  const setHealth = useCallback(
+    (health: Box[]) => setCharacter((c) => ({ ...c, health: normaliseTrack(health) })),
+    [],
+  );
+  const setWillpower = useCallback(
+    (willpower: Box[]) => setCharacter((c) => ({ ...c, willpower: normaliseTrack(willpower) })),
+    [],
+  );
   const setHunger = useCallback((hunger: number) => setCharacter((c) => ({ ...c, hunger })), []);
   const setLocked = useCallback((locked: boolean) => setCharacter((c) => ({ ...c, locked })), []);
 
