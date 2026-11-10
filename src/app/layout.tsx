@@ -15,7 +15,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "KindredKeeper",
-  description: "Vampire: The Masquerade 5th Edition character sheet — offline, installable.",
+  description: "Vampire: The Masquerade 5th Edition character sheet â€” offline, installable.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
