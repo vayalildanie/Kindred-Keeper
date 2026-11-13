@@ -1,0 +1,233 @@
+{
+  "id": "C8oIrVe1i0ZHcUbx3K8XS",
+  "name": "Fixture native-v11",
+  "description": "I look kinda like this...\n\nand here",
+  "sire": "",
+  "player": "",
+  "chronicle": "",
+  "sect": "",
+  "clan": "Hecata",
+  "clanBane": "default",
+  "predatorType": {
+    "name": "Farmer",
+    "pickedDiscipline": "protean",
+    "pickedSpecialties": [
+      {
+        "skill": "animal ken",
+        "name": "Sheep"
+      }
+    ],
+    "pickedMeritsAndFlaws": []
+  },
+  "touchstones": [
+    {
+      "name": "This guy I love",
+      "description": "WAA WAA WEE WAA",
+      "conviction": "he makes me honest"
+    }
+  ],
+  "ambition": "this thing at the end of the year",
+  "desire": "and this by the end of the week",
+  "attributes": {
+    "strength": 4,
+    "charisma": 2,
+    "intelligence": 2,
+    "dexterity": 1,
+    "manipulation": 3,
+    "wits": 2,
+    "stamina": 3,
+    "composure": 3,
+    "resolve": 2
+  },
+  "skills": {
+    "athletics": 3,
+    "brawl": 3,
+    "craft": 3,
+    "drive": 2,
+    "firearms": 2,
+    "melee": 2,
+    "larceny": 2,
+    "stealth": 2,
+    "survival": 1,
+    "animal ken": 1,
+    "etiquette": 1,
+    "insight": 1,
+    "intimidation": 1,
+    "leadership": 1,
+    "performance": 1,
+    "persuasion": 0,
+    "streetwise": 0,
+    "subterfuge": 0,
+    "academics": 0,
+    "awareness": 0,
+    "finance": 0,
+    "investigation": 0,
+    "medicine": 0,
+    "occult": 0,
+    "politics": 0,
+    "science": 0,
+    "technology": 0
+  },
+  "skillSpecialties": [
+    {
+      "skill": "firearms",
+      "name": "dancing"
+    },
+    {
+      "skill": "craft",
+      "name": "scuplture"
+    },
+    {
+      "skill": "performance",
+      "name": "violin"
+    }
+  ],
+  "availableDisciplineNames": [
+    "auspex",
+    "fortitude",
+    "oblivion"
+  ],
+  "disciplines": [
+    {
+      "name": "Unswayable Mind",
+      "description": "",
+      "rouseChecks": 0,
+      "amalgamPrerequisites": [],
+      "summary": "add extra defense against mind-swaying",
+      "dicePool": "",
+      "level": 1,
+      "discipline": "fortitude"
+    },
+    {
+      "name": "Self-Assurance",
+      "description": "",
+      "rouseChecks": 1,
+      "amalgamPrerequisites": [],
+      "summary": "absorb superficial Willpower damage during social conflict before it reaches you",
+      "dicePool": "",
+      "level": 2,
+      "discipline": "fortitude"
+    },
+    {
+      "name": "Oblivion's Sight",
+      "description": "",
+      "rouseChecks": 0,
+      "amalgamPrerequisites": [],
+      "summary": "see in darkness and see ghosts",
+      "dicePool": "",
+      "level": 1,
+      "discipline": "oblivion"
+    },
+    {
+      "name": "Eyes of the Beast",
+      "description": "",
+      "rouseChecks": 0,
+      "amalgamPrerequisites": [],
+      "summary": "your eyes start glowing and you can see in total darkness",
+      "dicePool": "",
+      "level": 1,
+      "discipline": "protean"
+    }
+  ],
+  "disciplineLevels": {
+    "official:fortitude": 2,
+    "official:oblivion": 1,
+    "official:protean": 1
+  },
+  "rituals": [],
+  "ceremonies": [
+    {
+      "name": "Traveler's Call",
+      "summary": "Send a vision of your surroundings through Oblivion to call another Shalimite to you.",
+      "rouseChecks": 1,
+      "requiredTime": "5min",
+      "dicePool": "Resolve + Oblivion",
+      "ingredients": "The black book given during Shalimite indoctrination",
+      "level": 1,
+      "discipline": "oblivion",
+      "prerequisitePowers": [
+        "Oblivion's Sight"
+      ]
+    }
+  ],
+  "customDisciplines": {},
+  "bloodPotency": 1,
+  "generation": 13,
+  "maxHealth": 6,
+  "willpower": 5,
+  "experience": 35,
+  "humanity": 8,
+  "merits": [
+    {
+      "name": "Haven",
+      "level": 1,
+      "type": "merit",
+      "summary": "secure homebase, 1 - apartment, 3 - big building",
+      "excludes": [
+        "No Haven"
+      ]
+    },
+    {
+      "name": "Check the Trunk",
+      "level": 1,
+      "type": "merit",
+      "summary": "Get easy access to an armory or tools; none of the items can be more valuable than Resources 2",
+      "excludes": []
+    },
+    {
+      "name": "Beautiful",
+      "level": 2,
+      "type": "merit",
+      "summary": "+1 die in Social rolls",
+      "excludes": [
+        "Stunning",
+        "Ugly",
+        "Repulsive"
+      ]
+    },
+    {
+      "name": "Resources",
+      "level": 3,
+      "type": "merit",
+      "summary": "wealth & income, 1 - you can afford basics, 5 - you can afford anything money can buy",
+      "excludes": [
+        "Destitute"
+      ]
+    }
+  ],
+  "flaws": [
+    {
+      "name": "Haunted",
+      "level": 1,
+      "type": "flaw",
+      "summary": "ghostly presence in your haven",
+      "excludes": [
+        "No Haven"
+      ]
+    },
+    {
+      "name": "Methusela's Thirst",
+      "level": 1,
+      "type": "flaw",
+      "summary": "can't fully satiate on mortal blood",
+      "excludes": []
+    }
+  ],
+  "customText": {
+    "meritFlaws": {},
+    "skillSpecialties": {},
+    "disciplinePowers": {}
+  },
+  "notes": "",
+  "ephemeral": {
+    "hunger": 0,
+    "superficialDamage": 0,
+    "aggravatedDamage": 0,
+    "superficialWillpowerDamage": 0,
+    "aggravatedWillpowerDamage": 0,
+    "humanityStains": 0,
+    "experienceSpent": 0
+  },
+  "version": 11,
+  "characterVersion": 46
+}

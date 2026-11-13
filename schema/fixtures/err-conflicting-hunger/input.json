@@ -1,0 +1,7 @@
+{
+  "version": "progeny_1.0.0",
+  "hunger": 2,
+  "ephemeral": {
+    "hunger": 3
+  }
+}

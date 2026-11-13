@@ -1,0 +1,306 @@
+{
+  "version": "progeny_1.0.2",
+  "sourceVersion": 11,
+  "name": "Fixture native-v11",
+  "sheetNumber": "",
+  "clan": "Hecata",
+  "concept": "",
+  "subtitle": "Hecata",
+  "sect": "",
+  "city": "",
+  "sire": "",
+  "player": "",
+  "chronicle": "",
+  "generation": 13,
+  "bloodPotency": 1,
+  "predatorType": {
+    "name": "Farmer",
+    "summary": "",
+    "pickedDiscipline": "protean",
+    "pickedSpecialties": [
+      {
+        "skill": "animal ken",
+        "name": "Sheep"
+      }
+    ],
+    "pickedMeritsAndFlaws": []
+  },
+  "description": "I look kinda like this...\n\nand here",
+  "attributes": {
+    "strength": 4,
+    "dexterity": 1,
+    "stamina": 3,
+    "charisma": 2,
+    "manipulation": 3,
+    "composure": 3,
+    "intelligence": 2,
+    "wits": 2,
+    "resolve": 2
+  },
+  "skills": {
+    "athletics": 3,
+    "brawl": 3,
+    "craft": 3,
+    "drive": 2,
+    "firearms": 2,
+    "larceny": 2,
+    "melee": 2,
+    "stealth": 2,
+    "survival": 1,
+    "animal ken": 1,
+    "etiquette": 1,
+    "insight": 1,
+    "intimidation": 1,
+    "leadership": 1,
+    "performance": 1,
+    "persuasion": 0,
+    "streetwise": 0,
+    "subterfuge": 0,
+    "academics": 0,
+    "awareness": 0,
+    "finance": 0,
+    "investigation": 0,
+    "medicine": 0,
+    "occult": 0,
+    "politics": 0,
+    "science": 0,
+    "technology": 0
+  },
+  "skillSpecialties": [
+    {
+      "skill": "firearms",
+      "name": "dancing"
+    },
+    {
+      "skill": "craft",
+      "name": "scuplture"
+    },
+    {
+      "skill": "performance",
+      "name": "violin"
+    }
+  ],
+  "disciplines": [
+    {
+      "name": "Unswayable Mind",
+      "discipline": "fortitude",
+      "level": 1,
+      "dicePool": "",
+      "rouseChecks": 0,
+      "cost": "Free",
+      "summary": "add extra defense against mind-swaying",
+      "description": "",
+      "requiredTime": "",
+      "ingredients": "",
+      "amalgamPrerequisites": []
+    },
+    {
+      "name": "Self-Assurance",
+      "discipline": "fortitude",
+      "level": 2,
+      "dicePool": "",
+      "rouseChecks": 1,
+      "cost": "1 Rouse",
+      "summary": "absorb superficial Willpower damage during social conflict before it reaches you",
+      "description": "",
+      "requiredTime": "",
+      "ingredients": "",
+      "amalgamPrerequisites": []
+    },
+    {
+      "name": "Oblivion's Sight",
+      "discipline": "oblivion",
+      "level": 1,
+      "dicePool": "",
+      "rouseChecks": 0,
+      "cost": "Free",
+      "summary": "see in darkness and see ghosts",
+      "description": "",
+      "requiredTime": "",
+      "ingredients": "",
+      "amalgamPrerequisites": []
+    },
+    {
+      "name": "Eyes of the Beast",
+      "discipline": "protean",
+      "level": 1,
+      "dicePool": "",
+      "rouseChecks": 0,
+      "cost": "Free",
+      "summary": "your eyes start glowing and you can see in total darkness",
+      "description": "",
+      "requiredTime": "",
+      "ingredients": "",
+      "amalgamPrerequisites": []
+    }
+  ],
+  "disciplineLevels": {
+    "fortitude": 2,
+    "oblivion": 1,
+    "protean": 1
+  },
+  "disciplineSummaries": {},
+  "rituals": [],
+  "ceremonies": [
+    {
+      "name": "Traveler's Call",
+      "discipline": "oblivion",
+      "level": 1,
+      "dicePool": "Resolve + Oblivion",
+      "rouseChecks": 1,
+      "cost": "1 Rouse",
+      "summary": "Send a vision of your surroundings through Oblivion to call another Shalimite to you.",
+      "description": "",
+      "requiredTime": "5min",
+      "ingredients": "The black book given during Shalimite indoctrination",
+      "prerequisitePowers": [
+        "Oblivion's Sight"
+      ]
+    }
+  ],
+  "maxHealth": 6,
+  "willpower": 5,
+  "humanity": 8,
+  "ephemeral": {
+    "hunger": 0,
+    "superficialDamage": 0,
+    "aggravatedDamage": 0,
+    "superficialWillpowerDamage": 0,
+    "aggravatedWillpowerDamage": 0,
+    "humanityStains": 0
+  },
+  "bane": {
+    "name": "",
+    "text": ""
+  },
+  "compulsion": {
+    "name": "",
+    "text": ""
+  },
+  "merits": [
+    {
+      "name": "Haven",
+      "level": 1,
+      "summary": "secure homebase, 1 - apartment, 3 - big building",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "merit",
+      "excludes": [
+        "No Haven"
+      ]
+    },
+    {
+      "name": "Check the Trunk",
+      "level": 1,
+      "summary": "Get easy access to an armory or tools; none of the items can be more valuable than Resources 2",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "merit",
+      "excludes": []
+    },
+    {
+      "name": "Beautiful",
+      "level": 2,
+      "summary": "+1 die in Social rolls",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "merit",
+      "excludes": [
+        "Stunning",
+        "Ugly",
+        "Repulsive"
+      ]
+    },
+    {
+      "name": "Resources",
+      "level": 3,
+      "summary": "wealth & income, 1 - you can afford basics, 5 - you can afford anything money can buy",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "merit",
+      "excludes": [
+        "Destitute"
+      ]
+    }
+  ],
+  "flaws": [
+    {
+      "name": "Haunted",
+      "level": 1,
+      "summary": "ghostly presence in your haven",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "flaw",
+      "excludes": [
+        "No Haven"
+      ]
+    },
+    {
+      "name": "Methusela's Thirst",
+      "level": 1,
+      "summary": "can't fully satiate on mortal blood",
+      "description": "",
+      "levelDescriptions": {},
+      "type": "flaw",
+      "excludes": []
+    }
+  ],
+  "convictions": [],
+  "touchstones": [
+    {
+      "name": "This guy I love",
+      "description": "WAA WAA WEE WAA",
+      "conviction": "he makes me honest"
+    }
+  ],
+  "ambition": "this thing at the end of the year",
+  "desire": "and this by the end of the week",
+  "powers": {
+    "notes": "",
+    "groupHeadings": {}
+  },
+  "story": {
+    "history": "",
+    "appearance": "",
+    "haven": "",
+    "relationships": [],
+    "tenets": "",
+    "coterie": ""
+  },
+  "advance": {
+    "xpTotal": 35,
+    "xpSpent": 0,
+    "xpLog": [],
+    "planned": "",
+    "inventory": "",
+    "resonance": "",
+    "feeding": [],
+    "notes": ""
+  },
+  "combat": {
+    "pools": {
+      "close": "Str + Brawl / Wpn",
+      "ranged": "Dex + Firearms",
+      "defense": "Dex + Athletics",
+      "alert": "Wits + Awareness"
+    },
+    "reference": "",
+    "notes": ""
+  },
+  "theme": "clan-hecata",
+  "text": {},
+  "id": "C8oIrVe1i0ZHcUbx3K8XS",
+  "clanBane": "default",
+  "availableDisciplineNames": [
+    "auspex",
+    "fortitude",
+    "oblivion"
+  ],
+  "customDisciplines": {},
+  "customText": {
+    "meritFlaws": {},
+    "skillSpecialties": {},
+    "disciplinePowers": {}
+  },
+  "characterVersion": 46
+}

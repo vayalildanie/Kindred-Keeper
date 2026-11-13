@@ -1,0 +1,130 @@
+{
+  "version": "progeny_1.0.2",
+  "sourceVersion": "progeny_1.0.0",
+  "name": "Fixture sample-alex",
+  "sheetNumber": "",
+  "clan": "Ventrue",
+  "concept": "",
+  "subtitle": "Ventrue",
+  "sect": "",
+  "city": "",
+  "sire": "",
+  "player": "",
+  "chronicle": "",
+  "generation": "Fledgling",
+  "bloodPotency": 1,
+  "predatorType": {
+    "name": "—",
+    "summary": ""
+  },
+  "description": "Ventrues are often regarded as the most arrogant of Clans. Called the Clan of Kings, they tend to occupy positions of leadership, and heavily rely on their mind controlling powers to bend the will of others. Even though they generally make enemies along the way, it is undeniable that the Kings shine when they can call the shots. …you want to play a social animal, great at persuading, intimidating, and empathizing with people, a natural leader, with the ambition to reach the top...",
+  "attributes": {
+    "strength": 2,
+    "dexterity": 1,
+    "stamina": 2,
+    "charisma": 4,
+    "manipulation": 3,
+    "composure": 3,
+    "intelligence": 3,
+    "wits": 2,
+    "resolve": 2
+  },
+  "skills": {
+    "athletics": 1,
+    "brawl": 0,
+    "craft": 0,
+    "drive": 1,
+    "firearms": 1,
+    "larceny": 0,
+    "melee": 0,
+    "stealth": 0,
+    "survival": 0,
+    "animal ken": 0,
+    "etiquette": 3,
+    "insight": 2,
+    "intimidation": 1,
+    "leadership": 2,
+    "performance": 0,
+    "persuasion": 3,
+    "streetwise": 1,
+    "subterfuge": 2,
+    "academics": 0,
+    "awareness": 2,
+    "finance": 3,
+    "investigation": 1,
+    "medicine": 0,
+    "occult": 0,
+    "politics": 2,
+    "science": 0,
+    "technology": 1
+  },
+  "skillSpecialties": [],
+  "disciplines": [],
+  "disciplineLevels": {},
+  "disciplineSummaries": {},
+  "rituals": [],
+  "ceremonies": [],
+  "maxHealth": 5,
+  "willpower": 5,
+  "humanity": 7,
+  "ephemeral": {
+    "hunger": 0,
+    "superficialDamage": 0,
+    "aggravatedDamage": 0,
+    "superficialWillpowerDamage": 0,
+    "aggravatedWillpowerDamage": 0,
+    "humanityStains": 0
+  },
+  "bane": {
+    "name": "",
+    "text": ""
+  },
+  "compulsion": {
+    "name": "",
+    "text": ""
+  },
+  "merits": [],
+  "flaws": [],
+  "convictions": [],
+  "touchstones": [],
+  "ambition": "1. Join an organization, and rise to the top.(~ or ~)2. Become a bridge between organizations and, thus, irreplaceable for all of them.",
+  "desire": "Get _____ to support your leadership. (Select another player character to fill the blank. Try not to select a character that someone else has already selected.)",
+  "powers": {
+    "notes": "",
+    "groupHeadings": {}
+  },
+  "story": {
+    "history": "",
+    "appearance": "",
+    "haven": "",
+    "relationships": [],
+    "tenets": "",
+    "coterie": ""
+  },
+  "advance": {
+    "xpTotal": 0,
+    "xpSpent": 0,
+    "xpLog": [],
+    "planned": "",
+    "inventory": "",
+    "resonance": "",
+    "feeding": [],
+    "notes": ""
+  },
+  "combat": {
+    "pools": {
+      "close": "Str + Brawl / Wpn",
+      "ranged": "Dex + Firearms",
+      "defense": "Dex + Athletics",
+      "alert": "Wits + Awareness"
+    },
+    "reference": "",
+    "notes": ""
+  },
+  "theme": "clan-ventrue",
+  "text": {},
+  "disc": {
+    "": ""
+  },
+  "clanBane": "Admirers of everything that is excellent, expensive and luxurious, members of Clan Ventrue possess a very rarified taste when it comes to blood. Each of them has a different fixation, and will only feed of victims that fit their preferences. Some only feed off young people, whilst others have more specific limitations, such as only feeding off practitioners of the law, or people who have spent any amount of time on a ship. Fixture sample-alex prefers to feed off people younger than he was when he was Embraced (27 years old)."
+}
