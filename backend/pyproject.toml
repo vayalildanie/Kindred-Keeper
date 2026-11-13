@@ -1,12 +1,12 @@
 [project]
-name = "sanguine-progeny"
+name = "kindred-progeny"
 version = "0.1.0"
-description = "Versioned Progeny JSON interpreter for the Sanguine character sheet"
+description = "Progeny character interpreter for KindredKeeper"
 requires-python = ">=3.13"
 dependencies = ["pydantic>=2.12,<3"]
 
 [project.scripts]
-progeny = "sanguine_progeny.cli:main"
+progeny = "kindred_progeny.cli:main"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

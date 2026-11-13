@@ -36,7 +36,7 @@ Library entry point for a future API:
 ```python
 import json
 from pathlib import Path
-from sanguine_progeny import interpret
+from kindred_progeny import interpret
 
 result = interpret(json.loads(Path("character.json").read_text(encoding="utf-8-sig")))
 document = result.character.model_dump(mode="json")

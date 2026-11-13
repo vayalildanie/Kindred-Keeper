@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sanguine_progeny import interpret
-from sanguine_progeny.defaults import ATTRIBUTES, CLANS, SKILLS, VERSION
+from kindred_progeny import interpret
+from kindred_progeny.defaults import ATTRIBUTES, CLANS, SKILLS, VERSION
 
 EXAMPLE = Path(__file__).parents[1] / "examples" / "complete.progeny.json"
 

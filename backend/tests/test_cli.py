@@ -1,6 +1,6 @@
 import json
 
-from sanguine_progeny.cli import main
+from kindred_progeny.cli import main
 
 
 def test_cli_migration_accepts_bom_and_preserves_files(tmp_path, capsys):
