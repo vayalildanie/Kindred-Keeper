@@ -41,7 +41,7 @@ Each component or screen is built **outside-in, red → green → refactor**, on
 | --- | --- |
 | `sanguinesheet.app` | Working reference app; last commits `1a9ff8f` (Oct 22) and `6492523` (WP3: owner config, today). |
 | Backend | Progeny 1.0.1 interpreter + CLI, 57 tests pass. |
-| `kindredkeeper/` | Week-1 foundation done (WP1–WP5, 2026-11-10): Next 16.4.6 app with rules logic, Nocturne components, responsive shell, Core and Roll screens (in-memory character), backend; `npm run check` and Playwright (desktop, phone, phone-webkit) green. Not pushed yet. |
+| `kindredkeeper/` | Week-1 foundation done (WP1–WP5, 2026-11-10): Next 16.4.6 app with rules logic, Nocturne components, responsive shell, Core and Roll screens (in-memory character), backend. WP6–7 done (2026-11-12): characters saved as 1.0.2 documents, Progeny import/download, backup/restore. `npm run check` and Playwright (desktop, phone, phone-webkit) green. Not pushed yet. |
 | Owner details | Decided: Daniel Vayalil, repo `vayalildanie/kindredkeeper`, feedback `danielvayalil@yahoo.com`, no Ko-fi, no domain yet, cdarkmoon credited for inspiration only. |
 
 ## Work packages
@@ -55,8 +55,8 @@ Each component or screen is built **outside-in, red → green → refactor**, on
 
 ### Week 2 (Nov 17–24): data, PWA, ship
 Plans: `docs/superpowers/plans/2026-11-10-kindredkeeper-data.md` (WP6–7, 11 tasks), `…-screens.md` (WP8, 6 tasks), `…-ship.md` (WP9–10, 7 tasks). Run them in that order. Ruling W1: backups from the old local `sanguinesheet.app` are not imported; its characters exist as Progeny files, which import directly.
-- [ ] **WP6 Contract 1.0.2:** old plan Tasks 4–11 (`docs/superpowers/plans/2026-11-05-document-foundation.md`) re-targeted at `kindredkeeper/`: `schema/version.json`, migration chain, generated TS types, normalizer, shared fixtures.
-- [ ] **WP7 Storage + import/export:** characters saved as documents, Progeny import, JSON download, old-backup converter, Play/Edit lock.
+- [x] **WP6 Contract 1.0.2:** old plan Tasks 4–11 (`docs/superpowers/plans/2026-11-05-document-foundation.md`) re-targeted at `kindredkeeper/`: `schema/version.json`, migration chain, generated TS types, normalizer, shared fixtures.
+- [x] **WP7 Storage + import/export:** characters saved as documents, Progeny import, JSON download, (old-backup converter dropped — Ruling W1), Play/Edit lock.
 - [ ] **WP8 Remaining screens:** Powers, Story, Advance, Combat, each with the two-layer tests.
 - [ ] **WP9 PWA:** manifest + new icons, service worker, offline reload test, install/update flow, Lighthouse installability check in CI.
 - [ ] **WP10 Ship:** push to GitHub (MIT, LICENSE with both copyright lines), arm64 Docker image, Pi + HTTPS runbook `docs/DEPLOY-PI.md`, newcomer guide.
