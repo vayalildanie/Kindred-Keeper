@@ -53,11 +53,12 @@ def _legacy_rules(data: dict) -> tuple[dict, list[str]]:
     return data, warnings
 
 
-# source version -> (target version, step). Native Progeny 11 is an int and
+# source version -> (fixed target version, step); each step goes to the next version,
+# never straight to CURRENT_VERSION. Native Progeny 11 is an int and
 # enters at its own step.
 STEPS: dict[str | int, tuple[str, Step]] = {
-    11: (CURRENT_VERSION, _legacy_rules),
-    "progeny_1.0.0": (CURRENT_VERSION, _legacy_rules),
+    11: ("progeny_1.0.1", _legacy_rules),
+    "progeny_1.0.0": ("progeny_1.0.1", _legacy_rules),
 }
 
 
@@ -73,9 +74,9 @@ def migrate_to_current(raw: object) -> tuple[dict, list[str]]:
     data = deepcopy(raw)
     warnings: list[str] = []
     version = source
-    while version != CURRENT_VERSION or type(version) is not str:
-        key_ok = isinstance(version, (str, int)) and not isinstance(version, bool)
-        if not key_ok or version not in STEPS or (type(version) is int and version != 11):
+    while version != CURRENT_VERSION:
+        usable = isinstance(version, (str, int)) and not isinstance(version, bool)
+        if not usable or version not in STEPS:
             raise UnsupportedVersion(f"Unsupported version {source!r}; supported: {_supported()}")
         target, step = STEPS[version]
         data, step_warnings = step(data)

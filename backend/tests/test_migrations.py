@@ -20,9 +20,7 @@ def test_unknown_version_names_supported_versions(version):
     with pytest.raises(UnsupportedVersion) as exc:
         migrate_to_current(raw)
     message = str(exc.value)
-    for supported in (*STEPS, CURRENT_VERSION):
-        assert str(supported) in message
-    assert CURRENT_VERSION in message
+    assert message.endswith("supported: 11, progeny_1.0.0, " + CURRENT_VERSION)
 
 
 def test_current_version_passes_through_unchanged():
@@ -64,3 +62,15 @@ def test_input_is_never_mutated(version):
     before = deepcopy(raw)
     migrate_to_current(raw)
     assert raw == before
+
+
+def test_steps_have_fixed_known_targets():
+    assert STEPS[11][0] == "progeny_1.0.1"
+    assert STEPS["progeny_1.0.0"][0] == "progeny_1.0.1"
+    for source, (target, _) in STEPS.items():
+        assert target in STEPS or target == CURRENT_VERSION, source
+
+
+def test_existing_source_version_is_kept():
+    data, _ = migrate_to_current({"version": "progeny_1.0.0", "sourceVersion": "orig"})
+    assert data["sourceVersion"] == "orig"
