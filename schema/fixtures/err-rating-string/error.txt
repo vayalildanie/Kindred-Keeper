@@ -1,1 +1,2 @@
 skills.occult
+input_type=str

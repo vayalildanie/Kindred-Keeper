@@ -1,0 +1,30 @@
+{
+  "version": "progeny_1.0.0",
+  "name": "Synthetic inference",
+  "clan": "Ventrue",
+  "disciplineLevels": {
+    "fortitude": 2
+  },
+  "disciplines": [
+    {
+      "name": "Compel",
+      "discipline": "dominate",
+      "level": 1
+    },
+    {
+      "name": "Mesmerize",
+      "discipline": "dominate",
+      "level": 3
+    },
+    {
+      "name": "Quickness",
+      "discipline": "celerity",
+      "level": 2
+    },
+    {
+      "name": "Resilience",
+      "discipline": "fortitude",
+      "level": 1
+    }
+  ]
+}

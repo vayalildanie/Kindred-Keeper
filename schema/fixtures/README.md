@@ -6,7 +6,10 @@ Each case is a directory:
 
 - `input.json`: the file as a user would supply it (read as UTF-8, a BOM is allowed).
 - Success cases: `expected.json` (the normalized document, key order as emitted by the interpreter) and `warnings.json` (ordered warning strings).
-- Error cases: `error.txt` holds one substring that must appear in the error message (a dotted field path, a version, or the rule text). No `expected.json`.
+- Error cases: `error.txt` holds one or more lines; every non-empty line must appear in the error message (a dotted field path, a version, rule text, or a distinguishing detail). No `expected.json` or `warnings.json`.
+- `expected.json` and `warnings.json` are exactly `json.dumps(obj, indent=2, ensure_ascii=False) + "
+"`; the test checks the text, not just the parsed value.
+- Hand-written cases (`legacy-*`, `v100-*`, `predator-*`, `damage-counts`, `zero-capacity`, `err-predator-*`, `err-damage-zero-capacity`) are synthetic and contain no real data.
 
 Rules:
 

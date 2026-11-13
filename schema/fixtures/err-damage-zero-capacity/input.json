@@ -1,0 +1,7 @@
+{
+  "version": "progeny_1.0.2",
+  "maxHealth": 0,
+  "ephemeral": {
+    "superficialDamage": 1
+  }
+}

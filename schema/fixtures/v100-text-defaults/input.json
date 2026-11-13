@@ -1,0 +1,11 @@
+{
+  "version": "progeny_1.0.0",
+  "name": "Synthetic 100 text",
+  "clan": "Toreador",
+  "text": {
+    "tabs.core": "Core",
+    "notes": "Notes",
+    "core.attributes": "Traits",
+    "shared.footer": "Custom key"
+  }
+}

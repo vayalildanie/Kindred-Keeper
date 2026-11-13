@@ -52,12 +52,15 @@ def test_case(case: str):
     raw = read_input(case)
     error_file = folder / "error.txt"
     if error_file.exists():
-        needle = error_file.read_text(encoding="utf-8").strip()
-        assert needle
+        # Every non-empty line must appear in the error message.
+        needles = [ln for ln in error_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        assert needles, f"{case}: error.txt is empty"
         with pytest.raises(ValueError) as caught:  # ValidationError is a ValueError
             interpret(raw)
-        assert needle in str(caught.value)
+        for needle in needles:
+            assert needle in str(caught.value), f"{case}: {needle!r} not in {caught.value}"
         assert not (folder / "expected.json").exists()
+        assert not (folder / "warnings.json").exists()
         return
 
     result = interpret(raw)
@@ -66,8 +69,17 @@ def test_case(case: str):
     if UPDATE:
         (folder / "expected.json").write_bytes(dump(document).encode("utf-8"))
         (folder / "warnings.json").write_bytes(dump(warnings).encode("utf-8"))
-    expected = json.loads((folder / "expected.json").read_text(encoding="utf-8"))
-    expected_warnings = json.loads((folder / "warnings.json").read_text(encoding="utf-8"))
+    for name in ("expected.json", "warnings.json"):
+        assert (folder / name).is_file(), f"{case}: success case is missing {name}"
+    texts = {
+        name: (folder / name).read_bytes().decode("utf-8")
+        for name in ("expected.json", "warnings.json")
+    }
+    expected = json.loads(texts["expected.json"])
+    expected_warnings = json.loads(texts["warnings.json"])
+    # Exact format: indent 2, no ASCII escaping, one trailing newline.
+    assert texts["expected.json"] == dump(expected), f"{case}: expected.json format"
+    assert texts["warnings.json"] == dump(expected_warnings), f"{case}: warnings.json format"
     assert document == expected
     assert warnings == expected_warnings
     # Idempotent round trip: the normalized document normalizes to itself.
@@ -86,14 +98,32 @@ def test_input_encoding_features_only_in_bom_crlf_case():
             assert b"\r\n" not in data, case
 
 
+# Generic words that may be a token of a multi-word original value but identify nobody.
+# "that" and "guy" are the tokens of the sire value "That guy". Both are ordinary words, not
+# names: "guy" also appears in the unrelated touchstone "This guy I love" (checked by hand, no
+# identity). The other entries are function words that could be a token of any phrase.
+STOP_WORDS = {"that", "guy", "the", "and", "for", "with", "this", "from"}
+LABEL = re.compile(r"Fixture [\w-]+")  # our own anonymisation labels, e.g. "Fixture sample-alex"
+EXAMPLE_SOURCE = ROOT / "backend" / "examples" / "complete.progeny.json"
+
+
+def test_complete_example_is_the_repo_example():
+    # This is why complete-example may be exempt from the privacy guard: it is the
+    # repo's own demo character (fictional names), not derived from a ../Progeny sample.
+    source = json.loads(EXAMPLE_SOURCE.read_bytes().decode("utf-8-sig"))
+    assert read_input("complete-example") == source
+
+
 @pytest.mark.skipif(not SOURCES.is_dir(), reason="../Progeny sample files not present")
 def test_no_fixture_contains_original_identity_values():
-    # complete-example is the repo's own demo character, not derived from a sample file;
-    # its fictional names may coincide with a sample's name, so it is excluded here.
-    fixture_text = "\n".join(
-        p.read_bytes().decode("utf-8-sig")
-        for p in FIXTURES.rglob("*")
-        if p.is_file() and "complete-example" not in p.parts
+    # complete-example is exempt (see test_complete_example_is_the_repo_example).
+    fixture_text = LABEL.sub(
+        "",
+        "\n".join(
+            p.read_bytes().decode("utf-8-sig")
+            for p in FIXTURES.rglob("*")
+            if p.is_file() and p.name != "README.md" and "complete-example" not in p.parts
+        ),
     )
     checked = 0
     for filename in SAMPLE_FILES.values():
@@ -102,12 +132,19 @@ def test_no_fixture_contains_original_identity_values():
             value = original.get(field)
             if not isinstance(value, str) or not value.strip():
                 continue
-            checked += 1
-            escaped = json.dumps(value, ensure_ascii=False)[1:-1]
-            pattern = rf"(?<![\w]){re.escape(escaped)}(?![\w])"
-            assert not re.search(pattern, fixture_text), (
-                f"{filename}: {field} value leaked into fixtures"
-            )
+            candidates = {value.strip()}
+            words = value.split()
+            if len(words) > 1:
+                candidates |= {w for w in words if len(w) >= 3}
+            for candidate in candidates - STOP_WORDS:
+                if candidate.lower() in STOP_WORDS:
+                    continue
+                checked += 1
+                escaped = json.dumps(candidate, ensure_ascii=False)[1:-1]
+                pattern = rf"(?<!\w){re.escape(escaped)}(?!\w)"
+                assert not re.search(pattern, fixture_text, re.IGNORECASE), (
+                    f"{filename}: {field} value or token {candidate!r} leaked into fixtures"
+                )
     assert checked > 0
 
 
