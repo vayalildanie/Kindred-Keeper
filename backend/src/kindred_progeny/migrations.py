@@ -53,12 +53,151 @@ def _legacy_rules(data: dict) -> tuple[dict, list[str]]:
     return data, warnings
 
 
+# Frozen copy of the complete 1.0.1 default text. Never edit: it is history.
+_TEXT_DEFAULTS_101 = {
+    "tabs.core": "Core",
+    "tabs.powers": "Powers",
+    "tabs.story": "Story",
+    "tabs.advance": "Advance",
+    "tabs.combat": "Combat",
+    "core.game": "Vampire: the Masquerade V5",
+    "core.number": "NO.",
+    "core.generation": "Generation",
+    "core.bloodPotency": "Blood Potency",
+    "core.predatorType": "Predator",
+    "core.attributes": "Attributes",
+    "core.skills": "Skills",
+    "groups.physical": "Physical",
+    "groups.social": "Social",
+    "groups.mental": "Mental",
+    "core.disciplines": "Disciplines",
+    "core.vitals": "Vitals",
+    "vitals.health": "Health",
+    "vitals.willpower": "Willpower",
+    "vitals.humanity": "Humanity",
+    "vitals.hunger": "Hunger",
+    "core.baneCompulsion": "Bane & Compulsion",
+    "core.bane": "Clan Bane",
+    "core.compulsion": "Compulsion",
+    "core.advantagesFlaws": "Advantages & Flaws",
+    "core.flaws": "Flaws",
+    "core.convictionsTouchstones": "Convictions & Touchstones",
+    "core.touchstones": "Touchstones",
+    "core.ambition": "Ambition",
+    "core.desire": "Desire",
+    "core.attributeHint": "Spread: one 4, three 3, four 2, one 1 (dots above the base 1).",
+    "core.skillHint": (
+        "Distribution: Jack (1×3, 8×2, 10×1) · Balanced (3×3, 5×2, 7×1) · "
+        "Specialist (1×4, 3×3, 3×2, 3×1)."
+    ),
+    "core.vitalsHint": "Health = Stamina + 3 · Willpower = Composure + Resolve.",
+    "powers.title": "Powers & Rituals",
+    "powers.discipline": "Discipline",
+    "powers.rituals": "Blood Sorcery / Rituals",
+    "powers.ceremonies": "Ceremonies",
+    "powers.pool": "Pool",
+    "powers.cost": "Cost",
+    "powers.ritualGuideTitle": "How Rituals Work",
+    "powers.ritualGuide": (
+        "1 Rouse + 5 min per level to cast; roll Intelligence + Blood Sorcery "
+        "vs Difficulty (ritual level + 1)."
+    ),
+    "powers.reminder": "Confirm each power’s dot level from the book before assigning.",
+    "story.title": "Story & Ties",
+    "story.history": "History",
+    "story.appearance": "Appearance & Demeanor",
+    "story.haven": "Haven",
+    "story.relationships": "Relationships",
+    "story.relationshipName": "Name",
+    "story.relationshipRole": "Role",
+    "story.relationshipNote": "Note",
+    "story.tenets": "Chronicle Tenets",
+    "story.coterie": "Coterie",
+    "advance.title": "Advancement & Inventory",
+    "advance.experience": "Experience",
+    "advance.total": "Total",
+    "advance.spent": "Spent",
+    "advance.available": "Available",
+    "advance.date": "Date",
+    "advance.bought": "Bought",
+    "advance.cost": "Cost",
+    "advance.planned": "Planned purchases",
+    "advance.inventory": "Inventory & Gear",
+    "advance.feeding": "Feeding & Resonance",
+    "advance.predatorType": "Predator Type",
+    "advance.resonance": "Resonance",
+    "advance.night": "Night",
+    "advance.prey": "Prey / Resonance",
+    "advance.hunger": "Hunger",
+    "combat.title": "Combat Quick-Reference",
+    "combat.trackers": "Trackers",
+    "combat.pools": "Your key pools",
+    "combat.close": "Attack (close)",
+    "combat.ranged": "Attack (ranged)",
+    "combat.defense": "Defense / dodge",
+    "combat.alert": "Alert / spot",
+    "combat.referenceTitle": "V5 combat reference",
+    "combat.trackerHint": "Click a Health/Willpower box to cycle blank → superficial → aggravated.",
+    "combat.reminder": "Initiative & defense conventions vary by table — confirm with your ST.",
+    "notes": "Notes",
+    "attributes.strength": "Strength",
+    "attributes.dexterity": "Dexterity",
+    "attributes.stamina": "Stamina",
+    "attributes.charisma": "Charisma",
+    "attributes.manipulation": "Manipulation",
+    "attributes.composure": "Composure",
+    "attributes.intelligence": "Intelligence",
+    "attributes.wits": "Wits",
+    "attributes.resolve": "Resolve",
+    "skills.athletics": "Athletics",
+    "skills.brawl": "Brawl",
+    "skills.craft": "Craft",
+    "skills.drive": "Drive",
+    "skills.firearms": "Firearms",
+    "skills.larceny": "Larceny",
+    "skills.melee": "Melee",
+    "skills.stealth": "Stealth",
+    "skills.survival": "Survival",
+    "skills.animal ken": "Animal Ken",
+    "skills.etiquette": "Etiquette",
+    "skills.insight": "Insight",
+    "skills.intimidation": "Intimidation",
+    "skills.leadership": "Leadership",
+    "skills.performance": "Performance",
+    "skills.persuasion": "Persuasion",
+    "skills.streetwise": "Streetwise",
+    "skills.subterfuge": "Subterfuge",
+    "skills.academics": "Academics",
+    "skills.awareness": "Awareness",
+    "skills.finance": "Finance",
+    "skills.investigation": "Investigation",
+    "skills.medicine": "Medicine",
+    "skills.occult": "Occult",
+    "skills.politics": "Politics",
+    "skills.science": "Science",
+    "skills.technology": "Technology",
+}
+
+
+def _text_101_to_102(data: dict) -> tuple[dict, list[str]]:
+    """1.0.2 keeps only per-sheet text overrides; drop entries equal to the 1.0.1 defaults."""
+    text = data.get("text")
+    if isinstance(text, dict):
+        data["text"] = {
+            key: value
+            for key, value in text.items()
+            if not (isinstance(value, str) and _TEXT_DEFAULTS_101.get(key) == value)
+        }
+    return data, []
+
+
 # source version -> (fixed target version, step); each step goes to the next version,
 # never straight to CURRENT_VERSION. Native Progeny 11 is an int and
 # enters at its own step.
 STEPS: dict[str | int, tuple[str, Step]] = {
     11: ("progeny_1.0.1", _legacy_rules),
     "progeny_1.0.0": ("progeny_1.0.1", _legacy_rules),
+    "progeny_1.0.1": ("progeny_1.0.2", _text_101_to_102),
 }
 
 

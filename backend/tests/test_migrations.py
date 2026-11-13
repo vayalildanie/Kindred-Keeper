@@ -6,6 +6,7 @@ from kindred_progeny.migrations import STEPS, UnsupportedVersion, migrate_to_cur
 from kindred_progeny.version import CURRENT_VERSION
 
 LEGACY = [11, "progeny_1.0.0"]
+PREVIOUS = "progeny_1.0.1"
 
 
 @pytest.mark.parametrize("raw", [[], None, "x", 3])
@@ -20,7 +21,7 @@ def test_unknown_version_names_supported_versions(version):
     with pytest.raises(UnsupportedVersion) as exc:
         migrate_to_current(raw)
     message = str(exc.value)
-    assert message.endswith("supported: 11, progeny_1.0.0, " + CURRENT_VERSION)
+    assert message.endswith("supported: 11, progeny_1.0.0, progeny_1.0.1, " + CURRENT_VERSION)
 
 
 def test_current_version_passes_through_unchanged():
@@ -50,7 +51,7 @@ def test_v11_and_100_apply_legacy_rules(version):
         migrate_to_current({"version": version, "hunger": 1, "ephemeral": {"hunger": 2}})
 
 
-@pytest.mark.parametrize("version", [*LEGACY, CURRENT_VERSION])
+@pytest.mark.parametrize("version", [*LEGACY, PREVIOUS, CURRENT_VERSION])
 def test_input_is_never_mutated(version):
     raw = {
         "version": version,
@@ -67,6 +68,7 @@ def test_input_is_never_mutated(version):
 def test_steps_have_fixed_known_targets():
     assert STEPS[11][0] == "progeny_1.0.1"
     assert STEPS["progeny_1.0.0"][0] == "progeny_1.0.1"
+    assert STEPS[PREVIOUS][0] == CURRENT_VERSION
     for source, (target, _) in STEPS.items():
         assert target in STEPS or target == CURRENT_VERSION, source
 

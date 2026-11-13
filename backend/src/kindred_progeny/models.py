@@ -4,7 +4,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
-from .defaults import ATTRIBUTES, DEFAULT_TEXT, SKILLS, THEMES, clan_key
+from .defaults import ATTRIBUTES, SKILLS, THEMES, clan_key
 from .version import CURRENT_VERSION
 
 Rating = Annotated[int, Field(strict=True, ge=0, le=5)]
@@ -97,7 +97,8 @@ class Feeding(DocumentModel):
 class Advance(DocumentModel):
     xpTotal: Count = 0
     xpSpent: Count = 0
-    xpAvailable: Count | None = None
+    # Validated on input, never emitted: it is Total minus Spent.
+    xpAvailable: Count | None = Field(default=None, exclude=True)
     xpLog: list[Purchase] = Field(default_factory=list)
     planned: str = ""
     inventory: str = ""
@@ -112,7 +113,6 @@ class Advance(DocumentModel):
             raise ValueError("xpSpent cannot exceed xpTotal")
         if self.xpAvailable is not None and self.xpAvailable != available:
             raise ValueError("xpAvailable must equal xpTotal minus xpSpent")
-        self.xpAvailable = available
         return self
 
 
@@ -140,9 +140,13 @@ class Combat(DocumentModel):
 
 class Powers(DocumentModel):
     notes: str = ""
+    # Optional heading override keyed by discipline ID.
+    groupHeadings: dict[str, str] = Field(default_factory=dict)
 
 
 class Character(DocumentModel):
+    model_config = ConfigDict(title="ProgenyDocument")
+
     version: str = Field(json_schema_extra={"const": CURRENT_VERSION})
     sourceVersion: str | int | None = None
     name: str = ""
@@ -185,7 +189,8 @@ class Character(DocumentModel):
     advance: Advance = Field(default_factory=Advance)
     combat: Combat = Field(default_factory=Combat)
     theme: str | None = None
-    text: dict[str, str] = Field(default_factory=lambda: DEFAULT_TEXT.copy())
+    # Per-sheet overrides only. Default copy lives in schema/copy.json.
+    text: dict[str, str] = Field(default_factory=dict)
 
     @field_validator("version")
     @classmethod
@@ -194,7 +199,7 @@ class Character(DocumentModel):
             raise ValueError(f"version must be {CURRENT_VERSION}")
         return value
 
-    @field_validator("attributes", "skills", "text", mode="before")
+    @field_validator("attributes", "skills", mode="before")
     @classmethod
     def fill_missing_keys(cls, value: object, info: ValidationInfo) -> object:
         if not isinstance(value, dict):
@@ -202,7 +207,6 @@ class Character(DocumentModel):
         defaults = {
             "attributes": dict.fromkeys(ATTRIBUTES, 1),
             "skills": dict.fromkeys(SKILLS, 0),
-            "text": DEFAULT_TEXT,
         }
         return {**defaults[info.field_name], **value}
 
@@ -218,16 +222,47 @@ class Character(DocumentModel):
             raise ValueError("theme must be noir, gothic, or one of the 16 clan-* themes")
         return value
 
+    @model_validator(mode="before")
+    @classmethod
+    def single_predator_source(cls, data: object) -> object:
+        """predatorType.name is the only predator source; matching duplicates are dropped."""
+        if not isinstance(data, dict):
+            return data
+        predator_type = data.get("predatorType")
+        name = predator_type.get("name", "") if isinstance(predator_type, dict) else ""
+        data = dict(data)
+        if "predator" in data:
+            if data["predator"] != name:
+                raise ValueError("predator conflicts with predatorType.name")
+            del data["predator"]
+        advance = data.get("advance")
+        if isinstance(advance, dict) and "predatorType" in advance:
+            if advance["predatorType"] != name:
+                raise ValueError("advance.predatorType conflicts with predatorType.name")
+            data["advance"] = {k: v for k, v in advance.items() if k != "predatorType"}
+        return data
+
+    def health_capacity(self) -> int:
+        """Explicit maxHealth (0 counts), else Stamina + 3."""
+        if self.maxHealth is not None:
+            return self.maxHealth
+        return self.attributes["stamina"] + 3
+
+    def willpower_capacity(self) -> int:
+        """Explicit willpower (0 counts), else Composure + Resolve."""
+        if self.willpower is not None:
+            return self.willpower
+        return self.attributes["composure"] + self.attributes["resolve"]
+
     @model_validator(mode="after")
     def resolve_defaults(self) -> Self:
-        if self.maxHealth is None:
-            self.maxHealth = self.attributes["stamina"] + 3
-        if self.willpower is None:
-            self.willpower = self.attributes["composure"] + self.attributes["resolve"]
         state = self.ephemeral
-        if state.superficialDamage + state.aggravatedDamage > self.maxHealth:
+        if state.superficialDamage + state.aggravatedDamage > self.health_capacity():
             raise ValueError("Health damage exceeds maxHealth")
-        if state.superficialWillpowerDamage + state.aggravatedWillpowerDamage > self.willpower:
+        if (
+            state.superficialWillpowerDamage + state.aggravatedWillpowerDamage
+            > self.willpower_capacity()
+        ):
             raise ValueError("Willpower damage exceeds willpower capacity")
         if state.humanityStains > 10 - self.humanity:
             raise ValueError("humanityStains exceeds empty Humanity boxes")

@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     for command in ("template", "schema"):
         sub = commands.add_parser(command)
         sub.add_argument("-o", "--output", type=Path)
+        sub.add_argument("--force", action="store_true", help="overwrite an existing output file")
     args = parser.parse_args(argv)
     try:
         if args.command in {"validate", "normalize"}:
@@ -41,7 +42,8 @@ def main(argv: list[str] | None = None) -> int:
         text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.output:
             # Never overwrite the input, or an existing output, by accident.
-            with args.output.open("x", encoding="utf-8", newline="\n") as output:
+            mode = "w" if getattr(args, "force", False) else "x"
+            with args.output.open(mode, encoding="utf-8", newline="\n") as output:
                 output.write(text)
         else:
             print(text, end="")

@@ -19,9 +19,11 @@ def test_complete_document_round_trip_is_lossless_and_does_not_mutate_input():
     assert raw == original
     doc = result.character.model_dump(mode="json")
     assert interpret(doc).character.model_dump(mode="json") == doc
-    assert doc["maxHealth"] == 6
-    assert doc["willpower"] == 6
-    assert doc["advance"]["xpAvailable"] == 10
+    assert doc["maxHealth"] is None
+    assert doc["willpower"] is None
+    assert result.character.health_capacity() == 6
+    assert result.character.willpower_capacity() == 6
+    assert "xpAvailable" not in doc["advance"]
     assert doc["theme"] == "clan-hecata"
     assert doc["flaws"][0]["level"] == 2
     assert doc["merits"][0]["levelDescriptions"]["2"] == "A private floor"
@@ -76,7 +78,7 @@ def test_native_v11_maps_state_xp_and_preserves_upstream_custom_data():
     assert doc["generation"] == 13
     assert doc["advance"]["xpTotal"] == 35
     assert doc["advance"]["xpSpent"] == 5
-    assert doc["advance"]["xpAvailable"] == 30
+    assert "xpAvailable" not in doc["advance"]
     assert doc["advance"]["notes"] == "Keep this note"
     assert doc["ephemeral"]["hunger"] == 0
     assert doc["ephemeral"]["superficialDamage"] == 2
@@ -146,7 +148,7 @@ def test_zero_and_empty_values_do_not_become_defaults():
         {"version": True},
         {"version": 11.0},
         {"version": 12},
-        {"version": "progeny_1.0.2"},
+        {"version": "progeny_9.9.9"},
         {"version": "11"},
     ],
 )

@@ -1,5 +1,5 @@
 {
-  "version": "progeny_1.0.1",
+  "version": "progeny_1.0.2",
   "name": "Morgan Vale",
   "sheetNumber": "007",
   "clan": "Hecata",
@@ -81,7 +81,10 @@
   ],
   "ambition": "Recover the missing ledger.",
   "desire": "Learn who last borrowed its key.",
-  "powers": {"notes": "All power names and effects here are demonstration content."},
+  "powers": {
+    "notes": "All power names and effects here are demonstration content.",
+    "groupHeadings": {"auspex": "Seeing Beyond"}
+  },
   "story": {
     "history": "Worked in the archive before the Embrace.\nNow follows a trail of missing records.",
     "appearance": "Ink-stained sleeves and an immaculate coat.",
