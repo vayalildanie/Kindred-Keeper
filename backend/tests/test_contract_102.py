@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -112,18 +113,63 @@ def test_group_headings_round_trip():
         interpret({"version": CURRENT_VERSION, "powers": {"groupHeadings": {"a": 1}}})
 
 
-def test_predator_type_name_is_the_only_source():
-    base = {"version": CURRENT_VERSION, "predatorType": {"name": "Farmer"}}
-    doc = interpret(
-        {**base, "predator": "Farmer", "advance": {"predatorType": "Farmer"}}
-    ).character.model_dump(mode="json")
+def _with_predator(field, value, name=None):
+    doc = {"version": CURRENT_VERSION}
+    if name is not None:
+        doc["predatorType"] = {"name": name}
+    if field == "predator":
+        doc["predator"] = value
+    else:
+        doc["advance"] = {"predatorType": value}
+    return doc
+
+
+PREDATOR_FIELDS = ["predator", "advance.predatorType"]
+
+
+@pytest.mark.parametrize("field", PREDATOR_FIELDS)
+@pytest.mark.parametrize("name", [None, ""])
+def test_predator_moves_into_name_with_warning_when_name_absent_or_empty(field, name):
+    result = interpret(_with_predator(field, "Farmer", name))
+    doc = result.character.model_dump(mode="json")
+    assert doc["predatorType"]["name"] == "Farmer"
     assert "predator" not in doc
     assert "predatorType" not in doc["advance"]
+    assert any(field in w and "predatorType.name" in w for w in result.warnings)
+
+
+@pytest.mark.parametrize("field", PREDATOR_FIELDS)
+def test_equal_predator_duplicate_is_dropped_silently(field):
+    result = interpret(_with_predator(field, "Farmer", "Farmer"))
+    doc = result.character.model_dump(mode="json")
     assert doc["predatorType"]["name"] == "Farmer"
-    with pytest.raises(ValidationError, match="predator"):
-        interpret({**base, "predator": "Alleycat"})
-    with pytest.raises(ValidationError, match="predator"):
-        interpret({**base, "advance": {"predatorType": "Alleycat"}})
+    assert "predator" not in doc
+    assert "predatorType" not in doc["advance"]
+    assert not any("predator" in w for w in result.warnings)
+
+
+@pytest.mark.parametrize("field", PREDATOR_FIELDS)
+def test_different_non_empty_predator_is_a_conflict_naming_the_field(field):
+    with pytest.raises(ValueError, match=f"{field} conflicts with predatorType.name"):
+        interpret(_with_predator(field, "Alleycat", "Farmer"))
+
+
+def test_predator_input_is_not_mutated():
+    raw = _with_predator("predator", "Farmer")
+    before = deepcopy(raw)
+    interpret(raw)
+    assert raw == before
+
+
+@pytest.mark.parametrize("version", [11, "progeny_1.0.0"])
+def test_legacy_paths_run_the_101_text_drop(version):
+    raw = {
+        "version": version,
+        "text": {"tabs.core": "Core", "core.attributes": "Traits"},
+    }
+    data, _ = migrate_to_current(raw)
+    assert data["text"] == {"core.attributes": "Traits"}
+    assert interpret(raw).character.text == {"core.attributes": "Traits"}
 
 
 def test_schema_title_is_progeny_document():

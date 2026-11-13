@@ -126,7 +126,8 @@ Text is plain Unicode with newlines, not HTML. A literal `<insert text>` stays t
   preserved. Migrating from 1.0.1 drops `text` entries equal to the old defaults.
 - `powers.groupHeadings` optionally overrides a discipline's heading, keyed by discipline ID.
 - `predatorType.name` is the only predator source. A root `predator` or
-  `advance.predatorType` that differs from it is an error; one that matches is dropped.
+  `advance.predatorType` moves into it (with a warning) when the name is empty or absent,
+  is dropped when equal, and is an error when both are non-empty and different.
 - The JSON Schema is committed at `schema/progeny.schema.json`; regenerate it with
   `uv run progeny schema --force -o ../schema/progeny.schema.json`.
 - Bane/compulsion text defaults to empty: supply the wording you actually want.

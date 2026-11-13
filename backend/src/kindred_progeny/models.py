@@ -222,26 +222,6 @@ class Character(DocumentModel):
             raise ValueError("theme must be noir, gothic, or one of the 16 clan-* themes")
         return value
 
-    @model_validator(mode="before")
-    @classmethod
-    def single_predator_source(cls, data: object) -> object:
-        """predatorType.name is the only predator source; matching duplicates are dropped."""
-        if not isinstance(data, dict):
-            return data
-        predator_type = data.get("predatorType")
-        name = predator_type.get("name", "") if isinstance(predator_type, dict) else ""
-        data = dict(data)
-        if "predator" in data:
-            if data["predator"] != name:
-                raise ValueError("predator conflicts with predatorType.name")
-            del data["predator"]
-        advance = data.get("advance")
-        if isinstance(advance, dict) and "predatorType" in advance:
-            if advance["predatorType"] != name:
-                raise ValueError("advance.predatorType conflicts with predatorType.name")
-            data["advance"] = {k: v for k, v in advance.items() if k != "predatorType"}
-        return data
-
     def health_capacity(self) -> int:
         """Explicit maxHealth (0 counts), else Stamina + 3."""
         if self.maxHealth is not None:
