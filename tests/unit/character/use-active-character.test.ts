@@ -1,0 +1,143 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { useActiveCharacter, type ActiveCharacter } from "@/lib/character/use-active-character";
+import { blankDocument, healthTrack, willpowerTrack } from "@/lib/progeny/document";
+import type { ProgenyDocument } from "@/lib/progeny/types.generated";
+import { createCharacter, getActiveId, listCharacters, setActiveId } from "@/lib/storage/characters";
+
+function stored(id: string): ProgenyDocument {
+  const raw = localStorage.getItem(`kk.doc.${id}`);
+  expect(raw, `kk.doc.${id}`).not.toBeNull();
+  return JSON.parse(raw as string) as ProgenyDocument;
+}
+
+function failWrites() {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("full", "QuotaExceededError");
+  });
+}
+
+function loaded(result: { current: ActiveCharacter | null }): ActiveCharacter {
+  expect(result.current).not.toBeNull();
+  return result.current as ActiveCharacter;
+}
+
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
+
+describe("useActiveCharacter: loading", () => {
+  it("creates and activates a blank character when there are none", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    const c = loaded(result);
+    expect(c.id).toEqual(expect.any(String));
+    expect(listCharacters()).toEqual([{ id: c.id, name: "", readable: true }]);
+    expect(getActiveId()).toBe(c.id);
+    expect(c.doc).toEqual(blankDocument());
+    expect(c.saveState).toBe("saved");
+    expect(c.locked).toBe(false);
+  });
+
+  it("opens the active character", () => {
+    createCharacter({ ...blankDocument(), name: "First" });
+    const b = createCharacter({ ...blankDocument(), name: "Second" });
+    setActiveId(b);
+    const { result } = renderHook(() => useActiveCharacter());
+    expect(loaded(result).id).toBe(b);
+    expect(loaded(result).doc.name).toBe("Second");
+  });
+
+  it("falls back to the first readable character when the active one is unreadable", () => {
+    const bad = createCharacter({ ...blankDocument(), name: "Bad" });
+    const good = createCharacter({ ...blankDocument(), name: "Good" });
+    localStorage.setItem(`kk.doc.${bad}`, "{not json");
+    setActiveId(bad);
+    const { result } = renderHook(() => useActiveCharacter());
+    expect(loaded(result).id).toBe(good);
+    expect(getActiveId()).toBe(good);
+    expect(listCharacters()).toHaveLength(2);
+  });
+
+  it("reads the Play/Edit lock from storage", () => {
+    localStorage.setItem("kk.locked", "1");
+    const { result } = renderHook(() => useActiveCharacter());
+    expect(loaded(result).locked).toBe(true);
+  });
+
+  it("keeps a blank character in memory when storage cannot create one (R-D15)", () => {
+    failWrites();
+    const { result } = renderHook(() => useActiveCharacter());
+    const c = loaded(result);
+    expect(c.id).toBeNull();
+    expect(c.doc).toEqual(blankDocument());
+    expect(c.saveState).toBe("unsaved");
+    act(() => c.actions.setAttribute("strength", 3));
+    expect(loaded(result).doc.attributes?.strength).toBe(3);
+    expect(loaded(result).saveState).toBe("unsaved");
+  });
+});
+
+describe("useActiveCharacter: actions save the document", () => {
+  it('setAttribute("strength", 3) writes kk.doc.<id>', () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setAttribute("strength", 3));
+    const { id, doc } = loaded(result);
+    expect(doc.attributes?.strength).toBe(3);
+    expect(stored(id as string).attributes?.strength).toBe(3);
+  });
+
+  it("setSkill writes the skill by its stored id (R-D14)", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setSkill("animal ken", 2));
+    expect(stored(loaded(result).id as string).skills?.["animal ken"]).toBe(2);
+  });
+
+  it("setHunger writes ephemeral.hunger", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setHunger(4));
+    expect(loaded(result).doc.ephemeral?.hunger).toBe(4);
+    expect(stored(loaded(result).id as string).ephemeral?.hunger).toBe(4);
+  });
+
+  it("setHealth and setWillpower store damage counts, normalised (R12)", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setHealth(["", "superficial", "aggravated", ""]));
+    act(() => loaded(result).actions.setWillpower(["", "superficial"]));
+    const { id, doc } = loaded(result);
+    expect(healthTrack(doc)).toEqual(["aggravated", "superficial", "", ""]);
+    expect(willpowerTrack(doc)).toEqual(["superficial", ""]);
+    expect(stored(id as string).ephemeral).toMatchObject({
+      superficialDamage: 1,
+      aggravatedDamage: 1,
+      superficialWillpowerDamage: 1,
+      aggravatedWillpowerDamage: 0,
+    });
+  });
+
+  it("health grows with Stamina, keeping marks", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setHealth(["aggravated", "superficial", "", ""]));
+    act(() => loaded(result).actions.setAttribute("stamina", 3));
+    expect(healthTrack(loaded(result).doc)).toEqual(["aggravated", "superficial", "", "", "", ""]);
+  });
+
+  it("setLocked persists kk.locked", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setLocked(true));
+    expect(loaded(result).locked).toBe(true);
+    expect(localStorage.getItem("kk.locked")).toBe("1");
+  });
+
+  it("a failed save marks the character unsaved but keeps the edit; a later save recovers", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    const id = loaded(result).id as string;
+    failWrites();
+    act(() => loaded(result).actions.setAttribute("strength", 4));
+    expect(loaded(result).saveState).toBe("unsaved");
+    expect(loaded(result).doc.attributes?.strength).toBe(4);
+    expect(stored(id).attributes?.strength).toBe(1);
+    vi.restoreAllMocks();
+    act(() => loaded(result).actions.setAttribute("strength", 5));
+    expect(loaded(result).saveState).toBe("saved");
+    expect(stored(id).attributes?.strength).toBe(5);
+  });
+});

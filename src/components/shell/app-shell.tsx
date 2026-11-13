@@ -5,8 +5,9 @@ import { RollPanel } from "@/components/dice/roll-panel";
 import { CoreScreen } from "@/components/screens/core-screen";
 import { RollScreen } from "@/components/screens/roll-screen";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { DraftCharacter } from "@/lib/character/blank";
-import { useCharacter } from "@/lib/character/use-character";
+import { useActiveCharacter } from "@/lib/character/use-active-character";
+import { CLAN_ACCENTS, type ClanKey } from "@/lib/clans";
+import { clanKey } from "@/lib/progeny/defaults";
 import { BottomNav } from "./bottom-nav";
 import { ModeToggle } from "./mode-toggle";
 import { SCREEN_LABELS, type ScreenKey } from "./screens";
@@ -17,17 +18,23 @@ const DEFAULT_POOL = 5;
 /** Matches Tailwind's `md` breakpoint, where TopTabs replace BottomNav. */
 const DESKTOP_QUERY = "(min-width: 768px)";
 
-export interface AppShellProps {
-  initial?: DraftCharacter;
+function clanOf(clan: string | undefined): ClanKey | null {
+  const key = clanKey(clan ?? "");
+  return Object.hasOwn(CLAN_ACCENTS, key) ? (key as ClanKey) : null;
 }
 
-export function AppShell({ initial }: AppShellProps = {}) {
-  const { character, ...actions } = useCharacter(initial);
+export function AppShell() {
+  // null on the server and during hydration; the stored character arrives on the client.
+  const active = useActiveCharacter();
+  const doc = active?.doc ?? null;
+  const locked = active?.locked ?? null;
+  const setLocked = (next: boolean) => active?.actions.setLocked(next);
   const [screen, setScreen] = useState<ScreenKey>("core");
   const [rollOpen, setRollOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  useDocumentClan(character.clan);
+  const clan = clanOf(doc?.clan);
+  useDocumentClan(clan);
 
   // "Roll" is a phone-only screen; on desktop it is a sheet. Fall back to Core when
   // the viewport grows past the breakpoint so a top tab is always active.
@@ -45,10 +52,10 @@ export function AppShell({ initial }: AppShellProps = {}) {
     setMoreOpen(false);
   }
 
-  const displayName = character.name || "Unnamed character";
+  const displayName = doc === null ? "" : doc.name || "Unnamed character";
 
   return (
-    <div data-clan={character.clan ?? undefined} className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div data-clan={clan ?? undefined} className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4 md:gap-3 lg:gap-4">
         <h1 className="shrink-0 font-[family-name:var(--font-display)] text-xl tracking-wide text-clan-text">KindredKeeper</h1>
         <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex lg:gap-4">
@@ -57,7 +64,7 @@ export function AppShell({ initial }: AppShellProps = {}) {
           </span>
           <TopTabs active={screen} onSelect={setScreen} />
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3">
-            <ModeToggle locked={character.locked} onChange={actions.setLocked} />
+            <ModeToggle locked={locked} onChange={setLocked} />
             <button
               type="button"
               onClick={() => setRollOpen(true)}
@@ -70,9 +77,17 @@ export function AppShell({ initial }: AppShellProps = {}) {
         <span className="ml-auto truncate text-sm text-muted-foreground md:hidden">{displayName}</span>
       </header>
 
+      {active?.saveState === "unsaved" && (
+        <p role="status" className="border-b border-border bg-raised px-4 py-2 text-center text-sm text-foreground">
+          Not saved — storage unavailable
+        </p>
+      )}
+
       <main id="screen-panel" className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:pb-6">
-        {screen === "core" && <CoreScreen character={character} actions={actions} />}
-        {screen === "roll" && <RollScreen character={character} />}
+        {active !== null && screen === "core" && (
+          <CoreScreen doc={active.doc} locked={active.locked} actions={active.actions} />
+        )}
+        {doc !== null && screen === "roll" && <RollScreen doc={doc} />}
         {screen !== "core" && screen !== "roll" && (
           <section className="rounded-lg border border-border bg-surface p-6">
             <h2 className="mb-2 font-[family-name:var(--font-display)] text-lg text-clan-text">{SCREEN_LABELS[screen]}</h2>
@@ -90,7 +105,7 @@ export function AppShell({ initial }: AppShellProps = {}) {
             <SheetDescription>Roll dice for the current Hunger.</SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto px-4 pb-4">
-            <RollPanel initialPool={DEFAULT_POOL} hunger={character.hunger} />
+            {doc !== null && <RollPanel initialPool={DEFAULT_POOL} hunger={doc.ephemeral?.hunger ?? 0} />}
           </div>
         </SheetContent>
       </Sheet>
@@ -102,7 +117,7 @@ export function AppShell({ initial }: AppShellProps = {}) {
             <SheetDescription>Mode and other sections.</SheetDescription>
           </SheetHeader>
           <div className="space-y-3 px-4 pb-4">
-            <ModeToggle locked={character.locked} onChange={actions.setLocked} size="lg" />
+            <ModeToggle locked={locked} onChange={setLocked} size="lg" />
             {(["advance", "combat"] as const).map((key) => (
               <button
                 key={key}

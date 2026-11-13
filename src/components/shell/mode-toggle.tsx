@@ -3,7 +3,8 @@
 import { cn } from "@/lib/utils";
 
 export interface ModeToggleProps {
-  locked: boolean;
+  /** null while the character is still loading: nothing pressed, both options disabled. */
+  locked: boolean | null;
   onChange(locked: boolean): void;
   size?: "sm" | "lg";
 }
@@ -25,6 +26,7 @@ export function ModeToggle({ locked, onChange, size = "sm" }: ModeToggleProps) {
           key={o.label}
           type="button"
           aria-pressed={locked === o.isLocked}
+          disabled={locked === null}
           onClick={() => onChange(o.isLocked)}
           className={cn(
             "rounded-md px-4 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-clan",

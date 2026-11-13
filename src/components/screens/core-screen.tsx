@@ -4,12 +4,28 @@ import { useState } from "react";
 import { Pips } from "@/components/sheet/pips";
 import { TrackerBoxes } from "@/components/sheet/tracker-boxes";
 import { HungerDrops } from "@/components/sheet/hunger-drops";
-import { ATTRIBUTES, SKILLS, type DraftCharacter } from "@/lib/character/blank";
-import type { CharacterActions } from "@/lib/character/use-character";
+import type { CharacterActions } from "@/lib/character/use-active-character";
+import { healthTrack, specialtiesFor, willpowerTrack } from "@/lib/progeny/document";
+import { ATTRIBUTE_IDS, SKILL_IDS, labelFor, type TraitGroups } from "@/lib/progeny/labels";
+import type { ProgenyDocument } from "@/lib/progeny/types.generated";
 
 export interface CoreScreenProps {
-  character: DraftCharacter;
+  doc: ProgenyDocument;
+  locked: boolean;
   actions: CharacterActions;
+}
+
+interface Trait {
+  id: string;
+  label: string;
+}
+
+/** [groupLabel, traits] per group, labels resolved for this document. */
+function labelled(doc: ProgenyDocument, prefix: string, groups: TraitGroups): (readonly [string, Trait[]])[] {
+  return Object.entries(groups).map(
+    ([group, ids]: [string, readonly string[]]) =>
+      [labelFor(doc, `groups.${group}`), ids.map((id) => ({ id, label: labelFor(doc, `${prefix}.${id}`) }))] as const,
+  );
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -25,32 +41,32 @@ function GroupHeading({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">{children}</h3>;
 }
 
-export function CoreScreen({ character, actions }: CoreScreenProps) {
+export function CoreScreen({ doc, locked, actions }: CoreScreenProps) {
   const { setAttribute, setSkill, setHealth, setWillpower, setHunger } = actions;
   const [filter, setFilter] = useState("");
-  const locked = character.locked;
   const q = filter.trim().toLowerCase();
 
-  const skillGroups = Object.entries(SKILLS)
-    .map(([group, names]) => [group, names.filter((n) => n.toLowerCase().includes(q))] as const)
-    .filter(([, names]) => names.length > 0);
+  const attributeGroups = labelled(doc, "attributes", ATTRIBUTE_IDS);
+  const skillGroups = labelled(doc, "skills", SKILL_IDS)
+    .map(([group, traits]) => [group, traits.filter((t) => t.label.toLowerCase().includes(q))] as const)
+    .filter(([, traits]) => traits.length > 0);
 
   return (
     <div className="space-y-4">
-      <Card title="Attributes">
+      <Card title={labelFor(doc, "core.attributes")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {Object.entries(ATTRIBUTES).map(([group, names]) => (
+          {attributeGroups.map(([group, traits]) => (
             <div key={group}>
               <GroupHeading>{group}</GroupHeading>
               <ul className="space-y-1">
-                {names.map((n) => (
-                  <li key={n} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 break-words">{n}</span>
+                {traits.map(({ id, label }) => (
+                  <li key={id} className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 break-words">{label}</span>
                     <Pips
-                      label={n}
-                      value={character.attributes[n]}
+                      label={label}
+                      value={doc.attributes?.[id] ?? 0}
                       disabled={locked}
-                      onChange={(v) => setAttribute(n, v)}
+                      onChange={(v) => setAttribute(id, v)}
                     />
                   </li>
                 ))}
@@ -60,7 +76,7 @@ export function CoreScreen({ character, actions }: CoreScreenProps) {
         </div>
       </Card>
 
-      <Card title="Skills">
+      <Card title={labelFor(doc, "core.skills")}>
         <input
           type="search"
           aria-label="Filter skills"
@@ -70,26 +86,26 @@ export function CoreScreen({ character, actions }: CoreScreenProps) {
           className="mb-3 w-full rounded-md border border-border bg-raised px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-[var(--clan)]"
         />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {skillGroups.map(([group, names]) => (
+          {skillGroups.map(([group, traits]) => (
             <div key={group}>
               <GroupHeading>{group}</GroupHeading>
               <ul className="space-y-1">
-                {names.map((n) => {
-                  const skill = character.skills[n];
+                {traits.map(({ id, label }) => {
+                  const specialties = specialtiesFor(doc, id);
                   return (
-                    <li key={n} className="flex items-center justify-between gap-2">
+                    <li key={id} className="flex items-center justify-between gap-2">
                       <span className="min-w-0 break-words">
-                        {n}
-                        {skill.specialty ? (
-                          <span className="ml-1 text-sm text-muted-foreground">{skill.specialty}</span>
+                        {label}
+                        {specialties.length > 0 ? (
+                          <span className="ml-1 text-sm text-muted-foreground">{specialties.join(", ")}</span>
                         ) : null}
                       </span>
                       <Pips
-                        label={n}
+                        label={label}
                         size="sm"
-                        value={skill.value}
+                        value={doc.skills?.[id] ?? 0}
                         disabled={locked}
-                        onChange={(v) => setSkill(n, v)}
+                        onChange={(v) => setSkill(id, v)}
                       />
                     </li>
                   );
@@ -103,20 +119,20 @@ export function CoreScreen({ character, actions }: CoreScreenProps) {
       <Card title="Condition">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Health</span>
-            <TrackerBoxes label="Health" boxes={character.health} disabled={locked} onChange={setHealth} />
+            <span>{labelFor(doc, "vitals.health")}</span>
+            <TrackerBoxes label="Health" boxes={healthTrack(doc)} disabled={locked} onChange={setHealth} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Willpower</span>
-            <TrackerBoxes label="Willpower" boxes={character.willpower} disabled={locked} onChange={setWillpower} />
+            <span>{labelFor(doc, "vitals.willpower")}</span>
+            <TrackerBoxes label="Willpower" boxes={willpowerTrack(doc)} disabled={locked} onChange={setWillpower} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Hunger</span>
-            <HungerDrops value={character.hunger} disabled={locked} onChange={setHunger} />
+            <span>{labelFor(doc, "vitals.hunger")}</span>
+            <HungerDrops value={doc.ephemeral?.hunger ?? 0} disabled={locked} onChange={setHunger} />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span>Humanity</span>
-            <span className="font-[family-name:var(--font-display)] text-xl">{character.humanity}</span>
+            <span>{labelFor(doc, "vitals.humanity")}</span>
+            <span className="font-[family-name:var(--font-display)] text-xl">{doc.humanity ?? 0}</span>
           </div>
         </div>
       </Card>

@@ -4,6 +4,8 @@ import { isPhone } from "./helpers/layout";
 async function ready(page: Page, testInfo: TestInfo) {
   test.skip(testInfo.project.name === "phone-webkit", "baselines on Chromium projects only");
   await page.goto("/");
+  // The character loads from storage after hydration; shoot the loaded sheet.
+  await expect(page.getByRole("group", { name: "Strength 1 of 5" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 

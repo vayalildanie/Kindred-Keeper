@@ -2,13 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AppShell } from "@/components/shell/app-shell";
-import { blankCharacter } from "@/lib/character/blank";
+import { blankDocument } from "@/lib/progeny/document";
+import { createCharacter, setActiveId } from "@/lib/storage/characters";
 
 type Listener = (e: { matches: boolean }) => void;
 let desktop = false;
 let listeners: Listener[] = [];
 
 beforeEach(() => {
+  localStorage.clear();
   desktop = false;
   listeners = [];
   vi.stubGlobal(
@@ -25,9 +27,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.documentElement.removeAttribute("data-clan");
 });
+
+function seedClan(clan: string) {
+  setActiveId(createCharacter({ ...blankDocument(), clan }));
+}
 
 function crossTo(matches: boolean) {
   desktop = matches;
@@ -51,14 +58,16 @@ describe("AppShell", () => {
   });
 
   it("puts the clan on <html> so portalled sheets inherit it, and cleans up", () => {
-    const { unmount } = render(<AppShell initial={{ ...blankCharacter(), clan: "ventrue" }} />);
+    seedClan("Ventrue");
+    const { unmount } = render(<AppShell />);
     expect(document.documentElement.dataset.clan).toBe("ventrue");
     unmount();
     expect(document.documentElement.hasAttribute("data-clan")).toBe(false);
   });
 
   it("portalled Roll sheet sits under the clan-marked <html>", async () => {
-    render(<AppShell initial={{ ...blankCharacter(), clan: "gangrel" }} />);
+    seedClan("Gangrel");
+    render(<AppShell />);
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Roll" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog.closest("[data-clan]")?.getAttribute("data-clan")).toBe("gangrel");
@@ -79,5 +88,32 @@ describe("AppShell", () => {
     await userEvent.click(within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", { name: "Roll" }));
     crossTo(false);
     expect(screen.getByRole("heading", { name: "Roll", level: 2 })).toBeInTheDocument();
+  });
+
+  it("shows the saved character's name", () => {
+    setActiveId(createCharacter({ ...blankDocument(), name: "Marisol" }));
+    render(<AppShell />);
+    expect(screen.getAllByText("Marisol").length).toBeGreaterThan(0);
+  });
+
+  it("warns when an edit cannot be saved", async () => {
+    render(<AppShell />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Set Strength to 3" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Not saved — storage unavailable");
+    expect(screen.getByRole("group", { name: "Strength 3 of 5" })).toBeInTheDocument();
+  });
+
+  it("warns when storage cannot hold a new character, and edits still work (R-D15)", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    render(<AppShell />);
+    expect(screen.getByRole("status")).toHaveTextContent("Not saved — storage unavailable");
+    await userEvent.click(screen.getByRole("button", { name: "Set Strength to 2" }));
+    expect(screen.getByRole("group", { name: "Strength 2 of 5" })).toBeInTheDocument();
   });
 });
