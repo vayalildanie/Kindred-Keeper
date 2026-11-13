@@ -103,10 +103,18 @@ describe("getAt / setAt", () => {
     expect(n.merits).not.toBe(d.merits);
   });
   it("creates missing intermediates as objects", () => {
-    const n = setAt(d, "story.relationships.2.name", "Ann");
-    expect(getAt(n, "story.relationships.2.name")).toBe("Ann");
+    const n = setAt(d, "story.relationships.0.name", "Ann");
+    expect(getAt(n, "story.relationships.0.name")).toBe("Ann");
     const m = setAt(d, "text.skills", { occult: "Dark" });
     expect(getAt(m, "text.skills.occult")).toBe("Dark");
+  });
+  it("guards array indices: append at length, throw beyond or malformed", () => {
+    expect(() => setAt(d, "merits.9", {})).toThrow();
+    expect(() => setAt(d, "merits.x", {})).toThrow();
+    expect(() => setAt(d, "merits.-1", {})).toThrow();
+    const n = setAt(d, "merits.2", { name: "New", level: 1 });
+    expect(n.merits).toHaveLength(3);
+    expect(d.merits).toHaveLength(2);
   });
   it("rejects prototype-polluting segments", () => {
     for (const p of ["__proto__.x", "a.constructor.b", "prototype", "attributes.__proto__.polluted"]) {
@@ -142,6 +150,20 @@ describe("tracks", () => {
     expect(w.ephemeral?.superficialDamage).toBe(d.ephemeral?.superficialDamage);
   });
   it("does not mutate frozen input", () => {
-    expect(() => withHealthTrack(make(), ["superficial"])).not.toThrow();
+    const d = make();
+    const before = [d.ephemeral?.superficialDamage, d.ephemeral?.aggravatedDamage];
+    expect(() => withHealthTrack(d, ["superficial"])).not.toThrow();
+    expect([d.ephemeral?.superficialDamage, d.ephemeral?.aggravatedDamage]).toEqual(before);
+    expect(before).toEqual([0, 0]);
+  });
+  it("normalized doc with no explicit stamina has health capacity 4", () => {
+    expect(healthCapacity(make())).toBe(4);
+  });
+  it("withHealthTrack writes counts only, whatever the box count", () => {
+    const w = withHealthTrack(make(), ["superficial", "superficial", "aggravated"]);
+    expect(w.ephemeral?.superficialDamage).toBe(2);
+    expect(w.ephemeral?.aggravatedDamage).toBe(1);
+    expect(w.maxHealth).toBeNull();
+    expect(healthTrack(w)).toHaveLength(4);
   });
 });

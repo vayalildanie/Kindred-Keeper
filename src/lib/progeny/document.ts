@@ -11,6 +11,7 @@ export function blankDocument(): ProgenyDocument {
   return normalizeDocument({ version: CURRENT_VERSION }).document;
 }
 
+/** Capacity helpers expect a normalized document. */
 export function healthCapacity(doc: ProgenyDocument): number {
   return doc.maxHealth ?? (doc.attributes?.stamina ?? 0) + 3;
 }
@@ -83,6 +84,9 @@ function assign(node: unknown, keys: string[], value: unknown): unknown {
   if (key === undefined) return value;
   const next = assign(child(node, key), rest, value);
   if (Array.isArray(node)) {
+    if (!/^\d+$/.test(key) || Number(key) > node.length) {
+      throw new Error(`Invalid array index ${JSON.stringify(key)} (length ${node.length})`);
+    }
     const copy = node.slice();
     copy[Number(key)] = next;
     return copy;
