@@ -103,7 +103,6 @@ def test_input_encoding_features_only_in_bom_crlf_case():
 # names: "guy" also appears in the unrelated touchstone "This guy I love" (checked by hand, no
 # identity). The other entries are function words that could be a token of any phrase.
 STOP_WORDS = {"that", "guy", "the", "and", "for", "with", "this", "from"}
-LABEL = re.compile(r"Fixture [\w-]+")  # our own anonymisation labels, e.g. "Fixture sample-alex"
 EXAMPLE_SOURCE = ROOT / "backend" / "examples" / "complete.progeny.json"
 
 
@@ -117,14 +116,21 @@ def test_complete_example_is_the_repo_example():
 @pytest.mark.skipif(not SOURCES.is_dir(), reason="../Progeny sample files not present")
 def test_no_fixture_contains_original_identity_values():
     # complete-example is exempt (see test_complete_example_is_the_repo_example).
-    fixture_text = LABEL.sub(
-        "",
-        "\n".join(
-            p.read_bytes().decode("utf-8-sig")
-            for p in FIXTURES.rglob("*")
-            if p.is_file() and p.name != "README.md" and "complete-example" not in p.parts
-        ),
-    )
+    # Per case, remove only that case's own anonymisation label.
+    # README.md is scanned too, after removing the case names it documents (case names such
+    # as "v11-mcguffin" are fixed contract labels, not character data).
+    texts: list[str] = []
+    for path in FIXTURES.rglob("*"):
+        if not path.is_file() or "complete-example" in path.parts:
+            continue
+        text = path.read_bytes().decode("utf-8-sig")
+        if path.parent == FIXTURES:
+            for case in CASES:
+                text = text.replace(case, "")
+        else:
+            text = text.replace(f"Fixture {path.parent.name}", "")
+        texts.append(text)
+    fixture_text = "\n".join(texts)
     checked = 0
     for filename in SAMPLE_FILES.values():
         original = json.loads((SOURCES / filename).read_bytes().decode("utf-8-sig"))
@@ -132,10 +138,7 @@ def test_no_fixture_contains_original_identity_values():
             value = original.get(field)
             if not isinstance(value, str) or not value.strip():
                 continue
-            candidates = {value.strip()}
-            words = value.split()
-            if len(words) > 1:
-                candidates |= {w for w in words if len(w) >= 3}
+            candidates = {value.strip(), *re.findall(r"\w{3,}", value)}
             for candidate in candidates - STOP_WORDS:
                 if candidate.lower() in STOP_WORDS:
                     continue
