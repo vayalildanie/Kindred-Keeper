@@ -165,3 +165,52 @@ describe("useActiveCharacter: actions save the document", () => {
     expect(stored(id).attributes?.strength).toBe(5);
   });
 });
+
+describe("useActiveCharacter: switching characters", () => {
+  it("switchTo makes another saved character active and edits go to it", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    const first = loaded(result).id as string;
+    const other = createCharacter({ ...blankDocument(), name: "Other" });
+    let ok = false;
+    act(() => {
+      ok = loaded(result).actions.switchTo(other);
+    });
+    expect(ok).toBe(true);
+    expect(loaded(result).id).toBe(other);
+    expect(loaded(result).doc.name).toBe("Other");
+    expect(loaded(result).saveState).toBe("saved");
+    expect(getActiveId()).toBe(other);
+    act(() => loaded(result).actions.setAttribute("strength", 3));
+    expect(stored(other).attributes?.strength).toBe(3);
+    expect(stored(first).attributes?.strength).toBe(1);
+  });
+
+  it("switchTo refuses an unreadable character and keeps the current one", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    const first = loaded(result).id as string;
+    const bad = createCharacter({ ...blankDocument(), name: "Bad" });
+    localStorage.setItem(`kk.doc.${bad}`, "{not json");
+    let ok = true;
+    act(() => {
+      ok = loaded(result).actions.switchTo(bad);
+    });
+    expect(ok).toBe(false);
+    expect(loaded(result).id).toBe(first);
+    expect(getActiveId()).toBe(first);
+  });
+
+  it("reload re-reads storage after the active character is removed", () => {
+    const keep = createCharacter({ ...blankDocument(), name: "Keep" });
+    const gone = createCharacter({ ...blankDocument(), name: "Gone" });
+    setActiveId(gone);
+    const { result } = renderHook(() => useActiveCharacter());
+    expect(loaded(result).id).toBe(gone);
+    localStorage.removeItem(`kk.doc.${gone}`);
+    localStorage.setItem("kk.characters", JSON.stringify([{ id: keep, name: "Keep" }]));
+    localStorage.removeItem("kk.active");
+    act(() => loaded(result).actions.reload());
+    expect(loaded(result).id).toBe(keep);
+    expect(loaded(result).doc.name).toBe("Keep");
+    expect(getActiveId()).toBe(keep);
+  });
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { UsersIcon } from "lucide-react";
 import { RollPanel } from "@/components/dice/roll-panel";
 import { CoreScreen } from "@/components/screens/core-screen";
 import { RollScreen } from "@/components/screens/roll-screen";
@@ -9,6 +10,7 @@ import { useActiveCharacter } from "@/lib/character/use-active-character";
 import { CLAN_ACCENTS, type ClanKey } from "@/lib/clans";
 import { clanKey } from "@/lib/progeny/defaults";
 import { BottomNav } from "./bottom-nav";
+import { CharactersSheet } from "./characters-sheet";
 import { ModeToggle } from "./mode-toggle";
 import { SCREEN_LABELS, type ScreenKey } from "./screens";
 import { TopTabs } from "./top-tabs";
@@ -32,6 +34,7 @@ export function AppShell() {
   const [screen, setScreen] = useState<ScreenKey>("core");
   const [rollOpen, setRollOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [charactersOpen, setCharactersOpen] = useState(false);
 
   const clan = clanOf(doc?.clan);
   useDocumentClan(clan);
@@ -52,6 +55,11 @@ export function AppShell() {
     setMoreOpen(false);
   }
 
+  function charactersFromMore() {
+    setMoreOpen(false);
+    setCharactersOpen(true);
+  }
+
   const displayName = doc === null ? "" : doc.name || "Unnamed character";
 
   return (
@@ -59,9 +67,17 @@ export function AppShell() {
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4 md:gap-3 lg:gap-4">
         <h1 className="shrink-0 font-[family-name:var(--font-display)] text-xl tracking-wide text-clan-text">KindredKeeper</h1>
         <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex lg:gap-4">
-          <span className="hidden h-8 min-w-0 max-w-48 items-center truncate rounded-md border border-border bg-raised px-3 text-sm lg:inline-flex">
-            {displayName}
-          </span>
+          {/* Icon-only between md and lg, where the tabs need the room; the name joins it at lg. */}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setCharactersOpen(true)}
+            className="inline-flex h-8 min-w-8 max-w-56 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-raised px-2 text-sm outline-none hover:text-clan-text focus-visible:ring-2 focus-visible:ring-clan lg:min-w-0 lg:shrink lg:px-3"
+          >
+            <UsersIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="sr-only">Characters</span>
+            <span className="hidden truncate lg:inline">{displayName}</span>
+          </button>
           <TopTabs active={screen} onSelect={setScreen} />
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3">
             <ModeToggle locked={locked} onChange={setLocked} />
@@ -112,14 +128,25 @@ export function AppShell() {
         </SheetContent>
       </Sheet>
 
+      <CharactersSheet open={charactersOpen} onOpenChange={setCharactersOpen} active={active} />
+
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent side="bottom" className="pb-[env(safe-area-inset-bottom)]">
           <SheetHeader>
             <SheetTitle>More</SheetTitle>
-            <SheetDescription>Mode and other sections.</SheetDescription>
+            <SheetDescription>Mode, characters and other sections.</SheetDescription>
           </SheetHeader>
           <div className="space-y-3 px-4 pb-4">
             <ModeToggle locked={locked} onChange={setLocked} size="lg" />
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={charactersFromMore}
+              className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-border bg-raised px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-clan"
+            >
+              <UsersIcon aria-hidden className="size-4 text-muted-foreground" />
+              Characters
+            </button>
             {(["advance", "combat"] as const).map((key) => (
               <button
                 key={key}

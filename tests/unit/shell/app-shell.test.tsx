@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AppShell } from "@/components/shell/app-shell";
 import { blankDocument } from "@/lib/progeny/document";
@@ -117,5 +117,39 @@ describe("AppShell", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Not saved — storage unavailable");
     await userEvent.click(screen.getByRole("button", { name: "Set Strength to 2" }));
     expect(screen.getByRole("group", { name: "Strength 2 of 5" })).toBeInTheDocument();
+  });
+});
+
+describe("AppShell: Characters menu", () => {
+  it("opens the Characters sheet from the header on desktop", async () => {
+    setActiveId(createCharacter({ ...blankDocument(), name: "Marisol" }));
+    render(<AppShell />);
+    const button = within(screen.getByRole("banner")).getByRole("button", { name: /^Characters/ });
+    expect(button).toHaveAttribute("aria-haspopup", "dialog");
+    expect(button).toHaveTextContent("Marisol");
+    await userEvent.click(button);
+    const dialog = await screen.findByRole("dialog", { name: "Characters" });
+    expect(within(dialog).getByRole("button", { name: "Marisol" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("opens the Characters sheet from More on phones", async () => {
+    render(<AppShell />);
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", { name: "More" }));
+    const more = await screen.findByRole("dialog", { name: "More" });
+    await userEvent.click(within(more).getByRole("button", { name: "Characters" }));
+    expect(await screen.findByRole("dialog", { name: "Characters" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument());
+  });
+
+  it("switching character in the sheet updates the Core screen", async () => {
+    const a = createCharacter({ ...blankDocument(), name: "Ana" });
+    createCharacter({ ...blankDocument(), name: "Ben", attributes: { ...blankDocument().attributes, strength: 4 } });
+    setActiveId(a);
+    render(<AppShell />);
+    expect(screen.getByRole("group", { name: "Strength 1 of 5" })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: /^Characters/ }));
+    await userEvent.click(within(await screen.findByRole("dialog", { name: "Characters" })).getByRole("button", { name: "Ben" }));
+    expect(await screen.findByRole("group", { name: "Strength 4 of 5" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("button", { name: /^Characters/ })).toHaveTextContent("Ben");
   });
 });

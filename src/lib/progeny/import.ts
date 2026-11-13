@@ -11,16 +11,20 @@ export function importCharacter(raw: unknown): Normalized {
   return { document, warnings: [...migrated.warnings, ...warnings] };
 }
 
-/** Parse the text of a character file (optional BOM, any JSON whitespace) and import it. */
-export function parseCharacterFile(text: string): Normalized {
+/** Parse the text of a JSON file (optional BOM, any JSON whitespace); throws ProgenyError. */
+export function readJsonFile(text: string): unknown {
   const body = text.startsWith("\uFEFF") ? text.slice(1) : text;
   if (pyStrip(body) === "") throw new ProgenyError("File is empty");
-  let raw: unknown;
   try {
-    raw = JSON.parse(body);
+    return JSON.parse(body) as unknown;
   } catch {
     throw new ProgenyError("File is not valid JSON");
   }
+}
+
+/** Parse the text of a character file (optional BOM, any JSON whitespace) and import it. */
+export function parseCharacterFile(text: string): Normalized {
+  const raw = readJsonFile(text);
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new ProgenyError(NOT_AN_OBJECT);
   }

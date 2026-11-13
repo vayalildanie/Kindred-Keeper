@@ -25,6 +25,10 @@ export interface CharacterActions {
   setWillpower(boxes: Box[]): void;
   setHunger(value: number): void;
   setLocked(locked: boolean): void;
+  /** Makes a saved character active; false (and nothing changes) if it cannot be loaded. */
+  switchTo(id: string): boolean;
+  /** Re-reads the active character from storage, e.g. after it was deleted. */
+  reload(): void;
 }
 
 export interface ActiveCharacter {
@@ -126,6 +130,14 @@ function createStore(): Store {
       storeLocked(locked);
       commit({ ...current(), locked });
     },
+    switchTo: (id) => {
+      const doc = loadDocument(id);
+      if (doc === null) return false;
+      setActiveId(id);
+      commit({ ...current(), id, doc, saveState: "saved" });
+      return true;
+    },
+    reload: () => commit(loadInitial()),
   };
 
   return {
