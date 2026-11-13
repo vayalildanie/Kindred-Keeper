@@ -53,7 +53,8 @@ Each component or screen is built **outside-in, red → green → refactor**, on
 - [x] **WP4 Nocturne tokens + components:** theme, clan accents, `Pips`, `TrackerBoxes`, `HungerDrops`, `DiceTray`.
 - [x] **WP5 App shell + Core and Roll screens:** responsive navigation; Core and Roll work on desktop and phone (in-memory character).
 
-### Week 2 (Nov 17–24): data, PWA, ship — plans written at the end of week 1
+### Week 2 (Nov 17–24): data, PWA, ship
+Plans: `docs/superpowers/plans/2026-11-10-kindredkeeper-data.md` (WP6–7, 11 tasks), `…-screens.md` (WP8, 6 tasks), `…-ship.md` (WP9–10, 7 tasks). Run them in that order. Ruling W1: backups from the old local `sanguinesheet.app` are not imported; its characters exist as Progeny files, which import directly.
 - [ ] **WP6 Contract 1.0.2:** old plan Tasks 4–11 (`docs/superpowers/plans/2026-11-05-document-foundation.md`) re-targeted at `kindredkeeper/`: `schema/version.json`, migration chain, generated TS types, normalizer, shared fixtures.
 - [ ] **WP7 Storage + import/export:** characters saved as documents, Progeny import, JSON download, old-backup converter, Play/Edit lock.
 - [ ] **WP8 Remaining screens:** Powers, Story, Advance, Combat, each with the two-layer tests.
