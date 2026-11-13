@@ -25,6 +25,7 @@ def test_current_version_matches_version_file():
 
 def test_no_hardcoded_version_strings():
     offenders = []
+    scanned = 0
     for base in ("backend/src", "src"):
         for path in (ROOT / base).rglob("*"):
             if path.suffix not in {".py", ".ts", ".tsx"} or not path.is_file():
@@ -32,8 +33,10 @@ def test_no_hardcoded_version_strings():
             rel = path.relative_to(ROOT).as_posix()
             if any(rel == a or rel.startswith(a) for a in ALLOWED):
                 continue
+            scanned += 1
             if VERSION_RE.search(path.read_text(encoding="utf-8")):
                 offenders.append(rel)
+    assert scanned > 0, "guard scanned no files"
     assert offenders == []
 
 
