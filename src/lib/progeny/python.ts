@@ -12,6 +12,17 @@ export function isRecord(value: unknown): value is JsonRecord {
   return proto === Object.prototype || proto === null;
 }
 
+/** Deep copy of a JSON object (Python deepcopy); undefined for non-objects and non-JSON data. */
+export function copyJsonObject(raw: unknown): JsonRecord | undefined {
+  if (!isRecord(raw)) return undefined;
+  try {
+    const data: unknown = JSON.parse(JSON.stringify(raw));
+    return isRecord(data) ? data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Assign as an own data property, so keys like `__proto__` stay ordinary data. */
 export function setKey(target: JsonRecord, key: string, value: unknown): void {
   Object.defineProperty(target, key, {

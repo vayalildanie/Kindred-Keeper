@@ -176,6 +176,30 @@ describe("normalizeDocument: Pydantic-shaped errors", () => {
 });
 
 describe("normalizeDocument: rules mirrored from Python", () => {
+  it("keeps unknown keys after the declared fields in nested models", () => {
+    const { document } = normalizeDocument({
+      version: V,
+      ephemeral: { zz: 1, hunger: 2 },
+      merits: [{ zz: 1, name: "M", level: 2 }],
+      story: { zz: 1, history: "h" },
+      combat: { pools: { zz: 1 } },
+    });
+    const keys = (value: unknown): string[] => Object.keys(value as object);
+    const ephemeral = keys(document.ephemeral);
+    expect(ephemeral.at(-1)).toBe("zz");
+    expect(ephemeral.indexOf("hunger")).toBeLessThan(ephemeral.indexOf("zz"));
+    const merit = keys(document.merits?.[0]);
+    expect(merit.at(-1)).toBe("zz");
+    expect(merit.indexOf("name")).toBeLessThan(merit.indexOf("zz"));
+    const story = keys(document.story);
+    expect(story.at(-1)).toBe("zz");
+    expect(story.indexOf("history")).toBeLessThan(story.indexOf("zz"));
+    expect(keys(document.combat?.pools).at(-1)).toBe("zz");
+    expect((document.ephemeral as Record<string, unknown>).zz).toBe(1);
+    expect((document.merits?.[0] as Record<string, unknown>).zz).toBe(1);
+    expect((document.story as Record<string, unknown>).zz).toBe(1);
+  });
+
   it("clan warnings use Python's repr", () => {
     expect(normalizeDocument({ version: V, clan: "Weird'o" }).warnings).toEqual([
       "clan: \"Weird'o\" has no built-in theme; custom text is retained",

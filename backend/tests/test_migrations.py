@@ -1,8 +1,15 @@
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
-from kindred_progeny.migrations import STEPS, UnsupportedVersion, migrate_to_current
+from kindred_progeny.migrations import (
+    _TEXT_DEFAULTS_101,
+    STEPS,
+    UnsupportedVersion,
+    migrate_to_current,
+)
 from kindred_progeny.version import CURRENT_VERSION
 
 LEGACY = [11, "progeny_1.0.0"]
@@ -76,3 +83,11 @@ def test_steps_have_fixed_known_targets():
 def test_existing_source_version_is_kept():
     data, _ = migrate_to_current({"version": "progeny_1.0.0", "sourceVersion": "orig"})
     assert data["sourceVersion"] == "orig"
+
+
+def test_frozen_text_101_matches_ts_copy():
+    """The TypeScript migrator reads this JSON; the Python table must never drift from it."""
+    path = Path(__file__).resolve().parents[2] / "src" / "lib" / "progeny" / "frozen-text-101.json"
+    copy = json.loads(path.read_text(encoding="utf-8"))
+    assert copy == _TEXT_DEFAULTS_101
+    assert list(copy) == list(_TEXT_DEFAULTS_101)

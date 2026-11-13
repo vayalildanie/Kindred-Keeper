@@ -2,40 +2,26 @@
  * TypeScript twin of `kindred_progeny.interpreter.interpret` for documents already at
  * CURRENT_VERSION. Python is the contract authority; `schema/fixtures` pins the output.
  */
+import { NOT_AN_OBJECT, ProgenyError } from "./errors";
 import { ATTRIBUTES, CLANS, SKILLS, clanKey } from "./defaults";
-import { isRecord, pyEquals, pyRepr, pyStrip, setKey, type JsonRecord } from "./python";
+import { copyJsonObject, isRecord, pyEquals, pyRepr, pyStrip, setKey, type JsonRecord } from "./python";
 import { formatDocumentIssues, validateDocument } from "./rules";
 import type { ProgenyDocument } from "./types.generated";
 import { CURRENT_VERSION } from "./version";
 
-export class ProgenyError extends Error {
-  /** Dotted field path of the (first) problem; "" for the document as a whole. */
-  path: string;
-
-  constructor(message: string, path = "") {
-    super(message);
-    this.name = "ProgenyError";
-    this.path = path;
-  }
-}
+export { ProgenyError };
 
 export interface Normalized {
   document: ProgenyDocument;
   warnings: string[];
 }
 
-const NOT_AN_OBJECT = "Character must be a JSON object";
 
-/** Deep copy (Python's deepcopy) and version gate. Migration (Task 7) slots in here. */
+/** Deep copy (Python's deepcopy) and version gate; `importCharacter` migrates first. */
 function currentCopy(raw: unknown): JsonRecord {
   if (!isRecord(raw)) throw new ProgenyError(NOT_AN_OBJECT);
-  let data: unknown;
-  try {
-    data = JSON.parse(JSON.stringify(raw));
-  } catch {
-    throw new ProgenyError(NOT_AN_OBJECT); // cycles or BigInt: not JSON data
-  }
-  if (!isRecord(data)) throw new ProgenyError(NOT_AN_OBJECT);
+  const data = copyJsonObject(raw);
+  if (data === undefined) throw new ProgenyError(NOT_AN_OBJECT); // cycles or BigInt
   const version = Object.hasOwn(data, "version") ? data.version : null;
   if (version !== CURRENT_VERSION) {
     throw new ProgenyError(
