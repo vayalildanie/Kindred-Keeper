@@ -34,6 +34,8 @@ export interface CharactersSheetProps {
 /** Phones get 44px targets, desktop 36px (ROADMAP tap-target rule: 44 / 32). */
 const TARGET = "h-11 md:h-9";
 const ACCEPT = ".json,application/json";
+/** Character files are a few KB; anything this big is the wrong file. */
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 const labelOf = (name: string) => name || "Unnamed character";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -50,7 +52,9 @@ async function takeFile(e: ChangeEvent<HTMLInputElement>): Promise<string | null
   const input = e.currentTarget;
   const file = input.files?.[0];
   input.value = "";
-  return file ? file.text() : null;
+  if (file === undefined) return null;
+  if (file.size > MAX_FILE_BYTES) throw new ProgenyError("File is too large (over 5 MB)");
+  return file.text();
 }
 
 export function CharactersSheet({ open, onOpenChange, active }: CharactersSheetProps) {
@@ -107,8 +111,9 @@ function CharactersPanel({ active, onClose }: { active: ActiveCharacter; onClose
   function addAndActivate(doc: ProgenyDocument, prefix: string): boolean {
     try {
       const id = createCharacter(doc);
-      active.actions.switchTo(id);
-      return true;
+      if (active.actions.switchTo(id)) return true;
+      fail(`${prefix}: saved, but it could not be opened`);
+      return false;
     } catch (e) {
       fail(explain(prefix, e));
       return false;
@@ -122,10 +127,10 @@ function CharactersPanel({ active, onClose }: { active: ActiveCharacter; onClose
   }
 
   async function importFile(e: ChangeEvent<HTMLInputElement>) {
-    const text = await takeFile(e);
-    if (text === null) return;
     let imported: Normalized;
     try {
+      const text = await takeFile(e);
+      if (text === null) return;
       imported = parseCharacterFile(text);
     } catch (err) {
       return fail(explain("Could not import", err));
@@ -152,9 +157,9 @@ function CharactersPanel({ active, onClose }: { active: ActiveCharacter; onClose
   }
 
   async function restoreFile(e: ChangeEvent<HTMLInputElement>) {
-    const text = await takeFile(e);
-    if (text === null) return;
     try {
+      const text = await takeFile(e);
+      if (text === null) return;
       const count = restoreBackup(readJsonFile(text));
       say(`Restored ${plural(count, "character")}`);
     } catch (err) {

@@ -16,7 +16,6 @@ export interface Normalized {
   warnings: string[];
 }
 
-
 /** Deep copy (Python's deepcopy) and version gate; `importCharacter` migrates first. */
 function currentCopy(raw: unknown): JsonRecord {
   if (!isRecord(raw)) throw new ProgenyError(NOT_AN_OBJECT);

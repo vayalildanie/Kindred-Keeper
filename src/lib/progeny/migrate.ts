@@ -4,7 +4,7 @@
  * spell out version literals.
  */
 import versionSource from "../../../schema/version.json";
-import { ProgenyError } from "./errors";
+import { NOT_AN_OBJECT, ProgenyError } from "./errors";
 import frozenText101 from "./frozen-text-101.json";
 import { copyJsonObject, isRecord, pyEquals, pyRepr, setKey, type JsonRecord } from "./python";
 
@@ -101,8 +101,13 @@ const STEPS: ReadonlyMap<string | number, readonly [string, Step]> = new Map<
 >([
   [11, ["progeny_1.0.1", legacyRules]],
   ["progeny_1.0.0", ["progeny_1.0.1", legacyRules]],
-  ["progeny_1.0.1", [CURRENT, text101To102]],
+  ["progeny_1.0.1", ["progeny_1.0.2", text101To102]],
 ]);
+
+/** Source version -> fixed target version, for the drift test against Python's STEPS. */
+export const MIGRATION_TARGETS: ReadonlyMap<string | number, string> = new Map(
+  [...STEPS].map(([source, [target]]) => [source, target]),
+);
 
 /** Versions the app can read, oldest first. */
 export const SUPPORTED_VERSIONS: readonly (string | number)[] = [...STEPS.keys(), CURRENT];
@@ -115,7 +120,7 @@ export interface Migrated {
 /** Return the data at the current version plus warnings. Never mutates `raw`. */
 export function migrateToCurrent(raw: unknown): Migrated {
   const data = copyJsonObject(raw);
-  if (data === undefined) throw new ProgenyError("Character must be a JSON object");
+  if (data === undefined) throw new ProgenyError(NOT_AN_OBJECT);
   const source: unknown = has(data, "version") ? data.version : null;
   const warnings: string[] = [];
   let version = source;

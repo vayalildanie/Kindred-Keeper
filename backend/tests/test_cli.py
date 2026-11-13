@@ -40,3 +40,28 @@ def test_cli_can_generate_schema_and_a_valid_template(tmp_path):
     assert doc["properties"]["version"]["const"] == CURRENT_VERSION
     assert "version" in doc["required"]
     assert doc["additionalProperties"] is True
+
+
+def test_cli_rejects_nan_and_infinity_like_normalize_and_typescript(tmp_path, capsys):
+    source = tmp_path / "nan.json"
+    output = tmp_path / "output.json"
+    for constant in ("NaN", "Infinity", "-Infinity"):
+        # An extra key that validation would otherwise accept, so only parsing can reject it.
+        source.write_text(f'{{"version": 11, "name": "T", "extra": {constant}}}', encoding="utf-8")
+        for command in (["validate"], ["normalize", "-o", str(output)]):
+            assert main([command[0], str(source), *command[1:]]) == 1
+            assert not output.exists()
+            err = capsys.readouterr().err
+            assert err.strip().splitlines()[-1] == f"error: Invalid JSON value: {constant}"
+
+
+def test_cli_reports_very_deep_json_in_one_line(tmp_path, capsys):
+    source = tmp_path / "deep.json"
+    depth = 100_000
+    for contents in (
+        "[" * depth + "]" * depth,
+        '{"version": 11, "extra": ' + "[" * depth + "]" * depth + "}",
+    ):
+        source.write_text(contents, encoding="utf-8")
+        assert main(["validate", str(source)]) == 1
+        assert capsys.readouterr().err == "error: JSON is nested too deeply\n"

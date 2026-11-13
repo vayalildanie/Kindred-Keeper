@@ -13,8 +13,10 @@ import { FIXTURES_DIR } from "../progeny/fixtures";
 const fixture = (name: string, file: string) => readFileSync(path.join(FIXTURES_DIR, name, file), "utf8");
 const jsonFile = (text: string, name = "character.json") => new File([text], name, { type: "application/json" });
 
-function Harness() {
-  const active = useActiveCharacter();
+/** `switchTo` replaces the real action, to simulate a character that cannot be opened. */
+function Harness({ switchTo }: { switchTo?: (id: string) => boolean }) {
+  const real = useActiveCharacter();
+  const active = real && switchTo ? { ...real, actions: { ...real.actions, switchTo } } : real;
   const [open, setOpen] = useState(true);
   return (
     <>
@@ -180,6 +182,58 @@ describe("CharactersSheet: import", () => {
       expect(input).toHaveAttribute("type", "file");
       expect(input).toHaveAttribute("accept", ".json,application/json");
     }
+  });
+});
+
+describe("CharactersSheet: saved but not opened", () => {
+  it.each([
+    ["New character", "Could not create a character"],
+    ["Import file", "Could not import"],
+  ])("%s: reports that the character was saved but could not be opened", async (control, prefix) => {
+    const switchTo = vi.fn(() => false);
+    render(<Harness switchTo={switchTo} />);
+    if (control === "New character") {
+      await userEvent.click(within(dialog()).getByRole("button", { name: control }));
+    } else {
+      await userEvent.upload(within(dialog()).getByLabelText(control), jsonFile(fixture("minimal", "input.json")));
+    }
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent(`${prefix}: saved, but it could not be opened`);
+    expect(within(dialog()).getByRole("status")).toBeEmptyDOMElement();
+    const all = listCharacters();
+    expect(all).toHaveLength(3);
+    expect(switchTo).toHaveBeenCalledWith(all[2].id);
+    expect(within(list()).getAllByRole("listitem")).toHaveLength(3);
+    expect(getActiveId()).toBe(ada);
+    expect(screen.getByTestId("active-name")).toHaveTextContent("Ada");
+  });
+});
+
+describe("CharactersSheet: file size limit", () => {
+  it.each([
+    ["Import file", "Could not import"],
+    ["Restore backup", "Could not restore"],
+  ])("%s rejects a file over 5 MB and changes nothing", async (control, prefix) => {
+    render(<Harness />);
+    const before = snapshotStorage();
+    const file = jsonFile(JSON.stringify(blankDocument()));
+    Object.defineProperty(file, "size", { value: 5 * 1024 * 1024 + 1 });
+    const read = vi.spyOn(file, "text");
+    await userEvent.upload(within(dialog()).getByLabelText(control), file);
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent(
+      `${prefix}: File is too large (over 5 MB)`,
+    );
+    expect(read).not.toHaveBeenCalled();
+    expect(snapshotStorage()).toEqual(before);
+    expect(getActiveId()).toBe(ada);
+    expect(screen.getByTestId("active-name")).toHaveTextContent("Ada");
+  });
+
+  it("accepts a file of exactly 5 MB (the limit is inclusive)", async () => {
+    render(<Harness />);
+    const file = jsonFile(JSON.stringify({ ...blankDocument(), name: "Cleo" }));
+    Object.defineProperty(file, "size", { value: 5 * 1024 * 1024 });
+    await userEvent.upload(within(dialog()).getByLabelText("Import file"), file);
+    expect(await within(list()).findByRole("button", { name: "Cleo" })).toHaveAttribute("aria-current", "true");
   });
 });
 

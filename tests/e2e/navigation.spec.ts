@@ -21,6 +21,25 @@ test("shell has no horizontal scroll and adequate tap targets", async ({ page },
   await expectTapTargets(page, "nav a, nav button, header button", isPhone(testInfo) ? 44 : 32);
 });
 
+test("phones: the More sheet's buttons, Close included, are 44px tap targets", async ({ page }, testInfo) => {
+  test.skip(!isPhone(testInfo), "phone only");
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "More" }).tap();
+  const dialog = page.getByRole("dialog", { name: "More" });
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+  await expectTapTargets(page, "[role=dialog] button", 44);
+});
+
+test("desktop: the Roll sheet's buttons, Close included, are 32px tap targets", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop only");
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Roll", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Roll" });
+  await expect(dialog.getByRole("button", { name: /^Roll \d+ dice$/ })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+  await expectTapTargets(page, "[role=dialog] button", 32);
+});
+
 test("not-yet-built screens say coming in week 2", async ({ page }, testInfo) => {
   await page.goto("/");
   if (isPhone(testInfo)) {

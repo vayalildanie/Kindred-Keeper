@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import frozenText from "@/lib/progeny/frozen-text-101.json";
 import {
+  MIGRATION_TARGETS,
   migrateToCurrent,
   SUPPORTED_VERSIONS,
   UnsupportedVersionError,
@@ -218,6 +219,22 @@ describe("migrateToCurrent: chain", () => {
       expect(input).toEqual(raw);
     },
   );
+});
+
+describe("migration steps", () => {
+  // Mirror of Python's test_steps_have_fixed_known_targets: targets are fixed literals,
+  // so a version bump never silently re-points an old step at the new current version.
+  it("have fixed, known targets", () => {
+    expect(Object.fromEntries(MIGRATION_TARGETS)).toEqual({
+      11: "progeny_1.0.1",
+      "progeny_1.0.0": "progeny_1.0.1",
+      "progeny_1.0.1": "progeny_1.0.2",
+    });
+    expect([...MIGRATION_TARGETS.keys()]).toEqual([11, "progeny_1.0.0", "progeny_1.0.1"]);
+    for (const [source, target] of MIGRATION_TARGETS) {
+      expect(MIGRATION_TARGETS.has(target) || target === CURRENT_VERSION, String(source)).toBe(true);
+    }
+  });
 });
 
 describe("frozen 1.0.1 text defaults", () => {

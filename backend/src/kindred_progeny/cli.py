@@ -4,12 +4,18 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 from pydantic import ValidationError
 
 from .interpreter import interpret
 from .models import Character
 from .version import CURRENT_VERSION
+
+
+def _reject_constant(name: str) -> NoReturn:
+    """NaN and Infinity are not JSON; the TypeScript reader rejects them too."""
+    raise ValueError(f"Invalid JSON value: {name}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command in {"validate", "normalize"}:
-            raw = json.loads(args.input.read_text(encoding="utf-8-sig"))
+            source = args.input.read_text(encoding="utf-8-sig")
+            raw = json.loads(source, parse_constant=_reject_constant)
             result = interpret(raw)
             for warning in result.warnings:
                 print(f"warning: {warning}", file=sys.stderr)
@@ -48,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(text, end="")
         return 0
+    except RecursionError:
+        print("error: JSON is nested too deeply", file=sys.stderr)
+        return 1
     except (OSError, UnicodeError, ValueError, ValidationError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
