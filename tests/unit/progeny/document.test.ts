@@ -1,0 +1,147 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import {
+  blankDocument, disciplineRating, getAt, healthCapacity, healthTrack, setAt,
+  specialtiesFor, willpowerCapacity, willpowerTrack, withHealthTrack, withWillpowerTrack, xpAvailable,
+} from "@/lib/progeny/document";
+import { normalizeDocument } from "@/lib/progeny/normalize";
+import { CURRENT_VERSION } from "@/lib/progeny/version";
+import type { ProgenyDocument } from "@/lib/progeny/types.generated";
+
+function deepFreeze<T>(v: T): T {
+  if (v !== null && typeof v === "object") {
+    for (const c of Object.values(v)) deepFreeze(c);
+    Object.freeze(v);
+  }
+  return v;
+}
+const make = (extra: Record<string, unknown> = {}): ProgenyDocument =>
+  deepFreeze(normalizeDocument({ version: CURRENT_VERSION, ...extra }).document);
+
+describe("blankDocument", () => {
+  it("is current version, Hunger 0, and equals its own normalization", () => {
+    const b = blankDocument();
+    expect(b.version).toBe(CURRENT_VERSION);
+    expect(b.ephemeral?.hunger).toBe(0);
+    expect(normalizeDocument(b).document).toEqual(b);
+  });
+  it("returns a fresh object each call", () => {
+    expect(blankDocument()).not.toBe(blankDocument());
+  });
+});
+
+describe("capacities", () => {
+  it("health is Stamina + 3 when maxHealth is null", () => {
+    expect(healthCapacity(make({ attributes: { stamina: 3 } }))).toBe(6);
+  });
+  it("explicit maxHealth wins, including 0", () => {
+    expect(healthCapacity(make({ maxHealth: 8 }))).toBe(8);
+    expect(healthCapacity(make({ maxHealth: 0 }))).toBe(0);
+  });
+  it("willpower derived and explicit incl 0", () => {
+    expect(willpowerCapacity(make({ attributes: { composure: 2, resolve: 3 } }))).toBe(5);
+    expect(willpowerCapacity(make({ willpower: 0 }))).toBe(0);
+    expect(willpowerCapacity(make({ willpower: 7 }))).toBe(7);
+  });
+  it("stamina change raises derived capacity only", () => {
+    const d = make({ attributes: { stamina: 3 } });
+    expect(healthCapacity(setAt(d, "attributes.stamina", 4))).toBe(7);
+    const e = make({ attributes: { stamina: 3 }, maxHealth: 5 });
+    expect(healthCapacity(setAt(e, "attributes.stamina", 4))).toBe(5);
+  });
+  it("labels never drive a calculation", () => {
+    const d = make({ attributes: { stamina: 3 } });
+    const r = setAt(d, "text.attributes.stamina", "Grit");
+    expect(healthCapacity(r)).toBe(healthCapacity(d));
+    expect(willpowerCapacity(r)).toBe(willpowerCapacity(d));
+  });
+});
+
+describe("xp and disciplines", () => {
+  it("xpAvailable is total minus spent", () => {
+    expect(xpAvailable(make({ advance: { xpTotal: 10, xpSpent: 4 } }))).toBe(6);
+  });
+  it("disciplineRating uses the stored rating, not power count", () => {
+    const d = make({
+      disciplineLevels: { dominate: 3 },
+      disciplines: [{ name: "Compel", discipline: "dominate", level: 1 }],
+    });
+    expect(disciplineRating(d, "dominate")).toBe(3);
+    expect(disciplineRating(d, "auspex")).toBe(0);
+  });
+  it("specialtiesFor lists names for a skill", () => {
+    const d = make({
+      skillSpecialties: [
+        { skill: "occult", name: "Rituals" },
+        { skill: "brawl", name: "Kindred" },
+        { skill: "occult", name: "Wards" },
+      ],
+    });
+    expect(specialtiesFor(d, "occult")).toEqual(["Rituals", "Wards"]);
+    expect(specialtiesFor(d, "melee")).toEqual([]);
+  });
+});
+
+describe("getAt / setAt", () => {
+  const d = make({ merits: [{ name: "Haven", level: 1 }, { name: "Herd", level: 2 }], attributes: { stamina: 2 } });
+  it("reads dotted paths with array indices", () => {
+    expect(getAt(d, "merits.1.name")).toBe("Herd");
+    expect(getAt(d, "attributes.stamina")).toBe(2);
+    expect(getAt(d, "nope.deep.path")).toBeUndefined();
+    expect(getAt(d, "merits.9.name")).toBeUndefined();
+  });
+  it("returns a new doc and leaves the original untouched", () => {
+    const n = setAt(d, "merits.0.name", "Safe House");
+    expect(n).not.toBe(d);
+    expect(getAt(d, "merits.0.name")).toBe("Haven");
+    expect(getAt(n, "merits.0.name")).toBe("Safe House");
+  });
+  it("shares structure off the changed path", () => {
+    const n = setAt(d, "merits.0.name", "X");
+    expect(n.merits?.[1]).toBe(d.merits?.[1]);
+    expect(n.attributes).toBe(d.attributes);
+    expect(n.merits).not.toBe(d.merits);
+  });
+  it("creates missing intermediates as objects", () => {
+    const n = setAt(d, "story.relationships.2.name", "Ann");
+    expect(getAt(n, "story.relationships.2.name")).toBe("Ann");
+    const m = setAt(d, "text.skills", { occult: "Dark" });
+    expect(getAt(m, "text.skills.occult")).toBe("Dark");
+  });
+  it("rejects prototype-polluting segments", () => {
+    for (const p of ["__proto__.x", "a.constructor.b", "prototype", "attributes.__proto__.polluted"]) {
+      expect(() => setAt(d, p, 1)).toThrow();
+    }
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+  it("getAt does not walk the prototype chain", () => {
+    expect(getAt(d, "constructor")).toBeUndefined();
+    expect(getAt(d, "attributes.toString")).toBeUndefined();
+  });
+});
+
+describe("tracks", () => {
+  it("round-trips damage through withHealthTrack", () => {
+    const d = make({ attributes: { stamina: 1 } });
+    const w = withHealthTrack(d, ["aggravated", "superficial", "", ""]);
+    expect(w.ephemeral?.aggravatedDamage).toBe(1);
+    expect(w.ephemeral?.superficialDamage).toBe(1);
+    expect(healthTrack(w)).toEqual(["aggravated", "superficial", "", ""]);
+  });
+  it("Stamina 3 gives length 6 with counts kept", () => {
+    const d = withHealthTrack(make({ attributes: { stamina: 1 } }), ["aggravated", "superficial", "", ""]);
+    const t = healthTrack(setAt(d, "attributes.stamina", 3));
+    expect(t).toHaveLength(6);
+    expect(t.slice(0, 2)).toEqual(["aggravated", "superficial"]);
+  });
+  it("willpower track round-trips and does not touch health", () => {
+    const d = make({ attributes: { composure: 2, resolve: 2 } });
+    const w = withWillpowerTrack(d, ["superficial", "superficial", "", ""]);
+    expect(w.ephemeral?.superficialWillpowerDamage).toBe(2);
+    expect(willpowerTrack(w)).toEqual(["superficial", "superficial", "", ""]);
+    expect(w.ephemeral?.superficialDamage).toBe(d.ephemeral?.superficialDamage);
+  });
+  it("does not mutate frozen input", () => {
+    expect(() => withHealthTrack(make(), ["superficial"])).not.toThrow();
+  });
+});
