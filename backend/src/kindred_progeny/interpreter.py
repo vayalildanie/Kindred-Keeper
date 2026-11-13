@@ -3,8 +3,10 @@
 from copy import deepcopy
 from dataclasses import dataclass
 
-from .defaults import ATTRIBUTES, CLANS, SKILLS, VERSION, clan_key
+from .defaults import ATTRIBUTES, CLANS, SKILLS, clan_key
+from .migrations import LEGACY_VERSION_1_0_0
 from .models import Character
+from .version import CURRENT_VERSION
 
 
 @dataclass(frozen=True)
@@ -18,14 +20,18 @@ def interpret(raw: object) -> Interpretation:
     if not isinstance(raw, dict):
         raise ValueError("Character must be a JSON object")
     version = raw.get("version")
-    if not (version in ("progeny_1.0.0", VERSION) or (type(version) is int and version == 11)):
+    if not (
+        version in (LEGACY_VERSION_1_0_0, CURRENT_VERSION)
+        or (type(version) is int and version == 11)
+    ):
         raise ValueError(
-            f"Unsupported version {version!r}; expected progeny_1.0.0, {VERSION}, or 11"
+            f"Unsupported version {version!r}; "
+            f"expected {LEGACY_VERSION_1_0_0}, {CURRENT_VERSION}, or 11"
         )
 
     data = deepcopy(raw)
     warnings: list[str] = []
-    data["version"] = VERSION
+    data["version"] = CURRENT_VERSION
     data.setdefault("sourceVersion", version)
 
     # The old templates sometimes put hunger at the root. Canonical state lives

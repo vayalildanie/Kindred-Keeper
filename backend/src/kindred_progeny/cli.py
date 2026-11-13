@@ -7,9 +7,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from .defaults import VERSION
 from .interpreter import interpret
 from .models import Character
+from .version import CURRENT_VERSION
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -31,13 +31,13 @@ def main(argv: list[str] | None = None) -> int:
             for warning in result.warnings:
                 print(f"warning: {warning}", file=sys.stderr)
             if args.command == "validate":
-                print(f"Valid: {args.input} → progeny_1.0.1")
+                print(f"Valid: {args.input} → {CURRENT_VERSION}")
                 return 0
             payload = result.character.model_dump(mode="json")
         elif args.command == "schema":
             payload = Character.model_json_schema()
         else:
-            payload = Character(version=VERSION).model_dump(mode="json")
+            payload = Character(version=CURRENT_VERSION).model_dump(mode="json")
         text = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.output:
             # Never overwrite the input, or an existing output, by accident.

@@ -1,6 +1,5 @@
 """Stable trait IDs and presentation defaults. Labels never identify game mechanics."""
 
-VERSION = "progeny_1.0.1"
 ATTRIBUTES = (
     "strength",
     "dexterity",

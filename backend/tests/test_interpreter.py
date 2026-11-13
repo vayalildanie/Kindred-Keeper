@@ -6,7 +6,8 @@ import pytest
 from pydantic import ValidationError
 
 from kindred_progeny import interpret
-from kindred_progeny.defaults import ATTRIBUTES, CLANS, SKILLS, VERSION
+from kindred_progeny.defaults import ATTRIBUTES, CLANS, SKILLS
+from kindred_progeny.version import CURRENT_VERSION
 
 EXAMPLE = Path(__file__).parents[1] / "examples" / "complete.progeny.json"
 
@@ -89,7 +90,7 @@ def test_native_v11_maps_state_xp_and_preserves_upstream_custom_data():
 def test_discipline_fallback_uses_highest_level_not_power_count():
     result = interpret(
         {
-            "version": VERSION,
+            "version": CURRENT_VERSION,
             "disciplines": [{"name": "Custom power", "discipline": "augry", "level": 4}],
         }
     )
@@ -99,19 +100,19 @@ def test_discipline_fallback_uses_highest_level_not_power_count():
 
 @pytest.mark.parametrize("clan", CLANS)
 def test_all_clan_theme_ids_match_existing_css(clan):
-    character = interpret({"version": VERSION, "clan": clan.replace("-", " ")}).character
+    character = interpret({"version": CURRENT_VERSION, "clan": clan.replace("-", " ")}).character
     assert character.theme == f"clan-{clan}"
 
 
 def test_clan_alias_and_manual_theme_override():
-    ministry = interpret({"version": VERSION, "clan": "The Ministry"}).character
+    ministry = interpret({"version": CURRENT_VERSION, "clan": "The Ministry"}).character
     assert ministry.theme == "clan-ministry"
-    doc = interpret({"version": VERSION, "clan": "Ventrue", "theme": "gothic"}).character
+    doc = interpret({"version": CURRENT_VERSION, "clan": "Ventrue", "theme": "gothic"}).character
     assert doc.theme == "gothic"
 
 
 def test_missing_clan_is_not_guessed_from_description():
-    result = interpret({"version": VERSION, "description": "This is a Brujah."})
+    result = interpret({"version": CURRENT_VERSION, "description": "This is a Brujah."})
     assert result.character.clan == ""
     assert result.character.theme == "noir"
     assert any("clan: missing" in warning for warning in result.warnings)
@@ -120,7 +121,7 @@ def test_missing_clan_is_not_guessed_from_description():
 def test_zero_and_empty_values_do_not_become_defaults():
     doc = interpret(
         {
-            "version": VERSION,
+            "version": CURRENT_VERSION,
             "maxHealth": 0,
             "willpower": 0,
             "subtitle": "",
@@ -180,7 +181,7 @@ def test_unsupported_versions_and_non_objects_fail(raw):
 )
 def test_invalid_data_fails_instead_of_silent_coercion_or_clamping(fields):
     with pytest.raises(ValidationError):
-        interpret({"version": VERSION, **fields})
+        interpret({"version": CURRENT_VERSION, **fields})
 
 
 @pytest.mark.parametrize(
@@ -199,7 +200,7 @@ def test_conflicting_duplicate_sources_are_reported(fields):
 def test_dynamic_lists_are_not_truncated_to_blank_sheet_slot_counts():
     doc = interpret(
         {
-            "version": VERSION,
+            "version": CURRENT_VERSION,
             "merits": [{"name": f"Merit {i}", "level": 1} for i in range(9)],
             "convictions": [str(i) for i in range(8)],
             "story": {"relationships": [{"name": str(i)} for i in range(10)]},

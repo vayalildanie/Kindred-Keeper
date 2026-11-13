@@ -1,10 +1,11 @@
-"""The additive progeny_1.0.1 document. Camel-case names match the JSON contract."""
+"""The current additive Progeny document. Camel-case names match the JSON contract."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 from .defaults import ATTRIBUTES, DEFAULT_TEXT, SKILLS, THEMES, clan_key
+from .version import CURRENT_VERSION
 
 Rating = Annotated[int, Field(strict=True, ge=0, le=5)]
 Count = Annotated[int, Field(strict=True, ge=0)]
@@ -142,7 +143,7 @@ class Powers(DocumentModel):
 
 
 class Character(DocumentModel):
-    version: Literal["progeny_1.0.1"]
+    version: str = Field(json_schema_extra={"const": CURRENT_VERSION})
     sourceVersion: str | int | None = None
     name: str = ""
     sheetNumber: str = ""
@@ -185,6 +186,13 @@ class Character(DocumentModel):
     combat: Combat = Field(default_factory=Combat)
     theme: str | None = None
     text: dict[str, str] = Field(default_factory=lambda: DEFAULT_TEXT.copy())
+
+    @field_validator("version")
+    @classmethod
+    def require_current_version(cls, value: str) -> str:
+        if value != CURRENT_VERSION:
+            raise ValueError(f"version must be {CURRENT_VERSION}")
+        return value
 
     @field_validator("attributes", "skills", "text", mode="before")
     @classmethod
