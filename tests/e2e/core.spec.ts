@@ -31,7 +31,7 @@ test("Play mode locks Core ratings but Roll still rolls", async ({ page }, testI
   if (isPhone(testInfo)) {
     await press(page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Roll" }), testInfo);
     await press(page.getByRole("button", { name: /^Roll \d+ dice$/ }), testInfo);
-    await expect(page.getByRole("status")).toContainText(/\d/);
+    await expect(page.getByRole("main").getByRole("status")).toContainText(/\d/);
   } else {
     await press(page.getByRole("banner").getByRole("button", { name: "Roll", exact: true }), testInfo);
     const dialog = page.getByRole("dialog");

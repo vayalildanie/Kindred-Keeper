@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  blankDocument, disciplineRating, getAt, healthCapacity, healthTrack, setAt,
+  blankDocument, clampToCapacity, disciplineRating, getAt, healthCapacity, healthTrack, setAt,
   specialtiesFor, willpowerCapacity, willpowerTrack, withHealthTrack, withWillpowerTrack, xpAvailable,
 } from "@/lib/progeny/document";
+import { importCharacter } from "@/lib/progeny/import";
 import { normalizeDocument } from "@/lib/progeny/normalize";
 import { CURRENT_VERSION } from "@/lib/progeny/version";
 import type { ProgenyDocument } from "@/lib/progeny/types.generated";
@@ -165,5 +166,50 @@ describe("tracks", () => {
     expect(w.ephemeral?.aggravatedDamage).toBe(1);
     expect(w.maxHealth).toBeNull();
     expect(healthTrack(w)).toHaveLength(4);
+  });
+});
+
+describe("clampToCapacity", () => {
+  const withState = (doc: ProgenyDocument, ephemeral: Record<string, number>, extra: Partial<ProgenyDocument> = {}) =>
+    deepFreeze({ ...doc, ...extra, ephemeral: { ...doc.ephemeral, ...ephemeral } }) as ProgenyDocument;
+
+  it("returns the same object when within capacity", () => {
+    const doc = withState(make(), { superficialDamage: 2, aggravatedDamage: 2, humanityStains: 3 });
+    expect(clampToCapacity(doc)).toBe(doc);
+  });
+
+  it("keeps aggravated health damage and trims superficial", () => {
+    const doc = withState(make(), { superficialDamage: 4, aggravatedDamage: 2 }); // capacity 4
+    const out = clampToCapacity(doc);
+    expect(out.ephemeral).toMatchObject({ aggravatedDamage: 2, superficialDamage: 2 });
+    expect(doc.ephemeral?.superficialDamage).toBe(4);
+  });
+
+  it("trims aggravated only when it alone exceeds capacity", () => {
+    const out = clampToCapacity(withState(make(), { superficialDamage: 3, aggravatedDamage: 6 }));
+    expect(out.ephemeral).toMatchObject({ aggravatedDamage: 4, superficialDamage: 0 });
+  });
+
+  it("clamps willpower damage the same way", () => {
+    const out = clampToCapacity(
+      withState(make(), { superficialWillpowerDamage: 3, aggravatedWillpowerDamage: 1 }), // capacity 2
+    );
+    expect(out.ephemeral).toMatchObject({ aggravatedWillpowerDamage: 1, superficialWillpowerDamage: 1 });
+  });
+
+  it("respects an explicit maxHealth", () => {
+    const out = clampToCapacity(withState(make(), { superficialDamage: 8 }, { maxHealth: 6 }));
+    expect(out.ephemeral?.superficialDamage).toBe(6);
+  });
+
+  it("clamps humanityStains to the empty Humanity boxes", () => {
+    const out = clampToCapacity(withState(make(), { humanityStains: 5 }, { humanity: 8 }));
+    expect(out.ephemeral?.humanityStains).toBe(2);
+  });
+
+  it("makes an over-capacity document importable again", () => {
+    const bad = withState(make(), { superficialDamage: 6, superficialWillpowerDamage: 5, humanityStains: 9 });
+    expect(() => importCharacter(JSON.parse(JSON.stringify(bad)))).toThrow();
+    expect(() => importCharacter(JSON.parse(JSON.stringify(clampToCapacity(bad))))).not.toThrow();
   });
 });

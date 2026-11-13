@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { blankDocument, setAt, withHealthTrack, withWillpowerTrack } from "@/lib/progeny/document";
+import { blankDocument, clampToCapacity, setAt, withHealthTrack, withWillpowerTrack } from "@/lib/progeny/document";
 import type { ProgenyDocument } from "@/lib/progeny/types.generated";
 import type { Box } from "@/lib/rules/ratings";
 import {
@@ -112,7 +112,8 @@ function createStore(): Store {
 
   function editDoc(change: (doc: ProgenyDocument) => ProgenyDocument) {
     const state = current();
-    commit(persist(state, change(state.doc)));
+    // Clamp every result: a lowered capacity must never leave damage the importer rejects.
+    commit(persist(state, clampToCapacity(change(state.doc))));
   }
 
   const actions: CharacterActions = {

@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useActiveCharacter, type ActiveCharacter } from "@/lib/character/use-active-character";
 import { blankDocument, healthTrack, willpowerTrack } from "@/lib/progeny/document";
+import type { Box } from "@/lib/rules/ratings";
 import type { ProgenyDocument } from "@/lib/progeny/types.generated";
-import { createCharacter, getActiveId, listCharacters, setActiveId } from "@/lib/storage/characters";
+import { createCharacter, getActiveId, listCharacters, loadDocument, setActiveId } from "@/lib/storage/characters";
 
 function stored(id: string): ProgenyDocument {
   const raw = localStorage.getItem(`kk.doc.${id}`);
@@ -118,6 +119,29 @@ describe("useActiveCharacter: actions save the document", () => {
     act(() => loaded(result).actions.setHealth(["aggravated", "superficial", "", ""]));
     act(() => loaded(result).actions.setAttribute("stamina", 3));
     expect(healthTrack(loaded(result).doc)).toEqual(["aggravated", "superficial", "", "", "", ""]);
+  });
+
+  it("lowering Stamina clamps health damage so the saved character still loads", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setAttribute("stamina", 3));
+    act(() => loaded(result).actions.setHealth(Array(6).fill("superficial") as Box[]));
+    act(() => loaded(result).actions.setAttribute("stamina", 1));
+    const reloaded = loadDocument(loaded(result).id as string);
+    expect(reloaded).not.toBeNull();
+    const e = reloaded?.ephemeral;
+    expect((e?.superficialDamage ?? 0) + (e?.aggravatedDamage ?? 0)).toBeLessThanOrEqual(4);
+    expect(healthTrack(loaded(result).doc)).toEqual(Array(4).fill("superficial"));
+  });
+
+  it("lowering Composure or Resolve clamps willpower damage, aggravated first", () => {
+    const { result } = renderHook(() => useActiveCharacter());
+    act(() => loaded(result).actions.setAttribute("composure", 3));
+    act(() => loaded(result).actions.setAttribute("resolve", 3));
+    act(() => loaded(result).actions.setWillpower(["aggravated", "aggravated", "superficial", "superficial", "superficial", ""]));
+    act(() => loaded(result).actions.setAttribute("resolve", 1));
+    const reloaded = loadDocument(loaded(result).id as string);
+    expect(reloaded).not.toBeNull();
+    expect(reloaded?.ephemeral).toMatchObject({ aggravatedWillpowerDamage: 2, superficialWillpowerDamage: 2 });
   });
 
   it("setLocked persists kk.locked", () => {

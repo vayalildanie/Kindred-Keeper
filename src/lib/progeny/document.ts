@@ -60,6 +60,42 @@ export function withWillpowerTrack(doc: ProgenyDocument, boxes: Box[]): ProgenyD
   };
 }
 
+/** Aggravated first, then superficial, within `capacity` (the same order as a track). */
+function fitCounts(capacity: number, superficial: number, aggravated: number): [number, number] {
+  const cap = Math.max(0, capacity);
+  const agg = Math.min(aggravated, cap);
+  return [Math.min(superficial, cap - agg), agg];
+}
+
+/**
+ * Trims damage and stains the import validator would reject (models.py): health and
+ * willpower damage beyond capacity (aggravated kept first, superficial trimmed) and
+ * humanityStains beyond 10 - humanity. Returns `doc` itself when nothing changes.
+ */
+export function clampToCapacity(doc: ProgenyDocument): ProgenyDocument {
+  const e = doc.ephemeral ?? {};
+  const sup = e.superficialDamage ?? 0;
+  const agg = e.aggravatedDamage ?? 0;
+  const wSup = e.superficialWillpowerDamage ?? 0;
+  const wAgg = e.aggravatedWillpowerDamage ?? 0;
+  const stains = e.humanityStains ?? 0;
+  const [nSup, nAgg] = fitCounts(healthCapacity(doc), sup, agg);
+  const [nWSup, nWAgg] = fitCounts(willpowerCapacity(doc), wSup, wAgg);
+  const nStains = Math.min(stains, Math.max(0, 10 - (doc.humanity ?? 0)));
+  if (nSup === sup && nAgg === agg && nWSup === wSup && nWAgg === wAgg && nStains === stains) return doc;
+  return {
+    ...doc,
+    ephemeral: {
+      ...e,
+      superficialDamage: nSup,
+      aggravatedDamage: nAgg,
+      superficialWillpowerDamage: nWSup,
+      aggravatedWillpowerDamage: nWAgg,
+      humanityStains: nStains,
+    },
+  };
+}
+
 function segments(path: string): string[] {
   return path.split(".");
 }

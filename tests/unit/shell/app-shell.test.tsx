@@ -96,14 +96,16 @@ describe("AppShell", () => {
     expect(screen.getAllByText("Marisol").length).toBeGreaterThan(0);
   });
 
-  it("warns when an edit cannot be saved", async () => {
+  it("warns when an edit cannot be saved, through an already-mounted live region", async () => {
     render(<AppShell />);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
     });
     await userEvent.click(screen.getByRole("button", { name: "Set Strength to 3" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Not saved — storage unavailable");
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status).toHaveTextContent("Not saved — storage unavailable");
     expect(screen.getByRole("group", { name: "Strength 3 of 5" })).toBeInTheDocument();
   });
 

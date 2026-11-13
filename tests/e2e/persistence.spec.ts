@@ -41,7 +41,11 @@ test("Strength survives a reload", async ({ page }, testInfo) => {
 
   await page.reload();
   await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveCount(0);
+  // The save-status live region stays mounted but empty while saves succeed.
+  const saveStatus = page.getByRole("status");
+  await expect(saveStatus).toHaveCount(1);
+  await expect(saveStatus).toBeEmpty();
+  expect((await saveStatus.boundingBox())?.height ?? 0).toBe(0);
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

@@ -77,11 +77,13 @@ export function AppShell() {
         <span className="ml-auto truncate text-sm text-muted-foreground md:hidden">{displayName}</span>
       </header>
 
-      {active?.saveState === "unsaved" && (
-        <p role="status" className="border-b border-border bg-raised px-4 py-2 text-center text-sm text-foreground">
-          Not saved — storage unavailable
-        </p>
-      )}
+      {/* Always mounted so screen readers announce the text when it appears. */}
+      <p
+        role="status"
+        className="border-b border-border bg-raised px-4 py-2 text-center text-sm text-foreground empty:border-0 empty:p-0"
+      >
+        {active?.saveState === "unsaved" ? "Not saved — storage unavailable" : null}
+      </p>
 
       <main id="screen-panel" className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:pb-6">
         {active !== null && screen === "core" && (
