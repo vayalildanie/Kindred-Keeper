@@ -2,6 +2,13 @@
 
 Written 2026-11-13. Deadline 2026-11-24 (ship). Repo: `my_site/kindredkeeper/`, branch `main`, head `90eb2a3`, clean tree, **no remote, nothing pushed**.
 
+**Update 2026-11-19:** `my_site/` is now one git repo, and this app's history was merged in under `kindredkeeper/`. Its remote is `origin` = github.com/vayalildanie/kindredkeeper, which is **private** and also holds `sanguinesheet.app/`, `Progeny/` and `PLANNING/`. See `../PLANNING/GIT-UPLOAD-PLAN.md` and `../PLANNING/TIMELINE.md`.
+
+What this changes:
+- Run git commands from anywhere in `my_site`. `git -C kindredkeeper …` still works.
+- CI in `kindredkeeper/.github/` does not run until WP9 moves it to the root `.github/workflows/`.
+- At WP10, the public repo is cut out with `git subtree split --prefix=kindredkeeper`.
+
 ## Product
 A PWA character keeper for Vampire: The Masquerade (the data model, with Hunger, Humanity, stains, predator type and clans, looks like 5th Edition; confirm when adding rules). Goals: installable PWA tested on phone and desktop, the user's own details plugged in, self-hostable on a Raspberry Pi, Nocturne (shadcn) design, MIT licence, to be published at github.com/vayalildanie/kindredkeeper.
 
