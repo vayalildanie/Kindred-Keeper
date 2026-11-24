@@ -61,6 +61,12 @@ declare global {
   }
 }
 
+/** Waits for hydration to install the test hook (it appears after registration runs), then fires it. */
+async function triggerUpdate(page: Page) {
+  await page.waitForFunction(() => typeof window.__kkTestUpdate === "function");
+  await page.evaluate(() => window.__kkTestUpdate?.());
+}
+
 test("an update prompt appears, Reload keeps the character, and the toast clears (Review Focus 2)", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
@@ -68,13 +74,14 @@ test("an update prompt appears, Reload keeps the character, and the toast clears
   await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
   await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
 
-  await page.evaluate(() => window.__kkTestUpdate?.());
+  await triggerUpdate(page);
   const toast = page.getByRole("status").filter({ hasText: "Update available" });
   await expect(toast).toBeVisible();
 
-  const reloaded = page.waitForEvent("load");
+  // A marker on window disappears only if the page really reloads.
+  await page.evaluate(() => Object.assign(window, { __beforeReload: true }));
   await press(toast.getByRole("button", { name: "Reload" }), testInfo);
-  await reloaded;
+  await page.waitForFunction(() => !("__beforeReload" in window));
   await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Update available" })).toHaveCount(0);
 });
@@ -82,7 +89,7 @@ test("an update prompt appears, Reload keeps the character, and the toast clears
 test("the update toast stays inside the viewport with a 44px Reload button on phones", async ({ page }, testInfo) => {
   test.skip(!isPhone(testInfo), "phone layout rule");
   await page.goto("/");
-  await page.evaluate(() => window.__kkTestUpdate?.());
+  await triggerUpdate(page);
   const button = page.getByRole("button", { name: "Reload" });
   await expect(button).toBeVisible();
   const box = (await button.boundingBox())!;
