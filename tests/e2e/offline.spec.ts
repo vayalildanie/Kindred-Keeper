@@ -54,3 +54,42 @@ test("/lab is never precached, and the precache covers the shell, icons and buil
   expect(urls.some((u) => u.startsWith("/_next/static/chunks/") && u.endsWith(".js"))).toBe(true);
   for (const url of urls) expect((await request.get(url)).status(), url).toBe(200);
 });
+
+declare global {
+  interface Window {
+    __kkTestUpdate?: () => void;
+  }
+}
+
+test("an update prompt appears, Reload keeps the character, and the toast clears (Review Focus 2)", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
+  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+
+  await page.evaluate(() => window.__kkTestUpdate?.());
+  const toast = page.getByRole("status").filter({ hasText: "Update available" });
+  await expect(toast).toBeVisible();
+
+  const reloaded = page.waitForEvent("load");
+  await press(toast.getByRole("button", { name: "Reload" }), testInfo);
+  await reloaded;
+  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Update available" })).toHaveCount(0);
+});
+
+test("the update toast stays inside the viewport with a 44px Reload button on phones", async ({ page }, testInfo) => {
+  test.skip(!isPhone(testInfo), "phone layout rule");
+  await page.goto("/");
+  await page.evaluate(() => window.__kkTestUpdate?.());
+  const button = page.getByRole("button", { name: "Reload" });
+  await expect(button).toBeVisible();
+  const box = (await button.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  const viewport = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+});

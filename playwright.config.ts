@@ -23,6 +23,6 @@ export default defineConfig({
     // Warning: a stale server on 3123 (not started with KK_LAB=1) gives misleading results.
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { KK_LAB: "1" },
+    env: { KK_LAB: "1", NEXT_PUBLIC_KK_TEST: "1" },
   },
 });
