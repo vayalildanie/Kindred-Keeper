@@ -16,6 +16,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "KindredKeeper",
   description: "Vampire: The Masquerade 5th Edition character sheet — offline, installable.",
+  icons: { apple: [{ url: "/icons/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" }] },
+  appleWebApp: { capable: true, title: "KindredKeeper", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
