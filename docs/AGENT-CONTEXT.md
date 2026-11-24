@@ -14,8 +14,8 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA (`kindred
 - Clan art ships as small local files that are precached. Prefer one SVG per clan, or one single-colour transparent PNG per clan recoloured with CSS `mask-image` + `background-color: var(--clan-icon)`, so each clan needs one file, not one per colour.
 - Suggested targets (my proposal, not yet agreed): interaction feedback under 100 ms, Lighthouse performance 95+ on a mid phone, no layout shift when a clan changes, all clan art under about 100 KB total.
 
-### 2. Stay a real PWA (WP9, not started)
-- Manifest, icons (192, 512, maskable), service worker, offline reload, install and update prompt. The plan names Serwist; fall back to a hand-written `public/sw.js` if its Next 16 example fails. Read `node_modules/next/dist/docs/01-app/02-guides/progressive-web-apps.md` first.
+### 2. Stay a real PWA (WP9 Tasks 1-3 done on branch `wp9-pwa`; Tasks 4-7 open)
+- Done: `src/app/manifest.ts`, icons from `npm run icons` (`scripts/make-icons.mjs`), a hand-written worker generated after `next build` by `scripts/build-sw.mjs` from `scripts/sw.template.js` (gitignored `public/sw.js`, cache `kk-<build id>`), `src/lib/pwa/register-sw.ts`, the Update available prompt, and offline and update tests in `tests/e2e/offline.spec.ts` and `tests/unit/pwa/`. Serwist was not used. `npm run build` now also writes the worker, so always build with it.
 - Precache the app shell, fonts and clan art. HTML network-first with cache fallback; static assets cache-first with a versioned cache name. Never cache anything that lets stale JS read a newer document schema.
 - Needs HTTPS (Raspberry Pi behind a proxy). Add an offline reload test to Playwright and a Lighthouse installability check to CI.
 - Every code path that writes a document goes through `clampToCapacity`; never store a document the importer rejects.
