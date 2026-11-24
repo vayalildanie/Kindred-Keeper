@@ -38,7 +38,7 @@ export function HungerDrops({ value, disabled = false, onChange }: HungerDropsPr
             className={cn(
               "size-6 transition-colors",
               i < value
-                ? "fill-[var(--clan)] text-[var(--clan)]"
+                ? "fill-[var(--clan-pip,var(--clan))] text-[var(--clan-pip,var(--clan))]"
                 : "fill-transparent text-pip-empty",
             )}
           />

@@ -41,7 +41,7 @@ export function Pips({ label, value, max = 5, size = "md", disabled = false, onC
             className={cn(
               "block h-2 rounded-[3px] transition-colors",
               size === "md" ? "w-4" : "w-3",
-              i < value ? "bg-[var(--clan)]" : "bg-pip-empty",
+              i < value ? "bg-[var(--clan-pip,var(--clan))] [box-shadow:var(--pip-glow,none)]" : "bg-pip-empty",
             )}
           />
         </button>

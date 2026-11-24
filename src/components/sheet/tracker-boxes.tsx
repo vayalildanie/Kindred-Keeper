@@ -39,8 +39,8 @@ export function TrackerBoxes({ label, boxes, disabled = false, onChange }: Track
             "h-7 min-w-7 flex-1 basis-7 rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--clan)] disabled:cursor-default",
             box === "" && "border-pip-empty bg-surface",
             box === "superficial" &&
-              "border-[var(--clan)] bg-[repeating-linear-gradient(135deg,var(--clan)_0_2px,transparent_2px_6px)]",
-            box === "aggravated" && "border-[var(--clan)] bg-[var(--clan)]",
+              "border-[var(--clan-pip,var(--clan))] bg-[repeating-linear-gradient(135deg,var(--clan-pip,var(--clan))_0_2px,transparent_2px_6px)]",
+            box === "aggravated" && "border-[var(--clan-pip,var(--clan))] bg-[var(--clan-pip,var(--clan))] [box-shadow:var(--pip-glow,none)]",
           )}
         />
       ))}
