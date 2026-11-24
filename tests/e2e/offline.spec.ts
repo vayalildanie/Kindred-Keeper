@@ -1,0 +1,56 @@
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { isPhone } from "./helpers/layout";
+
+async function press(locator: Locator, testInfo: TestInfo) {
+  if (isPhone(testInfo)) await locator.tap();
+  else await locator.click();
+}
+
+/** Resolves true once a service worker is active and controlling this page, false after 8 s. */
+async function workerReady(page: Page): Promise<boolean> {
+  return page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) return false;
+    const ready = navigator.serviceWorker.ready.then(() => true);
+    const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), 8000));
+    return Promise.race([ready, timeout]);
+  });
+}
+
+test("after one visit the app reloads offline with the last saved character (Review Focus 1)", async ({ page, context }, testInfo) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  expect(await workerReady(page), "service worker never became ready").toBe(true);
+
+  await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
+  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "KindredKeeper" })).toBeVisible();
+});
+
+test("the offline shell makes no requests to other origins", async ({ page, context }) => {
+  await page.goto("/");
+  expect(await workerReady(page)).toBe(true);
+  const foreign: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).origin !== new URL(page.url()).origin) foreign.push(r.url());
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("group", { name: /^Strength \d of 5$/ })).toBeVisible();
+  expect(foreign).toEqual([]);
+});
+
+test("/lab is never precached, and the precache covers the shell, icons and built assets", async ({ request }) => {
+  const sw = await (await request.get("/sw.js")).text();
+  const list = /const PRECACHE = (\[[^;]*\]);/.exec(sw);
+  expect(list, "no PRECACHE array in sw.js").not.toBeNull();
+  const urls = JSON.parse(list![1]) as string[];
+  expect(urls.filter((u) => u.startsWith("/lab"))).toEqual([]);
+  expect(urls).toEqual(expect.arrayContaining(["/", "/manifest.webmanifest", "/icons/icon-192.png"]));
+  expect(urls.some((u) => u.startsWith("/_next/static/chunks/") && u.endsWith(".js"))).toBe(true);
+  for (const url of urls) expect((await request.get(url)).status(), url).toBe(200);
+});
