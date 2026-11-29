@@ -4,13 +4,20 @@
  * everything else becomes a default plus, where useful, a warning.
  */
 import { LineCounter, isMap, parseDocument } from "yaml";
-import { ATTRIBUTES, SKILLS, resolveClan } from "./names";
+import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
+import { budgets, readAdvantages, readConvictions } from "./read-advantages";
 import { readDisciplines } from "./read-disciplines";
 import { readTraits } from "./read-traits";
 import type { ReadResult, Sheet, Warning } from "./types";
-import { findPair, lineOf, makeWarn, textOf } from "./yaml-nodes";
+import { findPair, keyText, lineOf, makeWarn, plain, textOf } from "./yaml-nodes";
 
 const BOM = "﻿";
+
+/** Known top-level sections in template order (the editor inserts new sections in this order). */
+export const KNOWN_SECTIONS: readonly string[] = [
+  "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
+  "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
+];
 
 export function readSheet(text: string): ReadResult {
   const source = text.startsWith(BOM) ? text.slice(1) : text;
@@ -75,6 +82,13 @@ export function readSheet(text: string): ReadResult {
     budgets: { advantages: { used: 0, limit: 7 }, flaws: { used: 0, limit: 2 } },
   };
   Object.assign(sheet, readTraits(root, sheet, warn));
-  sheet.disciplines = readDisciplines(findPair(root, "disciplines")?.value, clan, warn);
+  const section = (key: string) => findPair(root, key)?.value;
+  sheet.disciplines = readDisciplines(section("disciplines"), clan, warn);
+  for (const s of ["merits", "backgrounds", "loresheets", "flaws"] as const) sheet[s] = readAdvantages(section(s), s, warn);
+  sheet.convictions = readConvictions(section("convictions"), warn);
+  sheet.budgets = budgets(sheet, warn);
+  for (const p of root.items) {
+    if (!KNOWN_SECTIONS.includes(canonicalKey(keyText(p)))) sheet.extras.push({ key: keyText(p), value: plain(p.value) });
+  }
   return { ok: true, sheet, warnings, doc };
 }
