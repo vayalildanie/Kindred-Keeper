@@ -213,6 +213,11 @@ export function ensureId(text: string, make: () => string = newId): { text: stri
   if (!r.ok) throw new Error("This file doesn't open, so it can't be edited");
   if (r.sheet.tracking.id !== null && isValidId(r.sheet.tracking.id)) return { text, id: r.sheet.tracking.id };
   const id = make();
+  return { text: writeId(text, id), id };
+}
+
+/** Writes `id` as tracking.id, replacing whatever is there. */
+export function writeId(text: string, id: string): string {
   const s = load(text);
   const written = parseDocument(s.text, { version: "1.2" });
   const tracking = find(written.contents as YAMLMap, "tracking")?.value;
@@ -224,5 +229,5 @@ export function ensureId(text: string, make: () => string = newId): { text: stri
   } else {
     setPath(s, ["tracking", "id"], id);
   }
-  return { text: done(s), id };
+  return done(s);
 }
