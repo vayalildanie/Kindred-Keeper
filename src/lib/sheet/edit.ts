@@ -1,0 +1,228 @@
+/**
+ * Comment-preserving edits to a character's YAML text.
+ *
+ * Edits splice the source text at the node positions the parser reports, so
+ * everything the writer typed (comments, spacing, aligned columns, quoting,
+ * blank lines, key spelling, BOM and line endings) stays byte for byte; only
+ * the edited value changes, or the missing keys are added in canonical form.
+ */
+import { isMap, isScalar, parseDocument } from "yaml";
+import type { Node, Pair, YAMLMap } from "yaml";
+import { canonicalKey } from "./names";
+import { KNOWN_SECTIONS, readSheet } from "./read";
+import { healthFormula, isValidId, willpowerFormula } from "./read-tracking";
+
+const BOM = "﻿";
+
+export type TrackedField = "hunger" | "humanity.rating" | "humanity.stains" | "experience.earned" | "experience.spent";
+export type TrackName = "health" | "willpower";
+
+interface Source {
+  text: string; // without BOM
+  bom: boolean;
+  eol: string;
+}
+
+function load(text: string): Source {
+  if (!readSheet(text).ok) throw new Error("This file doesn't open, so it can't be edited");
+  const bom = text.startsWith(BOM);
+  const body = bom ? text.slice(1) : text;
+  return { text: body, bom, eol: body.includes("\r\n") ? "\r\n" : "\n" };
+}
+
+const done = (s: Source) => (s.bom ? BOM : "") + s.text;
+
+function splice(s: Source, at: number, remove: number, insert: string): void {
+  s.text = s.text.slice(0, at) + insert + s.text.slice(at + remove);
+}
+
+function columnOf(text: string, offset: number): number {
+  return offset - (text.lastIndexOf("\n", offset - 1) + 1);
+}
+
+/** Lines for `path: value` nested under an indent, each child two spaces deeper. */
+function blockLines(path: string[], value: string, indent: number): string[] {
+  return path.map((k, i) => " ".repeat(indent + 2 * i) + (i === path.length - 1 ? `${k}: ${value}` : `${k}:`));
+}
+
+function flowText(path: string[], value: string): string {
+  return path.reduceRight((inner, k, i) => (i === path.length - 1 ? `${k}: ${value}` : `${k}: { ${inner} }`), "");
+}
+
+const find = (map: YAMLMap, key: string): Pair | undefined =>
+  map.items.find((p) => isScalar(p.key) && canonicalKey(String(p.key.value)) === canonicalKey(key));
+
+/** Offset just after the line on which `pair` ends (adds a newline at end of file if needed). */
+function afterPair(s: Source, pair: Pair): number {
+  const v = pair.value as Node | null;
+  const end = v?.range ? v.range[1] : (pair.key as Node).range![1];
+  const blockChild = v !== null && !isScalar(v) && !(v as YAMLMap).flow;
+  let at = blockChild ? end : s.text.indexOf("\n", end) + 1;
+  if (at === 0 || (blockChild && s.text[at - 1] !== "\n")) {
+    if (at === 0) at = s.text.length;
+    splice(s, at, 0, s.eol);
+    at += s.eol.length;
+  }
+  return at;
+}
+
+/** Where a new top-level section goes: after the nearest earlier template section present, else at the end. */
+function sectionSlot(s: Source, root: YAMLMap, key: string): number {
+  const rank = KNOWN_SECTIONS.indexOf(key);
+  let best: Pair | undefined;
+  let bestRank = -1;
+  for (const p of root.items) {
+    const r = KNOWN_SECTIONS.indexOf(canonicalKey(String((p.key as { value?: unknown }).value ?? "")));
+    if (r >= 0 && r < rank && r >= bestRank) {
+      best = p;
+      bestRank = r;
+    }
+  }
+  if (best) return afterPair(s, best);
+  return afterPair(s, root.items[root.items.length - 1]);
+}
+
+/** Sets a value at a canonical key path, creating missing maps and keys. */
+function setPath(s: Source, path: string[], value: string): void {
+  const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
+  let map = doc.contents as YAMLMap;
+  for (let i = 0; i < path.length; i++) {
+    const pair = find(map, path[i]);
+    const rest = path.slice(i + 1);
+    const last = rest.length === 0;
+
+    if (!pair) {
+      const missing = path.slice(i);
+      if (map.flow) {
+        const lastItem = map.items[map.items.length - 1];
+        const text = flowText(missing, value);
+        if (lastItem) splice(s, (lastItem.value as Node).range![1], 0, `, ${text}`);
+        else splice(s, map.range![0] + 1, 0, ` ${text} `);
+        return;
+      }
+      if (i === 0) {
+        const at = sectionSlot(s, map, missing[0]);
+        splice(s, at, 0, blockLines(missing, value, 0).join(s.eol) + s.eol);
+        return;
+      }
+      const indent = columnOf(s.text, (map.items[0].key as Node).range![0]);
+      const at = afterPair(s, map.items[map.items.length - 1]);
+      splice(s, at, 0, blockLines(missing, value, indent).join(s.eol) + s.eol);
+      return;
+    }
+
+    const v = pair.value as Node | null;
+    if (last) {
+      if (v && isScalar(v) && v.range) {
+        if (v.value === null && v.range[0] === v.range[1]) {
+          // Blank value (`dexterity:`): its node sits at any trailing comment, so write right after the colon.
+          const colon = s.text.indexOf(":", (pair.key as Node).range![1]);
+          splice(s, colon + 1, 0, ` ${value}`);
+        } else {
+          splice(s, v.range[0], v.range[1] - v.range[0], value);
+        }
+        return;
+      }
+      throw new Error(`${path.join(".")} holds a section, not a value`);
+    }
+    if (v && isMap(v)) {
+      map = v;
+      continue;
+    }
+    // A blank (or plain) value where a map is needed: write the map in its place.
+    const keyNode = pair.key as Node;
+    const indent = columnOf(s.text, keyNode.range![0]) + 2;
+    const lines = blockLines(rest, value, indent).join(s.eol);
+    if (v?.range && !(isScalar(v) && v.value === null)) {
+      splice(s, v.range[0], v.range[1] - v.range[0], s.eol + lines);
+    } else {
+      // Blank: the new lines go after the end of the key's line, so a trailing comment stays put.
+      const eolAt = s.text.indexOf("\n", keyNode.range![1]);
+      if (eolAt < 0) splice(s, s.text.length, 0, s.eol + lines + s.eol);
+      else splice(s, eolAt + 1, 0, lines + s.eol);
+    }
+    return;
+  }
+}
+
+/** The number written in the file at a path, or undefined when absent or not a number. */
+function writtenNumber(text: string, path: string[]): number | undefined {
+  const doc = parseDocument(text.startsWith(BOM) ? text.slice(1) : text, { version: "1.2" });
+  let node: unknown = doc.contents;
+  for (const k of path) {
+    if (!isMap(node)) return undefined;
+    node = find(node, k)?.value;
+  }
+  if (!isScalar(node)) return undefined;
+  const n = Number(node.value);
+  return node.value !== null && node.value !== "" && Number.isInteger(n) ? n : undefined;
+}
+
+export function setTracked(text: string, field: TrackedField, value: number): string {
+  const s = load(text);
+  setPath(s, ["tracking", ...field.split(".")], String(value));
+  return done(s);
+}
+
+export function setTrack(text: string, track: TrackName, counts: { superficial: number; aggravated: number }): string {
+  const s = load(text);
+  setPath(s, ["tracking", track, "superficial"], String(counts.superficial));
+  setPath(s, ["tracking", track, "aggravated"], String(counts.aggravated));
+  return done(s);
+}
+
+export function setTrackMax(text: string, track: TrackName, max: number): string {
+  const s = load(text);
+  setPath(s, ["tracking", track, "max"], String(max));
+  return done(s);
+}
+
+/**
+ * Sets an attribute or skill. When Stamina, Composure or Resolve changes, the
+ * matching written max follows the formula only if it equalled the old formula.
+ */
+export function setTrait(text: string, group: "attributes" | "skills", key: string, value: number): string {
+  const before = readSheet(text);
+  if (!before.ok) throw new Error("This file doesn't open, so it can't be edited");
+  const s = load(text);
+  const k = canonicalKey(key);
+  setPath(s, [group, k], String(value));
+
+  if (group === "attributes") {
+    const after = { ...before.sheet.attributes, [k]: value };
+    const follow = (track: TrackName, formula: (a: Record<string, number>) => number) => {
+      const old = formula(before.sheet.attributes);
+      const next = formula(after);
+      if (old === next) return;
+      if (writtenNumber(s.text, ["tracking", track, "max"]) === old) setPath(s, ["tracking", track, "max"], String(next));
+    };
+    if (k === "stamina") follow("health", healthFormula);
+    if (k === "composure" || k === "resolve") follow("willpower", willpowerFormula);
+  }
+  return done(s);
+}
+
+export function newId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  return "kk-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Keeps a valid tracking.id, otherwise writes one. */
+export function ensureId(text: string, make: () => string = newId): { text: string; id: string } {
+  const r = readSheet(text);
+  if (!r.ok) throw new Error("This file doesn't open, so it can't be edited");
+  if (r.sheet.tracking.id !== null && isValidId(r.sheet.tracking.id)) return { text, id: r.sheet.tracking.id };
+  const id = make();
+  const s = load(text);
+  const written = parseDocument(s.text, { version: "1.2" });
+  const tracking = find(written.contents as YAMLMap, "tracking")?.value;
+  const idPair = isMap(tracking) ? find(tracking, "id") : undefined;
+  if (idPair && idPair.value && !isScalar(idPair.value)) {
+    // A non-text id (a list or map): replace the whole value.
+    const v = idPair.value as Node;
+    splice(s, v.range![0], v.range![1] - v.range![0], id);
+  } else {
+    setPath(s, ["tracking", "id"], id);
+  }
+  return { text: done(s), id };
+}
