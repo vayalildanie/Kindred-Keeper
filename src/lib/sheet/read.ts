@@ -5,6 +5,7 @@
  */
 import { LineCounter, isMap, parseDocument } from "yaml";
 import { ATTRIBUTES, SKILLS, resolveClan } from "./names";
+import { readTraits } from "./read-traits";
 import type { ReadResult, Sheet, Warning } from "./types";
 import { findPair, lineOf, makeWarn, textOf } from "./yaml-nodes";
 
@@ -72,5 +73,6 @@ export function readSheet(text: string): ReadResult {
     extras: [],
     budgets: { advantages: { used: 0, limit: 7 }, flaws: { used: 0, limit: 2 } },
   };
+  Object.assign(sheet, readTraits(root, sheet, warn));
   return { ok: true, sheet, warnings, doc };
 }
