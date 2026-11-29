@@ -7,6 +7,7 @@ import { LineCounter, isMap, parseDocument } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
 import { budgets, readAdvantages, readConvictions } from "./read-advantages";
 import { readDisciplines } from "./read-disciplines";
+import { readTracking } from "./read-tracking";
 import { readTraits } from "./read-traits";
 import type { ReadResult, Sheet, Warning } from "./types";
 import { findPair, keyText, lineOf, makeWarn, plain, textOf } from "./yaml-nodes";
@@ -87,6 +88,7 @@ export function readSheet(text: string): ReadResult {
   for (const s of ["merits", "backgrounds", "loresheets", "flaws"] as const) sheet[s] = readAdvantages(section(s), s, warn);
   sheet.convictions = readConvictions(section("convictions"), warn);
   sheet.budgets = budgets(sheet, warn);
+  sheet.tracking = readTracking(section("tracking"), sheet.attributes, warn);
   for (const p of root.items) {
     if (!KNOWN_SECTIONS.includes(canonicalKey(keyText(p)))) sheet.extras.push({ key: keyText(p), value: plain(p.value) });
   }
