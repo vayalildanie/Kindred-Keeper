@@ -1,0 +1,76 @@
+/**
+ * readSheet: opens a KindredKeeper YAML character (docs/CHARACTER-FORMAT.md).
+ * Only invalid YAML, duplicate keys and a missing name or clan block opening;
+ * everything else becomes a default plus, where useful, a warning.
+ */
+import { LineCounter, isMap, parseDocument } from "yaml";
+import { ATTRIBUTES, SKILLS, resolveClan } from "./names";
+import type { ReadResult, Sheet, Warning } from "./types";
+import { findPair, lineOf, makeWarn, textOf } from "./yaml-nodes";
+
+const BOM = "﻿";
+
+export function readSheet(text: string): ReadResult {
+  const source = text.startsWith(BOM) ? text.slice(1) : text;
+  const lc = new LineCounter();
+  const doc = parseDocument(source, { version: "1.2", uniqueKeys: true, prettyErrors: true, lineCounter: lc });
+
+  if (doc.errors.length > 0) {
+    const e = doc.errors[0];
+    const line = e.linePos?.[0]?.line ?? null;
+    const detail = e.message.split("\n")[0].replace(/ at line \d+, column \d+:?$/, "");
+    return { ok: false, error: { message: `This file isn't valid YAML${line ? ` (line ${line})` : ""}: ${detail}`, line } };
+  }
+
+  const root = doc.contents;
+  if (!isMap(root)) return { ok: false, error: { message: "The file needs a name: line", line: null } };
+
+  const required = (key: "name" | "clan") => {
+    const pair = findPair(root, key);
+    const value = pair ? textOf(pair.value) : null;
+    return { value, line: pair ? lineOf(lc, pair.key) : null };
+  };
+  const name = required("name");
+  if (name.value === null) return { ok: false, error: { message: "The file needs a name: line", line: name.line } };
+  const clanText = required("clan");
+  if (clanText.value === null) return { ok: false, error: { message: "The file needs a clan: line", line: clanText.line } };
+
+  const warnings: Warning[] = [];
+  const warn = makeWarn(lc, warnings);
+  const clan = resolveClan(clanText.value);
+  if (clan.kind === "custom") {
+    warn("unknown-clan", ["clan"], findPair(root, "clan")?.value, `"${clan.label}" isn't a clan the app knows: no clan colour or in-clan list`);
+  }
+
+  const sheet: Sheet = {
+    name: name.value,
+    clan,
+    predatorType: null,
+    generation: null,
+    bloodPotency: clan.kind === "thin-blood" ? 0 : 1,
+    sire: null,
+    concept: null,
+    ambition: null,
+    desire: null,
+    attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, 1])),
+    skills: Object.fromEntries(SKILLS.map((s) => [s, 0])),
+    specialties: {},
+    disciplines: [],
+    merits: [],
+    backgrounds: [],
+    loresheets: [],
+    flaws: [],
+    convictions: [],
+    tracking: {
+      hunger: 1,
+      health: { max: 4, superficial: 0, aggravated: 0, formula: 4 },
+      willpower: { max: 2, superficial: 0, aggravated: 0, formula: 2 },
+      humanity: { rating: 7, stains: 0 },
+      experience: { earned: 0, spent: 0 },
+      id: null,
+    },
+    extras: [],
+    budgets: { advantages: { used: 0, limit: 7 }, flaws: { used: 0, limit: 2 } },
+  };
+  return { ok: true, sheet, warnings, doc };
+}
