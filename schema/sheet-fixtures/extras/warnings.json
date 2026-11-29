@@ -8,6 +8,13 @@
     "line": 10
   },
   {
+    "code": "not-a-section",
+    "path": [
+      "backgrounds"
+    ],
+    "line": 13
+  },
+  {
     "code": "bad-id",
     "path": [
       "tracking",

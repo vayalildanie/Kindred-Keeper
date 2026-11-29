@@ -31,6 +31,7 @@ KNOWN_SECTIONS = [
     "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
     "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
 ]
+MAP_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "tracking"]
 FOLDED_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "tracking"]
 CLAN_LABELS = {
     "banu_haqim": "Banu Haqim", "brujah": "Brujah", "gangrel": "Gangrel", "hecata": "Hecata",
@@ -235,6 +236,12 @@ def read_sheet(source: str) -> dict:
     sheet: dict = {"name": name, "clan": clan}
     extras: list[dict] = []
     _traits(r, root, sheet, extras)
+    for key in MAP_SECTIONS:
+        hit = find(root, key)
+        if hit is None or hit[1] is None or isinstance(hit[1], dict):
+            continue
+        r.warn("not-a-section", [key], Where(root, hit[0]), "should be name: value lines")
+        extras.append({"key": str(hit[0]), "value": plain(hit[1])})
     sheet["disciplines"] = _disciplines(r, get(root, "disciplines"), clan)
     for s in ("merits", "backgrounds", "loresheets", "flaws"):
         sheet[s] = _advantages(r, get(root, s), s)

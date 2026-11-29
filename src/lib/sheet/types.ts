@@ -19,7 +19,8 @@ export type WarningCode =
   | "max-differs"
   | "xp-overspent"
   | "predator-thin-blood"
-  | "bad-id";
+  | "bad-id"
+  | "not-a-section";
 
 export type Path = (string | number)[];
 

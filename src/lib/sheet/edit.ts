@@ -56,14 +56,24 @@ const find = (map: YAMLMap, key: string): Pair | undefined =>
 function afterPair(s: Source, pair: Pair): number {
   const v = pair.value as Node | null;
   const end = v?.range ? v.range[1] : (pair.key as Node).range![1];
-  const blockChild = v !== null && !isScalar(v) && !(v as YAMLMap).flow;
-  let at = blockChild ? end : s.text.indexOf("\n", end) + 1;
-  if (at === 0 || (blockChild && s.text[at - 1] !== "\n")) {
-    if (at === 0) at = s.text.length;
-    splice(s, at, 0, s.eol);
-    at += s.eol.length;
-  }
-  return at;
+  // Block maps, lists and | / > scalars already end at the start of the next line.
+  if (end > 0 && s.text[end - 1] === "\n") return end;
+  const nl = s.text.indexOf("\n", end);
+  if (nl >= 0) return nl + 1;
+  splice(s, s.text.length, 0, s.eol);
+  return s.text.length;
+}
+
+/**
+ * Replaces a pair's value with `insert`, from just after the key's colon to the
+ * end of the old value, keeping the line break that followed it.
+ */
+function replaceValue(s: Source, pair: Pair, insert: string): void {
+  const v = pair.value as Node;
+  const from = s.text.indexOf(":", (pair.key as Node).range![1]) + 1;
+  let to = Math.max(from, v.range![1]);
+  while (to > from && /[ \t\r\n]/.test(s.text[to - 1])) to--;
+  splice(s, from, to - from, insert);
 }
 
 /** Where a new top-level section goes: after the nearest earlier template section present, else at the end. */
@@ -136,7 +146,7 @@ function setPath(s: Source, path: string[], value: string): void {
     const indent = columnOf(s.text, keyNode.range![0]) + 2;
     const lines = blockLines(rest, value, indent).join(s.eol);
     if (v?.range && !(isScalar(v) && v.value === null)) {
-      splice(s, v.range[0], v.range[1] - v.range[0], s.eol + lines);
+      replaceValue(s, pair, s.eol + lines);
     } else {
       // Blank: the new lines go after the end of the key's line, so a trailing comment stays put.
       const eolAt = s.text.indexOf("\n", keyNode.range![1]);
@@ -226,8 +236,7 @@ export function writeId(text: string, id: string): string {
   const idPair = isMap(tracking) ? find(tracking, "id") : undefined;
   if (idPair && idPair.value && !isScalar(idPair.value)) {
     // A non-text id (a list or map): replace the whole value.
-    const v = idPair.value as Node;
-    splice(s, v.range![0], v.range![1] - v.range![0], id);
+    replaceValue(s, idPair, ` ${id}`);
   } else {
     setPath(s, ["tracking", "id"], id);
   }

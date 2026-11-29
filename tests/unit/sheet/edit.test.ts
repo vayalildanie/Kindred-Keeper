@@ -74,6 +74,34 @@ describe("comment-preserving edits", () => {
   test("a file without a final newline", () => {
     expect(setTracked("name: A\nclan: B", "hunger", 2)).toBe("name: A\nclan: B\ntracking:\n  hunger: 2\n");
   });
+  test("final review C1: a new section after a | block scalar goes after the block", () => {
+    const t = "name: A\nclan: B\nconcept: |\n  A poet.\nmerits:\n  Haven: 1\n";
+    expect(setTrait(t, "attributes", "strength", 3)).toBe("name: A\nclan: B\nconcept: |\n  A poet.\nattributes:\n  strength: 3\nmerits:\n  Haven: 1\n");
+  });
+  test("final review C1: after a > block scalar before an extra section", () => {
+    const t = "name: A\nclan: B\ndesire: >\n  Fame\n  and more\nnotes:\n  - x\n";
+    const out = setTracked(t, "hunger", 2);
+    expect(out).toBe("name: A\nclan: B\ndesire: >\n  Fame\n  and more\ntracking:\n  hunger: 2\nnotes:\n  - x\n");
+  });
+  test("final review C1: a |+ block at the end of the file is not changed", () => {
+    const t = "name: A\nclan: B\nconcept: |+\n  keep\n\n";
+    const out = setTracked(t, "hunger", 2);
+    expect(out).toBe(t + "tracking:\n  hunger: 2\n");
+    const r = readSheet(out);
+    expect(r.ok && r.sheet.concept).toBe("keep");
+  });
+  test("final review I1: replacing a list-shaped id keeps the next line", () => {
+    const out = ensureId("name: A\nclan: B\ntracking:\n  id:\n    - a\n  hunger: 2\n", () => "kk-abcdef").text;
+    expect(out).toBe("name: A\nclan: B\ntracking:\n  id: kk-abcdef\n  hunger: 2\n");
+  });
+  test("final review I1/M3: a plain value replaced by a map keeps the next line, no trailing space", () => {
+    expect(setTrack("name: A\nclan: B\ntracking:\n  health: 5\n  hunger: 2\n", "health", { superficial: 1, aggravated: 0 })).toBe(
+      "name: A\nclan: B\ntracking:\n  health:\n    superficial: 1\n    aggravated: 0\n  hunger: 2\n",
+    );
+    expect(setTrack("name: A\nclan: B\ntracking:\n  health:\n    - 5\n  hunger: 2\n", "health", { superficial: 1, aggravated: 0 })).toBe(
+      "name: A\nclan: B\ntracking:\n  health:\n    superficial: 1\n    aggravated: 0\n  hunger: 2\n",
+    );
+  });
   test("newId has the kk- format", () => expect(newId()).toMatch(/^kk-[0-9a-f]{6}$/));
   test("edits never break a file readSheet accepts", () => {
     const r = readSheet(setTrackMax(base, "willpower", 7));

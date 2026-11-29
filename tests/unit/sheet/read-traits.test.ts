@@ -50,6 +50,17 @@ describe("readSheet: identity and traits", () => {
     expect(open("", "Thin-blood").sheet.bloodPotency).toBe(0);
     expect(open("blood_potency: 3\n").sheet.bloodPotency).toBe(3);
   });
+  test("final review I2: a section in the wrong shape warns and is kept", () => {
+    const one = open("attributes:\n  strength:2\n");
+    expect(one.warnings.map((w) => [w.code, w.line])).toEqual([["not-a-section", 4]]);
+    expect(one.sheet.extras).toContainEqual({ key: "attributes", value: "strength:2" });
+    const list = open("merits:\n  - Haven\n  - Herd\n");
+    expect(list.warnings.map((w) => w.code)).toEqual(["not-a-section"]);
+    expect(list.sheet.extras).toContainEqual({ key: "merits", value: ["Haven", "Herd"] });
+  });
+  test("final review I2: blank sections stay silent", () => {
+    expect(open("merits:\nskills:\ntracking:\n").warnings).toEqual([]);
+  });
   test("generation out of range warns", () => {
     const r = open("generation: 2\n");
     expect(r.sheet.generation).toBe(4);

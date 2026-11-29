@@ -3,7 +3,7 @@
  * Only invalid YAML, duplicate keys and a missing name or clan block opening;
  * everything else becomes a default plus, where useful, a warning.
  */
-import { LineCounter, isMap, parseDocument } from "yaml";
+import { LineCounter, isMap, isScalar, parseDocument } from "yaml";
 import type { YAMLMap } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
 import { budgets, readAdvantages, readConvictions } from "./read-advantages";
@@ -20,6 +20,9 @@ export const KNOWN_SECTIONS: readonly string[] = [
   "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
   "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
 ];
+
+/** Sections that hold `name: value` lines. */
+const MAP_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "tracking"];
 
 /** Sections whose keys are stat names, so two spellings of one name are a duplicate. */
 const FOLDED_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "tracking"];
@@ -113,6 +116,14 @@ export function readSheet(text: string): ReadResult {
   };
   Object.assign(sheet, readTraits(root, sheet, warn));
   const section = (key: string) => findPair(root, key)?.value;
+  // A section that should hold `name: value` lines but holds text or a list: keep it and say so.
+  for (const key of MAP_SECTIONS) {
+    const pair = findPair(root, key);
+    const v = pair?.value;
+    if (!pair || isMap(v) || v === null || v === undefined || (isScalar(v) && v.value === null)) continue;
+    warn("not-a-section", [key], v, `${key} should be "name: value" lines, one per line with a space after each colon; kept as written`);
+    sheet.extras.push({ key: keyText(pair), value: plain(v) });
+  }
   sheet.disciplines = readDisciplines(section("disciplines"), clan, warn);
   for (const s of ["merits", "backgrounds", "loresheets", "flaws"] as const) sheet[s] = readAdvantages(section(s), s, warn);
   sheet.convictions = readConvictions(section("convictions"), warn);

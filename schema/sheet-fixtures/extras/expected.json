@@ -89,6 +89,13 @@
       "value": 2
     },
     {
+      "key": "backgrounds",
+      "value": [
+        "Haven",
+        "Herd"
+      ]
+    },
+    {
       "key": "style",
       "value": "noir"
     },
