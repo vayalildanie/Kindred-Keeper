@@ -60,6 +60,10 @@ describe("comment-preserving edits", () => {
       "name: A\nclan: B\nattributes:\n  dexterity: 3   # fill me\n",
     );
   });
+  test("a blank max in the template's flow map", () => {
+    const t = "name: A\nclan: B\ntracking:\n  health:    { max: , superficial: 0, aggravated: 0 }\n";
+    expect(setTrackMax(t, "health", 6)).toBe("name: A\nclan: B\ntracking:\n  health:    { max: 6, superficial: 0, aggravated: 0 }\n");
+  });
   test("an empty tracking: line gets its children", () => {
     expect(setTracked("name: A\nclan: B\ntracking:\n", "hunger", 2)).toBe("name: A\nclan: B\ntracking:\n  hunger: 2\n");
   });

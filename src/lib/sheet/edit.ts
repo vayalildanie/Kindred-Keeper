@@ -117,7 +117,9 @@ function setPath(s: Source, path: string[], value: string): void {
         if (v.value === null && v.range[0] === v.range[1]) {
           // Blank value (`dexterity:`): its node sits at any trailing comment, so write right after the colon.
           const colon = s.text.indexOf(":", (pair.key as Node).range![1]);
-          splice(s, colon + 1, 0, ` ${value}`);
+          // In a flow map (`{ max: , ... }`) reuse the space already after the colon.
+          const inFlow = /^ +[,}]/.test(s.text.slice(colon + 1, colon + 40));
+          splice(s, colon + (inFlow ? 2 : 1), 0, inFlow ? value : ` ${value}`);
         } else {
           splice(s, v.range[0], v.range[1] - v.range[0], value);
         }

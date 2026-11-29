@@ -5,6 +5,8 @@ Short brief for an agent continuing development. Read this, then `HANDOFF.md` an
 ## What it is
 A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA (`kindredkeeper/`) plus a Python backend (`backend/`, package `kindred_progeny`) that is the **contract authority** for the Progeny document format (`schema/version.json`, currently `progeny_1.0.2`). Free, non-commercial, MIT for original code. Reference app `../sanguinesheet.app/` is a private clone of someone else's design: never copy its assets, CSS or icons into this product.
 
+**Character format is changing to YAML (branch `yaml-format-core`).** Approved design: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. Writer's guide: `docs/CHARACTER-FORMAT.md`; template: `templates/character.yaml`. Part 1 (done): `src/lib/sheet/` (`readSheet`, comment-preserving edits in `edit.ts`, re-import matching in `match.ts`), shared fixtures in `schema/sheet-fixtures/`, Python checker in `python/`. Part 2 (next plan): storage on `kk.sheet.*`, retiring `src/lib/progeny/`, `schema/fixtures/` and the Progeny contract, and the Neon Nocturne screens (`docs/mockups/e4-neon.html`, Gothic clan glow only, no noir style). Until part 2 lands, the Progeny notes below still describe the running app.
+
 ## Non-negotiables
 
 ### 1. Fully local, low latency

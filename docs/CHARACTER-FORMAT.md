@@ -1,0 +1,181 @@
+# Writing a KindredKeeper character
+
+This guide is for someone new to Vampire: The Masquerade (5th Edition) who wants to write a character sheet that KindredKeeper can open. You can start from an empty file and copy in the parts below, or copy `templates/character.yaml` and fill in the blanks.
+
+## What the file is
+
+A character is one plain-text file ending in `.yaml`. YAML is a simple way of writing "label: value" lines; indenting a line by two spaces puts it inside the line above. Lines starting with `#` are notes for you and are ignored. Edit the file in any text editor (Notepad, VS Code, a notes app on your phone).
+
+Three rules cover almost every mistake:
+
+- Indent with **spaces**, never tabs.
+- Put a space after every colon: `strength: 2`, not `strength:2`.
+- Don't put a colon inside a name. Use brackets for detail instead: `Contacts (Police): 2`.
+
+## The only two required lines
+
+```yaml
+name: Marguerite Vale
+clan: Toreador
+```
+
+That is a valid character. Everything else is optional and has a default, so you can grow the sheet one section at a time.
+
+**Order does not matter.** You can write the sections in any order, and the app never reorders them. Inside a list (such as powers or convictions) your order is kept for display only.
+
+**Spelling of section and stat names is forgiving.** Capitals and spaces don't matter: `Animal Ken`, `animal ken` and `animal_ken` are the same skill. Write each stat only once, though: two spellings of the same stat stop the file from opening.
+
+## Who they are
+
+```yaml
+predator_type: Siren      # how they hunt for blood
+generation: 12            # steps away from the first vampire; 4 to 16
+blood_potency: 1          # strength of their blood, 0 to 10
+sire: Celeste Duval       # the vampire who turned them
+concept: Torch singer who never left the stage
+ambition: Own the city's best jazz club     # long-term goal
+desire: Hear my old song on the radio       # what they want tonight
+```
+
+- **Clan** is the vampire family they belong to. It decides which three disciplines come naturally to them. KindredKeeper knows the 14 clans plus **Caitiff** (no clan) and **Thin-blood** (very weak blood). Any other name still opens, with a note.
+- **Blood Potency** defaults to 1 (0 for Thin-blood). The app works out its effects for you.
+
+## Attributes and skills
+
+```yaml
+attributes:
+  strength: 1
+  dexterity: 3
+  stamina: 2
+  charisma: 4
+  manipulation: 3
+  composure: 3
+  intelligence: 2
+  wits: 2
+  resolve: 2
+skills:
+  performance: 3
+  persuasion: 3
+  animal_ken: 1
+```
+
+- **Attributes** are natural talents, rated 1 to 5 dots. Any you leave out count as 1.
+- **Skills** are trained abilities, rated 0 to 5. List only the ones you have; the rest count as 0. There are 27 skills (the template lists them all).
+- Dots are written as plain numbers. A value that isn't a whole number (`lots`, `2.5`) is treated as the default and the app tells you which line to fix.
+
+## Specialties
+
+```yaml
+specialties:
+  performance: [Singing]
+  persuasion: [Seduction, Bargaining]
+```
+
+A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets.
+
+## Disciplines
+
+```yaml
+disciplines:
+  auspex: 1
+  presence:
+    dots: 2
+    powers:
+      - Awe
+      - name: Lingering Kiss
+        level: 2
+        note: what it does, in my own words
+```
+
+Disciplines are a vampire's blood powers, each rated 0 to 5 dots.
+
+- **Short form:** just the dots (`auspex: 1`).
+- **Long form:** `dots` plus a list of the **powers** you chose. A power can be just its name, or a small block with `level`, `pool` (the dice you roll, e.g. `Wits + Obfuscate`), `rouse` (how many Rouse checks it costs), `requires` and a `note`.
+- Blood Sorcery has **rituals**, Oblivion has **ceremonies**, and Thin-blood Alchemy has **formulae** and a **method**, each as a list under that discipline.
+
+```yaml
+disciplines:
+  blood_sorcery:
+    dots: 1
+    rituals: [Ward against Ghouls]
+  thin_blood_alchemy:
+    dots: 1
+    method: Athanor Corporis
+    formulae: [Far Reach]
+```
+
+A discipline outside your clan's three is never refused. It gets an "out of clan" badge, because it costs more experience to raise.
+
+## Advantages and flaws
+
+```yaml
+merits:
+  Iron Gullet: 3
+backgrounds:
+  Contacts (Criminal): 3
+  Herd:
+    dots: 2
+    from: predator
+    note: blood-bank night shift
+loresheets:
+  Week of Nightmares: 1
+flaws:
+  Prey Exclusion (Mortals): 1
+```
+
+- **Merits** are personal strengths, **backgrounds** are things and people they have, **loresheets** tie them to a piece of the setting, and **flaws** are drawbacks. Each is `Name: dots` (1 to 5); the names are yours to choose.
+- For a note, or for dots that came from somewhere else, use the long form with `dots`, and optionally `from` (`predator`, `clan_curse` or `thin_blood`) and `note`.
+- New characters usually spend 7 dots on merits, backgrounds and loresheets together, and take 2 dots of flaws. Anything with `from:` doesn't count. The app shows the totals as a guide and never blocks you.
+
+## Convictions
+
+```yaml
+convictions:
+  - conviction: Never harm a child
+    touchstone: Ellie, my niece
+  - Always repay a debt
+```
+
+Convictions are the one to three personal rules the character holds on to. Each is usually anchored by a **touchstone**, a living person who reminds them why. A conviction without a touchstone yet is written as a single line.
+
+## Your own sections
+
+```yaml
+haven: A loft above the bakery
+notes: |
+  Anything you like,
+  on as many lines as you need.
+```
+
+Any section KindredKeeper doesn't know is kept exactly as written and shown on the Story page. Nothing you add is ever rejected.
+
+## Play tracking
+
+```yaml
+tracking:
+  hunger: 1
+  health:    { max: 5, superficial: 0, aggravated: 0 }
+  willpower: { max: 5, superficial: 0, aggravated: 0 }
+  humanity:  { rating: 7, stains: 0 }
+  experience: { earned: 15, spent: 15 }
+```
+
+This block holds the values that change during play. Keep it at the bottom; the app updates it as you tap.
+
+- **Hunger** (0 to 5) is how badly they need blood; it starts at 1.
+- **Health** and **Willpower** each have a maximum and two kinds of damage: **superficial** (light) and **aggravated** (serious). Health max is Stamina + 3 and Willpower max is Composure + Resolve; leave `max` out to use that. If something raises it, write your own number and the app keeps it (with a small note that the formula says otherwise).
+- **Humanity** (0 to 10, usually 7 to start) is how much of their human self remains; **stains** mark guilt that hasn't settled yet.
+- **Experience** is what they have **earned** and **spent**.
+- The first time the app saves your character it adds an `id:` line here. The app adds this; don't change it. It lets the app recognise the same character when you import an edited copy.
+
+## Changing a character later
+
+KindredKeeper has no text editor of its own. To change something the app's buttons don't cover:
+
+1. **Export** the character from the More page; you get a `.yaml` file.
+2. **Edit** it in any text editor and save.
+3. **Import** it again. If the file has the same `id` and name, it replaces the old copy. If you renamed the character, the app asks whether it is the same character or a new one.
+
+If the file has a mistake that stops it opening, the app shows the line number and keeps nothing, so you can fix it and import again.
+
+*Vampire: The Masquerade is a trademark of Paradox Interactive AB. KindredKeeper is an unofficial fan project; this guide uses its own words and does not reproduce rules text.*

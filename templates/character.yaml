@@ -1,0 +1,111 @@
+# KindredKeeper character sheet (Vampire: The Masquerade 5th Edition)
+#
+# Fill in what you know and leave the rest blank. Only the name and the clan
+# are needed to open this file in KindredKeeper; everything else has a sensible
+# default. Lines starting with # are notes for you and are never read.
+# The order of the sections does not matter. This order is just easy to read.
+# The guide (docs/CHARACTER-FORMAT.md) explains every section.
+
+# ---- Who they are -----------------------------------------------------------
+name:                 # the character's name
+clan:                 # one of the 14 clans, or Caitiff, or Thin-blood
+predator_type:        # how they feed, e.g. Siren, Alleycat (leave blank for Thin-blood)
+generation:           # a number from 4 to 16 (13 is a common choice for a new vampire)
+blood_potency:        # 0 to 10; leave blank for 1 (Thin-blood is 0)
+sire:                 # who made them a vampire
+concept:              # the character in a few words
+ambition:             # their long-term goal
+desire:               # what they want right now
+
+# ---- Attributes: 1 to 5 dots each; a blank one counts as 1 -------------------
+attributes:
+  strength:
+  dexterity:
+  stamina:
+  charisma:
+  manipulation:
+  composure:
+  intelligence:
+  wits:
+  resolve:
+
+# ---- Skills: 0 to 5 dots; a blank one counts as 0, so list only the ones you have
+skills:
+  athletics:
+  brawl:
+  craft:
+  drive:
+  firearms:
+  larceny:
+  melee:
+  stealth:
+  survival:
+  animal_ken:
+  etiquette:
+  insight:
+  intimidation:
+  leadership:
+  performance:
+  persuasion:
+  streetwise:
+  subterfuge:
+  academics:
+  awareness:
+  finance:
+  investigation:
+  medicine:
+  occult:
+  politics:
+  science:
+  technology:
+
+# ---- Specialties: a narrower focus inside a skill you have dots in ------------
+specialties:
+  # performance: [Singing]
+
+# ---- Disciplines: blood powers, 0 to 5 dots ------------------------------------
+# Short form is just the dots. The long form adds the powers you picked, in your
+# own words. Rituals go under blood_sorcery, ceremonies under oblivion, and
+# formulae plus a method under thin_blood_alchemy.
+disciplines:
+  # auspex: 1
+  # presence:
+  #   dots: 2
+  #   powers:
+  #     - Awe
+  #     - name: Lingering Kiss
+  #       level: 2
+  #       note: what it does, in my own words
+
+# ---- Advantages and flaws: "Name: dots" (1 to 5) ----------------------------
+# Put any detail in brackets in the name, e.g. Contacts (Police). For a note or
+# a dot given by your predator type, use the long form:
+#   Herd: { dots: 2, from: predator, note: night-shift nurses }
+merits:
+  # Iron Gullet: 3
+backgrounds:
+  # Resources: 2
+loresheets:
+  # Week of Nightmares: 1
+flaws:
+  # Prey Exclusion (Mortals): 1
+
+# ---- Convictions: 1 to 3 personal rules, each with a touchstone ---------------
+convictions:
+  # - conviction: Never harm a child
+  #   touchstone: Ellie, my niece
+  # - Always repay a debt
+
+# ---- Anything else you want to keep goes here as your own section -------------
+# notes: |
+#   Free text, as many lines as you like.
+
+# ---- Play tracking: the app updates these while you play ---------------------
+# Blank values use the defaults: Hunger 1, Health max = Stamina + 3,
+# Willpower max = Composure + Resolve, no damage, Humanity 7, no XP.
+tracking:
+  hunger:
+  health:    { max: , superficial: 0, aggravated: 0 }
+  willpower: { max: , superficial: 0, aggravated: 0 }
+  humanity:  { rating: 7, stains: 0 }
+  experience: { earned: 0, spent: 0 }
