@@ -1,1 +1,2 @@
 schema/** -text
+schema/sheet-fixtures/** -text

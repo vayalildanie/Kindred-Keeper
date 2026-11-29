@@ -1,0 +1,41 @@
+[
+  {
+    "code": "bad-number",
+    "path": [
+      "attributes",
+      "strength"
+    ],
+    "line": 4
+  },
+  {
+    "code": "bad-number",
+    "path": [
+      "attributes",
+      "wits"
+    ],
+    "line": 7
+  },
+  {
+    "code": "out-of-range",
+    "path": [
+      "skills",
+      "brawl"
+    ],
+    "line": 9
+  },
+  {
+    "code": "out-of-range",
+    "path": [
+      "generation"
+    ],
+    "line": 12
+  },
+  {
+    "code": "bad-number",
+    "path": [
+      "merits",
+      "Iron Gullet"
+    ],
+    "line": 11
+  }
+]

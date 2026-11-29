@@ -1,0 +1,12 @@
+name: Lore
+clan: Hecata
+style: noir
+haven:
+  - Loft above the bakery
+notes: |
+  Two lines
+  of notes
+skills:
+  hacking: 2
+tracking:
+  id: [not, an, id]

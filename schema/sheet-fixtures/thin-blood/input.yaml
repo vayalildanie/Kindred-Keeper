@@ -1,0 +1,12 @@
+name: Dee
+clan: Thinblood
+predator_type: Alleycat
+disciplines:
+  thin_blood_alchemy:
+    dots: 1
+    method: Athanor Corporis
+    formulae: [Far Reach]
+merits:
+  Day Drinker: { dots: 1, from: thin_blood }
+flaws:
+  Baby Teeth: { dots: 1, from: thin_blood }

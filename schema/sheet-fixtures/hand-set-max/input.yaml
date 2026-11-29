@@ -1,0 +1,8 @@
+name: Tank
+clan: Brujah
+attributes:
+  stamina: 2
+tracking:
+  health: { max: 8, superficial: 9, aggravated: 0 }
+  humanity: { rating: 9, stains: 4 }
+  experience: { earned: 5, spent: 7 }

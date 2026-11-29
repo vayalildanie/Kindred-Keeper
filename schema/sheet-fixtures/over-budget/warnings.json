@@ -1,0 +1,23 @@
+[
+  {
+    "code": "too-many-convictions",
+    "path": [
+      "convictions"
+    ],
+    "line": 11
+  },
+  {
+    "code": "over-budget-advantages",
+    "path": [
+      "merits"
+    ],
+    "line": null
+  },
+  {
+    "code": "over-budget-flaws",
+    "path": [
+      "flaws"
+    ],
+    "line": null
+  }
+]

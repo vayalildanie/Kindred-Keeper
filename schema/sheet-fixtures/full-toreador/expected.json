@@ -1,0 +1,223 @@
+{
+  "name": "Marguerite Vale",
+  "clan": {
+    "label": "Toreador",
+    "key": "toreador",
+    "kind": "clan"
+  },
+  "predatorType": "Siren",
+  "generation": 12,
+  "bloodPotency": 1,
+  "sire": "Celeste Duval",
+  "concept": "Torch singer who never left the stage",
+  "ambition": "Own the city's best jazz club",
+  "desire": "Hear my old song on the radio",
+  "attributes": {
+    "strength": 1,
+    "dexterity": 3,
+    "stamina": 2,
+    "charisma": 4,
+    "manipulation": 3,
+    "composure": 3,
+    "intelligence": 2,
+    "wits": 2,
+    "resolve": 2
+  },
+  "skills": {
+    "athletics": 1,
+    "brawl": 1,
+    "craft": 0,
+    "drive": 1,
+    "firearms": 0,
+    "larceny": 0,
+    "melee": 1,
+    "stealth": 2,
+    "survival": 0,
+    "animal_ken": 0,
+    "etiquette": 2,
+    "insight": 2,
+    "intimidation": 1,
+    "leadership": 0,
+    "performance": 3,
+    "persuasion": 3,
+    "streetwise": 1,
+    "subterfuge": 2,
+    "academics": 1,
+    "awareness": 2,
+    "finance": 1,
+    "investigation": 0,
+    "medicine": 0,
+    "occult": 1,
+    "politics": 0,
+    "science": 0,
+    "technology": 0
+  },
+  "specialties": {
+    "performance": [
+      "Singing"
+    ],
+    "persuasion": [
+      "Seduction"
+    ]
+  },
+  "disciplines": [
+    {
+      "key": "presence",
+      "label": "Presence",
+      "dots": 2,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Awe",
+          "level": null,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Lingering Kiss",
+          "level": 2,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": "my own words for what it does"
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "auspex",
+      "label": "Auspex",
+      "dots": 1,
+      "outOfClan": false,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "celerity",
+      "label": "Celerity",
+      "dots": 1,
+      "outOfClan": false,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "obfuscate",
+      "label": "Obfuscate",
+      "dots": 1,
+      "outOfClan": true,
+      "powers": [
+        {
+          "name": "Cloak of Shadows",
+          "level": null,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    }
+  ],
+  "merits": [
+    {
+      "name": "Beautiful",
+      "dots": 2,
+      "from": null,
+      "note": null
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "Contacts (Musicians)",
+      "dots": 2,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Resources",
+      "dots": 2,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Herd",
+      "dots": 1,
+      "from": "predator",
+      "note": null
+    }
+  ],
+  "loresheets": [],
+  "flaws": [
+    {
+      "name": "Prey Exclusion (Mortals)",
+      "dots": 1,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Enemy (Rival Singer)",
+      "dots": 1,
+      "from": null,
+      "note": null
+    }
+  ],
+  "convictions": [
+    {
+      "conviction": "Never hurt a fellow musician",
+      "touchstone": "Theo, my old pianist"
+    },
+    {
+      "conviction": "Keep every promise I make on stage",
+      "touchstone": null
+    }
+  ],
+  "tracking": {
+    "hunger": 2,
+    "health": {
+      "max": 5,
+      "superficial": 1,
+      "aggravated": 0,
+      "formula": 5
+    },
+    "willpower": {
+      "max": 5,
+      "superficial": 1,
+      "aggravated": 0,
+      "formula": 5
+    },
+    "humanity": {
+      "rating": 7,
+      "stains": 1
+    },
+    "experience": {
+      "earned": 15,
+      "spent": 15
+    },
+    "id": "kk-7f3a2c"
+  },
+  "extras": [],
+  "budgets": {
+    "advantages": {
+      "used": 6,
+      "limit": 7
+    },
+    "flaws": {
+      "used": 2,
+      "limit": 2
+    }
+  }
+}

@@ -1,0 +1,12 @@
+name: Bix
+clan: Gangrel
+attributes:
+  strength: lots
+  dexterity: "3"
+  stamina:
+  wits: 2.5
+skills:
+  brawl: 9
+merits:
+  Iron Gullet: 2.5
+generation: 99

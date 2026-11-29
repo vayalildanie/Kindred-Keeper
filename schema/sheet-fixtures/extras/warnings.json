@@ -1,0 +1,18 @@
+[
+  {
+    "code": "unknown-skill",
+    "path": [
+      "skills",
+      "hacking"
+    ],
+    "line": 10
+  },
+  {
+    "code": "bad-id",
+    "path": [
+      "tracking",
+      "id"
+    ],
+    "line": 12
+  }
+]

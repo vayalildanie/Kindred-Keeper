@@ -4,13 +4,14 @@
  * everything else becomes a default plus, where useful, a warning.
  */
 import { LineCounter, isMap, parseDocument } from "yaml";
+import type { YAMLMap } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
 import { budgets, readAdvantages, readConvictions } from "./read-advantages";
 import { readDisciplines } from "./read-disciplines";
 import { readTracking } from "./read-tracking";
 import { readTraits } from "./read-traits";
 import type { ReadResult, Sheet, Warning } from "./types";
-import { findPair, keyText, lineOf, makeWarn, plain, textOf } from "./yaml-nodes";
+import { findPair, keyText, lineOf, makeWarn, pairs, plain, textOf } from "./yaml-nodes";
 
 const BOM = "﻿";
 
@@ -19,6 +20,31 @@ export const KNOWN_SECTIONS: readonly string[] = [
   "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
   "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
 ];
+
+/** Sections whose keys are stat names, so two spellings of one name are a duplicate. */
+const FOLDED_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "tracking"];
+
+/**
+ * The first key (in the root, the stat sections and tracking's own maps) that
+ * repeats once case and spaces are folded, e.g. `Animal Ken` and `animal_ken`.
+ */
+function canonicalDuplicate(root: YAMLMap, lc: LineCounter): { key: string; line: number | null } | null {
+  const maps: unknown[] = [root];
+  for (const s of FOLDED_SECTIONS) {
+    const v = findPair(root, s)?.value;
+    maps.push(v);
+    if (s === "tracking") for (const p of pairs(v)) maps.push(p.value);
+  }
+  for (const m of maps) {
+    const seen = new Set<string>();
+    for (const p of pairs(m)) {
+      const k = canonicalKey(keyText(p));
+      if (seen.has(k)) return { key: k, line: lineOf(lc, p.key) };
+      seen.add(k);
+    }
+  }
+  return null;
+}
 
 export function readSheet(text: string): ReadResult {
   const source = text.startsWith(BOM) ? text.slice(1) : text;
@@ -34,6 +60,9 @@ export function readSheet(text: string): ReadResult {
 
   const root = doc.contents;
   if (!isMap(root)) return { ok: false, error: { message: "The file needs a name: line", line: null } };
+
+  const dup = canonicalDuplicate(root, lc);
+  if (dup) return { ok: false, error: { message: `"${dup.key}" appears twice (line ${dup.line}); keep one`, line: dup.line } };
 
   const required = (key: "name" | "clan") => {
     const pair = findPair(root, key);

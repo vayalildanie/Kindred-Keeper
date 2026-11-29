@@ -1,0 +1,11 @@
+name: Rich
+clan: Ventrue
+merits:
+  Beautiful: 3
+backgrounds:
+  Resources: 5
+  Herd: { dots: 2, from: predator }
+flaws:
+  Enemy: 2
+  Hunted: 1
+convictions: [A, B, C, D]

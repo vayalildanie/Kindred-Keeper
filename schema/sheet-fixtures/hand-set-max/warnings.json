@@ -1,0 +1,38 @@
+[
+  {
+    "code": "out-of-range",
+    "path": [
+      "tracking",
+      "humanity",
+      "stains"
+    ],
+    "line": 7
+  },
+  {
+    "code": "xp-overspent",
+    "path": [
+      "tracking",
+      "experience",
+      "spent"
+    ],
+    "line": 8
+  },
+  {
+    "code": "max-differs",
+    "path": [
+      "tracking",
+      "health",
+      "max"
+    ],
+    "line": 6
+  },
+  {
+    "code": "out-of-range",
+    "path": [
+      "tracking",
+      "health",
+      "superficial"
+    ],
+    "line": 6
+  }
+]

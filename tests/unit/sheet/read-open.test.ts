@@ -21,6 +21,15 @@ describe("readSheet: opening", () => {
     expect(e.line).toBe(2);
   });
   test("duplicate key gives its line", () => expect(bad("name: Ana\nclan: Brujah\nname: Bo\n").line).toBe(3));
+  test("two spellings of the same stat count as a duplicate", () => {
+    const e = bad("name: Ana\nclan: Brujah\nskills:\n  Animal Ken: 2\n  animal_ken: 3\n");
+    expect(e.line).toBe(5);
+    expect(e.message).toMatch(/animal_ken/);
+  });
+  test("same spelling folded at the top level too", () => expect(bad("name: Ana\nclan: Brujah\nClan: Gangrel\n").line).toBe(3));
+  test("free-text names (merits) are not folded", () => {
+    expect(readSheet("name: Ana\nclan: Brujah\nmerits:\n  Beautiful: 1\n  beautiful: 1\n").ok).toBe(true);
+  });
   test("tab indentation is a readable error, not a throw", () => {
     expect(bad("name: Ana\nclan: Brujah\nattributes:\n\tstrength: 2\n").line).toBe(4);
   });
