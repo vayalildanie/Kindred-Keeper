@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0e">
+<title>KindredKeeper · E5 Quiet HUD</title>
+<style>
+:root{--bg:#0a0b0e;--s1:#0f1115;--s2:#161920;--ln:#1e2128;--ln2:#2b2f37;--fg:#e4e5e8;--mu:#979ca5;--dm:#7a7f88;--warn:#e8a23a;--hl:1px solid #1e2128;--hl2:1px solid #2b2f37;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--fg);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;transition:color .1s,background-color .1s,border-color .1s}
+:focus{outline:0}
+:focus-visible{outline:1px solid var(--accent);outline-offset:1px;box-shadow:var(--glow)}
+i,em{font-style:normal}
+code{font-family:var(--mono);color:var(--mu)}
+kbd{font:10px var(--mono);padding:0 4px;border:var(--hl2);border-bottom-width:2px;border-radius:3px;color:var(--mu);background:var(--s2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h2,.lh,.vl>span:first-child{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.inf span,.xp p,.qk>span,.diffrow span,.strip span,.ro,.later{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--dm)}
+.sb:hover,.btn:hover,.chip:hover,.hq:hover,.bx:hover,.lh button:hover{border-color:var(--mu);color:var(--fg)}
+.log,.grab,.diffrow,.rollbar,.tabs,.strip,.sp,.seg i{display:none}
+/* header */
+#ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;padding:5px 14px;background:#050608;border-bottom:var(--hl);font-size:12px;color:var(--mu)}
+#ctl b{color:var(--fg);margin-right:6px}
+.hd{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;background:var(--s1);border-bottom:var(--hl)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mk{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:4px;color:var(--text);font-weight:700;font-size:12px}
+.who{min-width:0;line-height:1.15}
+.who>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who>span{font-size:11px;color:var(--mu)}
+.seg{flex:none;display:flex;gap:1px;padding:2px;border:var(--hl2);border-radius:7px;background:var(--bg)}
+.seg button{height:24px;padding:0 11px;border-radius:5px;font-size:12px;color:var(--mu)}
+.seg button:hover,.seg [aria-current=page]{color:var(--fg)}
+.seg [aria-current=page]{background:var(--s2);box-shadow:inset 0 -1px 0 var(--accent)}
+.cmd{position:relative;flex:1;max-width:560px;margin-left:auto;display:flex;align-items:center;min-width:0}
+.pr{color:var(--text);font:15px var(--mono)}
+.cmd .pr{position:absolute;left:9px;font-size:13px;pointer-events:none}
+#hdIn{flex:1;min-width:0;height:28px;padding:0 160px 0 22px;background:var(--bg);border:var(--hl2);border-radius:6px;color:var(--fg);font:12px var(--mono);caret-color:var(--accent)}
+#hdIn:focus{border-color:var(--accent);box-shadow:var(--glow);outline:0}
+.pv{font-size:11px;color:var(--text);white-space:nowrap}
+.cmd .pv{position:absolute;right:86px;pointer-events:none}
+.kb{position:absolute;right:4px;display:flex;gap:3px;padding:2px}
+.sug{list-style:none}
+.sug li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 12px;font:12px var(--mono);cursor:pointer}
+.sug span,.in,.pp,.nm,.nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug em{flex:none;font:10.5px system-ui,sans-serif;color:var(--dm)}
+.sug li:hover{background:var(--s2)}
+.sug [aria-selected=true]{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.dd{position:absolute;top:32px;left:0;right:0;z-index:40;padding:3px 0;background:var(--s1);border:var(--hl2);border-radius:6px;box-shadow:0 8px 24px #000}
+/* roll log */
+.lh{flex:none;display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-bottom:var(--hl)}
+.lh button{margin-left:auto;padding:1px 7px;border:var(--hl2);border-radius:4px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mu)}
+#log{flex:1;min-height:0;overflow:auto}
+.empty{padding:14px 12px;color:var(--mu);font-size:12px;line-height:1.7}
+.qk{flex:none;display:flex;gap:8px;padding:8px 12px;border-top:var(--hl)}
+.qk>span{padding-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:11px var(--mono);padding:2px 7px;border:var(--hl2);border-radius:4px;color:var(--mu)}
+.chip.ro2{color:var(--text);border-color:var(--pip-border)}
+.le{display:grid;grid-template-columns:68px minmax(0,1fr) 22px;grid-template-areas:"oc in sx" "oc dc dc";gap:3px 8px;align-items:center;padding:5px 12px;border-bottom:var(--hl);font-size:12px}
+.oc{grid-area:oc;padding:2px 0;border:1px solid transparent;border-radius:3px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;white-space:nowrap;color:var(--mu)}
+.in{grid-area:in;font:11.5px var(--mono);color:var(--mu)}
+.dc{grid-area:dc;display:flex;flex-wrap:wrap;gap:2px}
+.dc:empty{display:none}
+.sx{grid-area:sx;text-align:right}
+.d{width:13px;height:13px;border:1px solid #353a42;border-radius:2px;font:600 9px/11px var(--mono);text-align:center;color:var(--dm)}
+.d.s{color:var(--fg);border-color:#6b707a}
+.d.t{border-color:var(--fg)}
+.d.rr{border-style:dashed}
+.d.h{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.d.h:not(.s):not(.f){opacity:.55}
+.d.h.o{opacity:1;box-shadow:inset 0 0 0 2px var(--bg)}
+.new .d.h{box-shadow:var(--glow)}
+.new .d.h.o{box-shadow:inset 0 0 0 2px var(--bg),var(--glow)}
+.le.new{background:var(--s2)}
+.le.new .in{color:var(--fg)}
+.r-win .oc,.r-success .oc{color:var(--fg);border-color:var(--ln2)}
+.r-critical .oc{color:var(--fg);border-color:var(--fg)}
+.r-messy .oc{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.r-bestial .oc{color:var(--text);border:1px dashed var(--accent);background:var(--accent-soft)}
+.r-fail .oc,.r-set .oc{color:var(--dm)}
+.r-total-fail .oc{color:var(--dm);border:1px dotted var(--ln2)}
+.r-rouse .oc{color:var(--text);border-color:var(--pip-border)}
+.r-err .oc,.r-err .in{color:var(--warn)}
+.le.r-messy,.le.r-bestial{background:linear-gradient(90deg,var(--accent-soft),transparent 70%);box-shadow:inset 2px 0 0 var(--accent)}
+.new .oc{box-shadow:var(--glow)}
+.new.r-messy .oc,.new.r-bestial .oc{box-shadow:var(--glow-lg)}
+.new .sx{color:var(--text);text-shadow:var(--glow-text)}
+.ld{padding:2px 12px 8px 88px;border-bottom:var(--hl);background:var(--s2);font-size:11px;color:var(--mu)}
+.ld b{font-weight:500;color:var(--fg)}
+.ld.hp{padding-left:12px}
+.ld pre{font:11px/1.5 var(--mono);white-space:pre-wrap}
+/* pages */
+h2{display:flex;align-items:center;gap:8px;padding:12px 0 6px;margin-bottom:4px;border-bottom:var(--hl)}
+h3{padding:5px 0 2px;font-size:10.5px;font-weight:500;color:var(--dm)}
+.ro,.later{padding:1px 5px;border:var(--hl2);border-radius:3px;font-size:9px}
+.ro{margin-left:auto}
+.later{border-style:dashed;color:var(--mu)}
+.bdg{padding:0 4px;border:1px solid var(--pip-border);border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text);white-space:nowrap}
+.hint{margin-top:12px;padding:7px 10px;border:1px dashed var(--ln2);border-radius:6px;font-size:11.5px;color:var(--mu)}
+.core{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.vit{padding-right:16px;border-right:var(--hl)}
+.trt{padding-left:16px}
+.vit,.trt,.vt,#page{min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
+.tr{display:flex;align-items:center;gap:6px;height:21px}
+.nm{flex:1;min-width:0;text-align:left;font-size:12.5px}
+.nm:hover{color:var(--text)}
+.z .nm{color:var(--mu)}
+.has span::after{content:"";display:inline-block;width:4px;height:4px;margin-left:5px;border-radius:50%;background:var(--mu);vertical-align:2px}
+.tv{width:10px;text-align:right;font-size:11px;color:var(--dm)}
+.dots{flex:none;display:flex}
+.dt{width:13px;height:19px;display:grid;place-items:center}
+.dt i,.pips i{width:8px;height:8px;border-radius:50%;border:1px solid #3d424b}
+.dt.on i,.pips .on{background:var(--pip);border-color:var(--pip-border)}
+.dt:hover i{border-color:var(--accent)}
+.pips{flex:none;display:inline-flex;gap:3px}
+.pips i{width:7px;height:7px}
+.vt{padding:9px 0 10px;border-bottom:var(--hl)}
+.vl{display:flex;align-items:center;gap:7px;min-height:22px}
+.vl b{font-size:15px}
+small{font-size:11px;font-weight:400;color:var(--dm)}
+.live{color:var(--text);text-shadow:var(--glow-text)}
+.mx{margin-left:auto;display:flex;align-items:center;gap:3px}
+.sb{width:20px;height:20px;border:var(--hl2);border-radius:4px;color:var(--mu);font-size:13px;line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.hq,.bx{width:20px;height:20px;display:grid;place-items:center;border:var(--hl2);border-radius:3px;background:var(--bg)}
+.hq.on,.bx.agg{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.bx.sup{border-color:var(--accent);background:linear-gradient(135deg,transparent 44%,var(--accent) 44% 58%,transparent 58%);box-shadow:var(--glow)}
+.bx.agg::after{content:"✕";font-size:11px;font-weight:700;line-height:1;color:var(--on-accent)}
+.vs{margin-top:6px;font-size:11px;color:var(--dm)}
+.vs button{color:var(--warn);text-decoration:underline}
+.fx{color:var(--warn);font-weight:400}
+.hum{display:flex;gap:3px;margin:6px 0 4px}
+.hb{flex:1;max-width:20px;height:12px;border:var(--hl2);border-radius:2px}
+.hb.on{background:var(--pip);border-color:var(--pip-border)}
+.hb.sn,.mini .sn{border-color:var(--accent);background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:var(--glow)}
+.inf{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:10px 0}
+.inf span{display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:28px;align-items:start}
+.kv,.it,.rz,.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:var(--hl)}
+.dsc,.cv{padding:7px 0;border-bottom:var(--hl)}
+.kv>span{flex:none;font-size:12px;color:var(--mu)}
+.kv>b{font-weight:500;text-align:right}
+.dsc>div{display:flex;align-items:center;gap:6px}
+.dsc .pips{margin-left:auto}
+.pl{list-style:none;padding-top:3px;font-size:12px;color:var(--mu)}
+.pl li::before{content:"– ";color:var(--dm)}
+.big{padding:6px 0 2px;font-size:28px;font-weight:600;line-height:1}
+.cv b{display:block;font-weight:500}
+.cv span,.ch span,.note{font-size:12px;color:var(--mu)}
+.cv i{color:var(--dm)}
+.it em{display:block;font-size:11px;color:var(--dm)}
+.bud{letter-spacing:0;text-transform:none;font-size:11px;color:var(--fg)}
+.ex{padding:6px 0;white-space:pre-wrap}
+.xp{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px 24px;padding:10px 0}
+.xp b{font-size:22px;font-weight:600}
+.xp .mx{margin:0;gap:8px}
+.rz{color:var(--dm)}
+.rz .bdg{opacity:.7}
+.ch.cur b{color:var(--text)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px}
+.btn{height:30px;padding:0 12px;border:var(--hl2);border-radius:6px;font-size:12px}
+.note{padding:4px 0}
+.logo{height:64px;margin:10px 0;display:grid;place-items:center;border:1px dashed var(--ln2);border-radius:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dm)}
+.ntc{font-size:11.5px;line-height:1.5;color:var(--mu)}
+/* palette / sheet */
+.pal{position:fixed;inset:0;z-index:50;visibility:hidden;opacity:0;transition:opacity .12s}
+.pal.on{visibility:visible;opacity:1}
+.scrim{position:absolute;inset:0;background:rgba(3,4,6,.74)}
+.box{position:relative;width:min(580px,calc(100vw - 32px));max-height:76vh;margin:12vh auto 0;overflow:auto;display:flex;flex-direction:column;background:var(--s1);border:var(--hl2);border-radius:10px;box-shadow:0 12px 40px #000;transform:translateY(-6px);transition:transform .12s}
+.pal.on .box{transform:none}
+.box:focus-visible{outline:0;box-shadow:0 12px 40px #000}
+.pin{order:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:var(--hl)}
+.pin:focus-within{box-shadow:inset 0 -1px 0 var(--accent)}
+#palIn{flex:1;min-width:0;height:30px;background:none;border:0;color:var(--fg);font:15px var(--mono);caret-color:var(--accent);outline:0;box-shadow:none}
+.run{height:28px;padding:0 12px;border:1px solid var(--accent);border-radius:6px;color:var(--text);font-weight:600}
+.box .sug{order:2;padding:4px 0}
+.plog{order:3;border-top:var(--hl)}
+.plog:empty{display:none}
+.box .chips{order:4;padding:8px 12px;border-top:var(--hl)}
+.foot{order:5;padding:7px 12px;border-top:var(--hl);font-size:11px;color:var(--dm)}
+/* desktop: docked log */
+@media (min-width:760px){
+html,body{height:100%;overflow:hidden}
+body,.app{display:flex;flex-direction:column}
+.app,.main{flex:1;min-height:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#page{overflow:auto;padding:4px 16px 16px}
+.log{display:flex;flex-direction:column;min-height:0;border-left:var(--hl);background:var(--s1)}
+.pal .le{grid-template-columns:70px minmax(0,1fr) auto 20px;grid-template-areas:"oc in dc sx"}
+}
+@media (min-width:1180px){
+.log .le{grid-template-columns:70px minmax(0,1fr) auto 20px;grid-template-areas:"oc in dc sx";height:25px;padding:0 12px}
+.ld{padding-left:90px}
+}
+@media (min-width:760px) and (max-width:1179px){
+.main{grid-template-columns:minmax(0,1fr) 300px}
+.core{grid-template-columns:1fr}
+.vit{padding:0;border:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
+.vit>h2,.inf{grid-column:1/-1}
+.inf{grid-template-columns:repeat(4,1fr)}
+.trt{padding:0}
+}
+@media (min-width:760px) and (max-width:999px){.vit{grid-template-columns:1fr 1fr}}
+@media (min-width:760px) and (max-width:899px){
+.main{grid-template-columns:minmax(0,1fr) 260px}
+.who>span,.kb kbd+kbd,.tv{display:none}
+.hd{gap:10px}
+.seg button{padding:0 8px}
+#hdIn{padding-right:110px}
+.cmd .pv{right:30px}
+.g3{column-gap:14px}
+}
+/* phone */
+@media (max-width:759px){
+body{font-size:14px}
+.seg,.cmd{display:none}
+.hd{height:48px;padding:0 12px}
+#page{padding:0 12px calc(136px + env(safe-area-inset-bottom))}
+.core,.g3{display:block}
+.vit,.trt{padding:0;border:0}
+h2{padding-top:16px}
+.tr{height:auto;min-height:40px;gap:4px}
+.nm{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-size:14px}
+.nm>*{max-width:100%}
+.has span::after{display:none}
+.sp{display:block;font-size:11px;color:var(--dm);overflow:hidden;text-overflow:ellipsis}
+.tv{width:14px;font-size:12px}
+.dt,.hq,.bx,.sb,.xb,.diffrow button{width:40px;height:40px}
+.dt i{width:12px;height:12px}
+.hq,.bx,.sb{border-radius:6px}
+.sb{font-size:18px}
+.bx.agg::after{font-size:16px}
+.vl,.chip,.sug li,.vs button{min-height:40px}
+.vl b{font-size:18px}
+.hb{max-width:none;height:16px}
+.vs button{padding:0 6px}
+.cols{grid-template-columns:1fr}
+.xp{grid-template-columns:1fr 1fr}
+.xp>div:first-child{grid-column:1/-1}
+.btn{height:44px;padding:0 16px;font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:sticky;top:0;z-index:15;margin:0 -12px;padding:8px 12px 9px;background:var(--s1);border-bottom:var(--hl)}
+.strip span{display:flex;justify-content:space-between;gap:4px;font-weight:600;color:var(--mu)}
+.strip b{font-size:12px;letter-spacing:0;color:var(--fg)}
+.strip .live{color:var(--text)}
+.mini{display:flex;gap:2px;margin-top:4px}
+.mini i{flex:1 1 0;max-width:12px;height:9px;border:var(--hl2);border-radius:2px}
+.mini .on{background:var(--pip);border-color:var(--pip)}
+.mini .h,.mini .agg{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.mini .sup{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--glow)}
+.rollbar{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(62px + env(safe-area-inset-bottom));height:52px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;background:var(--s2);border:1px solid var(--accent);border-radius:12px;box-shadow:var(--glow);text-align:left}
+.rl{flex:none;font-size:16px;font-weight:700;color:var(--text)}
+.rs{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden}
+.rs .oc{padding:3px 6px}
+.pp{min-width:0;font:13px var(--mono);color:var(--mu)}
+.pp b{color:var(--fg)}
+.tabs{position:fixed;z-index:24;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);background:var(--s1);border-top:var(--hl)}
+.tabs button{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mu)}
+.tabs i{font-size:15px;line-height:1}
+.tabs [aria-current=page]{color:var(--text)}
+.tabs [aria-current=page]::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:var(--accent)}
+.box{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:88vh;margin:0;border-width:1px 0 0;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(20px)}
+.grab{order:0;display:flex;align-items:center;gap:8px;padding:2px 4px 2px 14px;border-bottom:var(--hl)}
+.grab span{flex:1;font-size:12px;color:var(--dm)}
+.xb{font-size:16px;color:var(--mu)}
+.plog{order:1;border:0}
+.box .sug{order:2}
+.box .sug,.pin{border-top:var(--hl)}
+.pin{order:3;flex-wrap:wrap;border-bottom:0}
+.sug li{font-size:14px}
+#palIn{font-size:16px;height:40px}
+.run{height:40px;padding:0 18px}
+.pin .pv{order:5;flex-basis:100%;padding-left:20px}
+.pin .pv:empty{display:none}
+.diffrow{order:4;display:flex;align-items:center;gap:4px;padding:6px 12px;border-top:var(--hl)}
+.diffrow span{width:40px}
+.diffrow button{border:var(--hl2);border-radius:6px;color:var(--mu)}
+.diffrow [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.box .chips{order:5;gap:6px}
+.chip{padding:0 12px;display:inline-flex;align-items:center;font-size:13px}
+.foot{order:6}
+.dk{display:none}
+.d{width:16px;height:16px;font-size:10.5px;line-height:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="ctl"><span><b>E5 · Quiet HUD</b>minimal, dense, keyboard-first: the glow only marks what is live</span><span id="pick"></span></div>
+<div class="app">
+<header class="hd">
+<div class="brand"><span class="mk" data-clan-initial aria-hidden="true">T</span><div class="who" id="who"></div></div>
+<nav class="seg" id="seg" aria-label="Pages"></nav>
+<div class="cmd">
+<span class="pr" aria-hidden="true">›</span>
+<input id="hdIn" role="combobox" aria-autocomplete="list" aria-controls="hdSug" aria-expanded="false" aria-label="Command line" placeholder="try: dex + stealth diff 3 · rouse · help">
+<span class="pv" id="hdPv"></span>
+<button class="kb" data-a="open" title="Open the command palette (/ or Ctrl K)" aria-label="Open command palette"><kbd>/</kbd><kbd>Ctrl K</kbd></button>
+<ul class="sug dd" id="hdSug" role="listbox" aria-label="Suggestions" hidden></ul>
+</div>
+</header>
+<main class="main">
+<div id="page"></div>
+<aside class="log" aria-label="Roll log">
+<div class="lh"><span>Rolls</span><span class="n" id="lc">0</span><button data-a="clr">clear</button></div>
+<div id="log"></div>
+<div class="qk"><span>Quick</span><div class="chips" id="qk1"></div></div>
+</aside>
+</main>
+<button class="rollbar" id="rb" data-a="open" aria-haspopup="dialog"></button>
+<nav class="tabs" id="tabs" aria-label="Pages"></nav>
+</div>
+<div class="pal" id="pal" aria-hidden="true">
+<div class="scrim" data-a="x"></div>
+<div class="box" id="box" role="dialog" aria-modal="true" aria-label="Roll command" tabindex="-1">
+<div class="grab"><b>Roll</b><span>tap a chip, or type a pool</span><button class="xb" data-a="x" aria-label="Close">✕</button></div>
+<div class="plog" id="palLog"></div>
+<div class="pin"><span class="pr" aria-hidden="true">›</span><input id="palIn" role="combobox" aria-autocomplete="list" aria-controls="palSug" aria-expanded="false" aria-label="Command" placeholder="dex + stealth diff 3"><span class="pv" id="palPv"></span><button class="run" data-a="go">Run</button></div>
+<ul class="sug" id="palSug" role="listbox" aria-label="Suggestions"></ul>
+<div class="diffrow" id="dr"></div>
+<div class="chips" id="qk2"></div>
+<div class="foot">try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code><span class="dk"> · ↑↓ pick · Enter run · Tab complete · Esc close</span></div>
+</div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>/* KindredKeeper mock-up engine. Shared by the five design mock-ups (e1..e5) so they
+   behave identically and differ only in look. Throwaway mock-up code, not product code.
+   Exposes one global: window.KK. */
+(function () {
+  "use strict";
+
+  // ---------- Clan colours (Gothic only) ----------
+  const CLANS = {
+    "banu-haqim": ["Banu Haqim", "#c9a13a", "#0b0c10", "#c9a13a", "#91742a"],
+    brujah: ["Brujah", "#ff5a36", "#0b0c10", "#ff5a36", "#b84127"],
+    caitiff: ["Caitiff", "#d9dbe0", "#0b0c10", "#d9dbe0", "#9c9ea1"],
+    gangrel: ["Gangrel", "#6fae4a", "#0b0c10", "#6fae4a", "#507d35"],
+    hecata: ["Hecata", "#5fae8f", "#0b0c10", "#5fae8f", "#447d67"],
+    lasombra: ["Lasombra", "#6c7a9e", "#0b0c10", "#7381a3", "#4e5872"],
+    malkavian: ["Malkavian", "#8a5cd0", "#ffffff", "#966cd5", "#634296"],
+    ministry: ["The Ministry", "#9c6b3a", "#ffffff", "#a67a4e", "#704d2a"],
+    nosferatu: ["Nosferatu", "#8a9a4e", "#0b0c10", "#8a9a4e", "#636f38"],
+    ravnos: ["Ravnos", "#d97b2e", "#0b0c10", "#d97b2e", "#9c5921"],
+    salubri: ["Salubri", "#d6d2a0", "#0b0c10", "#d6d2a0", "#9a9773"],
+    "thin-blood": ["Thin-blood", "#f2f1ee", "#0b0c10", "#f2f1ee", "#aeaeab"],
+    toreador: ["Toreador", "#e0518f", "#0b0c10", "#e0518f", "#a13a67"],
+    tremere: ["Tremere", "#c81e3a", "#ffffff", "#d6566b", "#90162a"],
+    tzimisce: ["Tzimisce", "#9e5a5a", "#ffffff", "#ad7373", "#724141"],
+    ventrue: ["Ventrue", "#3b74d6", "#ffffff", "#4f82da", "#2a549a"],
+  };
+
+  /** Sets CSS variables on :root for the clan:
+   *  --accent, --on-accent, --text, --pip, --pip-border,
+   *  --glow (small box-shadow), --glow-lg (larger box-shadow), --glow-text (text-shadow),
+   *  --accent-soft (accent at low alpha for fills). Fills [data-clan-name] and [data-clan-initial]. */
+  function applyClan(key) {
+    const c = CLANS[key] || CLANS.toreador;
+    const [label, a, fg, text, border] = c;
+    const r = document.documentElement.style;
+    r.setProperty("--accent", a);
+    r.setProperty("--on-accent", fg);
+    r.setProperty("--text", text);
+    r.setProperty("--pip", a);
+    r.setProperty("--pip-border", border);
+    r.setProperty("--glow", `0 0 4px ${a}99`);
+    r.setProperty("--glow-lg", `0 0 14px ${a}66, 0 0 3px ${a}aa`);
+    r.setProperty("--glow-text", `0 0 6px ${a}aa`);
+    r.setProperty("--accent-soft", `${a}22`);
+    KK.clanKey = key;
+    document.querySelectorAll("[data-clan-name]").forEach((e) => (e.textContent = label));
+    document.querySelectorAll("[data-clan-initial]").forEach((e) => (e.textContent = label.replace("The ", "")[0]));
+    const sel = document.getElementById("kk-clan");
+    if (sel) sel.value = key;
+  }
+
+  /** Puts a compact clan-colour picker (a <select>) into the given element. Mock-up control only. */
+  function mountControls(el) {
+    el.innerHTML =
+      '<label style="display:inline-flex;gap:6px;align-items:center;font:12px system-ui,sans-serif">Clan colour ' +
+      '<select id="kk-clan" style="font:inherit;background:#111;color:#ddd;border:1px solid #333;border-radius:6px;padding:3px 6px">' +
+      Object.entries(CLANS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") +
+      "</select></label>";
+    el.querySelector("select").addEventListener("change", (e) => applyClan(e.target.value));
+  }
+
+  // ---------- The character ----------
+  const SKILLS = {
+    physical: ["Athletics", "Brawl", "Craft", "Drive", "Firearms", "Larceny", "Melee", "Stealth", "Survival"],
+    social: ["Animal Ken", "Etiquette", "Insight", "Intimidation", "Leadership", "Performance", "Persuasion", "Streetwise", "Subterfuge"],
+    mental: ["Academics", "Awareness", "Finance", "Investigation", "Medicine", "Occult", "Politics", "Science", "Technology"],
+  };
+  const skillDots = {
+    Athletics: 1, Brawl: 1, Drive: 1, Larceny: 1, Stealth: 2,
+    Etiquette: 3, Insight: 2, Performance: 2, Persuasion: 3, Streetwise: 1, Subterfuge: 3,
+    Academics: 2, Awareness: 2, Finance: 1, Investigation: 1, Occult: 1,
+  };
+
+  const character = {
+    name: "Marguerite Vale",
+    clan: "toreador",
+    predator: "Siren",
+    generation: 12,
+    bloodPotency: 1,
+    bloodPotencyEffects: ["Blood surge +2 dice", "Mend 1 superficial per Rouse", "Rouse re-roll for level 1 powers", "Bane severity 2"],
+    concept: "Gallery owner who collects secrets",
+    ambition: "Own the city's art scene",
+    desire: "Get the Rothko back from Julian",
+    sire: "Unknown",
+    attributes: {
+      physical: { Strength: 1, Dexterity: 3, Stamina: 2 },
+      social: { Charisma: 4, Manipulation: 3, Composure: 3 },
+      mental: { Intelligence: 2, Wits: 2, Resolve: 2 },
+    },
+    skills: Object.fromEntries(Object.entries(SKILLS).map(([g, list]) => [g, Object.fromEntries(list.map((s) => [s, skillDots[s] || 0]))])),
+    specialties: { Persuasion: ["Art buyers"], Etiquette: ["Elysium"], Academics: ["Art history"] },
+    disciplines: [
+      { name: "Auspex", dots: 1, powers: ["Heightened Senses"] },
+      { name: "Celerity", dots: 1, powers: ["Cat's Grace"] },
+      { name: "Presence", dots: 2, powers: ["Awe", "Daunt"] },
+      { name: "Obfuscate", dots: 1, powers: ["Cloak of Shadows"], outOfClan: true },
+    ],
+    convictions: [
+      { conviction: "Never harm a child", touchstone: "Ellie, my niece" },
+      { conviction: "Always repay a debt", touchstone: null },
+    ],
+    merits: [{ name: "Iron Gullet", dots: 3 }],
+    backgrounds: [
+      { name: "Contacts (Criminal)", dots: 3 },
+      { name: "Herd", dots: 2, from: "predator", note: "blood-bank night shift" },
+    ],
+    flaws: [{ name: "Prey Exclusion (Mortals)", dots: 1 }],
+    budgets: { advantages: [6, 7], flaws: [1, 2] },
+    extras: { haven: "Loft above the gallery, Rue Sainte-Anne", notes: "Owes Julian a boon. Do not mention the Rothko at Elysium." },
+    tracking: {
+      hunger: 2,
+      health: { max: 5, superficial: 1, aggravated: 0 },
+      willpower: { max: 5, superficial: 1, aggravated: 0 },
+      humanity: { rating: 7, stains: 1 },
+      experience: { earned: 15, spent: 15 },
+    },
+    // Preview for the Advance page ("later" list); costs are unverified rules data.
+    raises: [
+      { what: "Presence 2 → 3", cost: 15 },
+      { what: "Obfuscate 1 → 2", cost: 14, outOfClan: true },
+      { what: "Subterfuge 3 → 4", cost: 12 },
+      { what: "Wits 2 → 3", cost: 15 },
+    ],
+    otherCharacters: ["Julian Ash", "Sister Inés"],
+  };
+
+  // ---------- Trackers ----------
+  const t = character.tracking;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const listeners = [];
+  const changed = () => listeners.forEach((fn) => fn(KK));
+
+  /** Boxes for "health" or "willpower": array of "agg" | "sup" | "" (aggravated first). */
+  function boxes(track) {
+    const b = t[track];
+    return Array.from({ length: b.max }, (_, i) => (i < b.aggravated ? "agg" : i < b.aggravated + b.superficial ? "sup" : ""));
+  }
+  /** Click a box: empty → superficial → aggravated → empty. */
+  function cycleBox(track, i) {
+    const b = t[track];
+    const kind = boxes(track)[i];
+    if (kind === "") b.superficial++;
+    else if (kind === "sup") { b.superficial--; b.aggravated++; }
+    else b.aggravated--;
+    fit(b); changed();
+  }
+  function fit(b) {
+    b.aggravated = clamp(b.aggravated, 0, b.max);
+    b.superficial = Math.max(0, b.superficial);
+    // Overflow: each superficial point with no empty box left turns a superficial box into aggravated.
+    const over = b.superficial + b.aggravated - b.max;
+    if (over > 0) {
+      b.superficial -= over;
+      const conv = Math.min(over, b.superficial);
+      b.superficial -= conv; b.aggravated += conv;
+    }
+    b.superficial = clamp(b.superficial, 0, b.max - b.aggravated);
+  }
+  function damage(track, kind, n) { const b = t[track]; kind === "agg" ? (b.aggravated += n) : (b.superficial += n); fit(b); changed(); }
+  function heal(track, kind, n) { const b = t[track]; kind === "agg" ? (b.aggravated -= n) : (b.superficial -= n); fit(b); changed(); }
+  function setMax(track, n) { const b = t[track]; b.max = clamp(n, 1, 15); fit(b); changed(); }
+  /** The "formula says N" value for a max (Health = Stamina + 3, Willpower = Composure + Resolve). */
+  function formulaMax(track) {
+    const a = character.attributes;
+    return track === "health" ? a.physical.Stamina + 3 : a.social.Composure + a.mental.Resolve;
+  }
+  function setHunger(n) { t.hunger = clamp(n, 0, 5); changed(); }
+  function setHumanity(n) { t.humanity.rating = clamp(n, 0, 10); t.humanity.stains = clamp(t.humanity.stains, 0, 10 - t.humanity.rating); changed(); }
+  function setStains(n) { t.humanity.stains = clamp(n, 0, 10 - t.humanity.rating); changed(); }
+  function setXpEarned(n) { t.experience.earned = Math.max(0, n); changed(); }
+  /** Set an attribute or skill dot value (Core page edits). */
+  function setTrait(name, n) {
+    for (const grp of [character.attributes, character.skills]) for (const g of Object.values(grp)) if (name in g) {
+      g[name] = clamp(n, grp === character.attributes ? 1 : 0, 5); changed(); return;
+    }
+  }
+
+  // ---------- Dice ----------
+  const d10 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0] % 10) + 1; };
+
+  /** Every name a pool can use: attributes, skills, disciplines (current dots). */
+  function traits() {
+    const out = {};
+    for (const g of Object.values(character.attributes)) Object.assign(out, g);
+    for (const g of Object.values(character.skills)) Object.assign(out, g);
+    for (const d of character.disciplines) out[d.name] = d.dots;
+    return out;
+  }
+  /** Resolve "dex", "stealth", "animal ken" to a trait name, or throw a readable error. */
+  function resolve(word) {
+    const w = word.trim().toLowerCase().replace(/\s+/g, " ");
+    const names = Object.keys(traits());
+    const exact = names.find((n) => n.toLowerCase() === w);
+    if (exact) return exact;
+    const hits = names.filter((n) => n.toLowerCase().startsWith(w));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) throw new Error(`"${word}" could be ${hits.join(" or ")}`);
+    throw new Error(`I don't know "${word}"`);
+  }
+  /** Parse "dex + stealth + 1" into { dice, parts:[{label, n}] }. */
+  function parsePool(expr) {
+    const tokens = expr.replace(/\s*([+-])\s*/g, " $1 ").trim().split(/ (?=[+-] )/);
+    let dice = 0; const parts = [];
+    for (let tok of tokens) {
+      tok = tok.trim(); if (!tok) continue;
+      let sign = 1;
+      if (tok.startsWith("+ ")) tok = tok.slice(2); else if (tok.startsWith("- ")) { sign = -1; tok = tok.slice(2); }
+      if (/^\d+$/.test(tok)) { const n = +tok * sign; dice += n; parts.push({ label: (sign < 0 ? "−" : "+") + tok, n }); continue; }
+      const name = resolve(tok); const n = traits()[name] * sign; dice += n; parts.push({ label: `${name} ${Math.abs(n)}`, n });
+    }
+    if (!parts.length) throw new Error("Nothing to roll");
+    return { dice: Math.max(1, dice), parts };
+  }
+
+  function score(regular, hunger) {
+    const all = regular.concat(hunger);
+    const tens = all.filter((d) => d === 10).length;
+    const crits = Math.floor(tens / 2);
+    const successes = all.filter((d) => d >= 6).length + crits * 2;
+    return { successes, crits, hungerTen: hunger.includes(10), hungerOne: hunger.includes(1) };
+  }
+  function outcome(s, diff) {
+    const messy = s.crits > 0 && s.hungerTen;
+    if (diff == null) {
+      if (s.successes === 0) return s.hungerOne ? ["bestial", "No successes, and a Hunger die shows 1: possible bestial failure"] : ["fail", "No successes"];
+      return [messy ? "messy" : s.crits ? "critical" : "success", `${s.successes} success${s.successes === 1 ? "" : "es"}${messy ? ": messy critical" : s.crits ? ": critical" : ""}`];
+    }
+    if (s.successes >= diff) {
+      const m = s.successes - diff;
+      return [messy ? "messy" : s.crits ? "critical" : "win", `${messy ? "Messy critical" : s.crits ? "Critical win" : "Win"}: ${s.successes} vs ${diff}, margin ${m}`];
+    }
+    if (s.hungerOne) return ["bestial", `Bestial failure: ${s.successes} vs ${diff}`];
+    return [s.successes === 0 ? "total-fail" : "fail", `${s.successes === 0 ? "Total failure" : "Failure"}: ${s.successes} vs ${diff}`];
+  }
+
+  // ---------- Command line ----------
+  const log = [];     // entries, oldest first
+  const history = []; // typed commands, oldest first
+  let nextId = 1;
+  let lastRoll = null;
+
+  const HELP = [
+    "dex + stealth          roll a pool (short names work)",
+    "cha + persuasion + 1 diff 3   add dice, set difficulty",
+    "6 diff 2               roll a plain number of dice",
+    "reroll                 Willpower re-roll of up to 3 failed normal dice",
+    "rouse                  Rouse check (1-5 raises Hunger)",
+    "hunger 3 · hunger +1   set or change Hunger",
+    "dmg 2 · dmg 1 agg wp   damage Health (or Willpower)",
+    "heal 1 · heal 1 agg    heal damage",
+    "stain · humanity 6     add a stain, set Humanity",
+    "xp +3                  add earned experience",
+    "clear                  clear this log",
+  ];
+
+  function push(e) { e.id = nextId++; e.time = Date.now(); log.push(e); if (log.length > 60) log.shift(); return e; }
+
+  /** Run one typed command. Returns the log entry. Entry shape:
+   *  { id, input, kind: "roll"|"rouse"|"set"|"help"|"error",
+   *    text,                          // one-line summary, always present
+   *    // roll only:
+   *    pool, parts, diff, regular:[n], hunger:[n], successes, crits, result, rerolled? }
+   *  result for rolls: "critical"|"messy"|"success"|"win"|"fail"|"total-fail"|"bestial". */
+  function run(raw) {
+    const input = String(raw || "").trim();
+    if (!input) return null;
+    history.push(input); if (history.length > 50) history.shift();
+    try {
+      const entry = exec(input); changed(); return entry;
+    } catch (err) {
+      const e = push({ input, kind: "error", text: err.message }); changed(); return e;
+    }
+  }
+
+  function exec(input) {
+    let s = input.toLowerCase().replace(/^\//, "");
+    const word = (re) => { const m = s.match(re); return m; };
+    let m;
+    if (s === "help" || s === "?") return push({ input, kind: "help", text: "Commands", lines: HELP });
+    if (s === "clear") { log.length = 0; return push({ input, kind: "set", text: "Log cleared" }); }
+    if ((m = word(/^rouse(?:\s+(\d))?$/))) {
+      const times = +(m[1] || 1); const dice = []; let raised = 0;
+      for (let i = 0; i < times; i++) { const d = d10(); dice.push(d); if (d <= 5 && t.hunger < 5) { t.hunger++; raised++; } }
+      return push({ input, kind: "rouse", dice, text: `Rouse check: rolled ${dice.join(", ")}. ${raised ? `Hunger rises to ${t.hunger}` : t.hunger >= 5 && dice.some((d) => d <= 5) ? "Already at Hunger 5: frenzy risk" : "Hunger holds at " + t.hunger}` });
+    }
+    if (s === "reroll" || s === "wp reroll") {
+      if (!lastRoll) throw new Error("Nothing to re-roll yet");
+      const idx = lastRoll.regular.map((d, i) => (d < 6 ? i : -1)).filter((i) => i >= 0).slice(0, 3);
+      if (!idx.length) throw new Error("No failed normal dice to re-roll");
+      const regular = lastRoll.regular.slice(); idx.forEach((i) => (regular[i] = d10()));
+      t.willpower.superficial++; fit(t.willpower);
+      return rollEntry(input, lastRoll.pool, lastRoll.parts, lastRoll.diff, regular, lastRoll.hunger, idx);
+    }
+    if ((m = word(/^hunger\s+([+-]?)(\d)$/))) { t.hunger = clamp(m[1] ? t.hunger + (m[1] === "-" ? -1 : 1) * +m[2] : +m[2], 0, 5); return push({ input, kind: "set", text: `Hunger ${t.hunger}` }); }
+    if ((m = word(/^feed(?:\s+(\d))?$/))) { t.hunger = clamp(t.hunger - +(m[1] || 1), 0, 5); return push({ input, kind: "set", text: `Fed. Hunger ${t.hunger}` }); }
+    if ((m = word(/^(dmg|damage|heal)\s+(\d+)(?:\s+(sup|superficial|agg|aggravated))?(?:\s+(hp|health|wp|willpower))?$/))) {
+      const track = m[4] && m[4].startsWith("w") ? "willpower" : "health"; const kind = m[3] && m[3].startsWith("a") ? "agg" : "sup";
+      const b = t[track]; m[1] === "heal" ? (kind === "agg" ? (b.aggravated -= +m[2]) : (b.superficial -= +m[2])) : (kind === "agg" ? (b.aggravated += +m[2]) : (b.superficial += +m[2]));
+      fit(b);
+      return push({ input, kind: "set", text: `${track === "health" ? "Health" : "Willpower"}: ${b.superficial} superficial, ${b.aggravated} aggravated of ${b.max}` });
+    }
+    if ((m = word(/^stain(?:\s+([+-]?\d+))?$/))) { const n = m[1] ? +m[1] : 1; t.humanity.stains = clamp(t.humanity.stains + n, 0, 10 - t.humanity.rating); return push({ input, kind: "set", text: `Stains ${t.humanity.stains}` }); }
+    if ((m = word(/^humanity\s+(\d+)$/))) { t.humanity.rating = clamp(+m[1], 0, 10); t.humanity.stains = clamp(t.humanity.stains, 0, 10 - t.humanity.rating); return push({ input, kind: "set", text: `Humanity ${t.humanity.rating}` }); }
+    if ((m = word(/^xp\s+\+?(\d+)$/))) { t.experience.earned += +m[1]; return push({ input, kind: "set", text: `Experience earned ${t.experience.earned}` }); }
+
+    // Anything else is a roll: "[roll] <pool> [diff|vs|dc N]"
+    s = s.replace(/^(roll|r)\s+/, "");
+    let diff = null;
+    if ((m = s.match(/\s+(?:diff|vs|dc|difficulty)\s*(\d+)$/))) { diff = +m[1]; s = s.slice(0, m.index); }
+    const { dice, parts } = parsePool(s);
+    const h = Math.min(t.hunger, dice);
+    const regular = Array.from({ length: dice - h }, d10);
+    const hunger = Array.from({ length: h }, d10);
+    return rollEntry(input, dice, parts, diff, regular, hunger, null);
+  }
+
+  function rollEntry(input, pool, parts, diff, regular, hunger, rerolled) {
+    const sc = score(regular, hunger);
+    const [result, text] = outcome(sc, diff);
+    lastRoll = { pool, parts, diff, regular, hunger };
+    return push({ input, kind: "roll", pool, parts, diff, regular, hunger, successes: sc.successes, crits: sc.crits, result, rerolled, text: (rerolled ? "Re-roll. " : "") + text });
+  }
+
+  /** Completions for a partial command (for autocomplete chips or a palette). */
+  function suggest(partial) {
+    const p = String(partial || "").toLowerCase();
+    const last = p.split(/[+\s]/).pop();
+    const cmds = ["roll ", "rouse", "reroll", "hunger ", "feed", "dmg ", "heal ", "stain", "humanity ", "xp +", "help", "clear"];
+    if (!p.includes(" ") && !p.includes("+")) {
+      const c = cmds.filter((x) => x.startsWith(p) && p);
+      const n = Object.keys(traits()).filter((x) => x.toLowerCase().startsWith(p) && p);
+      return c.concat(n).slice(0, 8);
+    }
+    if (!last) return [];
+    return Object.keys(traits()).filter((x) => x.toLowerCase().startsWith(last)).slice(0, 8)
+      .map((x) => p.slice(0, p.length - last.length) + x.toLowerCase());
+  }
+
+  /** Common pools for one-tap chips (useful on phones). */
+  const quickPools = ["dex + stealth", "cha + persuasion", "man + subterfuge", "wits + awareness", "res + auspex", "cha + presence"];
+
+  /** Wire a text input as the command line: Enter runs, ArrowUp/Down walk history, Tab completes.
+   *  onEntry(entry) is called after each run. Also: pressing "/" anywhere focuses it (unless typing). */
+  function bindInput(input, onEntry) {
+    let hi = history.length;
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "off"); input.setAttribute("spellcheck", "false");
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { const entry = run(input.value); input.value = ""; hi = history.length; if (entry && onEntry) onEntry(entry); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { if (hi > 0) { hi--; input.value = history[hi]; } e.preventDefault(); }
+      else if (e.key === "ArrowDown") { if (hi < history.length) { hi++; input.value = history[hi] || ""; } e.preventDefault(); }
+      else if (e.key === "Tab") { const s = suggest(input.value); if (s.length) { input.value = s[0]; e.preventDefault(); } }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+    });
+  }
+
+  const NOTICE =
+    "Unofficial fan content, not official World of Darkness material. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.";
+
+  const KK = {
+    CLANS, applyClan, mountControls, clanKey: "toreador",
+    character, SKILLS, boxes, cycleBox, damage, heal, setMax, formulaMax, setHunger, setHumanity, setStains, setXpEarned, setTrait,
+    traits, run, log, history, suggest, quickPools, bindInput, HELP, NOTICE,
+    /** Call fn(KK) after every state change (tracker edits and commands). */
+    subscribe(fn) { listeners.push(fn); },
+  };
+  window.KK = KK;
+  if (typeof document !== "undefined") {
+    const start = () => applyClan(character.clan);
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+  }
+})();
+</script>
+<script>
+(function () {
+const $ = s => document.querySelector(s);
+const C = KK.character, T = C.tracking;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const phone = () => matchMedia("(max-width:759px)").matches;
+const clan = () => (KK.CLANS[KK.clanKey] || KK.CLANS.toreador)[0];
+const OC = { critical: "Critical", messy: "Messy crit", success: "Success", win: "Win", fail: "Fail", "total-fail": "Total fail", bestial: "Bestial" };
+const TABS = [["Core", "◆"], ["Powers", "✦"], ["Story", "¶"], ["Advance", "▲"], ["More", "≡"]];
+const RO = '<span class="ro">From your file</span>';
+const HINT = '<p class="hint">To change these: Export, edit the .yaml in a text editor, then Import it.</p>';
+const ROUSE_RE = /^Rouse check: rolled [\d, ]+\.\s*/;
+let page = "Core", diff = 0, said = 0, back = null;
+const pal = $("#pal"), palIn = $("#palIn"), hdIn = $("#hdIn");
+
+KK.mountControls($("#pick"));
+KK.applyClan(C.clan);
+
+/* small builders */
+const pips = (n, m = 5) => `<span class="pips" role="img" aria-label="${n} of ${m}">${Array.from({ length: m }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const step = (a, v, label, t = "") => `<span class="mx">${[-1, 1].map(s => `<button class="sb" data-a="${a}"${t && ` data-t="${t}"`} data-v="${v + s}" data-k="${a}${t}${s}" aria-label="${s < 0 ? "Lower" : "Raise"} ${label}">${s < 0 ? "−" : "+"}</button>`).join("")}</span>`;
+function dots(n, v) {
+let h = "";
+for (let i = 1; i <= 5; i++) {
+const to = i === v ? i - 1 : i;
+h += `<button class="dt${i <= v ? " on" : ""}" data-a="dot" data-n="${esc(n)}" data-v="${to}" data-k="d${esc(n)}${i}" aria-label="${esc(n)}: set to ${to}"><i></i></button>`;
+}
+return `<span class="dots" role="group" aria-label="${esc(n)} ${v} of 5">${h}</span>`;
+}
+function trait(n, v) {
+const sp = C.specialties[n] && C.specialties[n].join(", ");
+return `<div class="tr${v ? "" : " z"}"><button class="nm${sp ? " has" : ""}" data-a="add" data-n="${esc(n)}" data-k="n${esc(n)}"${sp ? ` title="Specialty: ${esc(sp)}"` : ""} aria-label="Add ${esc(n)} to the roll${sp ? ", specialty " + esc(sp) : ""}"><span>${esc(n)}</span>${sp ? `<em class="sp">${esc(sp)}</em>` : ""}</button><span class="tv">${v}</span>${dots(n, v)}</div>`;
+}
+
+/* Core */
+function hunger() {
+let h = "";
+for (let i = 1; i <= 5; i++) {
+const to = i === T.hunger ? i - 1 : i;
+h += `<button class="hq${i <= T.hunger ? " on" : ""}" data-a="hun" data-v="${to}" data-k="h${i}" aria-label="Set Hunger to ${to}"></button>`;
+}
+return `<div class="vt"><div class="vl"><span>Hunger</span><b class="${T.hunger ? "live" : ""}">${T.hunger}<small>/5</small></b><span class="mx"><button class="chip ro2" data-a="run" data-c="rouse" data-k="rz">Rouse</button></span></div><div class="row" role="group" aria-label="Hunger ${T.hunger} of 5">${h}</div></div>`;
+}
+function track(k, L) {
+const b = T[k], f = KK.formulaMax(k), dmg = b.superficial + b.aggravated, left = b.max - dmg;
+const bx = KK.boxes(k).map((x, i) => `<button class="bx ${x}" data-a="box" data-t="${k}" data-i="${i}" data-k="${k}${i}" aria-label="${L} box ${i + 1}: ${{ agg: "aggravated", sup: "superficial" }[x] || "empty"}"></button>`).join("");
+return `<div class="vt"><div class="vl"><span>${L}</span><b class="${dmg ? "live" : ""}">${left}<small>/${b.max}</small></b>${step("max", b.max, L + " maximum", k)}</div><div class="row" role="group" aria-label="${L}">${bx}</div><div class="vs">${b.superficial} superficial · ${b.aggravated} aggravated${left ? "" : ' · <b class="fx">track full</b>'}${b.max !== f ? ` · <span class="fx">formula says ${f}</span> <button data-a="max" data-t="${k}" data-v="${f}" data-k="${k}f">use ${f}</button>` : ""}</div></div>`;
+}
+function hum() {
+const { rating: r, stains: s } = T.humanity;
+let bx = "";
+for (let i = 0; i < 10; i++) bx += `<i class="hb${i < r ? " on" : i >= 10 - s ? " sn" : ""}"></i>`;
+return `<div class="vt"><div class="vl"><span>Humanity</span><b>${r}</b>${step("hum", r, "Humanity")}</div><div class="hum" role="img" aria-label="Humanity ${r} of 10, ${s} stain${s === 1 ? "" : "s"}">${bx}</div><div class="vl"><span>Stains</span><b class="${s ? "live" : ""}">${s}</b>${step("stn", s, "stains")}</div></div>`;
+}
+function strip() {
+const m = a => `<p class="mini">${a.map(c => `<i class="${c}"></i>`).join("")}</p>`;
+const tk = (k, L) => { const b = T[k], d = b.superficial + b.aggravated; return `<div><span>${L}<b class="${d ? "live" : ""}">${b.max - d}/${b.max}</b></span>${m(KK.boxes(k))}</div>`; };
+const { rating: r, stains: s } = T.humanity;
+return `<div class="strip" aria-hidden="true"><div><span>Hunger<b class="${T.hunger ? "live" : ""}">${T.hunger}</b></span>${m([1, 2, 3, 4, 5].map(i => (i <= T.hunger ? "h" : "")))}</div>${tk("health", "Health")}${tk("willpower", "Will")}<div><span>Hum<b>${r}</b></span>${m(Array.from({ length: 10 }, (_, i) => (i < r ? "on" : i >= 10 - s ? "sn" : "")))}</div></div>`;
+}
+function pCore() {
+const A = C.attributes, S = C.skills, x = T.experience;
+const grp = (o, t) => `<div><h3>${t}</h3>${Object.entries(o).map(([n, v]) => trait(n, v)).join("")}</div>`;
+const disc = C.disciplines.map(d => `<div class="tr"><button class="nm" data-a="add" data-n="${esc(d.name)}" data-k="n${esc(d.name)}" aria-label="Add ${esc(d.name)} to the roll"><span>${esc(d.name)}${d.outOfClan ? ' <b class="bdg" title="out of clan">ooc</b>' : ""}</span></button>${pips(d.dots)}</div>`).join("");
+return `<div class="core">${strip()}
+<section class="vit" aria-label="Vitals"><h2>Vitals</h2>${hunger()}${track("health", "Health")}${track("willpower", "Willpower")}${hum()}
+<div class="inf"><div><span>Blood Potency</span><b>${C.bloodPotency}</b></div><div><span>Generation</span><b>${C.generation}</b></div><div><span>Predator</span><b>${esc(C.predator)}</b></div><div><span>XP left</span><b>${x.earned - x.spent}</b></div></div></section>
+<section class="trt" aria-label="Traits"><h2>Attributes</h2><div class="g3">${grp(A.physical, "Physical")}${grp(A.social, "Social")}${grp(A.mental, "Mental")}</div>
+<h2>Skills</h2><div class="g3">${grp(S.physical, "Physical")}${grp(S.social, "Social")}${grp(S.mental, "Mental")}</div>
+<h2>Disciplines ${RO}</h2><div class="g3">${disc}</div>
+<p class="vs">Tap a dot to set it, tap the lit end dot to lower it. Tap a name to add it to the roll.</p></section></div>`;
+}
+
+/* read-only pages */
+function pPowers() {
+return `${HINT}<div class="cols"><section><h2>Disciplines ${RO}</h2>${C.disciplines.map(d => `<div class="dsc"><div><b>${esc(d.name)}</b>${d.outOfClan ? '<span class="bdg">out of clan</span>' : ""}${pips(d.dots)}</div><ul class="pl">${d.powers.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}</section>
+<section><h2>Blood Potency ${RO}</h2><div class="big">${C.bloodPotency}</div><ul class="pl">${C.bloodPotencyEffects.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+<div class="kv"><span>Generation</span><b>${C.generation}</b></div><div class="kv"><span>Clan</span><b data-clan-name>${esc(clan())}</b></div></section></div>`;
+}
+function pStory() {
+const L = (t, v) => `<div class="kv"><span>${t}</span><b>${esc(v)}</b></div>`;
+const items = a => a.map(x => `<div class="it"><span>${esc(x.name)}${x.from ? ` <span class="bdg">from ${esc(x.from)}</span>` : ""}${x.note ? `<em>${esc(x.note)}</em>` : ""}</span>${pips(x.dots)}</div>`).join("");
+const [aU, aM] = C.budgets.advantages, [fU, fM] = C.budgets.flaws;
+return `${HINT}<div class="cols">
+<section><h2>Identity ${RO}</h2>${L("Concept", C.concept)}${L("Ambition", C.ambition)}${L("Desire", C.desire)}${L("Sire", C.sire)}${L("Predator", C.predator)}</section>
+<section><h2>Convictions ${RO}</h2>${C.convictions.map(c => `<div class="cv"><b>${esc(c.conviction)}</b><span>${c.touchstone ? "Touchstone: " + esc(c.touchstone) : "<i>no touchstone yet</i>"}</span></div>`).join("")}</section>
+<section><h2>Advantages <span class="bud">${aU} / ${aM}</span> ${RO}</h2><h3>Merits</h3>${items(C.merits)}<h3>Backgrounds</h3>${items(C.backgrounds)}</section>
+<section><h2>Flaws <span class="bud">${fU} / ${fM}</span> ${RO}</h2>${items(C.flaws)}</section>
+${Object.entries(C.extras).map(([k, v]) => `<section><h2>${esc(k)} ${RO}</h2><p class="ex">${esc(v)}</p></section>`).join("")}</div>`;
+}
+function pAdv() {
+const x = T.experience, left = x.earned - x.spent;
+const st = step("xp", x.earned, "experience earned").replace("</button><button", `</button><b>${x.earned}</b><button`);
+return `<div class="cols"><section><h2>Experience</h2><div class="xp"><div><p>Earned</p>${st}</div><div><p>Spent</p><b>${x.spent}</b></div><div><p>Left</p><b>${left}</b></div></div><p class="vs">Or type <code>xp +3</code> in the command line.</p></section>
+<section><h2>Raise a stat <span class="later">coming later</span></h2>${C.raises.map(r => `<div class="rz"><span>${esc(r.what)}${r.outOfClan ? ' <span class="bdg">out of clan</span>' : ""}</span><span>${r.cost} xp</span></div>`).join("")}<p class="vs">A preview: spending experience in the app comes in a later version.</p></section></div>`;
+}
+function pMore() {
+return `<div class="cols"><section><h2>Characters</h2><div class="ch cur"><b>${esc(C.name)}</b><span><span data-clan-name>${esc(clan())}</span> · current</span></div>${C.otherCharacters.map(n => `<div class="ch"><b>${esc(n)}</b><span>stored</span></div>`).join("")}</section>
+<section><h2>Files</h2><div class="btns"><button class="btn" data-a="nop">Import .yaml</button><button class="btn" data-a="nop">Export .yaml</button></div><p class="vs" id="nop" role="status"></p><p class="note">Importing a file with the same id as a character you already have replaces that character.</p></section>
+<section><h2>Notice</h2><div class="logo">Dark Pack logo</div><p class="ntc">${esc(KK.NOTICE)}</p></section></div>`;
+}
+const PAGES = { Core: pCore, Powers: pPowers, Story: pStory, Advance: pAdv, More: pMore };
+
+/* roll log */
+const pj = ps => ps.map((p, i) => (/^[+−]/.test(p.label) ? (i ? " " : "") : i ? (p.n < 0 ? " − " : " + ") : "") + p.label).join("");
+const die = (d, h, rr) => `<i class="d${h ? " h" : ""}${d >= 6 ? " s" : ""}${d === 10 ? " t" : ""}${h && d === 1 ? " o" : ""}${rr ? " rr" : ""}">${d}</i>`;
+function row(e, top) {
+let k = "set", oc = "Set", mid = e.text, dc = "", n = "", det = "";
+if (e.kind === "roll") {
+k = e.result; oc = OC[k]; mid = e.input; n = e.successes;
+dc = e.regular.map((d, i) => die(d, 0, e.rerolled && e.rerolled.includes(i))).join("") + e.hunger.map(d => die(d, 1)).join("");
+if (top) det = `${esc(pj(e.parts))}${e.diff != null ? " · diff " + e.diff : ""} · ${e.pool} dice, ${e.hunger.length} Hunger<br><b>${esc(e.text)}</b>`;
+} else if (e.kind === "rouse") {
+k = "rouse"; oc = "Rouse"; mid = e.text.replace(ROUSE_RE, "");
+dc = e.dice.map(d => `<i class="d${d <= 5 ? " h f" : " s"}">${d}</i>`).join("");
+} else if (e.kind === "error") { k = "err"; oc = "Error"; }
+else if (e.kind === "help") { oc = "Help"; mid = "commands"; if (top) det = `<pre>${e.lines.map(esc).join("\n")}</pre>`; }
+return `<div class="le r-${k}${top ? " new" : ""}"><span class="oc">${oc}</span><span class="in" title="${esc(e.text)}">${esc(mid)}</span><span class="dc">${dc}</span><b class="sx">${n}</b></div>${det ? `<div class="ld${e.kind === "help" ? " hp" : ""}">${det}</div>` : ""}`;
+}
+const EMPTY = '<p class="empty">No rolls yet. Type above, tap a trait name, or press <kbd>/</kbd> for the palette.<br>try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code></p>';
+function renderLog() {
+const L = KK.log, r = L.slice(-40).reverse(), last = L[L.length - 1];
+$("#log").innerHTML = r.length ? r.map((e, i) => row(e, !i)).join("") : EMPTY;
+$("#palLog").innerHTML = r.slice(0, phone() ? 4 : 3).map((e, i) => row(e, !i)).join("");
+$("#lc").textContent = L.length;
+if (last && last.id !== said) { said = last.id; $("#live").textContent = (last.kind === "roll" ? last.input + ": " : "") + last.text; }
+rollbar();
+}
+function rollbar() {
+const p = palIn.value.trim(), e = KK.log.slice().reverse().find(x => x.kind === "roll" || x.kind === "rouse");
+let s = '<span class="pp">pools, quick chips and results</span>';
+if (p) s = `<span class="pp"><b>${esc(p)}</b></span><span class="pv">${pool(p)}</span>`;
+else if (e) s = `<span class="r-${e.kind === "roll" ? e.result : "rouse"} new"><span class="oc">${e.kind === "roll" ? OC[e.result] : "Rouse"}</span></span><span class="pp">${e.kind === "roll" ? `<b>${e.successes}</b> · ${esc(e.input)}` : esc(e.text.replace(ROUSE_RE, ""))}</span>`;
+$("#rb").innerHTML = `<span class="rl">Roll</span><span class="rs">${s}</span><span class="chev" aria-hidden="true">▴</span>`;
+}
+
+/* command line: pool preview + suggestions */
+function pool(v) {
+let s = String(v).toLowerCase().trim().replace(/^\//, "").replace(/^(roll|r)\s+/, ""), d = "";
+if (!s || /^(rouse|reroll|wp|hunger|feed|dmg|damage|heal|stain|humanity|xp|help|clear|\?)\b/.test(s)) return "";
+const m = s.match(/\s+(?:diff|vs|dc|difficulty)\s*(\d+)$/);
+if (m) { d = ` · diff ${m[1]}`; s = s.slice(0, m.index); }
+const t = KK.traits(), ks = Object.keys(t);
+let n = 0;
+for (let tok of s.replace(/\s*([+-])\s*/g, " $1 ").trim().split(/ (?=[+-] )/)) {
+let g = 1; tok = tok.trim();
+if (tok.startsWith("+ ")) tok = tok.slice(2); else if (tok.startsWith("- ")) { g = -1; tok = tok.slice(2); }
+if (/^\d+$/.test(tok)) { n += g * tok; continue; }
+tok = tok.replace(/\s+/g, " ");
+const hs = ks.filter(x => x.toLowerCase().startsWith(tok));
+const hit = ks.find(x => x.toLowerCase() === tok) || (hs.length === 1 && hs[0]);
+if (!hit) return "…";
+n += g * t[hit];
+}
+n = Math.max(1, n);
+const h = Math.min(T.hunger, n);
+return `${n} dice${h ? ` · ${h} hunger` : ""}${d}`;
+}
+const withDiff = c => (diff && pool(c) && !/\b(diff|vs|dc|difficulty)\b/.test(c) ? `${c} diff ${diff}` : c);
+const more = x => /[ +]$/.test(x);
+const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+function hintFor(x) {
+if (more(x)) return "needs more";
+const w = x.split("+").pop().trim().toLowerCase(), t = KK.traits(), n = Object.keys(t).find(k => k.toLowerCase() === w);
+return n ? `${n} ${t[n]}` : "command";
+}
+function go(c) { if (c && c.trim()) KK.run(c); }
+
+function suggester(inp, ul, pv, always) {
+let items = [], kinds = [], sel = -1;
+const shown = () => !ul.hidden && items.length > 0;
+function paint() {
+const open = items.length > 0 && (always || document.activeElement === inp);
+ul.hidden = !open;
+inp.setAttribute("aria-expanded", String(open));
+ul.innerHTML = items.map((x, i) => `<li role="option" id="${ul.id}${i}" data-s="${i}" aria-selected="${i === sel}"><span>${esc(x.trim())}${more(x) ? " …" : ""}</span><em>${esc(kinds[i])}</em></li>`).join("");
+if (sel >= 0) inp.setAttribute("aria-activedescendant", ul.id + sel); else inp.removeAttribute("aria-activedescendant");
+}
+function draw() {
+const v = inp.value;
+if (!v.trim() && always && !phone()) {
+const h = [...new Set(KK.history.slice().reverse())].slice(0, 3);
+items = [...h, ...KK.quickPools.filter(q => !h.includes(q)), "rouse"].slice(0, 8);
+kinds = items.map((_, i) => (i < h.length ? "recent" : "quick"));
+} else {
+items = v.trim() ? KK.suggest(v) : [];
+kinds = items.map(hintFor);
+}
+sel = -1; paint(); pv.textContent = pool(v);
+}
+function fill(x) { inp.value = x; inp.focus(); draw(); }
+// Registered before KK.bindInput so it can claim arrow keys / Tab / Enter while a suggestion is picked.
+inp.addEventListener("keydown", e => {
+const k = e.key, open = shown();
+if (open && (k === "ArrowDown" || (k === "ArrowUp" && sel >= 0))) {
+sel = k === "ArrowDown" ? Math.min(items.length - 1, sel + 1) : sel - 1;
+paint(); stop(e);
+} else if (k === "Tab" && !e.shiftKey && open && items[Math.max(sel, 0)] !== inp.value) {
+fill(items[Math.max(sel, 0)]); stop(e);
+} else if (k === "Enter") {
+if (open && sel >= 0) {
+const x = items[sel];
+if (more(x)) { fill(x); stop(e); return; }
+inp.value = x;
+}
+if (always) inp.value = withDiff(inp.value.trim());
+} else if (k === "Escape" && !always) {
+if (open) { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); } else inp.blur();
+} else if (k === "ArrowUp" || k === "ArrowDown") setTimeout(draw);
+});
+ul.addEventListener("mousedown", e => e.preventDefault());
+ul.addEventListener("click", e => {
+const li = e.target.closest("[data-s]");
+if (!li) return;
+const x = items[+li.dataset.s];
+if (more(x)) fill(x); else { inp.value = ""; go(always ? withDiff(x) : x); draw(); }
+});
+inp.addEventListener("input", draw);
+inp.addEventListener("focus", draw);
+inp.addEventListener("blur", () => { if (!always) { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); } });
+KK.bindInput(inp, () => { draw(); renderLog(); });
+return { draw };
+}
+const hd = suggester(hdIn, $("#hdSug"), $("#hdPv"), false);
+const pi = suggester(palIn, $("#palSug"), $("#palPv"), true);
+palIn.addEventListener("input", rollbar);
+
+/* palette / sheet */
+function openPal() {
+if (pal.classList.contains("on")) { if (!phone()) palIn.focus(); return; }
+back = document.activeElement;
+if (!phone() && back === hdIn && hdIn.value.trim() && !palIn.value) { palIn.value = hdIn.value; hdIn.value = ""; hd.draw(); }
+pal.classList.add("on"); pal.setAttribute("aria-hidden", "false");
+pi.draw(); renderLog();
+if (phone()) $("#box").focus(); else palIn.focus();
+}
+function closePal() {
+pal.classList.remove("on"); pal.setAttribute("aria-hidden", "true");
+if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
+back = null;
+}
+function addTrait(n) {
+const w = n.toLowerCase(), el = phone() ? palIn : hdIn, v = el.value.trim();
+el.value = v ? `${v} + ${w}` : w;
+if (phone()) { pi.draw(); rollbar(); } else { el.focus(); hd.draw(); }
+}
+function setPage(p) {
+page = p; render();
+if (phone()) scrollTo(0, 0); else $("#page").scrollTop = 0;
+}
+
+/* render */
+const nav = x => TABS.map(([p, g], i) => `<button data-a="page" data-p="${p}" data-k="${x}${p}"${p === page ? ' aria-current="page"' : ""} title="${p} (key ${i + 1})"><i aria-hidden="true">${g}</i>${p}</button>`).join("");
+function render() {
+const a = document.activeElement, fk = a && a.dataset && a.dataset.k;
+$("#seg").innerHTML = nav("s");
+$("#tabs").innerHTML = nav("t");
+$("#page").innerHTML = PAGES[page]();
+renderLog();
+if (fk) { const el = document.querySelector(`[data-k="${CSS.escape(fk)}"]`); if (el && el !== a) el.focus({ preventScroll: true }); }
+}
+
+document.addEventListener("click", e => {
+const b = e.target.closest("[data-a]");
+if (!b) return;
+const a = b.dataset.a, v = +b.dataset.v, t = b.dataset.t;
+if (a === "page") setPage(b.dataset.p);
+else if (a === "dot") KK.setTrait(b.dataset.n, v);
+else if (a === "hun") KK.setHunger(v);
+else if (a === "box") KK.cycleBox(t, +b.dataset.i);
+else if (a === "max") KK.setMax(t, v);
+else if (a === "hum") KK.setHumanity(v);
+else if (a === "stn") KK.setStains(v);
+else if (a === "xp") KK.setXpEarned(v);
+else if (a === "add") addTrait(b.dataset.n);
+else if (a === "run") go(withDiff(b.dataset.c));
+else if (a === "go") { const c = withDiff(palIn.value.trim()); palIn.value = ""; go(c); pi.draw(); rollbar(); }
+else if (a === "diff") { diff = v; document.querySelectorAll("#dr button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === diff))); }
+else if (a === "open") openPal();
+else if (a === "x") closePal();
+else if (a === "clr") go("clear");
+else if (a === "nop") $("#nop").textContent = "Import and export are not wired up in this mock-up.";
+});
+
+// Capture phase: runs before the engine's own "/" handler, so "/" opens the palette instead.
+addEventListener("keydown", e => {
+const on = pal.classList.contains("on"), ae = document.activeElement;
+const typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (on) closePal(); else openPal(); }
+else if (e.key === "Escape" && on) { e.preventDefault(); e.stopPropagation(); closePal(); }
+else if (!typing && !on && !e.ctrlKey && !e.metaKey && !e.altKey) {
+if (e.key === "/") { e.preventDefault(); e.stopPropagation(); openPal(); }
+else if (/^[1-5]$/.test(e.key)) setPage(TABS[e.key - 1][0]);
+}
+}, true);
+
+$("#who").innerHTML = `<b>${esc(C.name)}</b><span><span data-clan-name>${esc(clan())}</span> · ${esc(C.predator)} · Gen ${C.generation}</span>`;
+$("#dr").innerHTML = "<span>Diff</span>" + [0, 1, 2, 3, 4, 5].map(n => `<button data-a="diff" data-v="${n}" aria-pressed="${n === diff}" aria-label="${n ? "Difficulty " + n : "No difficulty"}">${n || "–"}</button>`).join("");
+$("#qk1").innerHTML = $("#qk2").innerHTML = [...KK.quickPools, "rouse", "reroll"].map(c => `<button class="chip${c === "rouse" || c === "reroll" ? " ro2" : ""}" data-a="run" data-c="${c}">${c}</button>`).join("");
+KK.subscribe(render);
+render();
+})();
+</script>
+</body>
+</html>

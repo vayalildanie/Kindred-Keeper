@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080504">
+<title>KindredKeeper · Grimoire</title>
+<style>
+:root{--accent:#e0518f;--on-accent:#0b0c10;--text:#e0518f;--pip:#e0518f;--pip-border:#a13a67;--glow:0 0 4px #e0518f99;--glow-lg:0 0 14px #e0518f66,0 0 3px #e0518faa;--glow-text:0 0 6px #e0518faa;--accent-soft:#e0518f22;
+--ground:#080504;--cover:#120a07;--vellum:#1b130d;--vellum2:#21170f;--rule:#3d2c20;--rule2:#5e4634;--bone:#ecdfc6;--dim:#ab9a80;--faint:#95846b;--blood:#d0392a;--nav:58px;
+--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--bone);font:17px/1.5 var(--serif)}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{font-weight:normal}
+ul,ol{list-style:none;margin:0;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* mock-up strip */
+.strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:6px 14px;background:#040302;border-bottom:1px solid #241911;font:12.5px/1.4 system-ui,sans-serif;color:#b8ab97}
+.strip b{color:var(--text);text-shadow:var(--glow-text)}
+
+/* the book: phone first (one page, sticky ledger band, bookmark bar) */
+.book{display:flex;flex-direction:column;min-height:100vh;max-width:780px;margin:0 auto;background:var(--vellum);overflow-x:clip}
+.leaf.l{order:1;flex:1;background:radial-gradient(120% 70% at 50% 0,#22170f,#170f0a)}
+#page{padding:18px 16px 30px}
+.headband{display:none}
+.ribbons{order:3;position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;height:calc(var(--nav) + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);background:var(--cover);border-top:1px solid #2e2017;overflow:hidden}
+.rib{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0 8px;color:var(--dim);background:linear-gradient(90deg,#0004,#ffffff12 50%,#0004),linear-gradient(#45261d,#2b1712);font-size:12.5px;line-height:1.1;font-variant:small-caps;letter-spacing:.06em;clip-path:polygon(0 0,50% 9px,100% 0,100% 100%,0 100%);transform:translateY(4px);transition:transform .12s,color .12s}
+.rib .g{font-size:16px;line-height:1.2;color:var(--faint)}
+.rib:hover{color:var(--bone)}
+.rib[aria-current]{color:var(--on-accent);background:linear-gradient(90deg,#0003,#ffffff2e 50%,#0003),var(--accent);transform:none}
+.rib[aria-current] .g{color:inherit}
+.rib:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px var(--ground)}
+.rib[aria-current]:focus-visible{box-shadow:inset 0 0 0 2px var(--on-accent)}
+
+/* page furniture */
+.rh{margin:0 0 18px;padding-bottom:8px;border-bottom:3px double var(--rule);text-align:center;font-size:12.5px;font-variant:small-caps;letter-spacing:.18em;color:var(--dim)}
+.rh [data-clan-name]{color:var(--text)}
+.ph{margin:0;text-align:center;font-size:27px;line-height:1.2;font-variant:small-caps;letter-spacing:.14em;color:var(--text);text-shadow:var(--glow-text)}
+.ph span{font-size:.6em;vertical-align:.25em}
+.psub{margin:2px 0 16px;text-align:center;font-style:italic;font-size:15px;color:var(--dim)}
+.intro{margin:0;font-size:17.5px;line-height:1.6}
+.intro::first-letter{float:left;margin:5px 10px 0 0;padding:6px 10px 3px;font-size:3.3em;line-height:.85;color:var(--text);text-shadow:var(--glow-text);border:3px double var(--accent);background:var(--accent-soft)}
+.fleur{display:flex;align-items:center;gap:14px;margin:24px 0 6px;font-size:16px;color:var(--text);text-shadow:var(--glow-text)}
+.fleur::before,.fleur::after{content:"";flex:1;height:4px;border-block:1px solid var(--rule)}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:16px 0 8px;font-size:19px;font-variant:small-caps;letter-spacing:.1em;color:var(--text);text-shadow:var(--glow-text)}
+.sv{font-size:14px;font-style:italic;font-variant:normal;letter-spacing:0;color:var(--dim);text-shadow:none}
+.folio{margin:30px 0 0;text-align:center;font-size:13px;letter-spacing:.3em;color:var(--faint)}
+.turn{animation:turn .14s ease-out}
+@keyframes turn{from{opacity:0;transform:translateX(8px)}}
+.tag,.badge,.later,.fyf{display:inline-block;padding:0 7px;border:1px solid var(--rule2);border-radius:2px;font-size:12px;line-height:1.5;font-style:normal;font-variant:small-caps;letter-spacing:.1em;color:var(--dim);text-shadow:none;white-space:nowrap;vertical-align:middle}
+.badge{border-color:var(--accent);color:var(--text)}
+.fyf,.later{border-style:dashed}
+.later{font-style:italic}
+.edit-hint{margin:12px 0 0;font-style:italic;font-size:14.5px;color:var(--dim)}
+.note{font-size:14.5px;font-style:italic;color:var(--dim)}
+
+/* core: trackers */
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 28px}
+.drops{display:flex;gap:2px}
+.drop{width:44px;height:44px;display:grid;place-items:center}
+.drop::before{content:"";width:18px;height:18px;border:1.5px solid var(--pip-border);border-radius:50% 0 50% 50%;transform:rotate(-45deg);transition:background-color .12s}
+.drop.on::before{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow-lg)}
+.hum{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+.hb,.bx{height:40px;border:1px solid var(--rule2);border-radius:2px;background:#0003;transition:background-color .12s,border-color .12s}
+.hb.on{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.hb.st,.bx.sup{background:linear-gradient(to top right,#0000 calc(50% - 1.5px),#cdbb9c calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1.5px)),#0003}
+.hb.st{background-color:#3a1410;border-color:#7a3a2c}
+.boxes{display:flex;flex-wrap:wrap;gap:5px}
+.bx{width:40px}
+.bx.agg{border-color:var(--accent);box-shadow:var(--glow);background:linear-gradient(to top right,#0000 calc(50% - 1.5px),var(--accent) calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1.5px)),linear-gradient(to top left,#0000 calc(50% - 1.5px),var(--accent) calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1.5px)),var(--accent-soft)}
+.pmrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:14px;font-variant:small-caps;letter-spacing:.08em;color:var(--dim)}
+.pmrow b{min-width:1.5em;text-align:center;font-size:18px;font-weight:normal;font-variant:normal;color:var(--text);text-shadow:var(--glow-text)}
+.dmg{margin:5px 0 0;font-size:14px;font-style:italic;color:var(--dim)}
+.pm{width:40px;height:40px;border:1px solid var(--rule2);border-radius:50%;font-size:18px;line-height:1;color:var(--text);transition:border-color .12s}
+.pm:hover,.hb:hover,.bx:hover{border-color:var(--accent)}
+.fx{font-variant:normal;font-style:italic;letter-spacing:0;color:var(--dim)}
+
+/* core: traits */
+.cols{display:grid;grid-template-columns:1fr;gap:4px 26px}
+.grp h4,.adv h4{margin:10px 0 2px;padding-bottom:2px;border-bottom:1px solid var(--rule);font-size:14px;font-variant:small-caps;letter-spacing:.16em;color:var(--dim)}
+.tr,.ar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dotted #3a2a1f}
+.tr{min-height:40px}
+.tn{min-width:0;line-height:1.2}
+.spec{display:block;font-size:12.5px;color:var(--dim)}
+.dots{display:flex;flex:none}
+.dot{width:40px;height:40px;display:grid;place-items:center}
+.dot::before{content:"";width:13px;height:13px;border-radius:50%;border:1px solid var(--pip-border);transition:background-color .12s}
+.dot.on::before{background:var(--pip);border-color:var(--pip);box-shadow:var(--glow)}
+.dot:hover::before{border-color:var(--accent)}
+.rd{white-space:nowrap}
+.rd i{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:50%;border:1px solid var(--pip-border);vertical-align:middle}
+.rd i.on{background:var(--pip);border-color:var(--pip);box-shadow:var(--glow)}
+
+/* powers, story, advance, more */
+.discs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 26px}
+.disc{padding:10px 0;border-bottom:1px solid var(--rule)}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.dn{font-size:18px;font-variant:small-caps;letter-spacing:.08em;color:var(--text);text-shadow:var(--glow-text)}
+.fl{margin-top:6px}
+.fl li{position:relative;padding-left:20px}
+.fl li::before{content:"✦";position:absolute;left:0;top:1px;font-size:12px;color:var(--text)}
+.fl.x li::before{content:"✠"}
+.roman{color:var(--text)}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:8px 0}
+.dl dt{font-variant:small-caps;letter-spacing:.1em;color:var(--dim)}
+.dl dd{margin:0;white-space:pre-wrap}
+.conv li{padding:8px 0;border-bottom:1px dotted #3a2a1f}
+.conv b{display:block;font-weight:normal;color:var(--text)}
+.conv span{font-style:italic;font-size:15px;color:var(--dim)}
+.budget{margin:4px 0;font-size:15px;color:var(--dim)}
+.budget b{font-weight:normal;color:var(--text);text-shadow:var(--glow-text)}
+.ar{padding:5px 0}
+.xp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 6px;padding:14px 0;border-block:3px double var(--rule);text-align:center}
+.xl{display:block;font-size:14px;font-variant:small-caps;letter-spacing:.14em;color:var(--dim)}
+.xn{display:block;font-size:44px;line-height:1.1;font-weight:normal;color:var(--text);text-shadow:var(--glow-text)}
+.xp .pmrow{justify-content:center;margin-top:4px}
+.raises li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 0;border-bottom:1px dotted #3a2a1f;color:var(--dim)}
+.raises .cost{margin-left:auto}
+.shelf li{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;padding:9px 12px;border:1px solid var(--rule);border-left:4px solid #4a2a20;background:#0002}
+.shelf .cur{border-left-color:var(--accent);box-shadow:var(--glow)}
+.io{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:42px;padding:0 18px;border:1px solid var(--accent);border-radius:2px;font-variant:small-caps;letter-spacing:.08em;color:var(--text);transition:background-color .12s}
+.btn:hover{background:var(--accent-soft)}
+.notice{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;font-size:13.5px;color:var(--dim)}
+.notice p{flex:1 1 200px;margin:0}
+.logo{flex:none;width:96px;height:96px;display:grid;place-items:center;text-align:center;border:1px dashed var(--rule2);font-size:12px;font-variant:small-caps;letter-spacing:.08em;color:var(--faint)}
+
+/* the ledger: phone band */
+.leaf.r{order:2;position:sticky;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:5;background:var(--vellum2);border-top:3px double var(--rule2);box-shadow:0 -10px 20px #000b}
+.lg-in{display:flex;flex-direction:column;padding:2px 12px 6px}
+.drawer{display:none;position:absolute;left:0;right:0;bottom:100%;max-height:62vh;overflow:auto;padding:14px 16px 16px;background:var(--vellum);border-top:3px double var(--accent);box-shadow:0 -14px 28px #000d}
+.drawer.open{display:block}
+.lg-head{text-align:center}
+.lg-head h2{margin:0;font-size:21px;font-variant:small-caps;letter-spacing:.14em;color:var(--text);text-shadow:var(--glow-text)}
+.lg-date{margin:0 0 8px;font-size:14px;font-style:italic;color:var(--dim)}
+.vitals{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:0;padding:5px 0;border-block:3px double var(--rule);font-size:14px;font-variant:small-caps;letter-spacing:.06em;color:var(--dim)}
+.vitals b,.e-line i{font:inherit;font-variant:normal;font-size:16px;color:var(--text);text-shadow:var(--glow-text)}
+.e-line i{font-size:inherit;text-shadow:none}
+.md{display:inline-block;width:8px;height:8px;margin:0 2px;border:1px solid var(--pip-border);border-radius:50% 0 50% 50%;transform:rotate(-45deg)}
+.md.on{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.latest{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 0;text-align:left;border-bottom:1px solid var(--rule)}
+.lt-b{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;flex:1;min-width:0}
+.lt-t{font-size:14px;font-style:italic;color:var(--dim)}
+.lt-o{flex:none;font-size:13px;font-variant:small-caps;letter-spacing:.08em;color:var(--text)}
+.lt-o span{display:inline-block;transition:transform .12s}
+.latest[aria-expanded=true] .lt-o span{transform:rotate(180deg)}
+.inscribe{display:flex;align-items:flex-end;gap:8px;border-bottom:3px double var(--rule2);transition:border-color .12s}
+.inscribe:focus-within{border-bottom-color:var(--accent);box-shadow:0 7px 8px -7px var(--accent)}
+.quill{flex:none;padding:0 0 10px 2px;font:25px/1 "Segoe UI Symbol","Apple Symbols",var(--serif);color:var(--text);text-shadow:var(--glow-text);transform:rotate(-8deg)}
+#cmd{flex:1;min-width:0;height:46px;padding:0;border:0;background:none;font:italic 18px var(--serif);color:var(--bone);caret-color:var(--accent)}
+#cmd:focus-visible{outline:0}
+#cmd::placeholder{color:var(--faint);opacity:1}
+.hint{display:none;margin:6px 0 0;font-size:13.5px;font-style:italic;color:var(--dim)}
+.hint code,kbd{font:12px var(--mono);font-style:normal;color:var(--text)}
+kbd{padding:0 5px;border:1px solid var(--rule2);border-bottom-width:2px;border-radius:3px}
+.kb{display:none}
+.chips{display:flex;gap:6px;margin:0 -12px;padding:7px 12px 2px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--rule2);border-radius:20px;background:var(--vellum);font-size:15px;font-variant:small-caps;letter-spacing:.04em;white-space:nowrap;transition:border-color .12s,color .12s,background-color .12s,transform .1s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip:active{background:var(--accent-soft);transform:scale(.97)}
+.chip.ink{border-color:var(--accent);color:var(--text);box-shadow:var(--glow)}
+.chip.dc{font-style:italic;font-variant:normal;color:var(--dim)}
+.chip.dc.set{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* ledger entries */
+.entry{position:relative;padding:10px 4px 12px 14px;border-bottom:1px solid var(--rule)}
+.new{animation:ink .14s ease-out}
+@keyframes ink{from{opacity:0;transform:translateY(-4px)}}
+.e-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0;font-size:12.5px;color:var(--dim)}
+.e-in{font:11.5px var(--mono)}
+.e-line{margin:3px 0 7px;font-size:15.5px;line-height:1.45}
+.e-line b{font-weight:normal;font-variant:small-caps;letter-spacing:.04em;color:var(--text)}
+.e-out{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 0;font-size:15px}
+.e-note{margin:4px 0 0;font-style:italic;color:var(--dim)}
+.e-note.err{color:#e8a493}
+.r-messy{background:linear-gradient(90deg,var(--accent-soft),#0000 75%)}
+.r-bestial{background:linear-gradient(90deg,#d0392a24,#0000 75%)}
+.r-messy::before,.r-bestial::before,.r-critical::before{content:"";position:absolute;left:0;top:10px;bottom:12px;width:3px;background:var(--accent);box-shadow:var(--glow)}
+.r-critical::before{width:1px}
+.r-bestial::before{background:var(--blood);box-shadow:0 0 6px var(--blood)}
+.dice{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.die{width:27px;height:27px;display:inline-grid;place-items:center;border:1px solid #5a4636;border-radius:50%;font-size:14px;line-height:1;color:var(--faint);font-variant-numeric:lining-nums}
+.die.ok{border-color:var(--bone);color:var(--bone)}
+.die.x{font-weight:bold;box-shadow:inset 0 0 0 2px var(--vellum),inset 0 0 0 3px currentColor}
+.die.h{border-color:var(--accent);background:var(--accent-soft);color:var(--text);box-shadow:var(--glow)}
+.die.h.ok{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-lg)}
+.die.h.x{box-shadow:var(--glow-lg),inset 0 0 0 2px var(--accent),inset 0 0 0 3px var(--on-accent)}
+.die.h.one{border-style:dashed;border-color:var(--blood);background:#2a0705;color:#ff8a7a;box-shadow:0 0 6px #d0392a88}
+.die.rr{outline:1px dotted var(--dim);outline-offset:2px}
+.dsep{width:1px;height:20px;margin:0 3px;background:var(--rule2)}
+.dice.sm{gap:4px}
+.dice.sm .die{width:23px;height:23px;font-size:12px}
+.seal{display:inline-block;padding:1px 9px;border:1px solid var(--bone);border-radius:2px;font-size:14px;line-height:1.35;font-variant:small-caps;letter-spacing:.1em;white-space:nowrap}
+.s-critical,.s-rise{border-color:var(--accent);color:var(--text);text-shadow:var(--glow-text);box-shadow:var(--glow)}
+.s-messy{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:bold;box-shadow:var(--glow-lg)}
+.s-fail,.s-total-fail,.s-hold{border-color:var(--rule2);color:var(--dim);font-style:italic}
+.s-total-fail{border-style:dashed}
+.s-bestial{border-color:var(--blood);background:#2a0705;color:#ff8a7a;font-weight:bold;box-shadow:0 0 8px #d0392a99}
+.help{width:100%;margin-top:4px;border-collapse:collapse;font-size:13px}
+.help td{padding:2px 8px 2px 0;vertical-align:top;color:var(--dim)}
+.help code{font:12px var(--mono);color:var(--text)}
+.empty{padding:24px 10px;text-align:center;font-style:italic;color:var(--dim)}
+.empty span{font-size:22px;font-style:normal;color:var(--text);text-shadow:var(--glow-text)}
+.key{margin-top:10px;font-size:13.5px;color:var(--dim)}
+.key summary{cursor:pointer;font-variant:small-caps;letter-spacing:.1em}
+.key p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}
+
+/* tablet: one wide page, same band */
+@media (min-width:760px){
+.book{border-inline:3px double var(--rule)}
+#page{padding:26px 40px 32px}
+.dot{width:32px;height:36px}
+.tr{min-height:36px}
+.cols{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.hum{grid-template-columns:repeat(10,minmax(0,34px))}
+.hint{display:block}
+.lg-in{padding:4px 20px 8px}
+.chips{margin:0 -20px;padding-inline:20px}
+}
+
+/* desktop: the two-page spread */
+@media (min-width:900px){
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1a100b,var(--ground) 75%)}
+.book{flex:1;min-height:0;width:calc(100% - 40px);max-width:1400px;margin:26px auto 16px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:46px minmax(0,1fr);padding:0 12px 12px;border:0;border-radius:5px 5px 9px 9px;background:linear-gradient(#1c100b,#0f0805);box-shadow:0 22px 44px #000d,inset 0 0 0 1px #33231a;overflow:visible}
+.ribbons{grid-area:1/1;position:relative;bottom:auto;z-index:4;display:flex;align-items:flex-start;gap:6px;height:auto;padding:0 0 0 30px;border:0;background:none;overflow:visible}
+.rib{width:90px;height:70px;padding:0 0 18px;justify-content:flex-end;font-size:13.5px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%);transform:translateY(-20px)}
+.rib:hover{transform:translateY(-15px)}
+.rib[aria-current]{transform:none}
+.headband{display:block;grid-area:1/2;align-self:center;margin:0;padding-right:26px;text-align:right;font-size:12.5px;font-variant:small-caps;letter-spacing:.24em;color:var(--dim)}
+.leaf{position:relative;min-height:0;overflow:hidden;padding:9px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:-6px}
+.leaf.l{grid-area:2/1;background:linear-gradient(to left,#000b,#0000 60px),radial-gradient(120% 90% at 40% 15%,#23180f,#150e09)}
+.leaf.r{grid-area:2/2;position:relative;bottom:auto;z-index:auto;border-top:1px solid var(--rule);box-shadow:none;background:linear-gradient(to right,#000b,#0000 60px),radial-gradient(120% 90% at 60% 15%,#23180f,#150e09)}
+#page{height:100%;overflow:auto;padding:30px 44px 24px;scrollbar-width:thin;scrollbar-color:var(--rule2) #0000}
+.ph{font-size:32px}
+.dot{width:17px;height:22px}
+.dot::before{width:11px;height:11px}
+.tr{min-height:27px}
+.cols{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.drop{width:32px;height:36px}
+.hum{grid-template-columns:repeat(10,19px);gap:3px}
+.hb{height:26px}
+.bx{width:26px;height:26px}
+.pm{width:26px;height:26px;font-size:16px}
+.lg-in{height:100%;min-height:0;padding:28px 40px 12px}
+.drawer,.drawer.open{display:contents}
+.latest{display:none}
+.lg-head{order:0}
+.lg-head h2{font-size:25px}
+.inscribe{order:1;margin-top:14px}
+.quill{font-size:30px}
+#cmd{height:52px;font-size:21px}
+.hint{order:2}
+.kb{display:block}
+.chips{order:3;flex-wrap:wrap;margin:0;padding:10px 0 0;overflow:visible}
+.chip{min-height:30px;padding:0 11px;font-size:14px}
+.entries{order:4;flex:1;min-height:0;margin-top:12px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule2) #0000}
+.key{order:5}
+}
+/* narrow spread: tighter ledger page, chips in one scrolling row */
+@media (min-width:900px) and (max-width:1199px){
+#page{padding:26px 30px 22px}
+.lg-in{padding:24px 24px 10px}
+.lg-head h2{font-size:21px;letter-spacing:.1em}
+#cmd{font-size:19px}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px;padding:10px 24px 2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="strip"><span><b>E2 · Grimoire</b> An illuminated codex: the vampire's own book, kept in glowing clan ink.</span><span id="controls"></span></header>
+<div class="book">
+<nav class="ribbons" id="rib" aria-label="Pages"></nav>
+<p class="headband" id="band" aria-hidden="true"></p>
+<section class="leaf l"><main id="page"></main></section>
+<aside class="leaf r" aria-label="The Ledger of the Night"><div class="lg-in">
+<div class="drawer" id="drawer">
+<header class="lg-head"><h2>The Ledger of the Night</h2><p class="lg-date" id="date"></p><p class="vitals" id="vitals"></p></header>
+<ol class="entries" id="entries"></ol>
+<details class="key"><summary>Key to the dice and seals</summary><p><span class="die ok">7</span>normal <span class="die h ok">8</span>Hunger <span class="die h one">1</span>Hunger 1 <span class="die ok x">10</span>a ten</p><p><span class="seal s-critical">✦ Critical</span><span class="seal s-messy">❦ Messy Critical</span><span class="seal s-bestial">✠ Bestial Failure</span><span class="seal s-fail">Failure</span></p></details>
+</div>
+<button class="latest" id="latest" type="button" data-a="drawer" aria-controls="drawer" aria-expanded="false"></button>
+<div class="inscribe"><span class="quill" aria-hidden="true">&#x2712;&#xFE0E;</span><input id="cmd" type="text" enterkeyhint="go" aria-label="Inscription line: type a roll or a command" placeholder="try: dex + stealth diff 3"></div>
+<p class="hint">try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code><span class="kb"><kbd>/</kbd> takes up the quill · <kbd>↑</kbd> recalls · <kbd>Tab</kbd> completes</span></p>
+<div class="chips" id="chips" role="group" aria-label="Quick rolls"></div>
+</div></aside>
+<p class="sr" id="say" aria-live="polite"></p>
+</div>
+<script>/*__ENGINE__*/</script>
+<script>
+(function () {
+"use strict";
+const K = window.KK, C = K.character, T = C.tracking, $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const W = "no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const ORD = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth".split(" ");
+const ROM = "0 I II III IV V VI VII VIII IX X".split(" ");
+const word = (n) => W[n] || String(n), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const PAGES = [
+  ["core", "Core", "❦", "i", "blood, body and the measure of the soul"],
+  ["powers", "Powers", "✦", "ii", "the gifts the blood bestows"],
+  ["story", "Story", "❧", "iii", "who was, who is, what is owed"],
+  ["advance", "Advance", "✠", "iv", "what the nights have taught"],
+  ["more", "More", "☙", "v", "the shelf and the fine print"],
+];
+const first = C.name.split(" ")[0];
+const clan = () => `<span data-clan-name>${K.CLANS[K.clanKey][0]}</span>`;
+let page = "core", diff = 0, lastSeen = 0, open = false;
+
+// ---------- small builders ----------
+const fleur = (g) => `<div class="fleur" aria-hidden="true">${g}</div>`;
+const FYF = `<span class="fyf">from your file</span>`;
+const OOC = ` <span class="badge">✠ out of clan</span>`;
+const EDIT = `<p class="edit-hint">❧ To change these, export your file, edit it in a text editor, then import it again.</p>`;
+const intro = (t) => `<p class="intro">${t}</p>`;
+const sh = (t, v) => `<h3 class="sh">${t}${v != null ? ` <span class="sv">${v}</span>` : ""}</h3>`;
+const btn = (c, a, n, t, l, k) => `<button class="${c}" data-a="${a}" data-n="${n}"${t ? ` data-t="${t}"` : ""} data-k="${k}" aria-label="${esc(l)}"></button>`;
+const pm = (a, t, n, l, k) => `<button class="pm" data-a="${a}" data-n="${n}"${t ? ` data-t="${t}"` : ""} data-k="${k}" aria-label="${l}">${n < 0 ? "−" : "+"}</button>`;
+const rd = (v, m = 5) => { let h = ""; for (let i = 1; i <= m; i++) h += `<i${i <= v ? ' class="on"' : ""}></i>`; return `<span class="rd" role="img" aria-label="${v} of ${m} dots">${h}</span>`; };
+
+// ---------- pages ----------
+function track(k, L) {
+  const b = T[k], f = K.formulaMax(k);
+  let h = `<section>${sh(L)}<div class="boxes">`;
+  K.boxes(k).forEach((s, i) => (h += btn("bx " + s, "box", i, k, `${L} box ${i + 1} of ${b.max}: ${s === "agg" ? "aggravated" : s === "sup" ? "superficial" : "empty"}. Tap to cycle.`, k[0] + i)));
+  return h + `</div><p class="dmg">${b.superficial} superficial · ${b.aggravated} aggravated</p><div class="pmrow">Boxes ${pm("max", k, -1, `One fewer ${L} box`, k[0] + "-")}<b>${b.max}</b>${pm("max", k, 1, `One more ${L} box`, k[0] + "+")}${b.max !== f ? `<i class="fx">formula says ${f}</i>` : ""}</div></section>`;
+}
+function groups(src, min) {
+  return `<div class="cols">${Object.entries(src).map(([g, o]) => `<div class="grp"><h4>${cap(g)}</h4>${Object.entries(o).map(([n, v]) => {
+    let d = ""; for (let i = 1; i <= 5; i++) d += btn("dot" + (i <= v ? " on" : ""), "trait", i, n, `Set ${n} to ${i === v ? Math.max(min, i - 1) : i}`, "t" + n + i);
+    const sp = C.specialties[n];
+    return `<div class="tr"><span class="tn">${n}${sp ? `<i class="spec">${esc(sp.join(", "))}</i>` : ""}</span><span class="dots" role="group" aria-label="${n}, ${v} of 5">${d}</span></div>`;
+  }).join("")}</div>`).join("")}</div>`;
+}
+function core() {
+  const H = T.hunger, U = T.humanity;
+  let h = intro(`${esc(C.name)}, ${clan()} of the ${ORD[C.generation] || C.generation + "th"} generation, hunts as a ${esc(C.predator)}. Mark a drop, a box or a dot to amend the record; every roll is kept in the ledger.`) + fleur("❦");
+  h += `<div class="vit"><section>${sh("Hunger", `${H} of 5`)}<div class="drops">`;
+  for (let n = 1; n <= 5; n++) h += btn("drop" + (n <= H ? " on" : ""), "hunger", n, "", `Set Hunger to ${n === H ? n - 1 : n}`, "h" + n);
+  h += `</div></section><section>${sh("Humanity", `${U.rating}, ${U.stains} stain${U.stains === 1 ? "" : "s"}`)}<div class="hum">`;
+  for (let n = 1; n <= 10; n++) { const st = n > 10 - U.stains; h += btn("hb" + (n <= U.rating ? " on" : "") + (st ? " st" : ""), "hum", n, "", `Set Humanity to ${n === U.rating ? n - 1 : n}${st ? " (stained box)" : ""}`, "u" + n); }
+  h += `</div><div class="pmrow">Stains ${pm("stain", "", -1, "Remove a stain", "s-")}<b>${U.stains}</b>${pm("stain", "", 1, "Add a stain", "s+")}</div></section>`;
+  h += track("health", "Health") + track("willpower", "Willpower") + `</div>`;
+  return h + fleur("✠") + sh("Attributes") + groups(C.attributes, 1) + fleur("✦") + sh("Skills") + groups(C.skills, 0);
+}
+function powers() {
+  const bp = C.bloodPotency;
+  let h = intro(`${cap(word(C.disciplines.length))} disciplines stir in the blood of ${esc(first)}, at a potency of ${word(bp)}. These pages are copied from your file and cannot be changed here.`) + EDIT + fleur("✦");
+  h += sh("Disciplines " + FYF) + `<div class="discs">${C.disciplines.map((d) => `<div class="disc"><div class="dh"><span class="dn">${esc(d.name)}</span>${rd(d.dots)}${d.outOfClan ? OOC : ""}</div><ul class="fl">${d.powers.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  return h + fleur("✠") + sh(`Blood Potency <span class="roman">${ROM[bp] || bp}</span> ${FYF}`) + rd(bp, 10) + `<ul class="fl x">${C.bloodPotencyEffects.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`;
+}
+const adv = (t, list) => `<div class="adv"><h4>${t}</h4>${list.map((x) => `<div class="ar"><span>${esc(x.name)}${x.from ? ` <span class="tag">from ${esc(x.from)}</span>` : ""}${x.note ? `<i class="spec">${esc(x.note)}</i>` : ""}</span>${rd(x.dots)}</div>`).join("")}</div>`;
+function story() {
+  const [au, am] = C.budgets.advantages, [fu, fm] = C.budgets.flaws;
+  let h = intro(`“${esc(C.concept)}.” So the file names ${esc(first)}; what follows is the rest of the tale, exactly as it was written.`) + EDIT + fleur("❧");
+  h += sh("Particulars " + FYF) + `<dl class="dl">${[["Concept", C.concept], ["Ambition", C.ambition], ["Desire", C.desire], ["Sire", C.sire]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  h += fleur("✠") + sh("Convictions " + FYF) + `<ul class="conv">${C.convictions.map((c) => `<li><b>${esc(c.conviction)}</b><span>${c.touchstone ? "Touchstone: " + esc(c.touchstone) : "no touchstone yet"}</span></li>`).join("")}</ul>`;
+  h += fleur("❦") + sh("Advantages &amp; Flaws " + FYF) + `<p class="budget">Advantages <b>${au}</b> of ${am} dots · Flaws <b>${fu}</b> of ${fm} dots</p>` + adv("Merits", C.merits) + adv("Backgrounds", C.backgrounds) + adv("Flaws", C.flaws);
+  return h + fleur("✦") + sh("Also Written " + FYF) + `<dl class="dl">${Object.entries(C.extras).map(([k, v]) => `<dt>${esc(cap(k))}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+function advance() {
+  const X = T.experience, left = X.earned - X.spent;
+  let h = intro(`${cap(word(X.earned))} experience earned across the nights, ${word(X.spent)} already spent, ${left ? word(left) : "none"} left to spend.`);
+  h += `<div class="xp"><div><span class="xl">Earned</span><b class="xn">${X.earned}</b><span class="pmrow">${pm("xp", "", -1, "One less experience earned", "x-")}${pm("xp", "", 1, "One more experience earned", "x+")}</span></div><div><span class="xl">Spent</span><b class="xn">${X.spent}</b></div><div><span class="xl">Left</span><b class="xn">${left}</b></div></div>`;
+  return h + fleur("✠") + sh(`Raise a Stat <span class="later">coming later</span>`) + `<p class="note">A preview of what experience could buy. Spending it from this page is not built yet.</p><ul class="raises">${C.raises.map((r) => `<li><span>${esc(r.what)}${r.outOfClan ? OOC : ""}</span><span class="cost">${r.cost} xp</span><span class="later">later</span></li>`).join("")}</ul>`;
+}
+function more() {
+  let h = intro(`Every book keeps a shelf beside it and some fine print at the back: the other characters, the means of carrying this one, and the notice.`) + fleur("☙");
+  h += sh("The Shelf") + `<ul class="shelf"><li class="cur"><span>${esc(C.name)}</span><span class="tag">open now</span></li>${C.otherCharacters.map((n) => `<li><span>${esc(n)}</span></li>`).join("")}</ul>`;
+  h += `<div class="io"><button class="btn" type="button" title="Not wired in this mock-up">Import .yaml</button><button class="btn" type="button" title="Not wired in this mock-up">Export .yaml</button></div><p class="note">Importing a file with the same id as a character already on the shelf replaces that character.</p>`;
+  return h + fleur("❦") + sh("Notice") + `<div class="notice"><div class="logo">Dark Pack logo</div><p>${esc(K.NOTICE)}</p></div>`;
+}
+const R = { core, powers, story, advance, more };
+
+function renderPage(turn) {
+  const el = $("#page"), y = el.scrollTop, wy = window.scrollY, P = PAGES.find((p) => p[0] === page);
+  el.innerHTML = `<div${turn ? ' class="turn"' : ""}><p class="rh">${esc(C.name)} <span aria-hidden="true">✠</span> ${clan()} <span aria-hidden="true">✠</span> ${esc(C.predator)}</p><h1 class="ph"><span aria-hidden="true">${P[2]} </span>${P[1]}<span aria-hidden="true"> ${P[2]}</span></h1><p class="psub">${P[4]}</p>${R[page]()}<p class="folio" aria-hidden="true">· ${P[3]} ·</p></div>`;
+  if (turn) { el.scrollTop = 0; window.scrollTo(0, 0); } else { el.scrollTop = y; window.scrollTo(0, wy); }
+}
+
+// ---------- the ledger ----------
+const SEAL = { critical: "✦ Critical", messy: "❦ Messy Critical", success: "Success", win: "Win", fail: "Failure", "total-fail": "Total Failure", bestial: "✠ Bestial Failure" };
+function dice(e, sm) {
+  const rr = e.rerolled || [];
+  const d = (v, h, r) => `<span class="die${h ? " h" : ""}${v > 5 ? " ok" : ""}${v === 10 ? " x" : ""}${h && v === 1 ? " one" : ""}${r ? " rr" : ""}">${v}</span>`;
+  return `<span class="dice${sm ? " sm" : ""}" role="img" aria-label="Normal dice ${e.regular.join(", ") || "none"}; Hunger dice ${e.hunger.join(", ") || "none"}${rr.length ? "; re-rolled dice ringed" : ""}">${e.regular.map((v, i) => d(v, 0, rr.includes(i))).join("")}${e.hunger.length && e.regular.length ? '<i class="dsep"></i>' : ""}${e.hunger.map((v) => d(v, 1)).join("")}</span>`;
+}
+function rouse(e) {
+  const rest = e.text.replace(/^[^.]*\.\s*/, ""), s = /rises/.test(rest) ? "rise" : /frenzy/.test(rest) ? "bestial" : "hold";
+  return { rest, s, l: s === "rise" ? "The Beast stirs" : s === "hold" ? "Held" : "✠ Frenzy risk", d: e.dice.map((v) => `<span class="die ${v < 6 ? "h" : "ok"}">${v}</span>`).join("") };
+}
+function entry(e, isNew) {
+  const tm = new Date(e.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  let c = "entry", b;
+  if (e.kind === "roll") {
+    const s = e.successes, df = e.diff; c += " r-" + e.result;
+    const pool = e.parts.map((p, i) => (i ? (p.n < 0 ? " − " : " + ") : p.n < 0 ? "− " : "") + `<b>${esc(p.label.replace(/^[+−]/, "")).replace(/(\d+)$/, "<i>$1</i>")}</b>`).join("");
+    b = `<p class="e-line">${e.rerolled ? "Re-rolled with Willpower: " : "Rolled "}${pool}${df != null ? ` against difficulty ${df}` : ""}; ${word(e.pool)} ${e.pool === 1 ? "die" : "dice"}${e.hunger.length ? `, ${word(e.hunger.length)} of Hunger` : ""}.</p>${dice(e)}<p class="e-out"><span class="seal s-${e.result}">${SEAL[e.result]}</span><span>${cap(word(s))} success${s === 1 ? "" : "es"}${df != null ? ` against ${df}${s >= df ? `, margin ${s - df}` : ""}` : e.result === "bestial" ? ", and a Hunger die shows 1" : ""}</span></p>`;
+  } else if (e.kind === "rouse") {
+    const r = rouse(e);
+    b = `<p class="e-line">A Rouse check${e.dice.length > 1 ? `, made ${word(e.dice.length)} times` : ""}.</p><span class="dice">${r.d}</span><p class="e-out"><span class="seal s-${r.s}">${r.l}</span><span>${esc(r.rest)}</span></p>`;
+  } else if (e.kind === "help") {
+    b = `<table class="help">${e.lines.map((l) => { const [x, y] = l.split(/\s{2,}/); return `<tr><td><code>${esc(x)}</code></td><td>${esc(y || "")}</td></tr>`; }).join("")}</table>`;
+  } else b = `<p class="e-note${e.kind === "error" ? " err" : ""}">${e.kind === "error" ? "The quill falters: " : "✠ Noted: "}${esc(e.text)}</p>`;
+  return `<li class="${c}${isNew ? " new" : ""}"><p class="e-meta"><span>№ ${e.id} · <span class="e-in">${esc(e.input)}</span></span><time>${tm}</time></p>${b}</li>`;
+}
+function latest(e, isNew) {
+  let h;
+  if (!e) h = `<span class="lt-t">try: dex + stealth diff 3 · rouse · help</span>`;
+  else if (e.kind === "roll") h = dice(e, 1) + `<span class="seal s-${e.result}">${SEAL[e.result]}</span><span class="lt-t">${e.diff != null ? `${e.successes} vs ${e.diff}` : `${e.successes} success${e.successes === 1 ? "" : "es"}`}</span>`;
+  else if (e.kind === "rouse") { const r = rouse(e); h = `<span class="dice sm">${r.d}</span><span class="seal s-${r.s}">${r.l}</span>`; }
+  else h = `<span class="lt-t">${esc(e.text)}</span>`;
+  return `<span class="lt-b${isNew ? " new" : ""}">${h}</span><span class="lt-o">Ledger <span aria-hidden="true">▴</span></span>`;
+}
+function vitals() {
+  const f = (k) => { const x = T[k]; return `${x.max - x.superficial - x.aggravated}/${x.max}`; };
+  let d = ""; for (let i = 1; i <= 5; i++) d += `<i class="md${i <= T.hunger ? " on" : ""}"></i>`;
+  return `<span>Hunger <span role="img" aria-label="${T.hunger} of 5">${d}</span></span><span>Health <b>${f("health")}</b></span><span>Willpower <b>${f("willpower")}</b></span><span>Humanity <b>${T.humanity.rating}</b></span>`;
+}
+function ledger(quiet) {
+  const L = K.log, top = L[L.length - 1], fresh = top && top.id > lastSeen;
+  $("#entries").innerHTML = L.length ? L.slice(-12).reverse().map((e) => entry(e, e.id > lastSeen)).join("") : `<li class="empty"><span aria-hidden="true">❦</span><br>The page is blank tonight. Inscribe a roll, or tap a pool.</li>`;
+  $("#vitals").innerHTML = vitals();
+  const lt = $("#latest");
+  lt.innerHTML = latest(top, fresh);
+  lt.setAttribute("aria-label", `Latest entry: ${top ? top.text : "none yet"}. Show the ledger`);
+  if (fresh && !quiet) $("#say").textContent = top.text;
+  if (top) lastSeen = top.id;
+}
+function chips() {
+  $("#chips").innerHTML = `<button class="chip dc${diff ? " set" : ""}" type="button" data-a="diff" data-k="cd" aria-label="Difficulty for quick rolls: ${diff || "none"}. Tap to change">vs ${diff || "—"}</button><button class="chip ink" type="button" data-a="run" data-c="rouse" data-k="cr">Rouse</button>` +
+    K.quickPools.map((p, i) => `<button class="chip" type="button" data-a="run" data-c="${p}" data-k="c${i}">${p.replace(/\b\w/g, (m) => m.toUpperCase())}</button>`).join("") +
+    `<button class="chip" type="button" data-a="run" data-c="reroll" data-k="cx">Re-roll</button><button class="chip" type="button" data-a="run" data-c="help" data-k="ch">Help</button>`;
+}
+
+// ---------- wiring ----------
+function keep(fn) {
+  const a = document.activeElement, k = a && a.dataset && a.dataset.k;
+  fn();
+  if (k) { const el = [...document.querySelectorAll("[data-k]")].find((x) => x.dataset.k === k); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
+}
+function setDrawer(o) { open = o; $("#drawer").classList.toggle("open", o); $("#latest").setAttribute("aria-expanded", o); }
+function go(p) {
+  if (!R[p]) p = "core";
+  page = p;
+  document.querySelectorAll(".rib").forEach((b) => (b.dataset.p === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+  renderPage(true); setDrawer(false);
+  try { history.replaceState(null, "", "#" + p); } catch (e) {}
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, n = +b.dataset.n, t = b.dataset.t;
+  if (a === "page") return go(b.dataset.p);
+  if (a === "drawer") return setDrawer(!open);
+  if (a === "diff") { diff = (diff + 1) % 6; return keep(chips); }
+  if (a === "run") { const c = b.dataset.c; K.run(diff && K.quickPools.includes(c) ? c + " diff " + diff : c); if (c === "help") setDrawer(true); return; }
+  if (a === "hunger") K.setHunger(n === T.hunger ? n - 1 : n);
+  else if (a === "hum") K.setHumanity(n === T.humanity.rating ? n - 1 : n);
+  else if (a === "stain") K.setStains(T.humanity.stains + n);
+  else if (a === "box") K.cycleBox(t, n);
+  else if (a === "max") K.setMax(t, T[t].max + n);
+  else if (a === "xp") K.setXpEarned(T.experience.earned + n);
+  else if (a === "trait") { const v = K.traits()[t]; K.setTrait(t, n === v ? n - 1 : n); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) setDrawer(false); });
+
+$("#rib").innerHTML = PAGES.map((p) => `<button class="rib" type="button" data-a="page" data-p="${p[0]}"><span class="g" aria-hidden="true">${p[2]}</span>${p[1]}</button>`).join("");
+$("#band").textContent = `✦ The Book of ${C.name} ✦`;
+$("#date").textContent = "The night of " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+K.mountControls($("#controls"));
+chips();
+K.bindInput($("#cmd"), (e) => { if (e.kind === "help") setDrawer(true); });
+K.run("dex + stealth diff 3"); K.run("cha + persuasion"); // two specimen entries so the ledger is not blank
+go(location.hash.slice(1));
+ledger(true);
+K.subscribe(() => keep(() => { renderPage(); ledger(); }));
+})();
+</script>
+</body>
+</html>

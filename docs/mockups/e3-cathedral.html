@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08070b">
+<title>KindredKeeper · e3 Cathedral</title>
+<style>
+:root{--accent:#e0518f;--on-accent:#0b0c10;--text:#e0518f;--pip:#e0518f;--pip-border:#a13a67;--glow:0 0 4px #e0518f99;--glow-lg:0 0 14px #e0518f66,0 0 3px #e0518faa;--glow-text:0 0 6px #e0518faa;--accent-soft:#e0518f22;
+--soft:linear-gradient(var(--accent-soft),var(--accent-soft));--lead:#040405;--ink:#ebe6ef;--mut:#aaa3b3;--glass:#13121c;
+--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+--arch:polygon(0 100%,0 45%,1.5% 36%,6% 27.2%,13.4% 19%,23.4% 11.6%,35.7% 5.2%,50% 0,64.3% 5.2%,76.6% 11.6%,86.6% 19%,94% 27.2%,98.5% 36%,100% 45%,100% 100%);
+--archp:polygon(0 100%,0 55%,1.5% 43.9%,6% 33.3%,13.4% 23.3%,23.4% 14.2%,35.7% 6.3%,50% 0,64.3% 6.3%,76.6% 14.2%,86.6% 23.3%,94% 33.3%,98.5% 43.9%,100% 55%,100% 100%);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse 80% 520px at 50% 0,var(--accent-soft),#0000),#08070b}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+button:active{transform:scale(.95)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+code,kbd{font-family:var(--mono);font-size:.92em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* mock-up strip */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:7px 16px;background:#000;border-bottom:1px solid #1f1d24;font-size:12px;color:#b5afbd}
+.strip b{font:600 14px var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+#ctl{margin-left:auto}
+/* facade */
+.app{max-width:1320px;margin:0 auto;padding:0 24px 48px}
+.hdr{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:18px;border-bottom:5px solid var(--lead);box-shadow:0 1px 0 var(--accent),0 4px 10px -4px var(--accent)}
+.who{padding-bottom:12px}
+.brand{margin:0;font:11px var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.who h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:.03em;text-shadow:var(--glow-text)}
+.sub{margin:2px 0 0;color:var(--mut);font:italic 14px var(--serif)}
+.sub span{color:var(--text)}
+/* arched doorways */
+.doors{display:flex;gap:4px}
+.door{position:relative;width:96px;height:68px;padding:0;border:0;background:none;color:#cbc4d3;font:600 13px/1 var(--serif);letter-spacing:.1em;text-transform:uppercase}
+.door::before,.dg{content:"";position:absolute;clip-path:var(--arch)}
+.door::before{inset:0;background:var(--lead)}
+.dg{inset:3px 3px 0;background:radial-gradient(ellipse 70% 60% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.dg::after{content:"";position:absolute;left:50%;top:13px;width:11px;height:11px;margin-left:-5.5px;border:2px solid var(--lead);border-radius:50%;background:var(--soft)}
+.door:hover .dg{background:var(--soft),var(--soft),var(--glass)}
+.door b{position:relative;display:block;padding-top:38px}
+.door[aria-current]{color:var(--on-accent)}
+.door[aria-current] .dg{background:radial-gradient(ellipse 60% 50% at 50% 20%,#fff4,#fff0),var(--accent)}
+.door[aria-current] .dg::after{background:#fff8}
+/* nave */
+.nave{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);gap:26px;align-items:start;padding-top:28px}
+.nave>section{display:flex;flex-direction:column;gap:24px;min-width:0}
+/* leaded-glass panes */
+.cap{position:relative;height:46px;margin:0;background:var(--lead);clip-path:var(--archp)}
+.cap span{position:absolute;inset:4px 4px 0;clip-path:var(--archp);display:flex;align-items:flex-end;justify-content:center;padding:0 10px 6px;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--text);text-shadow:var(--glow-text);background:linear-gradient(90deg,#0000 17%,var(--lead) 0 calc(17% + 3px),#0000 0 calc(83% - 3px),var(--lead) 0 83%,#0000 0),radial-gradient(ellipse 50% 100% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.pb{position:relative;padding:14px 16px 16px;border:4px solid var(--lead);background:radial-gradient(ellipse 100% 140px at 50% 0,var(--accent-soft),#0000),linear-gradient(#15141f,#0d0c12);box-shadow:inset 0 0 0 1px #ffffff0f,inset 0 0 24px var(--accent-soft),var(--glow)}
+.gh{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent),#0000);opacity:.55}
+.pb>.gh:first-child,.ff+.gh{margin-top:0}
+/* traits */
+.tr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px}
+.tr+.tr{border-top:1px solid #ffffff09}
+.tn{flex:1;min-width:0;overflow-wrap:anywhere}
+.tn small{display:block;margin-top:-2px;font:italic 12px var(--serif);color:var(--mut)}
+.dts{display:flex;flex:none}
+.dt{display:grid;place-items:center;width:22px;height:26px;padding:0;border:0;background:none}
+.dt::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #4c4656;background:#0b0a0f}
+.dt:hover::before{border-color:var(--accent)}
+.dt.on::before{background:radial-gradient(circle at 35% 30%,#fff8,#fff0 55%),var(--pip);border-color:var(--pip-border);box-shadow:var(--glow)}
+/* vitals */
+.bxs{display:flex;flex-wrap:wrap;gap:5px}
+.bx,.hb{width:34px;height:34px;padding:0;border:3px solid var(--lead);border-radius:2px;background:var(--soft),#17151f;box-shadow:inset 0 0 0 1px #ffffff14}
+.bx.sup{background:linear-gradient(135deg,#0000 calc(50% - 2px),var(--accent) 0 calc(50% + 2px),#0000 0),var(--soft),#17151f}
+.bx.agg{background:linear-gradient(45deg,#0000 calc(50% - 2px),var(--lead) 0 calc(50% + 2px),#0000 0),linear-gradient(135deg,#0000 calc(50% - 2px),var(--lead) 0 calc(50% + 2px),#0000 0),radial-gradient(circle,#fff5,#fff0 70%),var(--accent);box-shadow:var(--glow)}
+.hrow{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;color:var(--mut);font-size:13px}
+.big{font:600 40px/1 var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+.hbx{display:grid;grid-template-columns:repeat(10,minmax(0,26px));gap:3px}
+.hb{width:auto;height:38px}
+.hb.on{background:radial-gradient(ellipse at 50% 30%,#fff5,#fff0 70%),var(--accent);box-shadow:var(--glow)}
+.hb.sn{background:repeating-linear-gradient(135deg,#7a1f2f 0 3px,#1b0a0e 0 7px)}
+.mx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.mx>span:first-child{margin-right:4px;color:var(--mut)}
+.mx b{color:var(--ink)}
+.st{width:30px;height:30px;padding:0;border:2px solid var(--lead);border-radius:50%;background:var(--soft),#1d1a25;color:var(--text);font-size:18px;line-height:1;box-shadow:inset 0 0 0 1px #ffffff14}
+.st:hover{background:var(--soft),var(--soft),#1d1a25}
+.fx{margin-left:4px;padding:1px 8px;border:1px dashed var(--accent);border-radius:2px;color:var(--text);font-size:12px}
+.sum,.tip{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.tip{font:italic 12.5px var(--serif)}
+/* rose window */
+.sanct{display:flex;flex-direction:column;align-items:center}
+.sanct>*{max-width:100%;min-width:0}.sanct>div{align-self:stretch}
+.rose{--rs:290px;width:var(--rs);height:var(--rs);padding:11px;border-radius:50%;background:repeating-conic-gradient(#2c2833 0 5deg,#1a171f 0 10deg);box-shadow:0 0 0 4px var(--lead),0 0 0 6px #2c2833,var(--glow)}
+.rose:not(.h0){box-shadow:0 0 0 4px var(--lead),0 0 0 6px #2c2833,var(--glow-lg)}
+.rg{position:relative;height:100%;border-radius:50%;border:5px solid var(--lead);background:var(--lead)}
+.seg{position:absolute;inset:0;padding:0;border:0;border-radius:50%;color:#c2bacb;background:radial-gradient(circle,#0000 35%,#000a),var(--soft),var(--glass)}
+.seg:hover{background:radial-gradient(circle,#0000 35%,#0008),var(--soft),var(--soft),var(--glass)}
+.seg.on{color:var(--on-accent);background:radial-gradient(circle,#fff7,#fff0 42%),radial-gradient(circle,#0000 45%,#0007),var(--accent)}
+.seg:focus-visible{outline:0}
+.seg i{position:absolute;display:grid;place-items:center;width:14%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--lead);border-radius:50%;background:#0c0b11;font:700 15px/1 var(--serif)}
+.seg.on i{background:radial-gradient(circle,#fffb,#fff0 75%),var(--accent)}
+.seg:focus-visible i{outline:3px solid var(--text);outline-offset:2px}
+.spk{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -37.2deg,var(--lead) 0 2.4deg,#0000 0 72deg)}
+.rin{position:absolute;inset:25%;border-radius:50%;border:3px solid var(--lead);pointer-events:none}
+.ocu{position:absolute;inset:32%;display:grid;place-content:center;text-align:center;border-radius:50%;border:5px solid var(--lead);box-shadow:0 0 0 2px #2c2833;background:radial-gradient(circle,var(--accent-soft),#0000),#0f0e15}
+.ocu b{font:700 42px/1 var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+.ocu small{margin-top:2px;font:10px var(--serif);letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.h5 .ocu{box-shadow:0 0 0 2px var(--accent),var(--glow-lg)}
+.rcap{margin:16px 0 14px;font:italic 13px var(--serif);color:var(--mut);text-align:center}
+/* altar */
+.altar{width:100%}
+.acap{display:none}
+.compact .acap{display:block}
+.slab{position:relative;padding:18px 20px 20px;border:4px solid var(--lead);border-top:3px solid var(--accent);background:linear-gradient(var(--accent-soft),#0000 50px),linear-gradient(#1c1a23,#111016 60%,#0d0c11);box-shadow:0 -2px 10px -4px var(--accent),var(--glow),inset 0 1px 0 #ffffff14}
+.compact .slab{padding:14px;border-top:4px solid var(--lead)}
+.cmd{display:flex;gap:8px;max-width:640px;margin:0 auto}
+.cmd input{flex:1;min-width:0;height:50px;padding:0 14px;border:3px solid var(--lead);border-radius:2px;background:#050407;color:var(--ink);font:17px var(--mono);caret-color:var(--accent);box-shadow:inset 0 2px 8px #000,0 0 0 1px #34303c}
+.cmd input::placeholder{color:#77707f}
+.cmd input:focus{outline:0;box-shadow:inset 0 2px 8px #000,0 0 0 2px var(--accent),var(--glow-lg)}
+.rollb{flex:none;height:50px;padding:0 20px;border:3px solid var(--lead);border-radius:2px;background:radial-gradient(ellipse at 50% 20%,#fff4,#fff0 70%),var(--accent);color:var(--on-accent);font:700 15px var(--serif);letter-spacing:.14em;text-transform:uppercase;box-shadow:var(--glow)}
+.hint{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--mut)}
+.hint code{color:var(--text)}
+kbd{padding:0 5px;border:1px solid #4c4656;border-bottom-width:2px;border-radius:3px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.chip{min-height:32px;padding:3px 12px;border:2px solid var(--lead);border-radius:2px;background:var(--soft),#1a1822;color:var(--ink);font:13px var(--mono);box-shadow:inset 0 0 0 1px #ffffff12}
+.chip:hover{background:var(--soft),var(--soft),#1a1822}
+.chip.ro{background:linear-gradient(#0000,#0005),#8d1328;color:#fff;font-family:var(--serif);letter-spacing:.08em}
+/* dice as glass tiles */
+.res{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff14;text-align:center}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.d{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border:3px solid var(--lead);border-radius:2px;font:700 15px/1 var(--serif);font-style:normal;color:#e2e4ea;background:linear-gradient(150deg,#5b5f6e,#34363f)}
+.d.n.s{color:var(--on-accent);background:radial-gradient(circle at 35% 30%,#fff8,#fff0 60%),var(--accent);box-shadow:var(--glow)}
+.d.t{box-shadow:var(--glow-lg),inset 0 0 0 2px #fff9}
+.d.h{width:28px;height:28px;margin:0 6px;transform:rotate(45deg);border-color:#0a0002;color:#f6cfd5;background:linear-gradient(150deg,#5e0d19,#33060d)}
+.d.h i{transform:rotate(-45deg);font-style:normal}
+.d.h.s{color:#fff;background:radial-gradient(circle at 35% 30%,#ffc2cb99,#fff0 60%),#c1162f;box-shadow:0 0 6px #ff2d4a88}
+.d.h.t{box-shadow:0 0 12px #ff2d4acc,inset 0 0 0 2px #ffd0d6}
+.d.h.o{color:#ff5468;background:#030102;box-shadow:0 0 0 2px #ff2d4a,0 0 8px #ff2d4a99}
+.d.rr{outline:2px dashed var(--text);outline-offset:2px}
+.leg{margin:9px 0 0;font-size:11.5px;color:var(--mut)}
+.leg .d{width:11px;height:11px;border-width:1px;margin:0 5px 0 10px;vertical-align:-1px}
+/* engraved outcome */
+.engr{margin:14px auto 0;max-width:520px;padding:10px 14px;border:1px solid #ffffff12;background:linear-gradient(#0000,#0004);font-family:var(--serif)}
+.engr em{display:block;font-style:normal;font-size:23px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#cfc8d7;text-shadow:0 -1px 0 #000,0 1px 0 #ffffff24}
+.engr span{display:block;margin-top:3px;font-size:14.5px;color:var(--mut)}
+.r-success em,.r-win em,.r-critical em{color:var(--text);text-shadow:0 -1px 0 #000,var(--glow-text)}
+.r-critical em::before,.r-critical em::after{content:"✶";margin:0 .4em;font-size:.8em}
+.engr.r-critical{border-color:var(--accent);box-shadow:var(--glow-lg)}
+.engr.r-messy{border:2px solid #ff3a57;background:repeating-linear-gradient(-45deg,#3d0712 0 10px,#240409 0 20px);box-shadow:0 0 12px #ff3a5766}
+.r-messy em{color:#ff7a8d;text-shadow:0 0 8px #ff2d4a}
+.r-messy em::before,.r-messy em::after{content:"❖";margin:0 .4em;font-size:.75em}
+.engr.r-bestial{border:2px solid #ff7a33;background:repeating-linear-gradient(100deg,#0000 0 18px,#ff6a2a2e 0 21px),#160604;box-shadow:0 0 12px #ff7a3366}
+.r-bestial em{color:#ffa262;text-shadow:0 0 8px #ff6a2a}
+.r-bestial span,.r-messy span{color:#f3d6da}
+.r-fail em{color:#b3acbb}
+.engr.r-total-fail{border:1px dashed #5d5666}
+.r-total-fail em{color:#9a93a2;letter-spacing:.3em}
+.k-error em,.k-rouse.bad em{color:#ff8a9a}
+.engr.idle em{font-size:17px;color:#958e9f}
+.pool{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.help{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;max-width:520px;margin:10px auto 0;text-align:left;font-size:12.5px}
+.help dt{font-family:var(--mono);color:var(--text)}
+.help dd{margin:0;color:var(--mut)}
+.compact .help{display:block}.compact .help dd{margin-bottom:5px}
+.compact .engr em{font-size:18px}
+.compact .tiles .d{width:28px;height:28px;font-size:13px}
+.compact .tiles .d.h{width:23px;height:23px}
+/* log */
+.logw{margin-top:18px}
+.lg{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:left}
+.lg li{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:7px 10px;border:2px solid var(--lead);border-left:4px solid #3b3643;background:#0f0e14}
+.lg code{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--text);font-size:12.5px}
+.mini{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto}
+.mini .d{width:20px;height:20px;border-width:2px;font-size:11px}
+.mini .d.h{width:15px;height:15px;margin:0 3px}
+.lt{flex-basis:100%;font-size:13px;color:var(--mut)}
+.lt b{color:var(--ink);font-weight:600}
+.lg .r-critical,.lg .r-win,.lg .r-success{border-left-color:var(--accent)}
+.lg .r-messy{border-left-color:#ff3a57}.lg .r-messy b{color:#ff7a8d}
+.lg .r-bestial{border-left-color:#ff7a33}.lg .r-bestial b{color:#ffa262}
+.lg .k-error .lt{color:#ff9aa6}
+/* read-only pages */
+.ff{display:inline-block;margin:0 0 10px;padding:1px 8px;border:1px dashed #5f5869;border-radius:2px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ff::before{content:"✠ ";color:var(--text)}
+.intro{text-align:center}.intro .ff{margin:0}
+.ehint{margin:6px 0 0;font:italic 13px var(--serif);color:var(--mut)}
+.pips{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.pips i{width:11px;height:11px;border-radius:50%;border:2px solid #4c4656}
+.pips i.on{background:var(--pip);border-color:var(--pip-border);box-shadow:var(--glow)}
+.ls{margin:0;padding:0;list-style:none}
+.ls li{padding:6px 0;border-top:1px solid #ffffff0d}
+.ls li:first-child{border-top:0}
+.ooc,.tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:2px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.7;vertical-align:1px}
+.ooc{background:var(--accent);color:var(--on-accent)}
+.tag{border:1px solid var(--accent);color:var(--text);font-weight:600}
+.lancets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.sm .cap{height:38px}
+.sm .cap span{font-size:13.5px;letter-spacing:.1em;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.sm .pb{padding:12px}
+.sm .ls{margin-top:6px}
+.bp{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0}
+.dl dt{padding-top:2px;font:12px var(--serif);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.dl dd{margin:0}
+.pre{white-space:pre-wrap}
+.cv b{display:block;font:italic 600 16px var(--serif)}
+.cv span{display:block;font-size:13.5px;color:var(--mut)}
+.cv .none{font-style:italic;color:#958e9f}
+.bud{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 6px;font-size:13px;color:var(--mut)}
+.bud b{color:var(--text);font-size:16px}
+.av{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.av small{display:block;color:var(--mut);font-style:italic}
+.later{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.rz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:#aaa3b3}
+.rz>span:first-child{flex:1;min-width:0}
+.cost{font:12.5px var(--mono)}
+.soon{padding:0 7px;border:1px dashed #5f5869;border-radius:2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.xp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.xc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:2px solid var(--lead);background:#0e0d13}
+.xc:first-child{grid-column:1/-1}
+.xc small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.xc b{font:600 26px/1.1 var(--serif)}
+.xc.left b{color:var(--text);text-shadow:var(--glow-text)}
+.stp{display:flex;align-items:center;gap:12px}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.ch b{font:600 16px var(--serif)}
+.ch span:not(.tag){color:var(--mut);font-size:13px}
+.ch.cur b{color:var(--text);text-shadow:var(--glow-text)}
+.io{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 18px;border:3px solid var(--lead);border-radius:2px;background:var(--soft),#1d1a25;color:var(--ink);font:600 14px var(--serif);letter-spacing:.06em;box-shadow:inset 0 0 0 1px #ffffff14}
+.notice{margin:0;font-size:13px;color:var(--mut)}
+.logo{display:grid;place-items:center;width:150px;height:76px;margin-top:12px;border:2px dashed #5f5869;color:#958e9f;font:11px var(--serif);letter-spacing:.14em;text-transform:uppercase}
+/* responsive */
+@media (max-width:1099px){.app{padding:0 16px 40px}.nave{gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}.pb{padding:12px}.slab{padding:16px 14px}}
+@media (min-width:760px) and (max-width:899px){.nave{grid-template-columns:repeat(2,minmax(0,1fr))}#C{grid-column:1/-1;order:-1}}
+@media (max-width:759px){
+.app{padding:0 16px calc(84px + env(safe-area-inset-bottom))}
+.hdr{padding-top:12px}.who{padding-bottom:10px}.who h1{font-size:23px}
+.doors{position:fixed;z-index:9;left:0;right:0;bottom:0;gap:0;padding:2px 2px env(safe-area-inset-bottom);background:linear-gradient(#17141d,#0a090d);border-top:3px solid var(--lead);box-shadow:0 -1px 0 var(--accent),0 -6px 14px #000}
+.door{flex:1;width:auto;height:58px;font-size:11.5px;letter-spacing:.05em}
+.door::before{inset:6px auto auto 50%;width:26px;height:22px;margin-left:-13px}
+.dg{inset:8px auto auto 50%;width:22px;height:20px;margin-left:-11px}
+.dg::after{display:none}
+.door b{padding-top:34px}
+.door[aria-current]{color:var(--text);text-shadow:var(--glow-text)}
+.nave{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}
+.pg-core #C{order:-2}.pg-core #R{order:-1}
+.pb{padding:12px 10px}
+.tr{min-height:40px}
+.dt{width:40px;height:40px}.dt::before{width:16px;height:16px}
+.bx{width:40px;height:40px}
+.hbx{grid-template-columns:repeat(5,44px)}.hb{height:40px}
+.st{width:40px;height:40px}
+.chip{min-height:40px}
+.kb{display:none}
+.rose{--rs:min(78vw,280px)}
+.seg i{font-size:13px}
+.slab{padding:14px 12px}
+.cmd input,.rollb{height:48px}.rollb{padding:0 14px}
+.engr em{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="strip"><b>e3 · Cathedral</b><span>Leaded glass and pointed arches: Hunger in a rose window, every roll laid on the altar.</span><span id="ctl"></span></div>
+<div class="app">
+<header class="hdr">
+<div class="who"><p class="brand">KindredKeeper</p><h1 id="nm"></h1><p class="sub" id="sub"></p></div>
+<nav class="doors" id="doors" aria-label="Pages"></nav>
+</header>
+<main class="nave pg-core" id="nave"><section id="L"></section><section id="C"></section><section id="R"></section></main>
+</div>
+<div id="altar" class="altar">
+<h2 class="cap acap"><span>The altar</span></h2>
+<div class="slab">
+<div class="cmd"><label for="cmd" class="vh">Command line</label><input id="cmd" type="text" enterkeyhint="go" placeholder="dex + stealth diff 3"><button type="button" class="rollb" data-a="roll">Roll</button></div>
+<p class="hint">try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code><span class="kb"> · press <kbd>/</kbd> to focus</span></p>
+<div class="chips" id="chips"></div>
+<div data-part="res" class="res" aria-live="polite"></div>
+<div data-part="log" class="logw"></div>
+</div>
+</div>
+<script>/* KindredKeeper mock-up engine. Shared by the five design mock-ups (e1..e5) so they
+   behave identically and differ only in look. Throwaway mock-up code, not product code.
+   Exposes one global: window.KK. */
+(function () {
+  "use strict";
+
+  // ---------- Clan colours (Gothic only) ----------
+  const CLANS = {
+    "banu-haqim": ["Banu Haqim", "#c9a13a", "#0b0c10", "#c9a13a", "#91742a"],
+    brujah: ["Brujah", "#ff5a36", "#0b0c10", "#ff5a36", "#b84127"],
+    caitiff: ["Caitiff", "#d9dbe0", "#0b0c10", "#d9dbe0", "#9c9ea1"],
+    gangrel: ["Gangrel", "#6fae4a", "#0b0c10", "#6fae4a", "#507d35"],
+    hecata: ["Hecata", "#5fae8f", "#0b0c10", "#5fae8f", "#447d67"],
+    lasombra: ["Lasombra", "#6c7a9e", "#0b0c10", "#7381a3", "#4e5872"],
+    malkavian: ["Malkavian", "#8a5cd0", "#ffffff", "#966cd5", "#634296"],
+    ministry: ["The Ministry", "#9c6b3a", "#ffffff", "#a67a4e", "#704d2a"],
+    nosferatu: ["Nosferatu", "#8a9a4e", "#0b0c10", "#8a9a4e", "#636f38"],
+    ravnos: ["Ravnos", "#d97b2e", "#0b0c10", "#d97b2e", "#9c5921"],
+    salubri: ["Salubri", "#d6d2a0", "#0b0c10", "#d6d2a0", "#9a9773"],
+    "thin-blood": ["Thin-blood", "#f2f1ee", "#0b0c10", "#f2f1ee", "#aeaeab"],
+    toreador: ["Toreador", "#e0518f", "#0b0c10", "#e0518f", "#a13a67"],
+    tremere: ["Tremere", "#c81e3a", "#ffffff", "#d6566b", "#90162a"],
+    tzimisce: ["Tzimisce", "#9e5a5a", "#ffffff", "#ad7373", "#724141"],
+    ventrue: ["Ventrue", "#3b74d6", "#ffffff", "#4f82da", "#2a549a"],
+  };
+
+  /** Sets CSS variables on :root for the clan:
+   *  --accent, --on-accent, --text, --pip, --pip-border,
+   *  --glow (small box-shadow), --glow-lg (larger box-shadow), --glow-text (text-shadow),
+   *  --accent-soft (accent at low alpha for fills). Fills [data-clan-name] and [data-clan-initial]. */
+  function applyClan(key) {
+    const c = CLANS[key] || CLANS.toreador;
+    const [label, a, fg, text, border] = c;
+    const r = document.documentElement.style;
+    r.setProperty("--accent", a);
+    r.setProperty("--on-accent", fg);
+    r.setProperty("--text", text);
+    r.setProperty("--pip", a);
+    r.setProperty("--pip-border", border);
+    r.setProperty("--glow", `0 0 4px ${a}99`);
+    r.setProperty("--glow-lg", `0 0 14px ${a}66, 0 0 3px ${a}aa`);
+    r.setProperty("--glow-text", `0 0 6px ${a}aa`);
+    r.setProperty("--accent-soft", `${a}22`);
+    KK.clanKey = key;
+    document.querySelectorAll("[data-clan-name]").forEach((e) => (e.textContent = label));
+    document.querySelectorAll("[data-clan-initial]").forEach((e) => (e.textContent = label.replace("The ", "")[0]));
+    const sel = document.getElementById("kk-clan");
+    if (sel) sel.value = key;
+  }
+
+  /** Puts a compact clan-colour picker (a <select>) into the given element. Mock-up control only. */
+  function mountControls(el) {
+    el.innerHTML =
+      '<label style="display:inline-flex;gap:6px;align-items:center;font:12px system-ui,sans-serif">Clan colour ' +
+      '<select id="kk-clan" style="font:inherit;background:#111;color:#ddd;border:1px solid #333;border-radius:6px;padding:3px 6px">' +
+      Object.entries(CLANS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") +
+      "</select></label>";
+    el.querySelector("select").addEventListener("change", (e) => applyClan(e.target.value));
+  }
+
+  // ---------- The character ----------
+  const SKILLS = {
+    physical: ["Athletics", "Brawl", "Craft", "Drive", "Firearms", "Larceny", "Melee", "Stealth", "Survival"],
+    social: ["Animal Ken", "Etiquette", "Insight", "Intimidation", "Leadership", "Performance", "Persuasion", "Streetwise", "Subterfuge"],
+    mental: ["Academics", "Awareness", "Finance", "Investigation", "Medicine", "Occult", "Politics", "Science", "Technology"],
+  };
+  const skillDots = {
+    Athletics: 1, Brawl: 1, Drive: 1, Larceny: 1, Stealth: 2,
+    Etiquette: 3, Insight: 2, Performance: 2, Persuasion: 3, Streetwise: 1, Subterfuge: 3,
+    Academics: 2, Awareness: 2, Finance: 1, Investigation: 1, Occult: 1,
+  };
+
+  const character = {
+    name: "Marguerite Vale",
+    clan: "toreador",
+    predator: "Siren",
+    generation: 12,
+    bloodPotency: 1,
+    bloodPotencyEffects: ["Blood surge +2 dice", "Mend 1 superficial per Rouse", "Rouse re-roll for level 1 powers", "Bane severity 2"],
+    concept: "Gallery owner who collects secrets",
+    ambition: "Own the city's art scene",
+    desire: "Get the Rothko back from Julian",
+    sire: "Unknown",
+    attributes: {
+      physical: { Strength: 1, Dexterity: 3, Stamina: 2 },
+      social: { Charisma: 4, Manipulation: 3, Composure: 3 },
+      mental: { Intelligence: 2, Wits: 2, Resolve: 2 },
+    },
+    skills: Object.fromEntries(Object.entries(SKILLS).map(([g, list]) => [g, Object.fromEntries(list.map((s) => [s, skillDots[s] || 0]))])),
+    specialties: { Persuasion: ["Art buyers"], Etiquette: ["Elysium"], Academics: ["Art history"] },
+    disciplines: [
+      { name: "Auspex", dots: 1, powers: ["Heightened Senses"] },
+      { name: "Celerity", dots: 1, powers: ["Cat's Grace"] },
+      { name: "Presence", dots: 2, powers: ["Awe", "Daunt"] },
+      { name: "Obfuscate", dots: 1, powers: ["Cloak of Shadows"], outOfClan: true },
+    ],
+    convictions: [
+      { conviction: "Never harm a child", touchstone: "Ellie, my niece" },
+      { conviction: "Always repay a debt", touchstone: null },
+    ],
+    merits: [{ name: "Iron Gullet", dots: 3 }],
+    backgrounds: [
+      { name: "Contacts (Criminal)", dots: 3 },
+      { name: "Herd", dots: 2, from: "predator", note: "blood-bank night shift" },
+    ],
+    flaws: [{ name: "Prey Exclusion (Mortals)", dots: 1 }],
+    budgets: { advantages: [6, 7], flaws: [1, 2] },
+    extras: { haven: "Loft above the gallery, Rue Sainte-Anne", notes: "Owes Julian a boon. Do not mention the Rothko at Elysium." },
+    tracking: {
+      hunger: 2,
+      health: { max: 5, superficial: 1, aggravated: 0 },
+      willpower: { max: 5, superficial: 1, aggravated: 0 },
+      humanity: { rating: 7, stains: 1 },
+      experience: { earned: 15, spent: 15 },
+    },
+    // Preview for the Advance page ("later" list); costs are unverified rules data.
+    raises: [
+      { what: "Presence 2 → 3", cost: 15 },
+      { what: "Obfuscate 1 → 2", cost: 14, outOfClan: true },
+      { what: "Subterfuge 3 → 4", cost: 12 },
+      { what: "Wits 2 → 3", cost: 15 },
+    ],
+    otherCharacters: ["Julian Ash", "Sister Inés"],
+  };
+
+  // ---------- Trackers ----------
+  const t = character.tracking;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const listeners = [];
+  const changed = () => listeners.forEach((fn) => fn(KK));
+
+  /** Boxes for "health" or "willpower": array of "agg" | "sup" | "" (aggravated first). */
+  function boxes(track) {
+    const b = t[track];
+    return Array.from({ length: b.max }, (_, i) => (i < b.aggravated ? "agg" : i < b.aggravated + b.superficial ? "sup" : ""));
+  }
+  /** Click a box: empty → superficial → aggravated → empty. */
+  function cycleBox(track, i) {
+    const b = t[track];
+    const kind = boxes(track)[i];
+    if (kind === "") b.superficial++;
+    else if (kind === "sup") { b.superficial--; b.aggravated++; }
+    else b.aggravated--;
+    fit(b); changed();
+  }
+  function fit(b) {
+    b.aggravated = clamp(b.aggravated, 0, b.max);
+    b.superficial = Math.max(0, b.superficial);
+    // Overflow: each superficial point with no empty box left turns a superficial box into aggravated.
+    const over = b.superficial + b.aggravated - b.max;
+    if (over > 0) {
+      b.superficial -= over;
+      const conv = Math.min(over, b.superficial);
+      b.superficial -= conv; b.aggravated += conv;
+    }
+    b.superficial = clamp(b.superficial, 0, b.max - b.aggravated);
+  }
+  function damage(track, kind, n) { const b = t[track]; kind === "agg" ? (b.aggravated += n) : (b.superficial += n); fit(b); changed(); }
+  function heal(track, kind, n) { const b = t[track]; kind === "agg" ? (b.aggravated -= n) : (b.superficial -= n); fit(b); changed(); }
+  function setMax(track, n) { const b = t[track]; b.max = clamp(n, 1, 15); fit(b); changed(); }
+  /** The "formula says N" value for a max (Health = Stamina + 3, Willpower = Composure + Resolve). */
+  function formulaMax(track) {
+    const a = character.attributes;
+    return track === "health" ? a.physical.Stamina + 3 : a.social.Composure + a.mental.Resolve;
+  }
+  function setHunger(n) { t.hunger = clamp(n, 0, 5); changed(); }
+  function setHumanity(n) { t.humanity.rating = clamp(n, 0, 10); t.humanity.stains = clamp(t.humanity.stains, 0, 10 - t.humanity.rating); changed(); }
+  function setStains(n) { t.humanity.stains = clamp(n, 0, 10 - t.humanity.rating); changed(); }
+  function setXpEarned(n) { t.experience.earned = Math.max(0, n); changed(); }
+  /** Set an attribute or skill dot value (Core page edits). */
+  function setTrait(name, n) {
+    for (const grp of [character.attributes, character.skills]) for (const g of Object.values(grp)) if (name in g) {
+      g[name] = clamp(n, grp === character.attributes ? 1 : 0, 5); changed(); return;
+    }
+  }
+
+  // ---------- Dice ----------
+  const d10 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0] % 10) + 1; };
+
+  /** Every name a pool can use: attributes, skills, disciplines (current dots). */
+  function traits() {
+    const out = {};
+    for (const g of Object.values(character.attributes)) Object.assign(out, g);
+    for (const g of Object.values(character.skills)) Object.assign(out, g);
+    for (const d of character.disciplines) out[d.name] = d.dots;
+    return out;
+  }
+  /** Resolve "dex", "stealth", "animal ken" to a trait name, or throw a readable error. */
+  function resolve(word) {
+    const w = word.trim().toLowerCase().replace(/\s+/g, " ");
+    const names = Object.keys(traits());
+    const exact = names.find((n) => n.toLowerCase() === w);
+    if (exact) return exact;
+    const hits = names.filter((n) => n.toLowerCase().startsWith(w));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) throw new Error(`"${word}" could be ${hits.join(" or ")}`);
+    throw new Error(`I don't know "${word}"`);
+  }
+  /** Parse "dex + stealth + 1" into { dice, parts:[{label, n}] }. */
+  function parsePool(expr) {
+    const tokens = expr.replace(/\s*([+-])\s*/g, " $1 ").trim().split(/ (?=[+-] )/);
+    let dice = 0; const parts = [];
+    for (let tok of tokens) {
+      tok = tok.trim(); if (!tok) continue;
+      let sign = 1;
+      if (tok.startsWith("+ ")) tok = tok.slice(2); else if (tok.startsWith("- ")) { sign = -1; tok = tok.slice(2); }
+      if (/^\d+$/.test(tok)) { const n = +tok * sign; dice += n; parts.push({ label: (sign < 0 ? "−" : "+") + tok, n }); continue; }
+      const name = resolve(tok); const n = traits()[name] * sign; dice += n; parts.push({ label: `${name} ${Math.abs(n)}`, n });
+    }
+    if (!parts.length) throw new Error("Nothing to roll");
+    return { dice: Math.max(1, dice), parts };
+  }
+
+  function score(regular, hunger) {
+    const all = regular.concat(hunger);
+    const tens = all.filter((d) => d === 10).length;
+    const crits = Math.floor(tens / 2);
+    const successes = all.filter((d) => d >= 6).length + crits * 2;
+    return { successes, crits, hungerTen: hunger.includes(10), hungerOne: hunger.includes(1) };
+  }
+  function outcome(s, diff) {
+    const messy = s.crits > 0 && s.hungerTen;
+    if (diff == null) {
+      if (s.successes === 0) return s.hungerOne ? ["bestial", "No successes, and a Hunger die shows 1: possible bestial failure"] : ["fail", "No successes"];
+      return [messy ? "messy" : s.crits ? "critical" : "success", `${s.successes} success${s.successes === 1 ? "" : "es"}${messy ? ": messy critical" : s.crits ? ": critical" : ""}`];
+    }
+    if (s.successes >= diff) {
+      const m = s.successes - diff;
+      return [messy ? "messy" : s.crits ? "critical" : "win", `${messy ? "Messy critical" : s.crits ? "Critical win" : "Win"}: ${s.successes} vs ${diff}, margin ${m}`];
+    }
+    if (s.hungerOne) return ["bestial", `Bestial failure: ${s.successes} vs ${diff}`];
+    return [s.successes === 0 ? "total-fail" : "fail", `${s.successes === 0 ? "Total failure" : "Failure"}: ${s.successes} vs ${diff}`];
+  }
+
+  // ---------- Command line ----------
+  const log = [];     // entries, oldest first
+  const history = []; // typed commands, oldest first
+  let nextId = 1;
+  let lastRoll = null;
+
+  const HELP = [
+    "dex + stealth          roll a pool (short names work)",
+    "cha + persuasion + 1 diff 3   add dice, set difficulty",
+    "6 diff 2               roll a plain number of dice",
+    "reroll                 Willpower re-roll of up to 3 failed normal dice",
+    "rouse                  Rouse check (1-5 raises Hunger)",
+    "hunger 3 · hunger +1   set or change Hunger",
+    "dmg 2 · dmg 1 agg wp   damage Health (or Willpower)",
+    "heal 1 · heal 1 agg    heal damage",
+    "stain · humanity 6     add a stain, set Humanity",
+    "xp +3                  add earned experience",
+    "clear                  clear this log",
+  ];
+
+  function push(e) { e.id = nextId++; e.time = Date.now(); log.push(e); if (log.length > 60) log.shift(); return e; }
+
+  /** Run one typed command. Returns the log entry. Entry shape:
+   *  { id, input, kind: "roll"|"rouse"|"set"|"help"|"error",
+   *    text,                          // one-line summary, always present
+   *    // roll only:
+   *    pool, parts, diff, regular:[n], hunger:[n], successes, crits, result, rerolled? }
+   *  result for rolls: "critical"|"messy"|"success"|"win"|"fail"|"total-fail"|"bestial". */
+  function run(raw) {
+    const input = String(raw || "").trim();
+    if (!input) return null;
+    history.push(input); if (history.length > 50) history.shift();
+    try {
+      const entry = exec(input); changed(); return entry;
+    } catch (err) {
+      const e = push({ input, kind: "error", text: err.message }); changed(); return e;
+    }
+  }
+
+  function exec(input) {
+    let s = input.toLowerCase().replace(/^\//, "");
+    const word = (re) => { const m = s.match(re); return m; };
+    let m;
+    if (s === "help" || s === "?") return push({ input, kind: "help", text: "Commands", lines: HELP });
+    if (s === "clear") { log.length = 0; return push({ input, kind: "set", text: "Log cleared" }); }
+    if ((m = word(/^rouse(?:\s+(\d))?$/))) {
+      const times = +(m[1] || 1); const dice = []; let raised = 0;
+      for (let i = 0; i < times; i++) { const d = d10(); dice.push(d); if (d <= 5 && t.hunger < 5) { t.hunger++; raised++; } }
+      return push({ input, kind: "rouse", dice, text: `Rouse check: rolled ${dice.join(", ")}. ${raised ? `Hunger rises to ${t.hunger}` : t.hunger >= 5 && dice.some((d) => d <= 5) ? "Already at Hunger 5: frenzy risk" : "Hunger holds at " + t.hunger}` });
+    }
+    if (s === "reroll" || s === "wp reroll") {
+      if (!lastRoll) throw new Error("Nothing to re-roll yet");
+      const idx = lastRoll.regular.map((d, i) => (d < 6 ? i : -1)).filter((i) => i >= 0).slice(0, 3);
+      if (!idx.length) throw new Error("No failed normal dice to re-roll");
+      const regular = lastRoll.regular.slice(); idx.forEach((i) => (regular[i] = d10()));
+      t.willpower.superficial++; fit(t.willpower);
+      return rollEntry(input, lastRoll.pool, lastRoll.parts, lastRoll.diff, regular, lastRoll.hunger, idx);
+    }
+    if ((m = word(/^hunger\s+([+-]?)(\d)$/))) { t.hunger = clamp(m[1] ? t.hunger + (m[1] === "-" ? -1 : 1) * +m[2] : +m[2], 0, 5); return push({ input, kind: "set", text: `Hunger ${t.hunger}` }); }
+    if ((m = word(/^feed(?:\s+(\d))?$/))) { t.hunger = clamp(t.hunger - +(m[1] || 1), 0, 5); return push({ input, kind: "set", text: `Fed. Hunger ${t.hunger}` }); }
+    if ((m = word(/^(dmg|damage|heal)\s+(\d+)(?:\s+(sup|superficial|agg|aggravated))?(?:\s+(hp|health|wp|willpower))?$/))) {
+      const track = m[4] && m[4].startsWith("w") ? "willpower" : "health"; const kind = m[3] && m[3].startsWith("a") ? "agg" : "sup";
+      const b = t[track]; m[1] === "heal" ? (kind === "agg" ? (b.aggravated -= +m[2]) : (b.superficial -= +m[2])) : (kind === "agg" ? (b.aggravated += +m[2]) : (b.superficial += +m[2]));
+      fit(b);
+      return push({ input, kind: "set", text: `${track === "health" ? "Health" : "Willpower"}: ${b.superficial} superficial, ${b.aggravated} aggravated of ${b.max}` });
+    }
+    if ((m = word(/^stain(?:\s+([+-]?\d+))?$/))) { const n = m[1] ? +m[1] : 1; t.humanity.stains = clamp(t.humanity.stains + n, 0, 10 - t.humanity.rating); return push({ input, kind: "set", text: `Stains ${t.humanity.stains}` }); }
+    if ((m = word(/^humanity\s+(\d+)$/))) { t.humanity.rating = clamp(+m[1], 0, 10); t.humanity.stains = clamp(t.humanity.stains, 0, 10 - t.humanity.rating); return push({ input, kind: "set", text: `Humanity ${t.humanity.rating}` }); }
+    if ((m = word(/^xp\s+\+?(\d+)$/))) { t.experience.earned += +m[1]; return push({ input, kind: "set", text: `Experience earned ${t.experience.earned}` }); }
+
+    // Anything else is a roll: "[roll] <pool> [diff|vs|dc N]"
+    s = s.replace(/^(roll|r)\s+/, "");
+    let diff = null;
+    if ((m = s.match(/\s+(?:diff|vs|dc|difficulty)\s*(\d+)$/))) { diff = +m[1]; s = s.slice(0, m.index); }
+    const { dice, parts } = parsePool(s);
+    const h = Math.min(t.hunger, dice);
+    const regular = Array.from({ length: dice - h }, d10);
+    const hunger = Array.from({ length: h }, d10);
+    return rollEntry(input, dice, parts, diff, regular, hunger, null);
+  }
+
+  function rollEntry(input, pool, parts, diff, regular, hunger, rerolled) {
+    const sc = score(regular, hunger);
+    const [result, text] = outcome(sc, diff);
+    lastRoll = { pool, parts, diff, regular, hunger };
+    return push({ input, kind: "roll", pool, parts, diff, regular, hunger, successes: sc.successes, crits: sc.crits, result, rerolled, text: (rerolled ? "Re-roll. " : "") + text });
+  }
+
+  /** Completions for a partial command (for autocomplete chips or a palette). */
+  function suggest(partial) {
+    const p = String(partial || "").toLowerCase();
+    const last = p.split(/[+\s]/).pop();
+    const cmds = ["roll ", "rouse", "reroll", "hunger ", "feed", "dmg ", "heal ", "stain", "humanity ", "xp +", "help", "clear"];
+    if (!p.includes(" ") && !p.includes("+")) {
+      const c = cmds.filter((x) => x.startsWith(p) && p);
+      const n = Object.keys(traits()).filter((x) => x.toLowerCase().startsWith(p) && p);
+      return c.concat(n).slice(0, 8);
+    }
+    if (!last) return [];
+    return Object.keys(traits()).filter((x) => x.toLowerCase().startsWith(last)).slice(0, 8)
+      .map((x) => p.slice(0, p.length - last.length) + x.toLowerCase());
+  }
+
+  /** Common pools for one-tap chips (useful on phones). */
+  const quickPools = ["dex + stealth", "cha + persuasion", "man + subterfuge", "wits + awareness", "res + auspex", "cha + presence"];
+
+  /** Wire a text input as the command line: Enter runs, ArrowUp/Down walk history, Tab completes.
+   *  onEntry(entry) is called after each run. Also: pressing "/" anywhere focuses it (unless typing). */
+  function bindInput(input, onEntry) {
+    let hi = history.length;
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "off"); input.setAttribute("spellcheck", "false");
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { const entry = run(input.value); input.value = ""; hi = history.length; if (entry && onEntry) onEntry(entry); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { if (hi > 0) { hi--; input.value = history[hi]; } e.preventDefault(); }
+      else if (e.key === "ArrowDown") { if (hi < history.length) { hi++; input.value = history[hi] || ""; } e.preventDefault(); }
+      else if (e.key === "Tab") { const s = suggest(input.value); if (s.length) { input.value = s[0]; e.preventDefault(); } }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+    });
+  }
+
+  const NOTICE =
+    "Unofficial fan content, not official World of Darkness material. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.";
+
+  const KK = {
+    CLANS, applyClan, mountControls, clanKey: "toreador",
+    character, SKILLS, boxes, cycleBox, damage, heal, setMax, formulaMax, setHunger, setHumanity, setStains, setXpEarned, setTrait,
+    traits, run, log, history, suggest, quickPools, bindInput, HELP, NOTICE,
+    /** Call fn(KK) after every state change (tracker edits and commands). */
+    subscribe(fn) { listeners.push(fn); },
+  };
+  window.KK = KK;
+  if (typeof document !== "undefined") {
+    const start = () => applyClan(character.clan);
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+  }
+})();
+</script>
+<script>
+(() => {
+"use strict";
+const K = window.KK, C = K.character, T = C.tracking, $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PAGES = [["core", "Core"], ["powers", "Powers"], ["story", "Story"], ["advance", "Advance"], ["more", "More"]];
+const LBL = { critical: "Critical", messy: "Messy critical", success: "Success", win: "Win", fail: "Failure", "total-fail": "Total failure", bestial: "Bestial failure" };
+const inp = $("#cmd"), altar = $("#altar");
+let page = "core";
+
+// ---------- small builders ----------
+const B = (a, n, v, cls, label, inner = "", pr) =>
+  `<button type="button" class="${cls}" data-a="${a}" data-n="${esc(n)}" data-v="${v}" data-k="${esc(a + n + v)}" aria-label="${esc(label)}"${pr == null ? "" : ` aria-pressed="${pr}"`}>${inner}</button>`;
+const FF = '<span class="ff">From your file</span>';
+const HINT = '<p class="ehint">To change these: export your file, edit it in a text editor, then import it again.</p>';
+const pane = (t, body, ff, cls = "") => `<section class="pane ${cls}"><h2 class="cap"><span>${t}</span></h2><div class="pb">${ff ? FF : ""}${body}</div></section>`;
+const pips = (n, of = 5) => `<span class="pips" role="img" aria-label="${n} of ${of}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(Math.max(0, of - n))}</span>`;
+const list = (a, f) => `<ul class="ls">${a.map(f).join("")}</ul>`;
+const P = (n) => `<div data-part="${n}"></div>`;
+const SLOT = "<div data-slot></div>";
+const clan = () => K.CLANS[K.clanKey][0];
+
+// ---------- Core: traits ----------
+const dots = (n, cur) => {
+  let s = "";
+  for (let v = 1; v <= 5; v++) s += B("t", n, v, "dt" + (v <= cur ? " on" : ""), v === cur ? `${n} is ${cur}; tap to lower` : `Set ${n} to ${v}`, "", v <= cur);
+  return `<span class="dts" role="group" aria-label="${n}, ${cur} of 5">${s}</span>`;
+};
+const traitRows = (grp, spec) => Object.entries(grp).map(([g, o]) => `<h3 class="gh">${g}</h3>` +
+  Object.entries(o).map(([n, v]) => `<div class="tr"><span class="tn">${n}${spec && C.specialties[n] ? `<small>${esc(C.specialties[n].join(", "))}</small>` : ""}</span>${dots(n, v)}</div>`).join("")).join("");
+
+// ---------- Core: vitals ----------
+const KIND = { agg: "aggravated", sup: "superficial", "": "empty" };
+const track = (key, title, tip) => {
+  const b = T[key], f = K.formulaMax(key);
+  const bx = K.boxes(key).map((k, i) => B("box", key, i, "bx " + k, `${title} box ${i + 1}: ${KIND[k]}`)).join("");
+  return pane(title, `<div class="bxs">${bx}</div><p class="sum">${b.max - b.superficial - b.aggravated} clear · ${b.superficial} superficial · ${b.aggravated} aggravated</p>` +
+    `<div class="mx"><span>Max <b>${b.max}</b></span>${B("max", key, -1, "st", `Lower ${title} max`, "−")}${B("max", key, 1, "st", `Raise ${title} max`, "+")}${b.max !== f ? `<span class="fx">formula says ${f}</span>` : ""}</div>` +
+    (tip ? '<p class="tip">Tap a pane: clear, then / superficial, then ✕ aggravated.</p>' : ""));
+};
+const humanity = () => {
+  const { rating: r, stains: s } = T.humanity;
+  let b = "";
+  for (let i = 1; i <= 10; i++) {
+    const st = i > 10 - s;
+    b += B("hum", "", i, "hb" + (i <= r ? " on" : "") + (st ? " sn" : ""), i === r ? `Humanity is ${r}; tap to lower` : `Set Humanity to ${i}${st ? " (stained)" : ""}`, "", i <= r);
+  }
+  return pane("Humanity", `<div class="hrow"><b class="big">${r}</b><span>of 10 · ${s} stain${s === 1 ? "" : "s"}</span></div><div class="hbx">${b}</div>` +
+    `<div class="mx"><span>Stains <b>${s}</b></span>${B("stain", "", -1, "st", "Remove a stain", "−")}${B("stain", "", 1, "st", "Add a stain", "+")}</div><p class="tip">Tap a pane to set Humanity. Stains fill in from the right.</p>`);
+};
+
+// ---------- Core: the rose window ----------
+const RAD = Math.PI / 180, pt = (a, r) => [(50 + r * Math.sin(a * RAD)).toFixed(1) + "%", (50 - r * Math.cos(a * RAD)).toFixed(1) + "%"];
+const GEO = [0, 1, 2, 3, 4].map((j) => {
+  const a0 = j * 72 - 36;
+  return [`polygon(50% 50%,${pt(a0, 80).join(" ")},${pt(a0 + 36, 80).join(" ")},${pt(a0 + 72, 80).join(" ")})`, pt(a0 + 36, 36)];
+});
+const rose = () => {
+  const h = T.hunger;
+  const segs = GEO.map(([cp, [x, y]], j) => {
+    const i = j + 1;
+    return `<button type="button" class="seg${i <= h ? " on" : ""}" style="clip-path:${cp}" data-a="hunger" data-v="${i}" data-k="hunger${i}" aria-pressed="${i <= h}" aria-label="${i === h ? `Hunger is ${h}; tap to lower to ${h - 1}` : `Set Hunger to ${i}`}"><i style="left:${x};top:${y}">${i}</i></button>`;
+  }).join("");
+  return `<div class="rose h${h}"><div class="rg">${segs}<div class="spk"></div><div class="rin"></div><div class="ocu"><b>${h}</b><small>Hunger</small></div></div></div>`;
+};
+
+// ---------- Advance: experience ----------
+const xp = () => {
+  const x = T.experience;
+  return pane("Experience", `<div class="xp"><div class="xc"><small>Earned</small><span class="stp">${B("xp", "", -1, "st", "Lower experience earned", "−")}<b>${x.earned}</b>${B("xp", "", 1, "st", "Raise experience earned", "+")}</span></div>` +
+    `<div class="xc"><small>Spent</small><b>${x.spent}</b></div><div class="xc left"><small>Left</small><b>${x.earned - x.spent}</b></div></div>`);
+};
+
+// ---------- The altar: dice, outcome, log ----------
+const dc = (d) => (d >= 6 ? " s" : "") + (d === 10 ? " t" : "");
+const dice = (e) => e.kind === "rouse" ? e.dice.map((d) => `<span class="d h${dc(d)}"><i>${d}</i></span>`).join("")
+  : e.kind === "roll" ? e.regular.map((d, i) => `<span class="d n${dc(d)}${e.rerolled && e.rerolled.includes(i) ? " rr" : ""}">${d}</span>`).join("") +
+    e.hunger.map((d) => `<span class="d h${dc(d)}${d === 1 ? " o" : ""}"><i>${d}</i></span>`).join("") : "";
+const dlabel = (e) => e.kind === "rouse" ? `Rouse dice: ${e.dice.join(", ")}` : `Normal dice: ${e.regular.join(", ") || "none"}. Hunger dice: ${e.hunger.join(", ") || "none"}`;
+const result = () => {
+  const e = K.log[K.log.length - 1];
+  if (!e) return '<div class="engr idle"><em>The altar awaits</em><span>Type a pool above, or tap one of the stones.</span></div>';
+  let word = "Noted", cls = "k-" + e.kind, sub = esc(e.text), top = "", extra = "";
+  if (e.kind === "roll" || e.kind === "rouse")
+    top = `<div class="tiles" role="img" aria-label="${dlabel(e)}">${dice(e)}</div><p class="leg" aria-hidden="true"><i class="d"></i>normal<i class="d h"></i>Hunger</p>`;
+  if (e.kind === "roll") {
+    word = LBL[e.result]; cls = "r-" + e.result;
+    extra = `<p class="pool">${e.parts.map((p) => esc(p.label)).join(" + ")} = ${e.pool} dice${e.hunger.length ? ` (${e.hunger.length} Hunger)` : ""}${e.diff != null ? ` · difficulty ${e.diff}` : ""}</p>`;
+  } else if (e.kind === "rouse") { word = "Rouse check"; if (/rises|frenzy/.test(e.text)) cls += " bad"; }
+  else if (e.kind === "help") { word = "Commands"; sub = ""; extra = `<dl class="help">${e.lines.map((l) => { const [c, d] = l.split(/\s{2,}/); return `<dt>${esc(c)}</dt><dd>${esc(d || "")}</dd>`; }).join("")}</dl>`; }
+  else if (e.kind === "error") word = "Not understood";
+  return `${top}<div class="engr ${cls}"><em>${word}</em>${sub ? `<span>${sub}</span>` : ""}</div>${extra}`;
+};
+const log = () => {
+  const items = K.log.slice(0, -1).slice(page === "core" ? -7 : -4).reverse();
+  return items.length ? `<h3 class="gh">Recent</h3><ol class="lg">${items.map((e) => `<li class="${e.kind === "roll" ? "r-" + e.result : "k-" + e.kind}"><code>${esc(e.input)}</code><span class="mini" aria-hidden="true">${dice(e)}</span><span class="lt">${e.kind === "roll" ? `<b>${LBL[e.result]}.</b> ` : ""}${esc(e.text)}</span></li>`).join("")}</ol>` : "";
+};
+
+const PARTS = {
+  rose, hum: humanity, xp, res: result, log,
+  health: () => track("health", "Health", 1),
+  wp: () => track("willpower", "Willpower"),
+  attrs: () => pane("Attributes", traitRows(C.attributes)),
+  skills: () => pane("Skills", traitRows(C.skills, 1)),
+};
+
+// ---------- Read-only content ----------
+const adv = () => {
+  const row = (x) => `<li class="av"><span>${esc(x.name)}${x.from ? `<span class="tag">from ${x.from === "predator" ? "predator type" : esc(x.from)}</span>` : ""}${x.note ? `<small>${esc(x.note)}</small>` : ""}</span>${pips(x.dots)}</li>`;
+  const [as, am] = C.budgets.advantages, [fs, fm] = C.budgets.flaws;
+  return `<p class="bud"><span>Advantages <b>${as}</b> of ${am}</span><span>Flaws <b>${fs}</b> of ${fm}</span></p>` +
+    `<h3 class="gh">Merits</h3>${list(C.merits, row)}<h3 class="gh">Backgrounds</h3>${list(C.backgrounds, row)}<h3 class="gh">Flaws</h3>${list(C.flaws, row)}`;
+};
+const dl = (pairs, cls = "") => `<dl class="dl">${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="${cls}">${esc(v)}</dd>`).join("")}</dl>`;
+const NOP = 'data-a="nop" title="Mock-up: not wired up"';
+
+// Each page: [left aisle, centre nave, right aisle]
+const LAY = {
+  core: () => [P("attrs") + P("skills"),
+    `<div class="sanct">${P("rose")}<p class="rcap">Tap a pane to set Hunger · tap the highest lit pane to lower it</p>${SLOT}</div>`,
+    P("health") + P("wp") + P("hum")],
+  powers: () => [
+    pane("Blood Potency", `<div class="bp"><b class="big">${C.bloodPotency}</b>${pips(C.bloodPotency, 10)}</div><h3 class="gh">What it gives</h3>${list(C.bloodPotencyEffects, (x) => `<li>${esc(x)}</li>`)}`, 1),
+    `<div class="intro">${FF}${HINT}</div><div class="lancets">${C.disciplines.map((d) => pane(esc(d.name), `${pips(d.dots)}${d.outOfClan ? '<span class="ooc">Out of clan</span>' : ""}${list(d.powers, (p) => `<li>${esc(p)}</li>`)}`, 0, "sm")).join("")}</div>`,
+    SLOT],
+  story: () => [
+    pane("Portrait", dl([["Concept", C.concept], ["Ambition", C.ambition], ["Desire", C.desire], ["Sire", C.sire], ["Clan", clan()], ["Predator", C.predator], ["Generation", C.generation + "th"]]), 1) +
+    pane("Notes", dl(Object.entries(C.extras), "pre"), 1),
+    `<div class="intro">${HINT}</div>` +
+    pane("Convictions", list(C.convictions, (c) => `<li class="cv"><b>${esc(c.conviction)}</b>${c.touchstone ? `<span>Touchstone: ${esc(c.touchstone)}</span>` : '<span class="none">No touchstone yet</span>'}</li>`), 1) +
+    pane("Advantages &amp; Flaws", adv(), 1),
+    SLOT],
+  advance: () => [P("xp"),
+    pane("Raise a stat", `<p class="later">Spending experience from here is coming later. Costs are a preview.</p>${list(C.raises, (r) => `<li class="rz"><span>${esc(r.what)}${r.outOfClan ? '<span class="ooc">Out of clan</span>' : ""}</span><span class="cost">${r.cost} xp</span><span class="soon">Coming later</span></li>`)}`),
+    SLOT],
+  more: () => [
+    pane("Characters", list([C.name].concat(C.otherCharacters), (n, i) => `<li class="ch${i ? "" : " cur"}"><b>${esc(n)}</b>${i ? "" : `<span>${clan()} · ${esc(C.predator)}</span><span class="tag">Current</span>`}</li>`)),
+    pane("Your file", `<div class="io"><button type="button" class="btn" ${NOP}>Import .yaml</button><button type="button" class="btn" ${NOP}>Export .yaml</button></div><p class="sum">Importing a file with the same id as a character you already have replaces that character.</p>`) +
+    pane("Notice", `<p class="notice">${esc(K.NOTICE)}</p><div class="logo" role="img" aria-label="Dark Pack logo placeholder">Dark Pack logo</div>`),
+    SLOT],
+};
+
+// ---------- render ----------
+function build() {
+  const [l, c, r] = LAY[page]();
+  $("#L").innerHTML = l; $("#C").innerHTML = c; $("#R").innerHTML = r;
+  $("#nave").className = "nave pg-" + page;
+  $("[data-slot]").appendChild(altar);
+  altar.classList.toggle("compact", page !== "core");
+  document.querySelectorAll(".door").forEach((d) => (d.dataset.v === page ? d.setAttribute("aria-current", "page") : d.removeAttribute("aria-current")));
+}
+function update() {
+  const ae = document.activeElement, k = ae && ae.dataset && ae.dataset.k;
+  document.querySelectorAll("[data-part]").forEach((el) => {
+    const h = PARTS[el.dataset.part]();
+    if (el._h !== h) { el.innerHTML = h; el._h = h; }
+  });
+  if (k && !document.contains(ae)) {
+    const t = [...document.querySelectorAll("[data-k]")].find((x) => x.dataset.k === k);
+    if (t) t.focus({ preventScroll: true });
+  }
+}
+const send = (s) => { inp.value = s; inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); };
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-a]");
+  if (!b) return;
+  const { a, n, v } = b.dataset, x = +v;
+  if (a === "page") { page = v; build(); update(); scrollTo(0, 0); }
+  else if (a === "hunger") K.setHunger(x === T.hunger ? x - 1 : x);
+  else if (a === "box") K.cycleBox(n, x);
+  else if (a === "max") K.setMax(n, T[n].max + x);
+  else if (a === "hum") K.setHumanity(x === T.humanity.rating ? x - 1 : x);
+  else if (a === "stain") K.setStains(T.humanity.stains + x);
+  else if (a === "t") K.setTrait(n, x === K.traits()[n] ? x - 1 : x);
+  else if (a === "xp") K.setXpEarned(T.experience.earned + x);
+  else if (a === "cmd") send(n);
+  else if (a === "roll") inp.value.trim() ? send(inp.value) : inp.focus();
+});
+
+// ---------- start ----------
+$("#nm").textContent = C.name;
+$("#sub").innerHTML = `<span data-clan-name>${clan()}</span> · ${esc(C.predator)} · ${C.generation}th generation`;
+$("#doors").innerHTML = PAGES.map(([k, t]) => `<button type="button" class="door" data-a="page" data-v="${k}"><span class="dg"></span><b>${t}</b></button>`).join("");
+$("#chips").innerHTML = K.quickPools.map((p) => `<button type="button" class="chip" data-a="cmd" data-n="${esc(p)}" aria-label="Roll ${esc(p)}">${esc(p)}</button>`).join("") +
+  '<button type="button" class="chip ro" data-a="cmd" data-n="rouse" aria-label="Rouse check">Rouse</button><button type="button" class="chip" data-a="cmd" data-n="reroll" aria-label="Willpower re-roll of the last roll">WP re-roll</button>';
+K.mountControls($("#ctl"));
+$("#kk-clan").addEventListener("change", () => { build(); update(); });
+K.bindInput(inp, () => {
+  const r = altar.querySelector(".res");
+  if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({ block: "nearest" });
+});
+K.subscribe(update);
+build(); update();
+})();
+</script>
+</body>
+</html>

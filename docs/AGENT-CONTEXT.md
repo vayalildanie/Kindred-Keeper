@@ -128,6 +128,31 @@ Low latency is a tested property. Proposed budgets (my numbers; adjust once meas
 6. **Style switch:** changing clan or gothic/noir causes no layout shift (layout-shift observer) and finishes within one frame.
 Put 1, 2, 3 and 6 in the existing Playwright projects beside the layout tests; 4 and 5 in CI.
 
+## V5 sheet minimum: terms and what is required
+Full evidence and confidence labels: `reports/V5 character sheet minimum stats.md` (parent folder). The core book was NOT readable by the researchers, so every creation number is secondary-sourced. Keep them in an editable config table with an "unverified" flag. Definitions are paraphrased; ship no rulebook text or power descriptions. Warn on budgets, never block saving on them (an official pregen has 23 attribute dots).
+
+**Roll-critical (the only fields that block a save):** name; 9 attributes (1-4 at creation, 22 dots; Progeny wrongly allows 0); 27 skills (0-4, templates of 29/26/22 dots); Hunger 0-5 (start 1); Blood Potency 0-10 (stored as a number, effects looked up from one table, Bane Severity derived); Humanity 0-10 (start 7) with Stains; Health max = Stamina + 3 and Willpower max = Composure + Resolve, each with Superficial and Aggravated damage.
+
+| Term | Meaning (own words) | Required? |
+|---|---|---|
+| Clan | Lineage; fixes 3 in-clan disciplines, a bane and a compulsion. 14 clans plus Caitiff and Thin-blood as choices | Creation-required; free-text fallback |
+| Sire | The vampire who made the character; free text | Optional, may be omitted entirely |
+| Generation | Distance from the first vampire (4th-16th); a childe is sire's +1; suggests Blood Potency and thin-blood status | Optional, nullable integer |
+| Discipline | Power set rated 0-5 dots. Powers have their own level (and amalgam prerequisites). Rituals, ceremonies and Alchemy formulae are separate lists | Creation: 2 dots + 1 dot in two in-clan disciplines, +1 dot from predator type (may be out of clan) |
+| Predator type | Feeding style: grants a discipline dot, a specialty, some advantage/flaw dots, sometimes a Humanity change | Creation-required; nullable; off for Thin-blood |
+| Advantages | Umbrella for Merits, Backgrounds, Loresheets (needs a `kind` field); 7 dots at creation | Creation; warn only |
+| Flaws | Drawbacks, 2 dots at creation (needs an origin tag: budget, predator, clan curse) | Creation; warn only |
+| Convictions + Touchstones | 1-3 personal rules, each paired with a Touchstone (a living mortal per most sources) | Creation; optional to display |
+| Ambition / Desire | Long-term goal / short-term want, text | Creation; text only |
+| Specialty | Free-text focus on a skill (free ones come from Academics, Craft, Performance, Science, one any, one predator) | Creation |
+| XP | Total and spent; start 0/15/35 by age, sources conflict | Optional, free numbers |
+
+**Clan-dependent rules to enforce:** each clan may take only its 3 in-clan disciplines at creation (plus the one predator dot, which may be out of clan); Caitiff have none and pick any two; Thin-bloods have Blood Potency 0, no in-clan disciplines, use Thin-blood Alchemy (formulae need their own list: name, level, distillation method) and 1-3 Thin-blood Merits matched by Flaws. Clan table is in the report and must be stored as a data file.
+
+**Progeny gaps (extra keys are allowed everywhere, so add modules without a schema break):** no field for Alchemy formulae, Thin-blood merits/flaws, Backgrounds/Loresheets as kinds, Bane Severity, structured predator grants; `disciplines[]` holds powers not disciplines; `generation` accepts "Fledgling". Do not add a clan-restricted-discipline rule until the clan table is verified against the book.
+
+**Expandable design:** core (above) always on; optional modules switchable per sheet: sire/concept, chronicle/tenets, XP ledger, Resonance, rituals/ceremonies, Alchemy formulae, Loresheets, coterie/haven, combat shortcuts.
+
 ## Legal minimum (details in `DARK-PACK-LEGAL-NOTES.md`)
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 

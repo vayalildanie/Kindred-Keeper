@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08070b">
+<title>KindredKeeper · e3 Cathedral</title>
+<style>
+:root{--accent:#e0518f;--on-accent:#0b0c10;--text:#e0518f;--pip:#e0518f;--pip-border:#a13a67;--glow:0 0 4px #e0518f99;--glow-lg:0 0 14px #e0518f66,0 0 3px #e0518faa;--glow-text:0 0 6px #e0518faa;--accent-soft:#e0518f22;
+--soft:linear-gradient(var(--accent-soft),var(--accent-soft));--lead:#040405;--ink:#ebe6ef;--mut:#aaa3b3;--glass:#13121c;
+--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+--arch:polygon(0 100%,0 45%,1.5% 36%,6% 27.2%,13.4% 19%,23.4% 11.6%,35.7% 5.2%,50% 0,64.3% 5.2%,76.6% 11.6%,86.6% 19%,94% 27.2%,98.5% 36%,100% 45%,100% 100%);
+--archp:polygon(0 100%,0 55%,1.5% 43.9%,6% 33.3%,13.4% 23.3%,23.4% 14.2%,35.7% 6.3%,50% 0,64.3% 6.3%,76.6% 14.2%,86.6% 23.3%,94% 33.3%,98.5% 43.9%,100% 55%,100% 100%);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse 80% 520px at 50% 0,var(--accent-soft),#0000),#08070b}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+button:active{transform:scale(.95)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+code,kbd{font-family:var(--mono);font-size:.92em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* mock-up strip */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:7px 16px;background:#000;border-bottom:1px solid #1f1d24;font-size:12px;color:#b5afbd}
+.strip b{font:600 14px var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+#ctl{margin-left:auto}
+/* facade */
+.app{max-width:1320px;margin:0 auto;padding:0 24px 48px}
+.hdr{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:18px;border-bottom:5px solid var(--lead);box-shadow:0 1px 0 var(--accent),0 4px 10px -4px var(--accent)}
+.who{padding-bottom:12px}
+.brand{margin:0;font:11px var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.who h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:.03em;text-shadow:var(--glow-text)}
+.sub{margin:2px 0 0;color:var(--mut);font:italic 14px var(--serif)}
+.sub span{color:var(--text)}
+/* arched doorways */
+.doors{display:flex;gap:4px}
+.door{position:relative;width:96px;height:68px;padding:0;border:0;background:none;color:#cbc4d3;font:600 13px/1 var(--serif);letter-spacing:.1em;text-transform:uppercase}
+.door::before,.dg{content:"";position:absolute;clip-path:var(--arch)}
+.door::before{inset:0;background:var(--lead)}
+.dg{inset:3px 3px 0;background:radial-gradient(ellipse 70% 60% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.dg::after{content:"";position:absolute;left:50%;top:13px;width:11px;height:11px;margin-left:-5.5px;border:2px solid var(--lead);border-radius:50%;background:var(--soft)}
+.door:hover .dg{background:var(--soft),var(--soft),var(--glass)}
+.door b{position:relative;display:block;padding-top:38px}
+.door[aria-current]{color:var(--on-accent)}
+.door[aria-current] .dg{background:radial-gradient(ellipse 60% 50% at 50% 20%,#fff4,#fff0),var(--accent)}
+.door[aria-current] .dg::after{background:#fff8}
+/* nave */
+.nave{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);gap:26px;align-items:start;padding-top:28px}
+.nave>section{display:flex;flex-direction:column;gap:24px;min-width:0}
+/* leaded-glass panes */
+.cap{position:relative;height:46px;margin:0;background:var(--lead);clip-path:var(--archp)}
+.cap span{position:absolute;inset:4px 4px 0;clip-path:var(--archp);display:flex;align-items:flex-end;justify-content:center;padding:0 10px 6px;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--text);text-shadow:var(--glow-text);background:linear-gradient(90deg,#0000 17%,var(--lead) 0 calc(17% + 3px),#0000 0 calc(83% - 3px),var(--lead) 0 83%,#0000 0),radial-gradient(ellipse 50% 100% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.pb{position:relative;padding:14px 16px 16px;border:4px solid var(--lead);background:radial-gradient(ellipse 100% 140px at 50% 0,var(--accent-soft),#0000),linear-gradient(#15141f,#0d0c12);box-shadow:inset 0 0 0 1px #ffffff0f,inset 0 0 24px var(--accent-soft),var(--glow)}
+.gh{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent),#0000);opacity:.55}
+.pb>.gh:first-child,.ff+.gh{margin-top:0}
+/* traits */
+.tr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px}
+.tr+.tr{border-top:1px solid #ffffff09}
+.tn{flex:1;min-width:0;overflow-wrap:anywhere}
+.tn small{display:block;margin-top:-2px;font:italic 12px var(--serif);color:var(--mut)}
+.dts{display:flex;flex:none}
+.dt{display:grid;place-items:center;width:22px;height:26px;padding:0;border:0;background:none}
+.dt::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #4c4656;background:#0b0a0f}
+.dt:hover::before{border-color:var(--accent)}
+.dt.on::before{background:radial-gradient(circle at 35% 30%,#fff8,#fff0 55%),var(--pip);border-color:var(--pip-border);box-shadow:var(--glow)}
+/* vitals */
+.bxs{display:flex;flex-wrap:wrap;gap:5px}
+.bx,.hb{width:34px;height:34px;padding:0;border:3px solid var(--lead);border-radius:2px;background:var(--soft),#17151f;box-shadow:inset 0 0 0 1px #ffffff14}
+.bx.sup{background:linear-gradient(135deg,#0000 calc(50% - 2px),var(--accent) 0 calc(50% + 2px),#0000 0),var(--soft),#17151f}
+.bx.agg{background:linear-gradient(45deg,#0000 calc(50% - 2px),var(--lead) 0 calc(50% + 2px),#0000 0),linear-gradient(135deg,#0000 calc(50% - 2px),var(--lead) 0 calc(50% + 2px),#0000 0),radial-gradient(circle,#fff5,#fff0 70%),var(--accent);box-shadow:var(--glow)}
+.hrow{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;color:var(--mut);font-size:13px}
+.big{font:600 40px/1 var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+.hbx{display:grid;grid-template-columns:repeat(10,minmax(0,26px));gap:3px}
+.hb{width:auto;height:38px}
+.hb.on{background:radial-gradient(ellipse at 50% 30%,#fff5,#fff0 70%),var(--accent);box-shadow:var(--glow)}
+.hb.sn{background:repeating-linear-gradient(135deg,#7a1f2f 0 3px,#1b0a0e 0 7px)}
+.mx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.mx>span:first-child{margin-right:4px;color:var(--mut)}
+.mx b{color:var(--ink)}
+.st{width:30px;height:30px;padding:0;border:2px solid var(--lead);border-radius:50%;background:var(--soft),#1d1a25;color:var(--text);font-size:18px;line-height:1;box-shadow:inset 0 0 0 1px #ffffff14}
+.st:hover{background:var(--soft),var(--soft),#1d1a25}
+.fx{margin-left:4px;padding:1px 8px;border:1px dashed var(--accent);border-radius:2px;color:var(--text);font-size:12px}
+.sum,.tip{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.tip{font:italic 12.5px var(--serif)}
+/* rose window */
+.sanct{display:flex;flex-direction:column;align-items:center}
+.sanct>*{max-width:100%;min-width:0}.sanct>div{align-self:stretch}
+.rose{--rs:290px;width:var(--rs);height:var(--rs);padding:11px;border-radius:50%;background:repeating-conic-gradient(#2c2833 0 5deg,#1a171f 0 10deg);box-shadow:0 0 0 4px var(--lead),0 0 0 6px #2c2833,var(--glow)}
+.rose:not(.h0){box-shadow:0 0 0 4px var(--lead),0 0 0 6px #2c2833,var(--glow-lg)}
+.rg{position:relative;height:100%;border-radius:50%;border:5px solid var(--lead);background:var(--lead)}
+.seg{position:absolute;inset:0;padding:0;border:0;border-radius:50%;color:#c2bacb;background:radial-gradient(circle,#0000 35%,#000a),var(--soft),var(--glass)}
+.seg:hover{background:radial-gradient(circle,#0000 35%,#0008),var(--soft),var(--soft),var(--glass)}
+.seg.on{color:var(--on-accent);background:radial-gradient(circle,#fff7,#fff0 42%),radial-gradient(circle,#0000 45%,#0007),var(--accent)}
+.seg:focus-visible{outline:0}
+.seg i{position:absolute;display:grid;place-items:center;width:14%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--lead);border-radius:50%;background:#0c0b11;font:700 15px/1 var(--serif)}
+.seg.on i{background:radial-gradient(circle,#fffb,#fff0 75%),var(--accent)}
+.seg:focus-visible i{outline:3px solid var(--text);outline-offset:2px}
+.spk{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -37.2deg,var(--lead) 0 2.4deg,#0000 0 72deg)}
+.rin{position:absolute;inset:25%;border-radius:50%;border:3px solid var(--lead);pointer-events:none}
+.ocu{position:absolute;inset:32%;display:grid;place-content:center;text-align:center;border-radius:50%;border:5px solid var(--lead);box-shadow:0 0 0 2px #2c2833;background:radial-gradient(circle,var(--accent-soft),#0000),#0f0e15}
+.ocu b{font:700 42px/1 var(--serif);color:var(--text);text-shadow:var(--glow-text)}
+.ocu small{margin-top:2px;font:10px var(--serif);letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.h5 .ocu{box-shadow:0 0 0 2px var(--accent),var(--glow-lg)}
+.rcap{margin:16px 0 14px;font:italic 13px var(--serif);color:var(--mut);text-align:center}
+/* altar */
+.altar{width:100%}
+.acap{display:none}
+.compact .acap{display:block}
+.slab{position:relative;padding:18px 20px 20px;border:4px solid var(--lead);border-top:3px solid var(--accent);background:linear-gradient(var(--accent-soft),#0000 50px),linear-gradient(#1c1a23,#111016 60%,#0d0c11);box-shadow:0 -2px 10px -4px var(--accent),var(--glow),inset 0 1px 0 #ffffff14}
+.compact .slab{padding:14px;border-top:4px solid var(--lead)}
+.cmd{display:flex;gap:8px;max-width:640px;margin:0 auto}
+.cmd input{flex:1;min-width:0;height:50px;padding:0 14px;border:3px solid var(--lead);border-radius:2px;background:#050407;color:var(--ink);font:17px var(--mono);caret-color:var(--accent);box-shadow:inset 0 2px 8px #000,0 0 0 1px #34303c}
+.cmd input::placeholder{color:#77707f}
+.cmd input:focus{outline:0;box-shadow:inset 0 2px 8px #000,0 0 0 2px var(--accent),var(--glow-lg)}
+.rollb{flex:none;height:50px;padding:0 20px;border:3px solid var(--lead);border-radius:2px;background:radial-gradient(ellipse at 50% 20%,#fff4,#fff0 70%),var(--accent);color:var(--on-accent);font:700 15px var(--serif);letter-spacing:.14em;text-transform:uppercase;box-shadow:var(--glow)}
+.hint{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--mut)}
+.hint code{color:var(--text)}
+kbd{padding:0 5px;border:1px solid #4c4656;border-bottom-width:2px;border-radius:3px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.chip{min-height:32px;padding:3px 12px;border:2px solid var(--lead);border-radius:2px;background:var(--soft),#1a1822;color:var(--ink);font:13px var(--mono);box-shadow:inset 0 0 0 1px #ffffff12}
+.chip:hover{background:var(--soft),var(--soft),#1a1822}
+.chip.ro{background:linear-gradient(#0000,#0005),#8d1328;color:#fff;font-family:var(--serif);letter-spacing:.08em}
+/* dice as glass tiles */
+.res{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff14;text-align:center}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.d{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border:3px solid var(--lead);border-radius:2px;font:700 15px/1 var(--serif);font-style:normal;color:#e2e4ea;background:linear-gradient(150deg,#5b5f6e,#34363f)}
+.d.n.s{color:var(--on-accent);background:radial-gradient(circle at 35% 30%,#fff8,#fff0 60%),var(--accent);box-shadow:var(--glow)}
+.d.t{box-shadow:var(--glow-lg),inset 0 0 0 2px #fff9}
+.d.h{width:28px;height:28px;margin:0 6px;transform:rotate(45deg);border-color:#0a0002;color:#f6cfd5;background:linear-gradient(150deg,#5e0d19,#33060d)}
+.d.h i{transform:rotate(-45deg);font-style:normal}
+.d.h.s{color:#fff;background:radial-gradient(circle at 35% 30%,#ffc2cb99,#fff0 60%),#c1162f;box-shadow:0 0 6px #ff2d4a88}
+.d.h.t{box-shadow:0 0 12px #ff2d4acc,inset 0 0 0 2px #ffd0d6}
+.d.h.o{color:#ff5468;background:#030102;box-shadow:0 0 0 2px #ff2d4a,0 0 8px #ff2d4a99}
+.d.rr{outline:2px dashed var(--text);outline-offset:2px}
+.leg{margin:9px 0 0;font-size:11.5px;color:var(--mut)}
+.leg .d{width:11px;height:11px;border-width:1px;margin:0 5px 0 10px;vertical-align:-1px}
+/* engraved outcome */
+.engr{margin:14px auto 0;max-width:520px;padding:10px 14px;border:1px solid #ffffff12;background:linear-gradient(#0000,#0004);font-family:var(--serif)}
+.engr em{display:block;font-style:normal;font-size:23px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#cfc8d7;text-shadow:0 -1px 0 #000,0 1px 0 #ffffff24}
+.engr span{display:block;margin-top:3px;font-size:14.5px;color:var(--mut)}
+.r-success em,.r-win em,.r-critical em{color:var(--text);text-shadow:0 -1px 0 #000,var(--glow-text)}
+.r-critical em::before,.r-critical em::after{content:"✶";margin:0 .4em;font-size:.8em}
+.engr.r-critical{border-color:var(--accent);box-shadow:var(--glow-lg)}
+.engr.r-messy{border:2px solid #ff3a57;background:repeating-linear-gradient(-45deg,#3d0712 0 10px,#240409 0 20px);box-shadow:0 0 12px #ff3a5766}
+.r-messy em{color:#ff7a8d;text-shadow:0 0 8px #ff2d4a}
+.r-messy em::before,.r-messy em::after{content:"❖";margin:0 .4em;font-size:.75em}
+.engr.r-bestial{border:2px solid #ff7a33;background:repeating-linear-gradient(100deg,#0000 0 18px,#ff6a2a2e 0 21px),#160604;box-shadow:0 0 12px #ff7a3366}
+.r-bestial em{color:#ffa262;text-shadow:0 0 8px #ff6a2a}
+.r-bestial span,.r-messy span{color:#f3d6da}
+.r-fail em{color:#b3acbb}
+.engr.r-total-fail{border:1px dashed #5d5666}
+.r-total-fail em{color:#9a93a2;letter-spacing:.3em}
+.k-error em,.k-rouse.bad em{color:#ff8a9a}
+.engr.idle em{font-size:17px;color:#958e9f}
+.pool{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.help{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;max-width:520px;margin:10px auto 0;text-align:left;font-size:12.5px}
+.help dt{font-family:var(--mono);color:var(--text)}
+.help dd{margin:0;color:var(--mut)}
+.compact .help{display:block}.compact .help dd{margin-bottom:5px}
+.compact .engr em{font-size:18px}
+.compact .tiles .d{width:28px;height:28px;font-size:13px}
+.compact .tiles .d.h{width:23px;height:23px}
+/* log */
+.logw{margin-top:18px}
+.lg{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:left}
+.lg li{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:7px 10px;border:2px solid var(--lead);border-left:4px solid #3b3643;background:#0f0e14}
+.lg code{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--text);font-size:12.5px}
+.mini{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto}
+.mini .d{width:20px;height:20px;border-width:2px;font-size:11px}
+.mini .d.h{width:15px;height:15px;margin:0 3px}
+.lt{flex-basis:100%;font-size:13px;color:var(--mut)}
+.lt b{color:var(--ink);font-weight:600}
+.lg .r-critical,.lg .r-win,.lg .r-success{border-left-color:var(--accent)}
+.lg .r-messy{border-left-color:#ff3a57}.lg .r-messy b{color:#ff7a8d}
+.lg .r-bestial{border-left-color:#ff7a33}.lg .r-bestial b{color:#ffa262}
+.lg .k-error .lt{color:#ff9aa6}
+/* read-only pages */
+.ff{display:inline-block;margin:0 0 10px;padding:1px 8px;border:1px dashed #5f5869;border-radius:2px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ff::before{content:"✠ ";color:var(--text)}
+.intro{text-align:center}.intro .ff{margin:0}
+.ehint{margin:6px 0 0;font:italic 13px var(--serif);color:var(--mut)}
+.pips{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.pips i{width:11px;height:11px;border-radius:50%;border:2px solid #4c4656}
+.pips i.on{background:var(--pip);border-color:var(--pip-border);box-shadow:var(--glow)}
+.ls{margin:0;padding:0;list-style:none}
+.ls li{padding:6px 0;border-top:1px solid #ffffff0d}
+.ls li:first-child{border-top:0}
+.ooc,.tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:2px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.7;vertical-align:1px}
+.ooc{background:var(--accent);color:var(--on-accent)}
+.tag{border:1px solid var(--accent);color:var(--text);font-weight:600}
+.lancets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.sm .cap{height:38px}
+.sm .cap span{font-size:13.5px;letter-spacing:.1em;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--accent-soft),#0000),var(--soft),var(--glass)}
+.sm .pb{padding:12px}
+.sm .ls{margin-top:6px}
+.bp{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0}
+.dl dt{padding-top:2px;font:12px var(--serif);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.dl dd{margin:0}
+.pre{white-space:pre-wrap}
+.cv b{display:block;font:italic 600 16px var(--serif)}
+.cv span{display:block;font-size:13.5px;color:var(--mut)}
+.cv .none{font-style:italic;color:#958e9f}
+.bud{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 6px;font-size:13px;color:var(--mut)}
+.bud b{color:var(--text);font-size:16px}
+.av{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.av small{display:block;color:var(--mut);font-style:italic}
+.later{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.rz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:#aaa3b3}
+.rz>span:first-child{flex:1;min-width:0}
+.cost{font:12.5px var(--mono)}
+.soon{padding:0 7px;border:1px dashed #5f5869;border-radius:2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.xp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.xc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:2px solid var(--lead);background:#0e0d13}
+.xc:first-child{grid-column:1/-1}
+.xc small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.xc b{font:600 26px/1.1 var(--serif)}
+.xc.left b{color:var(--text);text-shadow:var(--glow-text)}
+.stp{display:flex;align-items:center;gap:12px}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.ch b{font:600 16px var(--serif)}
+.ch span:not(.tag){color:var(--mut);font-size:13px}
+.ch.cur b{color:var(--text);text-shadow:var(--glow-text)}
+.io{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 18px;border:3px solid var(--lead);border-radius:2px;background:var(--soft),#1d1a25;color:var(--ink);font:600 14px var(--serif);letter-spacing:.06em;box-shadow:inset 0 0 0 1px #ffffff14}
+.notice{margin:0;font-size:13px;color:var(--mut)}
+.logo{display:grid;place-items:center;width:150px;height:76px;margin-top:12px;border:2px dashed #5f5869;color:#958e9f;font:11px var(--serif);letter-spacing:.14em;text-transform:uppercase}
+/* responsive */
+@media (max-width:1099px){.app{padding:0 16px 40px}.nave{gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}.pb{padding:12px}.slab{padding:16px 14px}}
+@media (min-width:760px) and (max-width:899px){.nave{grid-template-columns:repeat(2,minmax(0,1fr))}#C{grid-column:1/-1;order:-1}}
+@media (max-width:759px){
+.app{padding:0 16px calc(84px + env(safe-area-inset-bottom))}
+.hdr{padding-top:12px}.who{padding-bottom:10px}.who h1{font-size:23px}
+.doors{position:fixed;z-index:9;left:0;right:0;bottom:0;gap:0;padding:2px 2px env(safe-area-inset-bottom);background:linear-gradient(#17141d,#0a090d);border-top:3px solid var(--lead);box-shadow:0 -1px 0 var(--accent),0 -6px 14px #000}
+.door{flex:1;width:auto;height:58px;font-size:11.5px;letter-spacing:.05em}
+.door::before{inset:6px auto auto 50%;width:26px;height:22px;margin-left:-13px}
+.dg{inset:8px auto auto 50%;width:22px;height:20px;margin-left:-11px}
+.dg::after{display:none}
+.door b{padding-top:34px}
+.door[aria-current]{color:var(--text);text-shadow:var(--glow-text)}
+.nave{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}
+.pg-core #C{order:-2}.pg-core #R{order:-1}
+.pb{padding:12px 10px}
+.tr{min-height:40px}
+.dt{width:40px;height:40px}.dt::before{width:16px;height:16px}
+.bx{width:40px;height:40px}
+.hbx{grid-template-columns:repeat(5,44px)}.hb{height:40px}
+.st{width:40px;height:40px}
+.chip{min-height:40px}
+.kb{display:none}
+.rose{--rs:min(78vw,280px)}
+.seg i{font-size:13px}
+.slab{padding:14px 12px}
+.cmd input,.rollb{height:48px}.rollb{padding:0 14px}
+.engr em{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="strip"><b>e3 · Cathedral</b><span>Leaded glass and pointed arches: Hunger in a rose window, every roll laid on the altar.</span><span id="ctl"></span></div>
+<div class="app">
+<header class="hdr">
+<div class="who"><p class="brand">KindredKeeper</p><h1 id="nm"></h1><p class="sub" id="sub"></p></div>
+<nav class="doors" id="doors" aria-label="Pages"></nav>
+</header>
+<main class="nave pg-core" id="nave"><section id="L"></section><section id="C"></section><section id="R"></section></main>
+</div>
+<div id="altar" class="altar">
+<h2 class="cap acap"><span>The altar</span></h2>
+<div class="slab">
+<div class="cmd"><label for="cmd" class="vh">Command line</label><input id="cmd" type="text" enterkeyhint="go" placeholder="dex + stealth diff 3"><button type="button" class="rollb" data-a="roll">Roll</button></div>
+<p class="hint">try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code><span class="kb"> · press <kbd>/</kbd> to focus</span></p>
+<div class="chips" id="chips"></div>
+<div data-part="res" class="res" aria-live="polite"></div>
+<div data-part="log" class="logw"></div>
+</div>
+</div>
+<script>/*__ENGINE__*/</script>
+<script>
+(() => {
+"use strict";
+const K = window.KK, C = K.character, T = C.tracking, $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PAGES = [["core", "Core"], ["powers", "Powers"], ["story", "Story"], ["advance", "Advance"], ["more", "More"]];
+const LBL = { critical: "Critical", messy: "Messy critical", success: "Success", win: "Win", fail: "Failure", "total-fail": "Total failure", bestial: "Bestial failure" };
+const inp = $("#cmd"), altar = $("#altar");
+let page = "core";
+
+// ---------- small builders ----------
+const B = (a, n, v, cls, label, inner = "", pr) =>
+  `<button type="button" class="${cls}" data-a="${a}" data-n="${esc(n)}" data-v="${v}" data-k="${esc(a + n + v)}" aria-label="${esc(label)}"${pr == null ? "" : ` aria-pressed="${pr}"`}>${inner}</button>`;
+const FF = '<span class="ff">From your file</span>';
+const HINT = '<p class="ehint">To change these: export your file, edit it in a text editor, then import it again.</p>';
+const pane = (t, body, ff, cls = "") => `<section class="pane ${cls}"><h2 class="cap"><span>${t}</span></h2><div class="pb">${ff ? FF : ""}${body}</div></section>`;
+const pips = (n, of = 5) => `<span class="pips" role="img" aria-label="${n} of ${of}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(Math.max(0, of - n))}</span>`;
+const list = (a, f) => `<ul class="ls">${a.map(f).join("")}</ul>`;
+const P = (n) => `<div data-part="${n}"></div>`;
+const SLOT = "<div data-slot></div>";
+const clan = () => K.CLANS[K.clanKey][0];
+
+// ---------- Core: traits ----------
+const dots = (n, cur) => {
+  let s = "";
+  for (let v = 1; v <= 5; v++) s += B("t", n, v, "dt" + (v <= cur ? " on" : ""), v === cur ? `${n} is ${cur}; tap to lower` : `Set ${n} to ${v}`, "", v <= cur);
+  return `<span class="dts" role="group" aria-label="${n}, ${cur} of 5">${s}</span>`;
+};
+const traitRows = (grp, spec) => Object.entries(grp).map(([g, o]) => `<h3 class="gh">${g}</h3>` +
+  Object.entries(o).map(([n, v]) => `<div class="tr"><span class="tn">${n}${spec && C.specialties[n] ? `<small>${esc(C.specialties[n].join(", "))}</small>` : ""}</span>${dots(n, v)}</div>`).join("")).join("");
+
+// ---------- Core: vitals ----------
+const KIND = { agg: "aggravated", sup: "superficial", "": "empty" };
+const track = (key, title, tip) => {
+  const b = T[key], f = K.formulaMax(key);
+  const bx = K.boxes(key).map((k, i) => B("box", key, i, "bx " + k, `${title} box ${i + 1}: ${KIND[k]}`)).join("");
+  return pane(title, `<div class="bxs">${bx}</div><p class="sum">${b.max - b.superficial - b.aggravated} clear · ${b.superficial} superficial · ${b.aggravated} aggravated</p>` +
+    `<div class="mx"><span>Max <b>${b.max}</b></span>${B("max", key, -1, "st", `Lower ${title} max`, "−")}${B("max", key, 1, "st", `Raise ${title} max`, "+")}${b.max !== f ? `<span class="fx">formula says ${f}</span>` : ""}</div>` +
+    (tip ? '<p class="tip">Tap a pane: clear, then / superficial, then ✕ aggravated.</p>' : ""));
+};
+const humanity = () => {
+  const { rating: r, stains: s } = T.humanity;
+  let b = "";
+  for (let i = 1; i <= 10; i++) {
+    const st = i > 10 - s;
+    b += B("hum", "", i, "hb" + (i <= r ? " on" : "") + (st ? " sn" : ""), i === r ? `Humanity is ${r}; tap to lower` : `Set Humanity to ${i}${st ? " (stained)" : ""}`, "", i <= r);
+  }
+  return pane("Humanity", `<div class="hrow"><b class="big">${r}</b><span>of 10 · ${s} stain${s === 1 ? "" : "s"}</span></div><div class="hbx">${b}</div>` +
+    `<div class="mx"><span>Stains <b>${s}</b></span>${B("stain", "", -1, "st", "Remove a stain", "−")}${B("stain", "", 1, "st", "Add a stain", "+")}</div><p class="tip">Tap a pane to set Humanity. Stains fill in from the right.</p>`);
+};
+
+// ---------- Core: the rose window ----------
+const RAD = Math.PI / 180, pt = (a, r) => [(50 + r * Math.sin(a * RAD)).toFixed(1) + "%", (50 - r * Math.cos(a * RAD)).toFixed(1) + "%"];
+const GEO = [0, 1, 2, 3, 4].map((j) => {
+  const a0 = j * 72 - 36;
+  return [`polygon(50% 50%,${pt(a0, 80).join(" ")},${pt(a0 + 36, 80).join(" ")},${pt(a0 + 72, 80).join(" ")})`, pt(a0 + 36, 36)];
+});
+const rose = () => {
+  const h = T.hunger;
+  const segs = GEO.map(([cp, [x, y]], j) => {
+    const i = j + 1;
+    return `<button type="button" class="seg${i <= h ? " on" : ""}" style="clip-path:${cp}" data-a="hunger" data-v="${i}" data-k="hunger${i}" aria-pressed="${i <= h}" aria-label="${i === h ? `Hunger is ${h}; tap to lower to ${h - 1}` : `Set Hunger to ${i}`}"><i style="left:${x};top:${y}">${i}</i></button>`;
+  }).join("");
+  return `<div class="rose h${h}"><div class="rg">${segs}<div class="spk"></div><div class="rin"></div><div class="ocu"><b>${h}</b><small>Hunger</small></div></div></div>`;
+};
+
+// ---------- Advance: experience ----------
+const xp = () => {
+  const x = T.experience;
+  return pane("Experience", `<div class="xp"><div class="xc"><small>Earned</small><span class="stp">${B("xp", "", -1, "st", "Lower experience earned", "−")}<b>${x.earned}</b>${B("xp", "", 1, "st", "Raise experience earned", "+")}</span></div>` +
+    `<div class="xc"><small>Spent</small><b>${x.spent}</b></div><div class="xc left"><small>Left</small><b>${x.earned - x.spent}</b></div></div>`);
+};
+
+// ---------- The altar: dice, outcome, log ----------
+const dc = (d) => (d >= 6 ? " s" : "") + (d === 10 ? " t" : "");
+const dice = (e) => e.kind === "rouse" ? e.dice.map((d) => `<span class="d h${dc(d)}"><i>${d}</i></span>`).join("")
+  : e.kind === "roll" ? e.regular.map((d, i) => `<span class="d n${dc(d)}${e.rerolled && e.rerolled.includes(i) ? " rr" : ""}">${d}</span>`).join("") +
+    e.hunger.map((d) => `<span class="d h${dc(d)}${d === 1 ? " o" : ""}"><i>${d}</i></span>`).join("") : "";
+const dlabel = (e) => e.kind === "rouse" ? `Rouse dice: ${e.dice.join(", ")}` : `Normal dice: ${e.regular.join(", ") || "none"}. Hunger dice: ${e.hunger.join(", ") || "none"}`;
+const result = () => {
+  const e = K.log[K.log.length - 1];
+  if (!e) return '<div class="engr idle"><em>The altar awaits</em><span>Type a pool above, or tap one of the stones.</span></div>';
+  let word = "Noted", cls = "k-" + e.kind, sub = esc(e.text), top = "", extra = "";
+  if (e.kind === "roll" || e.kind === "rouse")
+    top = `<div class="tiles" role="img" aria-label="${dlabel(e)}">${dice(e)}</div><p class="leg" aria-hidden="true"><i class="d"></i>normal<i class="d h"></i>Hunger</p>`;
+  if (e.kind === "roll") {
+    word = LBL[e.result]; cls = "r-" + e.result;
+    extra = `<p class="pool">${e.parts.map((p) => esc(p.label)).join(" + ")} = ${e.pool} dice${e.hunger.length ? ` (${e.hunger.length} Hunger)` : ""}${e.diff != null ? ` · difficulty ${e.diff}` : ""}</p>`;
+  } else if (e.kind === "rouse") { word = "Rouse check"; if (/rises|frenzy/.test(e.text)) cls += " bad"; }
+  else if (e.kind === "help") { word = "Commands"; sub = ""; extra = `<dl class="help">${e.lines.map((l) => { const [c, d] = l.split(/\s{2,}/); return `<dt>${esc(c)}</dt><dd>${esc(d || "")}</dd>`; }).join("")}</dl>`; }
+  else if (e.kind === "error") word = "Not understood";
+  return `${top}<div class="engr ${cls}"><em>${word}</em>${sub ? `<span>${sub}</span>` : ""}</div>${extra}`;
+};
+const log = () => {
+  const items = K.log.slice(0, -1).slice(page === "core" ? -7 : -4).reverse();
+  return items.length ? `<h3 class="gh">Recent</h3><ol class="lg">${items.map((e) => `<li class="${e.kind === "roll" ? "r-" + e.result : "k-" + e.kind}"><code>${esc(e.input)}</code><span class="mini" aria-hidden="true">${dice(e)}</span><span class="lt">${e.kind === "roll" ? `<b>${LBL[e.result]}.</b> ` : ""}${esc(e.text)}</span></li>`).join("")}</ol>` : "";
+};
+
+const PARTS = {
+  rose, hum: humanity, xp, res: result, log,
+  health: () => track("health", "Health", 1),
+  wp: () => track("willpower", "Willpower"),
+  attrs: () => pane("Attributes", traitRows(C.attributes)),
+  skills: () => pane("Skills", traitRows(C.skills, 1)),
+};
+
+// ---------- Read-only content ----------
+const adv = () => {
+  const row = (x) => `<li class="av"><span>${esc(x.name)}${x.from ? `<span class="tag">from ${x.from === "predator" ? "predator type" : esc(x.from)}</span>` : ""}${x.note ? `<small>${esc(x.note)}</small>` : ""}</span>${pips(x.dots)}</li>`;
+  const [as, am] = C.budgets.advantages, [fs, fm] = C.budgets.flaws;
+  return `<p class="bud"><span>Advantages <b>${as}</b> of ${am}</span><span>Flaws <b>${fs}</b> of ${fm}</span></p>` +
+    `<h3 class="gh">Merits</h3>${list(C.merits, row)}<h3 class="gh">Backgrounds</h3>${list(C.backgrounds, row)}<h3 class="gh">Flaws</h3>${list(C.flaws, row)}`;
+};
+const dl = (pairs, cls = "") => `<dl class="dl">${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="${cls}">${esc(v)}</dd>`).join("")}</dl>`;
+const NOP = 'data-a="nop" title="Mock-up: not wired up"';
+
+// Each page: [left aisle, centre nave, right aisle]
+const LAY = {
+  core: () => [P("attrs") + P("skills"),
+    `<div class="sanct">${P("rose")}<p class="rcap">Tap a pane to set Hunger · tap the highest lit pane to lower it</p>${SLOT}</div>`,
+    P("health") + P("wp") + P("hum")],
+  powers: () => [
+    pane("Blood Potency", `<div class="bp"><b class="big">${C.bloodPotency}</b>${pips(C.bloodPotency, 10)}</div><h3 class="gh">What it gives</h3>${list(C.bloodPotencyEffects, (x) => `<li>${esc(x)}</li>`)}`, 1),
+    `<div class="intro">${FF}${HINT}</div><div class="lancets">${C.disciplines.map((d) => pane(esc(d.name), `${pips(d.dots)}${d.outOfClan ? '<span class="ooc">Out of clan</span>' : ""}${list(d.powers, (p) => `<li>${esc(p)}</li>`)}`, 0, "sm")).join("")}</div>`,
+    SLOT],
+  story: () => [
+    pane("Portrait", dl([["Concept", C.concept], ["Ambition", C.ambition], ["Desire", C.desire], ["Sire", C.sire], ["Clan", clan()], ["Predator", C.predator], ["Generation", C.generation + "th"]]), 1) +
+    pane("Notes", dl(Object.entries(C.extras), "pre"), 1),
+    `<div class="intro">${HINT}</div>` +
+    pane("Convictions", list(C.convictions, (c) => `<li class="cv"><b>${esc(c.conviction)}</b>${c.touchstone ? `<span>Touchstone: ${esc(c.touchstone)}</span>` : '<span class="none">No touchstone yet</span>'}</li>`), 1) +
+    pane("Advantages &amp; Flaws", adv(), 1),
+    SLOT],
+  advance: () => [P("xp"),
+    pane("Raise a stat", `<p class="later">Spending experience from here is coming later. Costs are a preview.</p>${list(C.raises, (r) => `<li class="rz"><span>${esc(r.what)}${r.outOfClan ? '<span class="ooc">Out of clan</span>' : ""}</span><span class="cost">${r.cost} xp</span><span class="soon">Coming later</span></li>`)}`),
+    SLOT],
+  more: () => [
+    pane("Characters", list([C.name].concat(C.otherCharacters), (n, i) => `<li class="ch${i ? "" : " cur"}"><b>${esc(n)}</b>${i ? "" : `<span>${clan()} · ${esc(C.predator)}</span><span class="tag">Current</span>`}</li>`)),
+    pane("Your file", `<div class="io"><button type="button" class="btn" ${NOP}>Import .yaml</button><button type="button" class="btn" ${NOP}>Export .yaml</button></div><p class="sum">Importing a file with the same id as a character you already have replaces that character.</p>`) +
+    pane("Notice", `<p class="notice">${esc(K.NOTICE)}</p><div class="logo" role="img" aria-label="Dark Pack logo placeholder">Dark Pack logo</div>`),
+    SLOT],
+};
+
+// ---------- render ----------
+function build() {
+  const [l, c, r] = LAY[page]();
+  $("#L").innerHTML = l; $("#C").innerHTML = c; $("#R").innerHTML = r;
+  $("#nave").className = "nave pg-" + page;
+  $("[data-slot]").appendChild(altar);
+  altar.classList.toggle("compact", page !== "core");
+  document.querySelectorAll(".door").forEach((d) => (d.dataset.v === page ? d.setAttribute("aria-current", "page") : d.removeAttribute("aria-current")));
+}
+function update() {
+  const ae = document.activeElement, k = ae && ae.dataset && ae.dataset.k;
+  document.querySelectorAll("[data-part]").forEach((el) => {
+    const h = PARTS[el.dataset.part]();
+    if (el._h !== h) { el.innerHTML = h; el._h = h; }
+  });
+  if (k && !document.contains(ae)) {
+    const t = [...document.querySelectorAll("[data-k]")].find((x) => x.dataset.k === k);
+    if (t) t.focus({ preventScroll: true });
+  }
+}
+const send = (s) => { inp.value = s; inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); };
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-a]");
+  if (!b) return;
+  const { a, n, v } = b.dataset, x = +v;
+  if (a === "page") { page = v; build(); update(); scrollTo(0, 0); }
+  else if (a === "hunger") K.setHunger(x === T.hunger ? x - 1 : x);
+  else if (a === "box") K.cycleBox(n, x);
+  else if (a === "max") K.setMax(n, T[n].max + x);
+  else if (a === "hum") K.setHumanity(x === T.humanity.rating ? x - 1 : x);
+  else if (a === "stain") K.setStains(T.humanity.stains + x);
+  else if (a === "t") K.setTrait(n, x === K.traits()[n] ? x - 1 : x);
+  else if (a === "xp") K.setXpEarned(T.experience.earned + x);
+  else if (a === "cmd") send(n);
+  else if (a === "roll") inp.value.trim() ? send(inp.value) : inp.focus();
+});
+
+// ---------- start ----------
+$("#nm").textContent = C.name;
+$("#sub").innerHTML = `<span data-clan-name>${clan()}</span> · ${esc(C.predator)} · ${C.generation}th generation`;
+$("#doors").innerHTML = PAGES.map(([k, t]) => `<button type="button" class="door" data-a="page" data-v="${k}"><span class="dg"></span><b>${t}</b></button>`).join("");
+$("#chips").innerHTML = K.quickPools.map((p) => `<button type="button" class="chip" data-a="cmd" data-n="${esc(p)}" aria-label="Roll ${esc(p)}">${esc(p)}</button>`).join("") +
+  '<button type="button" class="chip ro" data-a="cmd" data-n="rouse" aria-label="Rouse check">Rouse</button><button type="button" class="chip" data-a="cmd" data-n="reroll" aria-label="Willpower re-roll of the last roll">WP re-roll</button>';
+K.mountControls($("#ctl"));
+$("#kk-clan").addEventListener("change", () => { build(); update(); });
+K.bindInput(inp, () => {
+  const r = altar.querySelector(".res");
+  if (r && r.getBoundingClientRect().bottom > innerHeight) r.scrollIntoView({ block: "nearest" });
+});
+K.subscribe(update);
+build(); update();
+})();
+</script>
+</body>
+</html>

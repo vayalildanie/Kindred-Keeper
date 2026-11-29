@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up C: Vigil (phone first)</title>
+<style>
+:root{--bg:#0a0a0d;--card:#13141a;--raised:#1a1c24;--ink:#e9e5dd;--muted:#9096a3;--rule:#262833;--accent:#c81e3a;--fg:#fff;--ic:#c81e3a;--tx:#d34b61;--pp:#c81e3a;--pb:#90162a;--glow:none;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#050507;color:var(--ink);font:15px/1.45 var(--sans)}
+#controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;background:#08080a;border-bottom:1px solid var(--rule);font:12px/1 system-ui,sans-serif}
+#controls .ctl-label{color:var(--muted);margin-right:4px}.ctl-sep{width:1px;height:18px;background:var(--rule);margin:0 6px}
+#controls button{display:inline-flex;gap:6px;align-items:center;background:#13141a;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:6px 10px;cursor:pointer;font:inherit}
+#controls button i{width:9px;height:9px;border-radius:50%;background:var(--chip,#888)}
+#controls button[aria-pressed=true]{border-color:var(--accent);outline:1px solid var(--accent)}
+.stage{display:flex;justify-content:center;padding:22px 12px}
+.phone{width:100%;max-width:410px;background:var(--bg);border:1px solid var(--rule);border-radius:28px;overflow:hidden;position:relative;padding-bottom:76px}
+.hero{padding:18px 18px 8px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.arch{display:block;width:100%;height:38px;margin-bottom:6px}
+.arch path{fill:none;stroke:var(--ic);stroke-width:1.5}
+.who{display:flex;align-items:center;gap:12px}
+.seal{width:46px;height:46px;border-radius:50%;border:2px solid var(--ic);display:grid;place-items:center;font:600 22px var(--serif);color:var(--ic);flex:none}
+.who h1{margin:0;font:600 26px var(--serif);letter-spacing:.01em}.who small{color:var(--tx)}
+.hunger{margin:14px 18px;background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:16px;text-align:center}
+.hunger h2{margin:0 0 8px;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.drops{display:flex;justify-content:center;gap:10px}
+.drops svg{width:42px;height:48px}.drops path{fill:none;stroke:var(--pb);stroke-width:1.6;stroke-linejoin:round}
+.drops .on path{fill:var(--pp);stroke:var(--pp)}.drops .on{filter:drop-shadow(var(--glow))}
+.rollrow{display:flex;gap:10px;margin-top:14px}
+.roll{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--accent);color:var(--fg);font:700 17px var(--sans);letter-spacing:.06em;cursor:pointer}
+.ghost{min-height:52px;min-width:52px;border-radius:16px;border:1px solid var(--rule);background:var(--raised);color:var(--ink);font:600 15px var(--sans)}
+details{margin:10px 18px;background:var(--card);border:1px solid var(--rule);border-radius:18px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;min-height:52px;font:600 18px var(--serif);color:var(--tx)}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--muted);font:400 22px var(--sans)}details[open] summary::after{content:"-"}
+.body{padding:0 16px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:36px;border-top:1px solid var(--rule)}
+.seg{display:inline-flex;gap:4px}.pip{width:20px;height:10px;border-radius:3px;background:#2a2c36;display:inline-block}
+.pip.on{background:var(--pp);box-shadow:var(--glow)}
+.boxes{display:inline-flex;gap:5px}.box{width:24px;height:24px;border:1.5px solid var(--pb);border-radius:7px;display:inline-block;position:relative}
+.box.sup::after{content:"";position:absolute;inset:3px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--pp) 0 3px,transparent 3px 6px)}
+.box.agg{background:var(--pp);border-color:var(--pp);box-shadow:var(--glow)}
+.nav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0d0e13;border-top:1px solid var(--rule);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav span{display:grid;place-items:center;min-height:52px;font-size:12px;color:var(--muted)}.nav .cur{color:var(--tx);font-weight:600}
+.notice{margin:14px 18px 0;color:var(--muted);font-size:11px}
+@media(min-width:900px){.phone{box-shadow:0 0 0 8px #0b0b0f,0 30px 80px rgba(0,0,0,.6)}}
+</style>
+</head>
+<body>
+<div id="controls" role="group" aria-label="Mock-up controls"></div>
+<div class="stage">
+  <div class="phone">
+    <div class="hero">
+      <svg class="arch" viewBox="0 0 380 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 37 C40 37 60 6 100 6 H280 C320 6 340 37 380 37"/><path d="M20 37 C50 37 70 14 104 14 H276 C310 14 330 37 360 37" opacity=".5"/></svg>
+      <div class="who"><div class="seal" aria-hidden="true" data-clan-initial></div><div><h1 id="name"></h1><small data-clan-name></small></div></div>
+    </div>
+    <section class="hunger" aria-label="Hunger"><h2>Hunger</h2><div class="drops" id="drops"></div>
+      <div class="rollrow"><button class="roll">Roll pool 6</button><button class="ghost" aria-label="Rouse check">Rouse</button></div></section>
+    <details open><summary>Condition</summary><div class="body" id="vitals"></div></details>
+    <details><summary>Attributes</summary><div class="body" id="attrs"></div></details>
+    <details><summary>Skills</summary><div class="body" id="skills"></div></details>
+    <p class="notice" id="notice"></p>
+    <nav class="nav" aria-label="Primary"><span class="cur">Core</span><span>Powers</span><span>Story</span><span>Advance</span><span>More</span></nav>
+  </div>
+</div>
+<script>
+const P = {"brujah":{"a":"#ff5a36","fg":"#0b0c10","g":{"icon":"#ff5a36","text":"#ff5a36","pip":"#ff5a36","pipBorder":"#b84127","glow":"0 0 4px #ff5a3699"},"n":{"icon":"#db684e","text":"#db684e","pip":"#db684e","pipBorder":"#996259","glow":"none"}},"gangrel":{"a":"#6fae4a","fg":"#0b0c10","g":{"icon":"#6fae4a","text":"#6fae4a","pip":"#6fae4a","pipBorder":"#507d35","glow":"0 0 4px #6fae4a99"},"n":{"icon":"#79a55f","text":"#79a55f","pip":"#79a55f","pipBorder":"#688062","glow":"none"}},"malkavian":{"a":"#8a5cd0","fg":"#ffffff","g":{"icon":"#8a5cd0","text":"#966cd5","pip":"#8a5cd0","pipBorder":"#634296","glow":"0 0 4px #8a5cd099"},"n":{"icon":"#8464b5","text":"#9074bc","pip":"#8464b5","pipBorder":"#6d608d","glow":"none"}},"nosferatu":{"a":"#8a9a4e","fg":"#0b0c10","g":{"icon":"#8a9a4e","text":"#8a9a4e","pip":"#8a9a4e","pipBorder":"#636f38","glow":"0 0 4px #8a9a4e99"},"n":{"icon":"#8b9661","text":"#8b9661","pip":"#8b9661","pipBorder":"#717963","glow":"none"}},"toreador":{"a":"#e0518f","fg":"#0b0c10","g":{"icon":"#e0518f","text":"#e0518f","pip":"#e0518f","pipBorder":"#a13a67","glow":"0 0 4px #e0518f99"},"n":{"icon":"#c4608b","text":"#c4608b","pip":"#c4608b","pipBorder":"#8d5e78","glow":"none"}},"tremere":{"a":"#c81e3a","fg":"#ffffff","g":{"icon":"#c81e3a","text":"#d6566b","pip":"#c81e3a","pipBorder":"#90162a","glow":"0 0 4px #c81e3a99"},"n":{"icon":"#ae4355","text":"#c06d7b","pip":"#ae4355","pipBorder":"#824f5d","glow":"none"}},"ventrue":{"a":"#3b74d6","fg":"#ffffff","g":{"icon":"#3b74d6","text":"#4f82da","pip":"#3b74d6","pipBorder":"#2a549a","glow":"0 0 4px #3b74d699"},"n":{"icon":"#4a72b7","text":"#5c80be","pip":"#4a72b7","pipBorder":"#50678e","glow":"none"}},"banu-haqim":{"a":"#c9a13a","fg":"#0b0c10","g":{"icon":"#c9a13a","text":"#c9a13a","pip":"#c9a13a","pipBorder":"#91742a","glow":"0 0 4px #c9a13a99"},"n":{"icon":"#bda159","text":"#bda159","pip":"#bda159","pipBorder":"#8a7e5f","glow":"none"}},"hecata":{"a":"#5fae8f","fg":"#0b0c10","g":{"icon":"#5fae8f","text":"#5fae8f","pip":"#5fae8f","pipBorder":"#447d67","glow":"0 0 4px #5fae8f99"},"n":{"icon":"#6fa690","text":"#6fa690","pip":"#6fa690","pipBorder":"#63817a","glow":"none"}},"lasombra":{"a":"#6c7a9e","fg":"#0b0c10","g":{"icon":"#6c7a9e","text":"#7381a3","pip":"#6c7a9e","pipBorder":"#4e5872","glow":"0 0 4px #6c7a9e99"},"n":{"icon":"#707a93","text":"#778198","pip":"#707a93","pipBorder":"#636b7c","glow":"none"}},"ministry":{"a":"#9c6b3a","fg":"#ffffff","g":{"icon":"#9c6b3a","text":"#a67a4e","pip":"#9c6b3a","pipBorder":"#704d2a","glow":"0 0 4px #9c6b3a99"},"n":{"icon":"#906e4b","text":"#9b7d5d","pip":"#906e4b","pipBorder":"#736558","glow":"none"}},"ravnos":{"a":"#d97b2e","fg":"#0b0c10","g":{"icon":"#d97b2e","text":"#d97b2e","pip":"#d97b2e","pipBorder":"#9c5921","glow":"0 0 4px #d97b2e99"},"n":{"icon":"#c3814b","text":"#c3814b","pip":"#c3814b","pipBorder":"#8d6e58","glow":"none"}},"salubri":{"a":"#d6d2a0","fg":"#0b0c10","g":{"icon":"#d6d2a0","text":"#d6d2a0","pip":"#d6d2a0","pipBorder":"#9a9773","glow":"0 0 4px #d6d2a099"},"n":{"icon":"#d3d1ae","text":"#d3d1ae","pip":"#d3d1ae","pipBorder":"#959689","glow":"none"}},"tzimisce":{"a":"#9e5a5a","fg":"#ffffff","g":{"icon":"#9e5a5a","text":"#ad7373","pip":"#9e5a5a","pipBorder":"#724141","glow":"0 0 4px #9e5a5a99"},"n":{"icon":"#906060","text":"#a17878","pip":"#906060","pipBorder":"#735e62","glow":"none"}},"caitiff":{"a":"#d9dbe0","fg":"#0b0c10","g":{"icon":"#d9dbe0","text":"#d9dbe0","pip":"#d9dbe0","pipBorder":"#9c9ea1","glow":"0 0 4px #d9dbe099"},"n":{"icon":"#dadbdf","text":"#dadbdf","pip":"#dadbdf","pipBorder":"#989ba2","glow":"none"}},"thin-blood":{"a":"#f2f1ee","fg":"#0b0c10","g":{"icon":"#f2f1ee","text":"#f2f1ee","pip":"#f2f1ee","pipBorder":"#aeaeab","glow":"0 0 4px #f2f1ee99"},"n":{"icon":"#f2f1ef","text":"#f2f1ef","pip":"#f2f1ef","pipBorder":"#a4a6aa","glow":"none"}}};
+const CLAN_LABEL = {
+  "banu-haqim": "Banu Haqim", brujah: "Brujah", caitiff: "Caitiff", gangrel: "Gangrel", hecata: "Hecata",
+  lasombra: "Lasombra", malkavian: "Malkavian", ministry: "The Ministry", nosferatu: "Nosferatu", ravnos: "Ravnos",
+  salubri: "Salubri", "thin-blood": "Thin-blood", toreador: "Toreador", tremere: "Tremere", tzimisce: "Tzimisce", ventrue: "Ventrue",
+};
+const ORDER = Object.keys(CLAN_LABEL);
+const state = { clan: "tremere", style: "gothic" };
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function apply() {
+  const c = P[state.clan];
+  const s = state.style === "gothic" ? c.g : c.n;
+  const r = document.documentElement;
+  r.style.setProperty("--accent", c.a);
+  r.style.setProperty("--fg", c.fg);
+  r.style.setProperty("--ic", s.icon);
+  r.style.setProperty("--tx", s.text);
+  r.style.setProperty("--pp", s.pip);
+  r.style.setProperty("--pb", s.pipBorder);
+  r.style.setProperty("--glow", s.glow);
+  r.dataset.style = state.style;
+  $$("[data-clan-name]").forEach((e) => (e.textContent = CLAN_LABEL[state.clan]));
+  $$("[data-clan-initial]").forEach((e) => (e.textContent = CLAN_LABEL[state.clan].replace("The ", "")[0]));
+  $$("#controls [data-clan]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.clan === state.clan)));
+  $$("#controls [data-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === state.style)));
+}
+
+function buildControls() {
+  const box = $("#controls");
+  box.innerHTML =
+    '<span class="ctl-label">Mock-up controls</span>' +
+    ORDER.map((k) => `<button data-clan="${k}" style="--chip:${P[k].a}"><i></i>${CLAN_LABEL[k]}</button>`).join("") +
+    '<span class="ctl-sep"></span><button data-style="gothic">Gothic</button><button data-style="noir">Noir</button>';
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.clan) state.clan = b.dataset.clan;
+    if (b.dataset.style) state.style = b.dataset.style;
+    apply();
+  });
+}
+
+const pips = (n, max) => Array.from({ length: max }, (_, i) => `<i class="pip${i < n ? " on" : ""}"></i>`).join("");
+
+const CHARACTER = {
+  name: "Marguerite Vale",
+  attributes: {
+    Physical: [["Strength", 3], ["Dexterity", 2], ["Stamina", 3]],
+    Social: [["Charisma", 2], ["Manipulation", 3], ["Composure", 2]],
+    Mental: [["Intelligence", 3], ["Wits", 2], ["Resolve", 3]],
+  },
+  skills: [["Athletics", 1], ["Brawl", 2], ["Larceny", 3], ["Stealth", 4], ["Persuasion", 2], ["Streetwise", 3], ["Awareness", 3], ["Occult", 2]],
+  disciplines: [["Auspex", 2], ["Dominate", 1], ["Obfuscate", 3]],
+  health: { max: 6, superficial: 2, aggravated: 1 },
+  willpower: { max: 5, superficial: 1, aggravated: 0 },
+  humanity: 7,
+  hunger: 3,
+  potency: 2,
+};
+
+/** Tracker boxes: aggravated first, then superficial, then empty. */
+function boxes({ max, superficial, aggravated }) {
+  return Array.from({ length: max }, (_, i) => {
+    const kind = i < aggravated ? "agg" : i < aggravated + superficial ? "sup" : "";
+    return `<i class="box ${kind}"></i>`;
+  }).join("");
+}
+
+const NOTICE =
+  "Unofficial fan content, not official World of Darkness material. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.";
+
+document.addEventListener("DOMContentLoaded", () => {
+  buildControls();
+  if (typeof render === "function") render();
+  apply();
+});
+
+const seg = (n, max) => `<span class="seg">${pips(n, max)}</span>`;
+const DROP = '<svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>';
+function render() {
+  $("#name").textContent = CHARACTER.name;
+  $("#drops").innerHTML = Array.from({ length: 5 }, (_, i) => `<span class="${i < CHARACTER.hunger ? "on" : ""}">${DROP}</span>`).join("");
+  $("#vitals").innerHTML =
+    `<div class="row"><span>Health</span><span class="boxes">${boxes(CHARACTER.health)}</span></div>` +
+    `<div class="row"><span>Willpower</span><span class="boxes">${boxes(CHARACTER.willpower)}</span></div>` +
+    `<div class="row"><span>Humanity</span>${seg(CHARACTER.humanity, 10)}</div>`;
+  $("#attrs").innerHTML = Object.values(CHARACTER.attributes).flat().map(([n, v]) => `<div class="row"><span>${n}</span>${seg(v, 5)}</div>`).join("");
+  $("#skills").innerHTML = CHARACTER.skills.map(([n, v]) => `<div class="row"><span>${n}</span>${seg(v, 5)}</div>`).join("");
+  $("#notice").textContent = NOTICE;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up D: All five pages</title>
+<style>
+:root{--bg:#0a0a0d;--card:#13141a;--raised:#1a1c24;--ink:#e9e5dd;--muted:#9096a3;--rule:#262833;--accent:#c81e3a;--fg:#fff;--tx:#d9566b;--pp:#c81e3a;--pb:#90162a;--ok:#5fae7d;--warn:#d9a441;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#050507;color:var(--ink);font:15px/1.45 var(--sans)}
+button{font:inherit;color:inherit}
+#controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#08080a;border-bottom:1px solid var(--rule);font:13px/1.3 system-ui,sans-serif}
+#controls .lbl{color:var(--muted)}
+#controls button{background:#13141a;border:1px solid var(--rule);border-radius:999px;padding:7px 12px;cursor:pointer}
+#controls button[aria-pressed=true]{border-color:var(--accent);outline:1px solid var(--accent)}
+#explain{flex-basis:100%;color:var(--muted);margin:2px 0 0}
+.stage{display:flex;justify-content:center;padding:20px 12px}
+.phone{width:100%;max-width:410px;min-height:760px;background:var(--bg);border:1px solid var(--rule);border-radius:28px;overflow:hidden;position:relative;padding-bottom:80px}
+.hero{padding:18px 18px 6px;display:flex;align-items:center;gap:12px}
+.seal{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:600 22px var(--serif);color:var(--accent);flex:none}
+.hero h1{margin:0;font:600 25px var(--serif)}.hero small{color:var(--tx)}
+.page{display:none}.page.cur{display:block}
+.card{margin:10px 16px;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:14px 16px}
+.card h2{margin:0 0 8px;font:600 18px var(--serif);color:var(--tx);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font:600 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.tag.site{background:rgba(95,174,125,.15);color:var(--ok);border:1px solid rgba(95,174,125,.4)}
+.tag.file{background:rgba(144,150,163,.12);color:var(--muted);border:1px solid var(--rule)}
+.tag.later{background:rgba(217,164,65,.12);color:var(--warn);border:1px solid rgba(217,164,65,.4)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:0}
+.sub{color:var(--muted);font-size:12.5px}
+.drops{display:flex;justify-content:center;gap:8px}
+.drops button{background:none;border:0;padding:4px;cursor:pointer}
+.drops svg{width:40px;height:46px}.drops path{fill:none;stroke:var(--pb);stroke-width:1.6}
+.drops .on path{fill:var(--pp);stroke:var(--pp)}
+.boxes{display:inline-flex;gap:5px;flex-wrap:wrap}
+.box{width:30px;height:30px;border:1.5px solid var(--pb);border-radius:7px;background:none;position:relative;cursor:pointer;padding:0}
+.box.sup::after{content:"";position:absolute;inset:4px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--pp) 0 3px,transparent 3px 6px)}
+.box.agg{background:var(--pp);border-color:var(--pp)}
+.box.stain::after{content:"/";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:700}
+.box.hum{width:24px;height:24px;cursor:default}
+.box.hum.on{background:var(--ink);border-color:var(--ink)}
+.step{display:inline-flex;gap:6px;align-items:center}
+.step button,.btn{min-width:40px;min-height:40px;border-radius:12px;border:1px solid var(--rule);background:var(--raised);cursor:pointer;padding:0 12px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--fg);font-weight:700}
+.btnrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pips{display:inline-flex;gap:4px}.pip{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--pb)}.pip.on{background:var(--pp);border-color:var(--pp)}
+.badge{font-size:11px;color:var(--warn);border:1px solid rgba(217,164,65,.5);border-radius:6px;padding:1px 6px;margin-left:6px}
+ul.powers{margin:4px 0 6px 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.hint{margin:10px 16px 0;padding:10px 14px;border:1px dashed var(--rule);border-radius:14px;color:var(--muted);font-size:13px}
+.editonly{display:none}.full .editonly{display:inline-flex}
+.full .fileonly{display:none}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--raised);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;display:none}
+.nav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0d0e13;border-top:1px solid var(--rule);padding:6px 4px}
+.nav button{background:none;border:0;min-height:52px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.nav button.cur{color:var(--tx);font-weight:700}
+.later-page{opacity:.55}
+.full .later-page{opacity:1}
+dl{margin:0}dt{color:var(--muted);font-size:12px;margin-top:8px}dd{margin:2px 0 0}
+</style>
+</head>
+<body>
+<div id="controls" role="group" aria-label="Mock-up controls">
+  <span class="lbl">Show:</span>
+  <button id="mThis" aria-pressed="true">This round (my suggestion)</button>
+  <button id="mFull" aria-pressed="false">After "start screens"</button>
+  <p id="explain"></p>
+</div>
+
+<div class="stage">
+<div class="phone" id="phone">
+  <div class="hero"><div class="seal">T</div><div><h1>Marguerite Vale</h1><small>Toreador · Siren · 12th generation</small></div></div>
+
+  <!-- CORE -->
+  <section class="page cur" id="p-core">
+    <div class="card">
+      <h2>Hunger <span class="tag site">Change in site</span></h2>
+      <div class="drops" id="drops"></div>
+      <div class="btnrow"><button class="btn primary" id="rouse" style="flex:1">Rouse check</button><button class="btn" id="feed">Feed −1</button></div>
+    </div>
+    <div class="card">
+      <h2>Health <span class="tag site">Change in site</span></h2>
+      <div class="boxes" id="health"></div>
+      <p class="sub" id="healthNote">Tap a box: empty → superficial → aggravated → empty.</p>
+      <div class="row"><span>Maximum</span><span class="step"><button data-max="health" data-d="-1">−</button><b id="healthMax"></b><button data-max="health" data-d="1">+</button></span></div>
+    </div>
+    <div class="card">
+      <h2>Willpower <span class="tag site">Change in site</span></h2>
+      <div class="boxes" id="willpower"></div>
+      <div class="row"><span>Maximum</span><span class="step"><button data-max="willpower" data-d="-1">−</button><b id="willpowerMax"></b><button data-max="willpower" data-d="1">+</button></span></div>
+    </div>
+    <div class="card">
+      <h2>Humanity <span class="tag site">Change in site</span></h2>
+      <div class="boxes" id="humanity"></div>
+      <div class="row"><span>Rating</span><span class="step"><button id="humDn">−</button><b id="humRating"></b><button id="humUp">+</button></span></div>
+      <div class="row"><span>Stains</span><span class="step"><button id="stDn">−</button><b id="stains"></b><button id="stUp">+</button></span></div>
+    </div>
+    <div class="card">
+      <h2>Attributes &amp; skills <span class="tag site">Change in site</span></h2>
+      <p class="sub" style="margin:0">Same as today's Core page: tap dots to change them; pick a pool and roll.</p>
+    </div>
+  </section>
+
+  <!-- POWERS -->
+  <section class="page" id="p-powers">
+    <div class="card">
+      <h2>Disciplines <span class="tag file fileonly">From your file</span><span class="tag site editonly">Change in site</span></h2>
+      <div id="discs"></div>
+      <div class="btnrow editonly"><button class="btn">+ Add discipline</button><button class="btn">+ Add power</button></div>
+    </div>
+    <div class="card">
+      <h2>Blood Potency <span class="tag file fileonly">From your file</span><span class="tag site editonly">Change in site</span></h2>
+      <div class="row"><span>Potency</span><span class="pips"><i class="pip on"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+      <p class="sub">Blood surge +2 dice · Mend 1 superficial per Rouse · Bane severity 2</p>
+    </div>
+    <p class="hint fileonly">To change disciplines now: export, edit the file in your text editor, import again.</p>
+  </section>
+
+  <!-- STORY -->
+  <section class="page" id="p-story">
+    <div class="card">
+      <h2>Who they are <span class="tag file fileonly">From your file</span><span class="tag site editonly">Change in site</span></h2>
+      <dl>
+        <dt>Concept</dt><dd>Gallery owner who collects secrets</dd>
+        <dt>Ambition</dt><dd>Own the city's art scene</dd>
+        <dt>Desire</dt><dd>Get the Rothko back from Julian</dd>
+        <dt>Sire</dt><dd>Unknown</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Convictions <span class="tag file fileonly">From your file</span><span class="tag site editonly">Change in site</span></h2>
+      <div class="row"><span>Never harm a child</span><span class="sub">Ellie, my niece</span></div>
+      <div class="row"><span>Always repay a debt</span><span class="sub">no touchstone yet</span></div>
+    </div>
+    <div class="card">
+      <h2>Merits, backgrounds &amp; flaws <span class="tag file fileonly">From your file</span><span class="tag site editonly">Change in site</span></h2>
+      <div class="row"><span>Iron Gullet</span><span class="pips"><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i></span></div>
+      <div class="row"><span>Contacts (Criminal)</span><span class="pips"><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i></span></div>
+      <div class="row"><span>Herd <span class="sub">from predator</span></span><span class="pips"><i class="pip on"></i><i class="pip on"></i></span></div>
+      <div class="row"><span>Flaw: Prey Exclusion (Mortals)</span><span class="pips"><i class="pip on"></i></span></div>
+      <p class="sub">Bought: 6 of 7 advantage dots · 1 of 2 flaw dots</p>
+      <div class="btnrow editonly"><button class="btn">+ Add merit</button><button class="btn">+ Add flaw</button></div>
+    </div>
+    <div class="card">
+      <h2>Your extra sections <span class="tag file">From your file</span></h2>
+      <p class="sub" style="margin:0">Anything you add to the file that the app doesn't know (havens, allies, notes) is listed here as written.</p>
+    </div>
+  </section>
+
+  <!-- ADVANCE -->
+  <section class="page" id="p-advance">
+    <div class="card">
+      <h2>Experience <span class="tag site">Change in site</span></h2>
+      <div class="row"><span>Earned</span><span class="step"><button>−</button><b>15</b><button>+</button></span></div>
+      <div class="row"><span>Spent</span><b>15</b></div>
+      <div class="row"><span>Left to spend</span><b>0</b></div>
+    </div>
+    <div class="card later-page">
+      <h2>Raise a stat <span class="tag later fileonly">Later</span><span class="tag site editonly">Change in site</span></h2>
+      <div class="row"><span>Presence 2 → 3</span><span class="sub">15 XP</span></div>
+      <div class="row"><span>Obfuscate 1 → 2 <span class="badge">out of clan</span></span><span class="sub">14 XP</span></div>
+      <div class="row"><span>Subterfuge 2 → 3</span><span class="sub">9 XP</span></div>
+      <p class="sub fileonly">Costs and "spend" buttons arrive with start screens. Until then, raise the dots in your file.</p>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section class="page" id="p-more">
+    <div class="card">
+      <h2>Characters</h2>
+      <div class="row"><span><b>Marguerite Vale</b></span><span class="sub">open</span></div>
+      <div class="row"><span>Julian Ash</span><span class="sub">tap to open</span></div>
+    </div>
+    <div class="card">
+      <h2>Your YAML file</h2>
+      <div class="btnrow"><button class="btn primary" style="flex:1">Import .yaml</button><button class="btn" style="flex:1">Export .yaml</button></div>
+      <p class="sub">Re-importing a file with the same id replaces this character. If the name changed, you'll be asked.</p>
+    </div>
+    <div class="card"><h2>Look</h2><div class="row"><span>Style</span><span class="sub">Gothic / Noir</span></div></div>
+    <p class="hint">Dark Pack notice goes here.</p>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <nav class="nav" aria-label="Pages">
+    <button data-p="core" class="cur">Core</button><button data-p="powers">Powers</button><button data-p="story">Story</button><button data-p="advance">Advance</button><button data-p="more">More</button>
+  </nav>
+</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const S = { hunger: 2, health: { max: 5, s: [0,0,0,0,0] }, willpower: { max: 6, s: [0,0,0,0,0,0] }, hum: 7, stains: 0 };
+const DROP = '<svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>';
+const DISCS = [
+  { n: "Auspex", d: 1, p: ["Heightened Senses"] },
+  { n: "Celerity", d: 1, p: ["Cat's Grace"] },
+  { n: "Presence", d: 2, p: ["Awe", "Daunt"] },
+  { n: "Obfuscate", d: 1, p: ["Cloak of Shadows"], ooc: true },
+];
+function toast(t){ const el=$("#toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.display="none",2200); }
+function resize(k){ const a=S[k].s; while(a.length<S[k].max)a.push(0); a.length=S[k].max; }
+function render(){
+  $("#drops").innerHTML = Array.from({length:5},(_,i)=>`<button class="${i<S.hunger?"on":""}" data-h="${i}" aria-label="Hunger ${i+1}">${DROP}</button>`).join("");
+  for (const k of ["health","willpower"]) {
+    resize(k);
+    $("#"+k).innerHTML = S[k].s.map((v,i)=>`<button class="box ${["","sup","agg"][v]}" data-k="${k}" data-i="${i}" aria-label="${k} box ${i+1}"></button>`).join("");
+    $("#"+k+"Max").textContent = S[k].max;
+  }
+  $("#healthNote").textContent = S.health.max===5 ? "Tap a box: empty → superficial → aggravated → empty. Max 5 = Stamina 2 + 3." : `Tap a box to mark damage. Max set by hand (formula says 5).`;
+  $("#humanity").innerHTML = Array.from({length:10},(_,i)=>{const stain=i>=10-S.stains; return `<span class="box hum ${i<S.hum&&!stain?"on":""} ${stain?"stain":""}"></span>`}).join("");
+  $("#humRating").textContent=S.hum; $("#stains").textContent=S.stains;
+  $("#discs").innerHTML = DISCS.map(x=>`<div class="row"><span>${x.n}${x.ooc?'<span class="badge">out of clan</span>':""}</span><span class="step"><button class="editonly">−</button><span class="pips">${Array.from({length:5},(_,i)=>`<i class="pip ${i<x.d?"on":""}"></i>`).join("")}</span><button class="editonly">+</button></span></div><ul class="powers">${x.p.map(p=>`<li>${p}</li>`).join("")}</ul>`).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.h!==undefined){ const i=+b.dataset.h; S.hunger = S.hunger===i+1 ? i : i+1; }
+  else if(b.dataset.k){ const a=S[b.dataset.k].s, i=+b.dataset.i; a[i]=(a[i]+1)%3; }
+  else if(b.dataset.max){ const k=b.dataset.max; S[k].max=Math.max(1,Math.min(15,S[k].max+ +b.dataset.d)); }
+  else if(b.id==="rouse"){ const r=1+Math.floor(Math.random()*10); if(r<=5&&S.hunger<5){S.hunger++; toast(`Rouse check: rolled ${r}. Hunger goes up to ${S.hunger}.`);} else toast(`Rouse check: rolled ${r}. ${r<=5?"Already at Hunger 5.":"No change."}`); }
+  else if(b.id==="feed"){ S.hunger=Math.max(0,S.hunger-1); }
+  else if(b.id==="humUp"){ S.hum=Math.min(10,S.hum+1); S.stains=Math.min(S.stains,10-S.hum); }
+  else if(b.id==="humDn"){ S.hum=Math.max(0,S.hum-1); }
+  else if(b.id==="stUp"){ S.stains=Math.min(10-S.hum,S.stains+1); }
+  else if(b.id==="stDn"){ S.stains=Math.max(0,S.stains-1); }
+  else if(b.dataset.p){ document.querySelectorAll(".nav button").forEach(n=>n.classList.toggle("cur",n===b)); document.querySelectorAll(".page").forEach(p=>p.classList.toggle("cur",p.id==="p-"+b.dataset.p)); return; }
+  else if(b.id==="mThis"||b.id==="mFull"){ setMode(b.id==="mFull"); return; }
+  else return;
+  render();
+});
+function setMode(full){
+  $("#phone").classList.toggle("full",full);
+  $("#mThis").setAttribute("aria-pressed",!full); $("#mFull").setAttribute("aria-pressed",full);
+  $("#explain").textContent = full
+    ? "After start screens: Powers, Story and Advance get their own edit buttons, so most changes can be made in the site."
+    : "This round: Core and Experience change in the site. Powers and Story show what's in your file; change those in a text editor and re-import.";
+}
+setMode(false); render();
+</script>
+</body>
+</html>
