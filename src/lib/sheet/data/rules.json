@@ -1,0 +1,44 @@
+{
+  "verified": false,
+  "source": "reports/V5 character sheet minimum stats.md (secondary sources; verify against the core book)",
+  "inClan": {
+    "banu_haqim": ["blood_sorcery", "celerity", "obfuscate"],
+    "brujah": ["celerity", "potence", "presence"],
+    "gangrel": ["animalism", "fortitude", "protean"],
+    "hecata": ["auspex", "fortitude", "oblivion"],
+    "lasombra": ["dominate", "oblivion", "potence"],
+    "malkavian": ["auspex", "dominate", "obfuscate"],
+    "ministry": ["obfuscate", "presence", "protean"],
+    "nosferatu": ["animalism", "obfuscate", "potence"],
+    "ravnos": ["animalism", "obfuscate", "presence"],
+    "salubri": ["auspex", "dominate", "fortitude"],
+    "toreador": ["auspex", "celerity", "presence"],
+    "tremere": ["auspex", "blood_sorcery", "dominate"],
+    "tzimisce": ["animalism", "dominate", "protean"],
+    "ventrue": ["dominate", "fortitude", "presence"],
+    "caitiff": [],
+    "thin_blood": []
+  },
+  "bloodPotency": [
+    { "level": 0, "surge": 1, "mend": 1, "powerBonus": 0, "rouseReroll": 0, "baneSeverity": 0 },
+    { "level": 1, "surge": 2, "mend": 1, "powerBonus": 0, "rouseReroll": 1, "baneSeverity": 2 },
+    { "level": 2, "surge": 2, "mend": 2, "powerBonus": 1, "rouseReroll": 1, "baneSeverity": 2 },
+    { "level": 3, "surge": 3, "mend": 2, "powerBonus": 1, "rouseReroll": 2, "baneSeverity": 3 },
+    { "level": 4, "surge": 3, "mend": 3, "powerBonus": 2, "rouseReroll": 2, "baneSeverity": 3 },
+    { "level": 5, "surge": 4, "mend": 3, "powerBonus": 2, "rouseReroll": 3, "baneSeverity": 4 },
+    { "level": 6, "surge": 4, "mend": 3, "powerBonus": 3, "rouseReroll": 3, "baneSeverity": 4 },
+    { "level": 7, "surge": 5, "mend": 3, "powerBonus": 3, "rouseReroll": 4, "baneSeverity": 5 },
+    { "level": 8, "surge": 5, "mend": 4, "powerBonus": 4, "rouseReroll": 4, "baneSeverity": 5 },
+    { "level": 9, "surge": 6, "mend": 4, "powerBonus": 4, "rouseReroll": 5, "baneSeverity": 6 },
+    { "level": 10, "surge": 6, "mend": 5, "powerBonus": 5, "rouseReroll": 5, "baneSeverity": 6 }
+  ],
+  "xpMultiplier": {
+    "attribute": 5,
+    "skill": 3,
+    "disciplineInClan": 5,
+    "disciplineOutOfClan": 7,
+    "disciplineCaitiff": 6,
+    "formula": 3
+  },
+  "budgets": { "advantages": 7, "flaws": 2 }
+}
