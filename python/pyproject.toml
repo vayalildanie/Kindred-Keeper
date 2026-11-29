@@ -1,0 +1,13 @@
+[project]
+name = "kk-sheet"
+version = "0.1.0"
+description = "Python checker for KindredKeeper YAML characters (reads and validates; no editor)"
+requires-python = ">=3.12"
+dependencies = ["ruamel.yaml>=0.18"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
