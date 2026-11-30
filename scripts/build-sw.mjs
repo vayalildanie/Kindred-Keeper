@@ -27,6 +27,8 @@ export function precacheList(outDir, base) {
     ...inDir("icons", () => true),
     // Badge symbols are small and shown on every page; the larger logos are cached when first used.
     ...inDir("clan-art", (u) => u.endsWith("-icon.svg")),
+    // The Dark Pack logo sits beside the notice on More; it must show offline too.
+    ...inDir("dark-pack", (u) => u.endsWith(".webp")),
     ...inDir("_next/static", (u) => !u.endsWith(".map")),
   ];
   return [...new Set(urls)].map((u) => base + u).sort();

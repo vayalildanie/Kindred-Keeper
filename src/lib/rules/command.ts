@@ -2,7 +2,7 @@
  * The command line: parses what the player types into a command, and plans a dice
  * pool for the preview toast. Grammar (ported from docs/mockups/src/engine.js):
  *   [roll] <term> (+|- <term>)* [diff|vs|dc N]   a term is a number or a trait name
- *   rouse [n] · reroll · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
+ *   rouse [n] · undo · reroll · wp reroll · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
  *   stain [±N] · humanity N · xp +N · help | ? · clear     (a leading "/" is ignored)
  * Trait names match exactly, by attribute abbreviation (str, dex, int …), or by a unique
  * prefix, ignoring case and spaces; they cover attributes, skills and listed disciplines.
@@ -13,7 +13,11 @@ import type { Sheet } from "@/lib/sheet/types";
 export type Command =
   | { kind: "roll"; pool: number; parts: { label: string; n: number }[]; difficulty: number | null }
   | { kind: "rouse"; count: number }
+  | { kind: "undo" }
+  /** Undo the last roll (a dice pool, Rouse check or Willpower re-roll) and run the same command again. */
   | { kind: "reroll" }
+  /** V5 Willpower re-roll: up to 3 failed normal dice for 1 superficial Willpower. */
+  | { kind: "wpReroll" }
   | { kind: "hunger"; set?: number; delta?: number }
   | { kind: "feed"; amount: number }
   | { kind: "damage" | "heal"; track: "health" | "willpower"; type: "superficial" | "aggravated"; amount: number }
@@ -36,7 +40,9 @@ export const HELP_LINES: readonly string[] = [
   "dex + stealth            roll a pool (short names work)",
   "cha + persuasion + 1 diff 3   add dice, set a difficulty",
   "6 diff 2                 roll a plain number of dice",
-  "reroll                   spend Willpower to re-roll up to 3 failed normal dice",
+  "undo                     take back the last command (its receipt and changes)",
+  "reroll                   undo the last roll (Rouse too) and roll it again",
+  "wp reroll                spend Willpower to re-roll up to 3 failed normal dice",
   "rouse · rouse 2          Rouse check (1-5 raises Hunger)",
   "hunger 3 · hunger +1     set or change Hunger; feed lowers it",
   "dmg 2 · dmg 1 agg wp     damage Health (or Willpower)",
@@ -116,7 +122,9 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
   if (s === "help" || s === "?") return { kind: "help" };
   if (s === "clear") return { kind: "clear" };
   if ((m = s.match(/^rouse(?:\s+([1-3]))?$/))) return { kind: "rouse", count: Number(m[1] ?? 1) };
-  if (s === "reroll" || s === "wp reroll") return { kind: "reroll" };
+  if (s === "undo") return { kind: "undo" };
+  if (s === "reroll" || s === "re-roll") return { kind: "reroll" };
+  if (/^(wp|willpower)\s+re-?roll$/.test(s)) return { kind: "wpReroll" };
   if ((m = s.match(/^hunger\s+([+-]?)(\d)$/))) {
     return m[1] ? { kind: "hunger", delta: (m[1] === "-" ? -1 : 1) * Number(m[2]) } : { kind: "hunger", set: Number(m[2]) };
   }

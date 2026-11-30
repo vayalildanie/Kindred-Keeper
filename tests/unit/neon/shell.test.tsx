@@ -158,3 +158,169 @@ describe("commands on a value in an unexpected shape (final review I2)", () => {
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent(/can't change/i);
   });
 });
+
+describe("undo and reroll (v1.01)", () => {
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const log = () => screen.getByRole("complementary", { name: "Roll results" });
+  /** Every d10 comes up as `face`. */
+  const faces = (face: number) =>
+    ((a: Uint32Array) => {
+      a[0] = face - 1;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues;
+  const dice = (face: number) => vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(face));
+
+  it("undo rolls back a Rouse check: Hunger returns and its receipt goes", async () => {
+    const key = localStorage.getItem("kk.sheet.active")!;
+    const before = localStorage.getItem(key);
+    dice(1);
+    render(<NeonShell />);
+    await type("rouse");
+    expect(screen.getByLabelText("Hunger 3 of 5")).toBeInTheDocument();
+    await type("undo");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
+    expect(localStorage.getItem(key)).toBe(before);
+    expect(log()).not.toHaveTextContent("Rouse check");
+    expect(log()).toHaveTextContent("Undid rouse");
+  });
+
+  it("undo steps back over several commands, newest first", async () => {
+    render(<NeonShell />);
+    await type("hunger 4");
+    await type("dmg 1");
+    await type("undo");
+    await type("undo");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
+    await type("undo");
+    expect(log()).toHaveTextContent("Nothing to undo");
+  });
+
+  it("a tap on the sheet after a command stops undo from overwriting it", async () => {
+    render(<NeonShell />);
+    await type("hunger 4");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Set Hunger to 1" }));
+    await type("undo");
+    expect(screen.getByLabelText("Hunger 1 of 5")).toBeInTheDocument();
+    expect(log()).toHaveTextContent("changed since");
+  });
+
+  it("reroll undoes the last Rouse and runs it again from the same Hunger", async () => {
+    const spy = dice(1);
+    render(<NeonShell />);
+    await type("rouse");
+    expect(screen.getByLabelText("Hunger 3 of 5")).toBeInTheDocument();
+    spy.mockImplementation(faces(10));
+    await type("reroll");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
+    expect(log()).toHaveTextContent("rolled 10");
+    expect(log()).not.toHaveTextContent("rolled 1.");
+  });
+
+  it("reroll runs a dice pool again and replaces its receipt", async () => {
+    dice(10);
+    render(<NeonShell />);
+    await type("6");
+    await type("reroll");
+    expect(log().textContent!.match(/› 6/g)).toHaveLength(1);
+    expect(log()).toHaveTextContent("Reroll.");
+  });
+
+  it("reroll after a non-roll says to use undo", async () => {
+    render(<NeonShell />);
+    await type("hunger 4");
+    await type("reroll");
+    expect(log()).toHaveTextContent("Nothing to reroll");
+    expect(screen.getByLabelText("Hunger 4 of 5")).toBeInTheDocument();
+  });
+});
+
+describe("collapsible receipts", () => {
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const main = () => screen.getByRole("main");
+  const panel = () => screen.getByRole("complementary", { name: "Roll results" });
+
+  it("the phone receipts block on Core folds to the newest result's one line", async () => {
+    render(<NeonShell />);
+    await type("6");
+    await type("hunger 3");
+    const toggle = within(main()).getByRole("button", { name: "Receipts" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(main().querySelector(".latest .rc")).not.toBeNull();
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(main().querySelector(".latest .rc")).toBeNull();
+    expect(main().querySelectorAll(".latest .mini")).toHaveLength(1);
+    expect(main().querySelector(".latest")).toHaveTextContent("Hunger 3");
+  });
+
+  it("folds the side panel too, keeps the newest line, and remembers the choice", async () => {
+    const { unmount } = render(<NeonShell />);
+    await type("6");
+    await type("hunger 3");
+    await userEvent.click(within(panel()).getByRole("button", { name: "Receipts" }));
+    expect(within(panel()).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
+    expect(panel().querySelector(".rc")).toBeNull();
+    expect(panel().querySelectorAll(".mini")).toHaveLength(1);
+    expect(panel()).not.toHaveTextContent("Press / to focus");
+    expect(within(main()).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
+    unmount();
+    render(<NeonShell />);
+    expect(within(panel()).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(within(panel()).getByRole("button", { name: "Receipts" }));
+    expect(localStorage.getItem("kk.receipts")).toBe("open");
+  });
+
+  it("folded with no rolls yet, Core shows only the slim heading", async () => {
+    localStorage.setItem("kk.receipts", "closed");
+    render(<NeonShell />);
+    expect(within(main()).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
+    expect(main()).not.toHaveTextContent("Or tap a chip above the command bar.");
+  });
+});
+
+describe("folded receipts: desktop hides the column until a command runs, phones stay folded", () => {
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const panel = () => screen.getByRole("complementary", { name: "Roll results" });
+  const app = () => document.querySelector(".app") as HTMLElement;
+  /** Pretend the screen is wide (side column shown) or a phone. */
+  const screenIs = (wide: boolean) =>
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: wide && q.includes("min-width"), media: q, addEventListener() {}, removeEventListener() {} }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("desktop: folding hides the whole column; running a command brings it back", async () => {
+    screenIs(true);
+    render(<NeonShell />);
+    await userEvent.click(within(panel()).getByRole("button", { name: "Receipts" }));
+    expect(app()).toHaveClass("rfold");
+    expect(screen.getByRole("button", { name: "Show receipts" })).toBeInTheDocument();
+    await type("6");
+    expect(app()).not.toHaveClass("rfold");
+    expect(within(panel()).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByRole("button", { name: "Show receipts" })).toBeNull();
+  });
+
+  it("desktop: a chip also brings the column back", async () => {
+    screenIs(true);
+    render(<NeonShell />);
+    await userEvent.click(within(panel()).getByRole("button", { name: "Receipts" }));
+    expect(app()).toHaveClass("rfold");
+    await userEvent.click(screen.getAllByRole("button", { name: "Rouse" })[0]);
+    expect(app()).not.toHaveClass("rfold");
+  });
+
+  it("desktop: the Show receipts tab reopens the column without rolling", async () => {
+    screenIs(true);
+    render(<NeonShell />);
+    await userEvent.click(within(panel()).getByRole("button", { name: "Receipts" }));
+    await userEvent.click(screen.getByRole("button", { name: "Show receipts" }));
+    expect(app()).not.toHaveClass("rfold");
+  });
+
+  it("phone: running a command keeps the receipts folded", async () => {
+    screenIs(false);
+    render(<NeonShell />);
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Receipts" }));
+    await type("6");
+    expect(within(screen.getByRole("main")).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
+  });
+});

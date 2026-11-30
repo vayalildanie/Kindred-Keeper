@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState, type ChangeEvent } from "react";
-import { CREDITS } from "@/config/site";
+import { APP_VERSION, CREDITS } from "@/config/site";
 import { withBase } from "@/lib/base-path";
 import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
+import { withHistory } from "@/lib/rules/history";
 import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/sheet/import-file";
 import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
 import { PageHead, type PageProps } from "../page-parts";
@@ -27,8 +28,9 @@ function Ask({ question, children }: { question: string; children: React.ReactNo
   );
 }
 
-export function MorePage({ active }: PageProps) {
+export function MorePage({ active, log }: PageProps) {
   const [sheets, setSheets] = useState(listSheets);
+  const [withRolls, setWithRolls] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<PendingRename | null>(null);
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
@@ -63,7 +65,7 @@ export function MorePage({ active }: PageProps) {
   }
 
   function onExport() {
-    const f = exportFile(active.text, sheet.name);
+    const f = exportFile(withRolls ? withHistory(active.text, log.entries) : active.text, sheet.name);
     downloadText(f.filename, f.text, "text/yaml");
   }
 
@@ -145,7 +147,11 @@ export function MorePage({ active }: PageProps) {
               Export .yaml
             </button>
           </div>
-          <p className="hint">Re-importing a file with the same id replaces that character.</p>
+          <label className="hint" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+            <input type="checkbox" checked={withRolls} onChange={(e) => setWithRolls(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--accent)" }} />
+            Include roll history
+          </label>
+          <p className="hint">Your character always exports with every change saved. Roll history is added only if ticked, as comments at the end of the file. Re-importing a file with the same id replaces that character.</p>
           {message?.kind === "error" && (
             <p className="hint" role="alert" style={{ color: "var(--text)" }}>
               {message.text}
@@ -184,16 +190,23 @@ export function MorePage({ active }: PageProps) {
           <button type="button" className={`btn${active.locked ? "" : " ghost"}`} aria-pressed={active.locked} onClick={() => actions.setLocked(!active.locked)}>
             Lock editing
           </button>
-          <p className="hint">While locked, taps on the sheet change nothing. Rolls still work.</p>
+          <p className="hint">
+            {active.locked
+              ? "Locked: Hunger, Health and Willpower damage, Humanity and stains still change and save at once. Dots, maximums, experience and clan are fixed."
+              : "Unlocked: everything the app can edit is open, including dots, maximums, experience and the clan on Story. Lock it during play to keep the build safe."}
+          </p>
         </Card>
 
         <Card title="Dark Pack" className="s12">
           <div className="legal">
-            <div className="dpl">Dark Pack logo</div>
+            {/* Official Dark Pack logo, unaltered, from Paradox's WoD-Logos-and-Symbols pack (see public/dark-pack/README.md). */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export: next/image optimisation is off */}
+            <img className="dp-logo" src={withBase("/dark-pack/dark-pack-logo.webp")} alt="Dark Pack logo" width={120} height={121} />
             <p className="notice" style={{ whiteSpace: "pre-line" }}>
               {CREDITS.darkPack.text}
             </p>
           </div>
+          <p className="hint" style={{ marginTop: 12 }}>Kindred-Keeper version {APP_VERSION}</p>
         </Card>
       </div>
     </>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ensureId, newId, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
+import { ensureId, newId, setClan, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 
 const base = "# my vampire\nname: Ana   # she/her\nclan: Brujah\nattributes:\n  Stamina: 2   # tough\n";
@@ -109,5 +109,15 @@ describe("comment-preserving edits", () => {
   });
   test("refuses to edit a file that cannot open", () => {
     expect(() => setTracked("name: A\n", "hunger", 2)).toThrow();
+  });
+});
+
+describe("setClan (v1.01)", () => {
+  test("replaces the clan and keeps its comment", () => {
+    expect(setClan("name: A\nclan: Toreador   # artists\n", "Banu Haqim")).toBe("name: A\nclan: Banu Haqim   # artists\n");
+  });
+  test("a two-word clan reads back as that clan", () => {
+    const r = readSheet(setClan("name: A\nclan: Toreador\n", "The Ministry"));
+    expect(r.ok && r.sheet.clan.key).toBe("ministry");
   });
 });

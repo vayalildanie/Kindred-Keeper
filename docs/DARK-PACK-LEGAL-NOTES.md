@@ -42,7 +42,7 @@ longer applies. Before that, replace or remove:
 | What | Where | Why |
 | --- | --- | --- |
 | Clan symbols and clan lettering (32 SVGs) | `public/clan-art/` | Traced from Paradox's asset pack. Replace with original art, then re-run `scripts/trace-clan-art.mjs` and update `src/lib/clan-logo-metrics.json`. |
-| Dark Pack notice and logo placeholder | `src/config/site.ts` (`CREDITS.darkPack`), More page, `README.md` | Only valid under the Dark Pack. A commercial product needs a licence from Paradox instead. |
+| Dark Pack notice and logo | `src/config/site.ts` (`CREDITS.darkPack`), `public/dark-pack/` (official logo), More page, `README.md` | Only valid under the Dark Pack. A commercial product needs a licence from Paradox instead. |
 | Clan, discipline, merit, flaw and other game names | `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`, `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Paradox trademarks, usable only under a licence. |
 | "Vampire: The Masquerade" in names and descriptions | `src/app/layout.tsx`, `src/app/manifest.ts`, `README.md` | Trademark. |
 

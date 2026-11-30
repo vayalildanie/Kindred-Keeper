@@ -19,6 +19,20 @@ export interface PageProps {
   addToCommand(name: string): void;
   /** Runs a command as if typed (buttons such as Rouse). */
   runCommand(input: string): void;
+  /** Receipts folded or not (shared by the side panel and the block on Core on phones). */
+  receipts: { open: boolean; toggle(): void; show(): void };
+}
+
+/** The "Receipts" heading as a fold button; the chevron is hidden from screen readers. */
+export function ReceiptsToggle({ open, toggle }: Pick<PageProps["receipts"], "open" | "toggle">) {
+  return (
+    <button type="button" className="rtg" aria-expanded={open} onClick={toggle}>
+      Receipts
+      <span className="chev" aria-hidden="true">
+        {open ? "▾" : "▸"}
+      </span>
+    </button>
+  );
 }
 
 export const EDIT_HINT = "To change these: Export, edit in a text editor, Import.";

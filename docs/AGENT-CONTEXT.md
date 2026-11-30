@@ -10,7 +10,7 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this fol
 - Library: `src/lib/sheet/` — `readSheet` (open + validate, warnings with line numbers), `edit.ts` (comment-preserving edits by splicing the source text; never re-serialise), `match.ts` and `import-file.ts` (re-import by `tracking.id`, option B), rules data in `data/rules.json` (`verified: false`).
 - Storage: `src/lib/storage/sheets.ts`, keys `kk.sheet.index`, `kk.sheet.<uuid>` (the YAML text exactly as written), `kk.sheet.active`, `kk.locked`. Old JSON-format keys (`kk.doc.*`, `kk.characters`, `kk.active`, `kk.rolllog.*`) are only read by the one-time download notice.
 - Shared fixtures `schema/sheet-fixtures/` (kept byte-exact by `.gitattributes`); regenerate outputs with `npx tsx scripts/sheet-fixtures.ts --write` and review them. Python checker in `python/` (`python/.venv/Scripts/python -m pytest -q`) reads the same fixtures.
-- Screens: Neon Nocturne (`src/components/neon/`, styles `src/app/neon.css`, reference `docs/mockups/e4-neon.html`). Command line rules in `src/lib/rules/command.ts` and `run-command.ts`. The roll log lives in memory only.
+- Screens: Neon Nocturne (`src/components/neon/`, styles `src/app/neon.css`, reference `docs/mockups/e4-neon.html`). Command line rules in `src/lib/rules/command.ts` and `run-command.ts`; `undo`/`reroll` live in the roll log (`src/components/neon/use-roll-log.ts`), which stays in memory only.
 
 ## Non-negotiables
 
@@ -85,5 +85,6 @@ Full evidence and confidence labels: `reports/V5 character sheet minimum stats.m
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 
 ## State and next steps
+- Version 1.01: lock keeps play values live and freezes build values; Story clan chooser; `undo` and `reroll` commands (`wp reroll` is the Willpower re-roll); roll history optional on export; folding receipts; official Dark Pack logo.
 - Done: WP1-7 (shell, storage, Characters), WP9 Tasks 1-3 (PWA), YAML format parts 1 and 2 (branch `yaml-format-core`): Neon Nocturne Core (editable), Powers and Story (read-only), Advance (XP earned), More (characters, import/export, lock, Dark Pack notice).
 - Next, on hold until the user says "start screens": edit controls on Powers, Story and Advance (spending XP), then WP9 Tasks 4-7, then WP10 publish (needs explicit go-ahead). Clan art and the real Dark Pack logo are still open.

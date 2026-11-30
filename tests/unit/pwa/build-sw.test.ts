@@ -16,6 +16,7 @@ beforeEach(() => {
   out = mkdtempSync(join(tmpdir(), "kk-out-"));
   for (const f of ["index.html", "manifest.webmanifest", "favicon.ico", "icons/icon-192.png",
     "clan-art/toreador-icon.svg", "clan-art/toreador-logo.svg", "clan-art/README.md",
+    "dark-pack/dark-pack-logo.webp", "dark-pack/README.md",
     "_next/static/chunks/app.js", "_next/static/chunks/app.js.map"]) file(f);
 });
 afterEach(() => rmSync(out, { recursive: true, force: true }));
@@ -26,6 +27,7 @@ describe("precacheList (static export)", () => {
       "/",
       "/_next/static/chunks/app.js",
       "/clan-art/toreador-icon.svg",
+      "/dark-pack/dark-pack-logo.webp",
       "/favicon.ico",
       "/icons/icon-192.png",
       "/manifest.webmanifest",

@@ -11,13 +11,14 @@ import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DicePreview } from "./dice-preview";
 import { LegacyNotice } from "./legacy-notice";
-import { PAGES, type PageKey, type PageProps } from "./page-parts";
+import { PAGES, ReceiptsToggle, type PageKey, type PageProps } from "./page-parts";
 import { AdvancePage } from "./pages/advance-page";
 import { CorePage } from "./pages/core-page";
 import { MorePage } from "./pages/more-page";
 import { PowersPage } from "./pages/powers-page";
 import { StoryPage } from "./pages/story-page";
 import { MiniReceipt, Receipt } from "./receipt";
+import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
 import { useRollLog } from "./use-roll-log";
 
 const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
@@ -34,6 +35,7 @@ const FLASH_MS = 900;
 export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
+  const receipts = useReceiptsOpen();
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
   const [flash, setFlash] = useState<PoolPlan | null>(null);
@@ -54,14 +56,20 @@ export function NeonShell() {
   const typedPlan = command.trim() ? planPool(command, sheet) : null;
   const plan = typedPlan ?? flash;
 
-  function run(input: string) {
+  /** Wide screens: a folded receipts column comes back when a command runs. Phones keep the fold. */
+  function runLogged(input: string) {
     log.run(input);
+    if (hasSideColumn()) receipts.show();
+  }
+
+  function run(input: string) {
+    runLogged(input);
     setCommand("");
   }
 
   function runChip(input: string) {
     const p = planPool(input, sheet);
-    log.run(input);
+    runLogged(input);
     clearTimeout(flashTimer.current);
     setFlash(p);
     if (p) flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
@@ -76,7 +84,9 @@ export function NeonShell() {
   const chips: Chip[] = [
     { label: "Rouse", command: "rouse", hot: true },
     ...quickPools(sheet),
-    { label: "Re-roll (WP)", command: "reroll" },
+    { label: "Reroll", command: "reroll" },
+    { label: "Undo", command: "undo" },
+    { label: "Re-roll (WP)", command: "wp reroll" },
     { label: "help", command: "help" },
   ];
   const [latest, ...earlier] = log.entries;
@@ -87,7 +97,7 @@ export function NeonShell() {
       {SHOW_DEV_CLAN_BAR && (
         <DevClanBar value={previewClan} onChange={setPreviewClan} />
       )}
-      <div className="app">
+      <div className={`app${receipts.open ? "" : " rfold"}`}>
         <header className="top">
           <h1 className="sr">KindredKeeper</h1>
           <div className="who">
@@ -167,13 +177,21 @@ export function NeonShell() {
             log={log}
             addToCommand={addToCommand}
             runCommand={run}
+            receipts={receipts}
           />
         </main>
 
+        {!receipts.open && (
+          <button type="button" className="rtab" onClick={receipts.toggle}>
+            <span aria-hidden="true">◂ </span>Show receipts
+          </button>
+        )}
         <aside className="log" aria-label="Roll results">
           <div className="lh">
-            <h2 className="h">Receipts</h2>
-            {latest && (
+            <h2 className="h">
+              <ReceiptsToggle {...receipts} />
+            </h2>
+            {receipts.open && latest && (
               <button
                 type="button"
                 className="lnk"
@@ -183,32 +201,38 @@ export function NeonShell() {
               </button>
             )}
           </div>
-          <p className="hint">
-            try: <code>dex + stealth diff 3</code> · <code>rouse</code> ·{" "}
-            <code>help</code>
-            <br />
-            Press <kbd>/</kbd> to focus the command bar.
-          </p>
-          <div className="legend" aria-hidden="true">
-            <span className="t ok">7</span>normal&nbsp;
-            <span className="t h ok">7</span>hunger
-          </div>
-          {latest ? (
-            <>
-              <Receipt e={latest} fresh />
-              {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
-              {earlier.slice(0, 9).map((e) => (
-                <div key={e.id}>
-                  <MiniReceipt e={e} />
-                </div>
-              ))}
-            </>
+          {!receipts.open ? (
+            latest && <MiniReceipt e={latest} />
           ) : (
-            <div className="empty">
-              No receipts yet.
+            <>
+            <p className="hint">
+              try: <code>dex + stealth diff 3</code> · <code>rouse</code> ·{" "}
+              <code>help</code>
               <br />
-              Type a roll in the bar above.
+              Press <kbd>/</kbd> to focus the command bar.
+            </p>
+            <div className="legend" aria-hidden="true">
+              <span className="t ok">7</span>normal&nbsp;
+              <span className="t h ok">7</span>hunger
             </div>
+            {latest ? (
+              <>
+                <Receipt e={latest} fresh />
+                {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
+                {earlier.slice(0, 9).map((e) => (
+                  <div key={e.id}>
+                    <MiniReceipt e={e} />
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="empty">
+                No receipts yet.
+                <br />
+                Type a roll in the bar above.
+              </div>
+            )}
+            </>
           )}
         </aside>
 

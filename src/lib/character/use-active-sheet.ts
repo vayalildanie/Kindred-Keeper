@@ -4,9 +4,13 @@
  * The active character as YAML text plus its parsed sheet. Every action edits the text
  * with the comment-preserving editor (src/lib/sheet/edit.ts), re-reads it and saves it
  * synchronously; a failed save keeps the change in memory with saveState "unsaved".
+ *
+ * Lock (v1.01): play values (Hunger, Health and Willpower damage, Humanity, stains) always
+ * change and save at once, like an auto-save. Build values (dots, maximums, experience,
+ * clan) change only while unlocked; their actions do nothing while locked.
  */
 import { useState, useSyncExternalStore } from "react";
-import { setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { setClan, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet, Warning } from "@/lib/sheet/types";
 import {
@@ -31,6 +35,8 @@ export interface SheetActions {
   setHumanity(rating: number): void;
   setStains(stains: number): void;
   setXpEarned(earned: number): void;
+  /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
+  setClan(label: string): void;
   /** Replaces the text (command results); ignored if it does not open. */
   applyText(text: string): void;
   setLocked(locked: boolean): void;
@@ -143,8 +149,13 @@ function createStore(): Store {
     commit({ ...persist(s, next), editError: null });
   }
 
+  /** A build value: ignored while locked. */
+  function build(change: (text: string, sheet: Sheet) => string) {
+    if (!current().locked) edit(change);
+  }
+
   const actions: SheetActions = {
-    setTrait: (group, key, value) => edit((t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5))),
+    setTrait: (group, key, value) => build((t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5))),
     setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5))),
     setTrack: (track, counts) =>
       edit((t, sheet) => {
@@ -152,7 +163,7 @@ function createStore(): Store {
         const aggravated = clamp(counts.aggravated, 0, max);
         return setTrack(t, track, { aggravated, superficial: clamp(counts.superficial, 0, max - aggravated) });
       }),
-    setTrackMax: (track, max) => edit((t) => setTrackMax(t, track, clamp(max, 1, 30))),
+    setTrackMax: (track, max) => build((t) => setTrackMax(t, track, clamp(max, 1, 30))),
     setHumanity: (rating) =>
       edit((t, sheet) => {
         const r = clamp(rating, 0, 10);
@@ -160,7 +171,8 @@ function createStore(): Store {
         return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
       }),
     setStains: (stains) => edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating))),
-    setXpEarned: (earned) => edit((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
+    setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
+    setClan: (label) => build((t) => setClan(t, label)),
     applyText: (text) => edit(() => text),
     setLocked: (locked) => {
       storeLocked(locked);

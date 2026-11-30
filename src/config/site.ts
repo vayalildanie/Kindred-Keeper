@@ -5,9 +5,11 @@
  */
 
 export const siteName = "KindredKeeper";
+/** Shown on More. 1.01: lock keeps play values live, Story clan chooser, undo/reroll, optional roll history on export, Dark Pack logo. */
+export const APP_VERSION = "1.01";
 export const ownerName = "Daniel Vayalil";
 export const ownerUrl = "https://github.com/vayalildanie";
-export const repoUrl = "https://github.com/vayalildanie/kindredkeeper";
+export const repoUrl = "https://github.com/vayalildanie/Kindred-Keeper";
 export const feedbackEmail = "danielvayalil@yahoo.com";
 
 /** Ko-fi page. `null` hides the "Support on Ko-fi" menu item. */

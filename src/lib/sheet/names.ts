@@ -34,6 +34,9 @@ const CLAN_LABELS: Record<string, string> = {
   tzimisce: "Tzimisce", ventrue: "Ventrue", caitiff: "Caitiff", thin_blood: "Thin-blood",
 };
 
+/** The 16 clans the app knows, as [key, label], in display order. */
+export const CLANS: readonly (readonly [string, string])[] = Object.entries(CLAN_LABELS);
+
 const CLAN_ALIASES: Record<string, string> = {
   the_ministry: "ministry",
   followers_of_set: "ministry",

@@ -1,12 +1,16 @@
 # Kindred Keeper
 
-A character sheet for *Vampire: The Masquerade* 5th Edition: a Next.js progressive web app
-that keeps characters in the browser and works offline. Dark "Nocturne" look with
-per-clan accent colours; top section tabs on desktop, a bottom tab bar on phones.
+A character keeper for *Vampire: The Masquerade* 5th Edition: a free, installable web app that works offline.
+Each character is a hand-editable YAML file; the app tracks Hunger, damage, Humanity and dots, and rolls dice from
+a command line, writing every change back into your file with its comments intact. Neon look lit in your clan's
+colour; a side column on desktop, a bottom tab bar on phones.
 
-Status: week-1 foundation. Core and Roll screens work with an in-memory character;
-storage, import/export, the remaining screens and the PWA land in week 2 (see
-[`docs/ROADMAP.md`](docs/ROADMAP.md)).
+**Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in
+your own browser, so use More → Export now and then as a backup).
+
+**Version 1.01.** Lock editing keeps play values (Hunger, damage, Humanity, stains) live while freezing the build;
+a Clan box on Story; `undo` and `reroll` commands (Rouse checks included); optional roll history on export;
+folding receipts; the official Dark Pack logo. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Layout
 
@@ -39,7 +43,8 @@ Requires Node 24+ (and Python 3.12+ for the checker).
 The original code and docs are MIT, see [`LICENSE`](LICENSE).
 
 **Not covered by MIT:** the clan symbols and lettering in [`public/clan-art/`](public/clan-art/) are traced from
-Paradox Interactive's official World of Darkness asset pack and are used under the Dark Pack Agreement, for free,
+Paradox Interactive's official World of Darkness asset pack (and the Dark Pack logo in
+[`public/dark-pack/`](public/dark-pack/) comes from that pack unaltered) and are used under the Dark Pack Agreement, for free,
 non-commercial use only. Clan and other game names are Paradox's trademarks, used under the same licence.
 See [`docs/DARK-PACK-LEGAL-NOTES.md`](docs/DARK-PACK-LEGAL-NOTES.md).
 

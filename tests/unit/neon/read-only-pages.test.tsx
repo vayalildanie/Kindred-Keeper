@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
+import { loadText, setLocked } from "@/lib/storage/sheets";
 import { seedMarguerite } from "./helpers";
 
 const EXTRAS = readFileSync(join(process.cwd(), "schema/sheet-fixtures/extras/input.yaml"), "utf8");
@@ -56,5 +57,59 @@ describe("Story page", () => {
     const main = await open("Story");
     expect(within(main).getByRole("region", { name: "haven" })).toHaveTextContent("Loft above the bakery");
     expect(within(main).getByRole("region", { name: "notes" })).toHaveTextContent("Two lines of notes");
+  });
+});
+
+describe("Story clan chooser (v1.01)", () => {
+  it("unlocked: choosing a clan writes it into the file and relights the app", async () => {
+    const key = seedMarguerite();
+    const main = await open("Story");
+    const box = within(main).getByRole("combobox", { name: "Clan" });
+    expect(box).toHaveValue("Toreador");
+    await userEvent.selectOptions(box, "Brujah");
+    expect(loadText(key)).toContain("clan: Brujah\n");
+    expect(document.documentElement.dataset.clan).toBe("brujah");
+    expect(screen.getByRole("banner")).toHaveTextContent("Brujah");
+  });
+
+  it("locked: the clan box can't be changed", async () => {
+    setLocked(true);
+    seedMarguerite();
+    const main = await open("Story");
+    expect(within(main).getByRole("combobox", { name: "Clan" })).toBeDisabled();
+    expect(main).toHaveTextContent("Unlock editing on More to change the clan.");
+  });
+
+  it("keeps a clan the app doesn't know as the selected choice", async () => {
+    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    const main = await open("Story");
+    expect(within(main).getByRole("combobox", { name: "Clan" })).toHaveValue("Salubri Antitribu");
+  });
+});
+
+describe("clan art follows the Story clan box", () => {
+  const badge = () => (document.querySelector(".logo .mark") as HTMLElement).style.getPropertyValue("--mark");
+  const railLogo = () => document.querySelector(".sig-logo") as HTMLElement;
+  const railMark = () => (railLogo().querySelector(".mark") as HTMLElement).style.getPropertyValue("--mark");
+
+  it("the header badge, rail logo, its size and the clan colour all switch with each choice", async () => {
+    seedMarguerite();
+    const main = await open("Story");
+    const box = within(main).getByRole("combobox", { name: "Clan" });
+    expect(badge()).toBe('url("/clan-art/toreador-icon.svg")');
+    expect(railMark()).toBe('url("/clan-art/toreador-logo.svg")');
+    const toreadorSize = railLogo().style.getPropertyValue("--lw");
+
+    await userEvent.selectOptions(box, "Brujah");
+    expect(badge()).toBe('url("/clan-art/brujah-icon.svg")');
+    expect(railMark()).toBe('url("/clan-art/brujah-logo.svg")');
+    expect(document.documentElement.dataset.clan).toBe("brujah");
+
+    await userEvent.selectOptions(box, "Tzimisce");
+    expect(badge()).toBe('url("/clan-art/tzimisce-icon.svg")');
+    expect(railMark()).toBe('url("/clan-art/tzimisce-logo.svg")');
+    expect(railLogo().style.getPropertyValue("--lw")).not.toBe(toreadorSize);
+    expect(document.documentElement.dataset.clan).toBe("tzimisce");
+    expect(screen.getByRole("banner")).toHaveTextContent("Tzimisce");
   });
 });

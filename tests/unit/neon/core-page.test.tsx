@@ -63,11 +63,25 @@ describe("Core page", () => {
     expect(screen.getByRole("textbox", { name: "Command line for rolls and commands" })).toHaveValue("stealth + dexterity");
   });
 
-  it("locked: every control on the page is disabled", () => {
+  it("locked (v1.01): dots, maximums and the formula link are disabled", async () => {
     setLocked(true);
     render(<NeonShell />);
-    const editors = within(page()).getAllByRole("button").filter((b) => /^(Set|Lower|Raise|Health box|Willpower box|Humanity box)/.test(b.getAttribute("aria-label") ?? ""));
-    expect(editors.length).toBeGreaterThan(40);
-    for (const b of editors) expect(b).toBeDisabled();
+    const fixed = within(page()).getAllByRole("button").filter((b) => /^(Set (?!Hunger)|Lower .* max|Raise .* max|Lower Health max|Raise Health max)/.test(b.getAttribute("aria-label") ?? ""));
+    expect(fixed.length).toBeGreaterThan(40);
+    for (const b of fixed) expect(b).toBeDisabled();
+  });
+
+  it("locked (v1.01): Hunger, damage boxes, Humanity, stains, Rouse and Feed still change and save", async () => {
+    setLocked(true);
+    render(<NeonShell />);
+    const live = within(page()).getAllByRole("button").filter((b) => /^(Set Hunger|Hunger \d|Health box|Willpower box|Humanity box|Lower Humanity|Raise Humanity|Lower stains|Raise stains)/.test(b.getAttribute("aria-label") ?? ""));
+    expect(live.length).toBeGreaterThan(25);
+    for (const b of live) expect(b).toBeEnabled();
+    expect(within(page()).getByRole("button", { name: "Rouse" })).toBeEnabled();
+    expect(within(page()).getByRole("button", { name: "Feed −1" })).toBeEnabled();
+    await userEvent.click(within(page()).getByRole("button", { name: "Set Hunger to 4" }));
+    expect(loadText(key)).toContain("  hunger: 4\n");
+    await userEvent.click(within(page()).getByRole("button", { name: "Raise stains" }));
+    expect(loadText(key)).toContain("humanity:  { rating: 7, stains: 2 }");
   });
 });

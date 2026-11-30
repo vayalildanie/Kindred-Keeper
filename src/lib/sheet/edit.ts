@@ -214,6 +214,13 @@ export function setTrait(text: string, group: "attributes" | "skills", key: stri
   return done(s);
 }
 
+/** Writes the clan name (a label such as "Banu Haqim"), keeping any comment on the line. */
+export function setClan(text: string, label: string): string {
+  const s = load(text);
+  setPath(s, ["clan"], label);
+  return done(s);
+}
+
 export function newId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(3));
   return "kk-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");

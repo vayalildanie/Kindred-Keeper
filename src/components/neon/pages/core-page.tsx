@@ -5,12 +5,12 @@ import type { Sheet } from "@/lib/sheet/types";
 import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
 import { MiniReceipt, Receipt } from "../receipt";
-import { PageHead, type PageProps } from "../page-parts";
+import { PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
 
 const title = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const FIVE = [1, 2, 3, 4, 5];
 
-function Stepper(props: { label: string; name: string; value: number; disabled: boolean; onChange(next: number): void }) {
+function Stepper(props: { label: string; name: string; value: number; disabled?: boolean; onChange(next: number): void }) {
   const { label, name, value, disabled, onChange } = props;
   return (
     <div className="step">
@@ -78,7 +78,6 @@ function TrackCard({ track, label, active, locked }: { track: "health" | "willpo
                 type="button"
                 className={`bx ${b === "aggravated" ? "agg" : b === "superficial" ? "sup" : ""}`}
                 aria-label={`${label} box ${i + 1}: ${state}. Tap to cycle`}
-                disabled={locked}
                 onClick={() => cycle(i)}
               >
                 {b === "aggravated" ? "✕" : ""}
@@ -99,7 +98,7 @@ function TrackCard({ track, label, active, locked }: { track: "health" | "willpo
   );
 }
 
-function HumanityCard({ active, locked }: { active: PageProps["active"]; locked: boolean }) {
+function HumanityCard({ active }: { active: PageProps["active"] }) {
   const { rating: r, stains: s } = active.sheet.tracking.humanity;
   const tap = (i: number) => {
     if (i < r) active.actions.setHumanity(i + 1 === r ? i : i + 1);
@@ -110,8 +109,8 @@ function HumanityCard({ active, locked }: { active: PageProps["active"]; locked:
       <div className="ch">
         <h3 className="h">Humanity</h3>
         <div className="steps">
-          <Stepper label="rating" name="Humanity" value={r} disabled={locked} onChange={active.actions.setHumanity} />
-          <Stepper label="stains" name="stains" value={s} disabled={locked} onChange={active.actions.setStains} />
+          <Stepper label="rating" name="Humanity" value={r} onChange={active.actions.setHumanity} />
+          <Stepper label="stains" name="stains" value={s} onChange={active.actions.setStains} />
         </div>
       </div>
       <div className="hrow">
@@ -132,7 +131,6 @@ function HumanityCard({ active, locked }: { active: PageProps["active"]; locked:
                 type="button"
                 className={`hb ${k}`}
                 aria-label={`Humanity box ${i + 1}: ${k === "hum" ? "humanity" : k === "stn" ? "stain" : "empty"}`}
-                disabled={locked}
                 onClick={() => tap(i)}
               />
             );
@@ -185,32 +183,41 @@ function TraitCard(props: { title: string; note: string; group: "attributes" | "
 }
 
 export function CorePage(props: PageProps) {
-  const { active, log, runCommand } = props;
+  const { active, log, runCommand, receipts } = props;
   const locked = active.locked;
   const h = active.sheet.tracking.hunger;
   const [latest, ...earlier] = log.entries;
 
   return (
     <>
-      <PageHead title="Core" sub="Live trackers and traits. Tap to change; tap a trait name to add it to the roll." />
-      {latest ? (
-        <section className="latest">
-          <Receipt e={latest} />
-          {earlier.slice(0, 3).map((e) => (
-            <div key={e.id}>
-              <MiniReceipt e={e} />
-            </div>
-          ))}
-        </section>
-      ) : (
-        <section className="card latest">
-          <h3 className="h">Last roll</h3>
-          <p className="hint">
-            try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
-          </p>
-          <p className="hint">Or tap a chip above the command bar.</p>
-        </section>
-      )}
+      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : "Live trackers and traits. Tap to change; tap a trait name to add it to the roll."} />
+      {/* Phones only (hidden by CSS on wider screens, where the side panel shows the receipts). */}
+      <section className={`latest${receipts.open ? "" : " folded"}`} aria-label="Latest receipts">
+        <div className="lh">
+          <h3 className="h">
+            <ReceiptsToggle {...receipts} />
+          </h3>
+        </div>
+        {!receipts.open ? (
+          latest && <MiniReceipt e={latest} />
+        ) : latest ? (
+          <>
+            <Receipt e={latest} />
+            {earlier.slice(0, 3).map((e) => (
+              <div key={e.id}>
+                <MiniReceipt e={e} />
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="card">
+            <p className="hint">
+              try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
+            </p>
+            <p className="hint">Or tap a chip above the command bar.</p>
+          </div>
+        )}
+      </section>
       <div className="grid">
         <section className="card neon s4 tall hun">
           <h3 className="h">Hunger</h3>
@@ -228,23 +235,22 @@ export function CorePage(props: PageProps) {
                 type="button"
                 className={`hg${i <= h ? " on" : ""}`}
                 aria-label={i === h ? `Hunger ${i}, tap to lower` : `Set Hunger to ${i}`}
-                disabled={locked}
                 onClick={() => active.actions.setHunger(i === h ? i - 1 : i)}
               />
             ))}
           </div>
           <div className="acts">
-            <button type="button" className="btn" disabled={locked} onClick={() => runCommand("rouse")}>
+            <button type="button" className="btn" onClick={() => runCommand("rouse")}>
               Rouse
             </button>
-            <button type="button" className="btn ghost" disabled={locked} onClick={() => runCommand("feed")}>
+            <button type="button" className="btn ghost" onClick={() => runCommand("feed")}>
               Feed −1
             </button>
           </div>
         </section>
         <TrackCard track="health" label="Health" active={active} locked={locked} />
         <TrackCard track="willpower" label="Willpower" active={active} locked={locked} />
-        <HumanityCard active={active} locked={locked} />
+        <HumanityCard active={active} />
         <TraitCard {...props} locked={locked} title="Attributes" note="9 attributes" group="attributes" keys={ATTRIBUTES} />
         <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} />
       </div>

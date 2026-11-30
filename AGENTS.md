@@ -15,13 +15,18 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (as of 2026-11-29)
+## What is done (version 1.01, 2026-11-29)
 
 - **Character format:** YAML reader, comment-preserving editor, import/export, re-import matching by `tracking.id`,
   a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
 - **App:** five pages (Core, Powers, Story, Advance, More); command line with a dice preview that marks Hunger dice
   before you roll; numbered roll receipts (messy criticals, bestial failures, Willpower re-rolls, Rouse checks);
-  several characters in browser storage; a lock; an old-data notice.
+  `undo` (take back the last command) and `reroll` (undo the last roll, Rouse checks too, and run it again);
+  receipts that fold from their heading (on wide screens the whole side column folds away and comes back when a
+  command runs; on phones the fold stays); several characters in browser storage; an old-data notice.
+- **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
+  stains, Rouse, Feed) always change and save at once, like an auto-save. Build values (dots, maximums,
+  experience, the clan chooser on Story) change only while unlocked. Export can add the roll history as comments.
 - **PWA:** manifest, icons, hand-written service worker (offline after one visit), "Update available" prompt.
 - **Clan art:** the header badge shows the clan symbol and the page rail shows the clan's name lettering, both lit
   in the clan colour. Every logo is sized so its letters are the same height.

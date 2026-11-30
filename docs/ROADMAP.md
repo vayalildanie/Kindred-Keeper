@@ -23,14 +23,30 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Where things stand (2026-11-29)
+## Version 1.01 (2026-11-29)
+
+- **Lock:** play values (Hunger, Health/Willpower damage, Humanity, stains, Rouse, Feed) always editable and saved;
+  build values (dots, maximums, experience, clan) only while unlocked. Guarded in the store (`build()` in
+  `use-active-sheet.ts`) as well as the UI; the `xp` command is refused while locked.
+- **Story:** a Clan box writes `clan:` through `setClan` (`edit.ts`), so it is kept on export.
+- **Export:** an "Include roll history" box (off by default) appends the receipts as YAML comments (`src/lib/rules/history.ts`).
+- **Commands:** `undo` restores the text before the last command and removes its receipt; `reroll` does that for the
+  last roll (pool, Rouse or Willpower re-roll) and runs the same command again. Both stop if a tap, import or
+  character switch changed the sheet since. The V5 Willpower re-roll is now `wp reroll`. Logic: `use-roll-log.ts`.
+- **Dark Pack logo:** the official logo (`public/dark-pack/`) replaces the placeholder on More and is precached.
+- **Receipts fold:** the "Receipts" heading folds them, leaving the newest result's one line. On screens 760 px and
+  wider the whole side column folds away (a "Show receipts" tab on the right edge brings it back) and any command
+  reopens it; on phones the fold stays when a command runs. Remembered per device (`kk.receipts`,
+  `use-receipts-open.ts`).
+
+## Where things stand (version 1.01, 2026-11-30)
 
 | Area | State |
 | --- | --- |
 | Format core | Done: reader, comment-preserving editor, re-import matching by `tracking.id`, template and newcomer guide, Python checker. Plan `2026-11-29-yaml-format-core.md`. |
 | App on YAML + Neon | Done: five pages (Core, Powers, Story, Advance, More), command line, dice preview, receipts, import/export, lock, old-data notice. Plan `2026-11-29-yaml-app-neon.md`. |
-| Checks | `npm run check` green (489 unit tests, build); Playwright 55 pass, 5 skipped; Python 14 pass. |
-| Git | Merged into local `main`; not pushed. |
+| Checks | `npm run check` green (536 unit tests, build); Playwright 55 pass, 5 skipped; Python 14 pass. |
+| Git | `main` on GitHub; deployed to GitHub Pages after CI. |
 
 ## What is left
 
@@ -41,14 +57,14 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
   - a re-roll right after switching characters charges the new character's Willpower;
   - an unsaved change (storage full) is lost on switching characters;
   - no cap on typed pool size (`9999999` freezes the preview);
-  - the lock doesn't cover typed commands or the Rouse chip;
+  - undo history lives only for the visit (memory only);
   - the inline confirmations don't take keyboard focus;
   - the dice preview is announced on every keystroke;
   - Dismiss on the old-data notice deletes without asking; its download can be invalid JSON;
   - `xp +N` has no upper limit; a partly failed save shows "Not saved";
   - editor: `setPath` throws on alias and keyless flow values; a name given as an alias gets a misleading error;
     Python and TypeScript differ on rare inputs.
-- [ ] **Art:** real Dark Pack logo and clan art in place of placeholders.
+- [x] **Dark Pack logo:** the official logo on More (1.01).
 - [x] **Clan badge (low priority, small touch):** the header badge shows the clan's symbol, traced to SVG
   (`public/clan-art/<key>-icon.svg`, made by `scripts/trace-clan-art.mjs` from the PNGs in the git-ignored
   `assets/dark-pack/clan-logos/`) and lit as a stencil in the clan colour. Custom clans keep "KK".

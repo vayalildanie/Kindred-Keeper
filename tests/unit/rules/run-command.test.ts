@@ -36,21 +36,21 @@ describe("runCommand", () => {
     expect(r.text).toBeUndefined();
   });
 
-  it("reroll without a roll is an error and changes nothing", () => {
-    const r = run("reroll");
+  it("wp reroll without a roll is an error and changes nothing", () => {
+    const r = run("wp reroll");
     expect(r.entry).toMatchObject({ kind: "error", text: "Nothing to re-roll yet" });
     expect(r.text).toBeUndefined();
   });
 
-  it("reroll re-rolls up to 3 failed normal dice and costs 1 superficial Willpower", () => {
+  it("wp reroll re-rolls up to 3 failed normal dice and costs 1 superficial Willpower", () => {
     const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
-    const r = run("reroll", { lastRoll: first.entry.roll!, rng: seq(8) });
+    const r = run("wp reroll", { lastRoll: first.entry.roll!, rng: seq(8) });
     expect(r.entry.kind).toBe("roll");
     expect(r.entry.roll!.rerolled).toBe(true);
     expect(r.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value).sort()).toEqual([8, 8, 9]);
     expect(r.entry.roll!.dice.filter((d) => d.hunger).map((d) => d.value)).toEqual([1, 1]);
     expect(sheetOf(r.text!).tracking.willpower.superficial).toBe(2);
-    expect(run("reroll", { lastRoll: r.entry.roll! }).entry.kind).toBe("error");
+    expect(run("wp reroll", { lastRoll: r.entry.roll! }).entry.kind).toBe("error");
   });
 
   it("rouse: 1-5 raises Hunger, 6+ holds", () => {

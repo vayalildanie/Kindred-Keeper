@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { CREDITS } from "@/config/site";
 import * as download from "@/lib/download";
-import { listSheets, loadText } from "@/lib/storage/sheets";
+import { listSheets, loadText, setLocked } from "@/lib/storage/sheets";
 import { MARGUERITE, seedMarguerite } from "./helpers";
 
 beforeEach(() => localStorage.clear());
@@ -87,6 +87,33 @@ describe("More page", () => {
     expect(listSheets().map((s) => s.name)).toEqual(["Marguerite Vale"]);
   });
 
+  it("locked: experience earned can't change (v1.01)", async () => {
+    setLocked(true);
+    const key = seedMarguerite();
+    const main = await open("Advance");
+    expect(within(main).getByRole("button", { name: "Raise experience earned" })).toBeDisabled();
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "xp +3{Enter}");
+    expect(loadText(key)).toContain("experience: { earned: 15, spent: 15 }");
+    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Unlock editing");
+  });
+
+  it("export leaves roll history out unless the box is ticked (v1.01)", async () => {
+    const key = seedMarguerite();
+    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
+    const main = await open("More");
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "6{Enter}");
+    const box = within(main).getByRole("checkbox", { name: "Include roll history" });
+    expect(box).not.toBeChecked();
+    await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
+    expect(spy).toHaveBeenLastCalledWith("marguerite-vale.yaml", loadText(key), "text/yaml");
+    await userEvent.click(box);
+    await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
+    const text = spy.mock.lastCall![1];
+    expect(text.startsWith(loadText(key)!)).toBe(true);
+    expect(text).toMatch(/^# --- Roll history/m);
+    expect(text).toMatch(/# \d\d:\d\d  6  →/);
+  });
+
   it("the lock toggle locks editing", async () => {
     seedMarguerite();
     const main = await open("More");
@@ -95,12 +122,14 @@ describe("More page", () => {
     expect(localStorage.getItem("kk.locked")).toBe("1");
   });
 
-  it("shows the Dark Pack notice verbatim and the logo placeholder", async () => {
+  it("shows the Dark Pack notice verbatim beside the official Dark Pack logo", async () => {
     seedMarguerite();
     const main = await open("More");
     const legal = within(main).getByRole("region", { name: "Dark Pack" });
     expect(legal.querySelector(".notice")?.textContent).toBe(CREDITS.darkPack.text);
-    expect(legal).toHaveTextContent("Dark Pack logo");
+    expect(within(legal).getByRole("img", { name: "Dark Pack logo" })).toHaveAttribute("src", "/dark-pack/dark-pack-logo.webp");
+    expect(existsSync(join(process.cwd(), "public/dark-pack/dark-pack-logo.webp"))).toBe(true);
+    expect(main).toHaveTextContent("Kindred-Keeper version 1.01");
     expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character.");
   });
 

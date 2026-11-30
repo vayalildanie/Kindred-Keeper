@@ -1,3 +1,6 @@
+"use client";
+
+import { CLANS } from "@/lib/sheet/names";
 import type { Advantage } from "@/lib/sheet/types";
 import { EDIT_HINT, PageHead, type PageProps } from "../page-parts";
 import { Card, FileNotes, Pips, PlainValue } from "../read-only";
@@ -32,6 +35,32 @@ function Quote({ title, text, className }: { title: string; text: string | null;
   );
 }
 
+/** Clan chooser (v1.01): writes `clan:` into the file, so it travels with an export. Only while unlocked. */
+function ClanCard({ active }: Pick<PageProps, "active">) {
+  const { sheet, locked } = active;
+  const custom = sheet.clan.kind === "custom";
+  return (
+    <Card title="Clan" className="s4">
+      <div className="clan-pick">
+        <select
+          aria-label="Clan"
+          value={sheet.clan.label}
+          disabled={locked}
+          onChange={(e) => active.actions.setClan(e.target.value)}
+        >
+          {custom && <option value={sheet.clan.label}>{sheet.clan.label}</option>}
+          {CLANS.map(([key, label]) => (
+            <option key={key} value={label}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="hint">{locked ? "Unlock editing on More to change the clan." : "Saved into your file; Export keeps it."}</p>
+    </Card>
+  );
+}
+
 export function StoryPage({ active }: PageProps) {
   const { sheet, warnings } = active;
   const { advantages, flaws } = sheet.budgets;
@@ -41,12 +70,13 @@ export function StoryPage({ active }: PageProps) {
       <PageHead title="Story" sub={EDIT_HINT} file />
       <div className="grid">
         <Quote title="Concept" text={sheet.concept} className="s8 lg" />
+        <ClanCard active={active} />
         <Card title="Sire" file className="s4">
           <p className="q">{sheet.sire ?? <span className="none">Not in your file.</span>}</p>
           {facts && <p className="hint">{facts}</p>}
         </Card>
-        <Quote title="Ambition" text={sheet.ambition} className="s6" />
-        <Quote title="Desire" text={sheet.desire} className="s6" />
+        <Quote title="Ambition" text={sheet.ambition} className="s4" />
+        <Quote title="Desire" text={sheet.desire} className="s4" />
         <Card title="Convictions" file className="s12">
           {sheet.convictions.length === 0 ? (
             <p className="none">No convictions in your file yet.</p>

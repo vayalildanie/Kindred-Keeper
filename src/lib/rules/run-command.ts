@@ -103,7 +103,11 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
       const roll = newRoll(cmd.pool, Math.min(t.hunger, cmd.pool), cmd.difficulty ?? 0, rng);
       return { entry: rollEntry(input, roll, cmd.parts.map((p) => p.label)) };
     }
-    case "reroll": {
+    case "undo":
+    case "reroll":
+      // Both need the receipt list, so the roll log (use-roll-log.ts) handles them.
+      return error(`"${cmd.kind}" works from the command line`);
+    case "wpReroll": {
       if (ctx.lastRoll === null) return error("Nothing to re-roll yet");
       if (ctx.lastRoll.rerolled) return error("That roll was already re-rolled");
       const roll = rerollFailed(ctx.lastRoll, rng);
