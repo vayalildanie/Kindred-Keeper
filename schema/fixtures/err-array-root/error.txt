@@ -1,1 +1,0 @@
-Character must be a JSON object

@@ -1,2 +1,0 @@
-skills.occult
-Input should be less than or equal to 5

@@ -2,7 +2,7 @@
  * Browser storage for characters as YAML text (localStorage).
  *
  * Keys: kk.sheet.index (JSON list of { storageKey, id, name }), kk.sheet.<uuid> (the YAML
- * text exactly as written), kk.sheet.active, kk.locked. Legacy Progeny keys (kk.characters,
+ * text exactly as written), kk.sheet.active, kk.locked. Legacy keys from the old JSON format (kk.characters,
  * kk.doc.*, kk.active, kk.rolllog.*) are only read for the one-time download notice.
  * Safe to import during server rendering: nothing touches `window` at import time.
  */
@@ -181,7 +181,7 @@ export interface LegacyEntry {
   json: string;
 }
 
-/** Characters stored by the old Progeny version of the app, untouched. */
+/** Characters stored by the old JSON version of the app, untouched. */
 export function legacyEntries(): LegacyEntry[] {
   const names = new Map<string, string>();
   try {
@@ -198,7 +198,7 @@ export function legacyEntries(): LegacyEntry[] {
     .map((k) => ({ key: k, name: names.get(k.slice("kk.doc.".length)) || "Unnamed", json: read(k) ?? "" }));
 }
 
-/** Removes every legacy Progeny key; new kk.sheet.* keys and kk.locked stay. */
+/** Removes every legacy old-format key; new kk.sheet.* keys and kk.locked stay. */
 export function clearLegacy(): void {
   for (const k of keys()) {
     if (k.startsWith("kk.doc.") || k.startsWith("kk.rolllog.") || k === LEGACY_INDEX || k === "kk.active") remove(k);

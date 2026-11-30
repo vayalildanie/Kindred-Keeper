@@ -5,7 +5,7 @@ import { downloadText } from "@/lib/download";
 import { clearLegacy, legacyEntries } from "@/lib/storage/sheets";
 
 /**
- * One-time notice for characters saved by the old (Progeny JSON) version of the app:
+ * One-time notice for characters saved by the old (JSON) version of the app:
  * download them as one JSON file, then dismiss to remove them from this device.
  */
 export function LegacyNotice() {

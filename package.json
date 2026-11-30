@@ -9,7 +9,6 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "gen:types": "tsx scripts/gen-types.ts",
     "gen:clans": "tsx scripts/gen-clan-css.ts",
     "icons": "node scripts/make-icons.mjs",
     "test:e2e": "playwright test",

@@ -1,9 +1,0 @@
-{
-  "version": "progeny_1.0.0",
-  "name": "Synthetic official prefix",
-  "clan": "Ventrue",
-  "disciplineLevels": {
-    "official:dominate": 2,
-    "presence": 1
-  }
-}

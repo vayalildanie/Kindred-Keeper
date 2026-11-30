@@ -178,4 +178,8 @@ KindredKeeper has no text editor of its own. To change something the app's butto
 
 If the file has a mistake that stops it opening, the app shows the line number and keeps nothing, so you can fix it and import again.
 
-*Vampire: The Masquerade is a trademark of Paradox Interactive AB. KindredKeeper is an unofficial fan project; this guide uses its own words and does not reproduce rules text.*
+---
+
+Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.
+
+This app is not published, endorsed, or specifically approved by Paradox Interactive. For more about the World of Darkness fan content policy visit worldofdarkness.com/dark-pack.

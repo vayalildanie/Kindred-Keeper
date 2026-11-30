@@ -1,1 +1,0 @@
-advance.predatorType conflicts with predatorType.name

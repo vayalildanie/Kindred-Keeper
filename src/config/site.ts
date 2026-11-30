@@ -21,7 +21,7 @@ export const siteUrl: string | null = null;
 
 /* ------------------------------------------------------------------------- */
 /* CREDITS — keep these. Third-party wording below is copied verbatim; do not */
-/* reword the Paradox/Dark Pack notice or the Progeny credit.                 */
+/* reword the Paradox/Dark Pack notice.                                       */
 /* ------------------------------------------------------------------------- */
 
 export interface Credit {
@@ -54,12 +54,5 @@ export const CREDITS = {
     text:
       "Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.\n\n" +
       "This app is not published, endorsed, or specifically approved by Paradox Interactive. For more about the World of Darkness fan content policy visit worldofdarkness.com/dark-pack.",
-  },
-  /** Progeny credit — verbatim. */
-  progeny: {
-    name: "Progeny",
-    author: "Odin Matthias",
-    url: "https://progeny.odin-matthias.de",
-    text: "Character import/export uses the format from Progeny, the free V5 character creator by Odin Matthias — progeny.odin-matthias.de. Thanks to its author.",
   },
 } as const satisfies Record<string, Credit>;

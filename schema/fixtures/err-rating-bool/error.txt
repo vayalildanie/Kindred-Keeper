@@ -1,2 +1,0 @@
-skills.occult
-input_type=bool
