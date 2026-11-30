@@ -324,3 +324,51 @@ describe("folded receipts: desktop hides the column until a command runs, phones
     expect(within(screen.getByRole("main")).getByRole("button", { name: "Receipts" })).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+describe("undo and reroll: chains and locks (review follow-up)", () => {
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const log = () => screen.getByRole("complementary", { name: "Roll results" });
+  const faces = (face: number) =>
+    ((a: Uint32Array) => {
+      a[0] = face - 1;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues;
+
+  it("reroll twice in a row keeps starting from the same Hunger, and undo then takes the reroll back", async () => {
+    const key = localStorage.getItem("kk.sheet.active")!;
+    const original = localStorage.getItem(key);
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(1));
+    render(<NeonShell />);
+    await type("rouse");
+    await type("reroll");
+    await type("reroll");
+    expect(screen.getByLabelText("Hunger 3 of 5")).toBeInTheDocument();
+    expect(log().textContent!.match(/Rouse check/g)).toHaveLength(1);
+    await type("undo");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
+    expect(localStorage.getItem(key)).toBe(original);
+  });
+
+  it("undo of a roll also takes it back as the target of a Willpower re-roll", async () => {
+    render(<NeonShell />);
+    await type("6");
+    await type("undo");
+    await type("wp reroll");
+    expect(log()).toHaveTextContent("Nothing to re-roll yet");
+  });
+
+  it("while locked, undo won't take back an experience change", async () => {
+    const key = localStorage.getItem("kk.sheet.active")!;
+    render(<NeonShell />);
+    await type("xp +3");
+    expect(localStorage.getItem(key)).toContain("earned: 18");
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "More" }));
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
+    await type("undo");
+    expect(localStorage.getItem(key)).toContain("earned: 18");
+    expect(log()).toHaveTextContent("Unlock editing");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
+    await type("undo");
+    expect(localStorage.getItem(key)).toContain("earned: 15");
+  });
+});

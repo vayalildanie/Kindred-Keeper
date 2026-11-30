@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
-import { createSheet, getActiveKey, listSheets, loadText, setActiveKey } from "@/lib/storage/sheets";
+import { createSheet, getActiveKey, listSheets, loadText, setActiveKey, setLocked } from "@/lib/storage/sheets";
 
 const MARGUERITE = readFileSync(join(process.cwd(), "schema/sheet-fixtures/full-toreador/input.yaml"), "utf8");
 
@@ -149,3 +149,29 @@ function seedOdd() {
   const key = createSheet("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n");
   setActiveKey(key);
 }
+
+describe("lock in the store (v1.01): build values ignored, play values saved", () => {
+  it("while locked, dots, maximums, experience and clan don't change, even called directly", () => {
+    const key = withMarguerite();
+    setLocked(true);
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loadText(key);
+    act(() => {
+      const a = loaded(result).actions;
+      a.setTrait("attributes", "wits", 5);
+      a.setTrackMax("health", 9);
+      a.setXpEarned(40);
+      a.setClan("Brujah");
+    });
+    expect(loadText(key)).toBe(before);
+    expect(loaded(result).sheet.clan.key).toBe("toreador");
+  });
+
+  it("while locked, Hunger still changes and saves", () => {
+    const key = withMarguerite();
+    setLocked(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setHunger(4));
+    expect(loadText(key)).toContain("  hunger: 4\n");
+  });
+});

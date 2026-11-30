@@ -30,7 +30,7 @@ interface Step {
   before: string;
   after: string;
   lastRollBefore: Roll | null;
-  isRoll: boolean;
+  kind: Command["kind"];
 }
 
 const ROLLS: ReadonlySet<Command["kind"]> = new Set(["roll", "rouse", "wpReroll"]);
@@ -75,6 +75,8 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       steps.current = [];
       return `The sheet changed since "${step.input}" (a tap, an import or another character), so undo stops here`;
     }
+    // The lock freezes build values, so taking back a build command waits for unlocking (the step is kept).
+    if (a.locked && BUILD.has(step.kind)) return `Unlock editing (More) to take back "${step.input}"`;
     return step;
   }
 
@@ -93,7 +95,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     if (cmd.kind === "undo" || cmd.kind === "reroll") {
       const step = lastStep(active);
       if (typeof step === "string") return fail(cmd.kind === "reroll" && step === "Nothing to undo" ? "Nothing to reroll yet" : step);
-      if (cmd.kind === "reroll" && !step.isRoll) return fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`);
+      if (cmd.kind === "reroll" && !ROLLS.has(step.kind)) return fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`);
       steps.current = steps.current.slice(0, -1);
       lastRoll.current = step.lastRollBefore;
 
@@ -126,7 +128,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     if (result.entry.kind !== "error" && (text !== before || ROLLS.has(cmd.kind))) {
       steps.current = [
         ...steps.current.slice(-(UNDO_LIMIT - 1)),
-        { input, entryId: entry.id, storageKey: active.storageKey, before, after: text, lastRollBefore: rollBefore, isRoll: ROLLS.has(cmd.kind) },
+        { input, entryId: entry.id, storageKey: active.storageKey, before, after: text, lastRollBefore: rollBefore, kind: cmd.kind },
       ];
     }
     setEntries((list) => (result.clearLog ? [] : [entry, ...list].slice(0, 60)));
