@@ -132,3 +132,20 @@ describe("useActiveSheet", () => {
     expect(localStorage.getItem("kk.locked")).toBe("1");
   });
 });
+
+describe("useActiveSheet: values in an unexpected shape (final review I2)", () => {
+  it("a tap on a value the editor can't change explains instead of throwing", () => {
+    seedOdd();
+    const { result } = renderHook(() => useActiveSheet());
+    expect(() => act(() => loaded(result).actions.setHunger(3))).not.toThrow();
+    expect(loaded(result).editError).toMatch(/hunger/i);
+    expect(loaded(result).sheet.tracking.hunger).toBe(1);
+    act(() => loaded(result).actions.setStains(1));
+    expect(loaded(result).editError).toBeNull();
+  });
+});
+
+function seedOdd() {
+  const key = createSheet("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n");
+  setActiveKey(key);
+}

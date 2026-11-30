@@ -48,6 +48,8 @@ export interface ActiveSheet {
   warnings: Warning[];
   locked: boolean;
   saveState: SaveState;
+  /** Why the last tap changed nothing (a value written in a shape the editor can't change), else null. */
+  editError: string | null;
   actions: SheetActions;
 }
 
@@ -60,6 +62,13 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, M
 function parsed(text: string): Pick<State, "text" | "sheet" | "warnings"> | null {
   const r = readSheet(text);
   return r.ok ? { text, sheet: r.sheet, warnings: r.warnings } : null;
+}
+
+/** Plain words for an editor refusal, e.g. "tracking.hunger holds a section, not a value". */
+export function editErrorMessage(e: unknown): string {
+  const detail = e instanceof Error ? e.message : String(e);
+  const what = /^([\w.]+) holds a section/.exec(detail)?.[1] ?? "that value";
+  return `Can't change ${what}: your file writes it in a shape the app doesn't edit. Export, fix it in a text editor, then import.`;
 }
 
 function tryCreate(text: string): string | null {
@@ -83,13 +92,13 @@ function loadInitial(): State {
     const p = loadKey(key);
     if (p) {
       setActiveKey(key);
-      return { storageKey: key, ...p, locked, saveState: "saved" };
+      return { storageKey: key, ...p, locked, saveState: "saved", editError: null };
     }
   }
   const key = tryCreate(STARTER_TEXT);
   if (key !== null) setActiveKey(key);
   const p = (key !== null && loadKey(key)) || parsed(STARTER_TEXT)!;
-  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved" };
+  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null };
 }
 
 function persist(state: State, text: string): State {
@@ -124,7 +133,14 @@ function createStore(): Store {
 
   function edit(change: (text: string, sheet: Sheet) => string) {
     const s = current();
-    commit(persist(s, change(s.text, s.sheet)));
+    let next: string;
+    try {
+      next = change(s.text, s.sheet);
+    } catch (e) {
+      commit({ ...s, editError: editErrorMessage(e) });
+      return;
+    }
+    commit({ ...persist(s, next), editError: null });
   }
 
   const actions: SheetActions = {
@@ -154,7 +170,7 @@ function createStore(): Store {
       const p = loadKey(storageKey);
       if (p === null) return false;
       setActiveKey(storageKey);
-      commit({ ...current(), storageKey, ...p, saveState: "saved" });
+      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null });
       return true;
     },
     reload: () => commit(loadInitial()),

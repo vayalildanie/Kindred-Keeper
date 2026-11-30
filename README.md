@@ -12,24 +12,25 @@ storage, import/export, the remaining screens and the PWA land in week 2 (see
 
 | Path | What |
 | --- | --- |
-| `src/lib/rules/` | Dice, ratings and vitals rules (pure, randomness injected) |
-| `src/components/` | Sheet controls, dice tray, screens and the app shell |
-| `src/app/lab/` | Component lab (`/lab`), served by `npm run dev` and test builds (`KK_LAB=1`) |
+| `src/lib/sheet/` | The YAML character format: read, check, edit without damaging the text, import matching |
+| `src/lib/rules/` | Dice, command line and vitals rules (pure, randomness injected) |
+| `src/components/neon/` | The Neon Nocturne screens, command bar and receipts |
+| `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Character template and the guide for writing one |
+| `schema/sheet-fixtures/` | Shared YAML test cases (read by TypeScript and Python) |
 | `tests/unit/`, `tests/e2e/` | Vitest + Testing Library; Playwright (desktop, phone, phone-webkit) |
-| `backend/` | Python Progeny interpreter and CLI |
+| `python/` | Python checker for the YAML fixtures (test tool only) |
 
 ## Commands
 
-Requires Node 24+ (and [uv](https://docs.astral.sh/uv/) for the backend).
+Requires Node 24+ (and Python 3.12+ for the checker).
 
 | What | Command |
 | --- | --- |
-| Dev site | `npm run dev` → http://localhost:3000 (component lab at `/lab`) |
+| Dev site | `npm run dev` → http://localhost:3000 |
 | Unit + component tests | `npm test` (watch: `npx vitest`) |
 | Browser tests, all viewports | `npm run test:e2e` (one project: `npx playwright test --project=phone`) |
 | Lint + types + unit + build | `npm run check` |
-| Backend tests | `cd backend && uv sync --locked && uv run pytest` |
-| Validate / normalize a sheet | `uv run progeny validate file.json` / `uv run progeny normalize in.json -o out.json` |
+| Python checker | `cd python && python -m venv .venv && .venv/Scripts/python -m pip install "ruamel.yaml>=0.18" pytest && .venv/Scripts/python -m pytest -q` |
 
 `npm run test:e2e` builds and serves on port 3123; stop any stale server on that port first.
 

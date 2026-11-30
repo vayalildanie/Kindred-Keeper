@@ -27,12 +27,13 @@ function Ask({ question, children }: { question: string; children: React.ReactNo
 }
 
 export function MorePage({ active }: PageProps) {
-  const [, setVersion] = useState(0);
+  const [sheets, setSheets] = useState(listSheets);
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<PendingRename | null>(null);
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
-  const refresh = () => setVersion((v) => v + 1);
-  const sheets = listSheets();
+  // Kept in state and re-read on every change: a plain listSheets() call in render
+  // would be cached by the React Compiler and miss deletions.
+  const refresh = () => setSheets(listSheets());
   const { sheet, actions } = active;
 
   function settle(r: ImportResult) {

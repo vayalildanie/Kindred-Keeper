@@ -130,3 +130,15 @@ describe("old-format notice (Review Focus 5)", () => {
     expect(screen.queryByRole("region", { name: "Characters from the old format" })).toBeNull();
   });
 });
+
+describe("deleting another character (final review I1)", () => {
+  it("removes it from the list", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    await userEvent.click(within(main).getByRole("button", { name: "New character" }));
+    await userEvent.click(within(main).getByRole("button", { name: /^Marguerite Vale/ }));
+    await userEvent.click(within(main).getByRole("button", { name: "Delete New character" }));
+    await userEvent.click(within(within(main).getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    expect(within(main).queryByRole("button", { name: "Delete New character" })).toBeNull();
+  });
+});

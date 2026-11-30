@@ -141,6 +141,11 @@ export function NeonShell() {
             Not saved — storage unavailable
           </p>
         )}
+        {active.editError && (
+          <p className="notice" role="status">
+            {active.editError}
+          </p>
+        )}
         <LegacyNotice />
         <View active={active} log={log} addToCommand={addToCommand} runCommand={run} />
       </main>

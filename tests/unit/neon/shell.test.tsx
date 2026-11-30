@@ -90,3 +90,13 @@ describe("command bar and dice preview", () => {
     expect(screen.getByLabelText("Hunger 4 of 5")).toBeInTheDocument();
   });
 });
+
+describe("commands on a value in an unexpected shape (final review I2)", () => {
+  it("gives an error receipt, not a silent failure", async () => {
+    localStorage.clear();
+    seedMarguerite("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n");
+    render(<NeonShell />);
+    await userEvent.type(input(), "hunger 3{Enter}");
+    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent(/can't change/i);
+  });
+});

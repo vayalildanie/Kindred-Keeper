@@ -113,3 +113,22 @@ test("desktop shows the rail, the top command bar and the receipts column", asyn
   const bar = await input(page).boundingBox();
   expect(bar!.y).toBeLessThan(80);
 });
+
+test("deleting a character that is not active removes it from the list (compiled build)", async ({ page }) => {
+  // The first visit made the starter "New character"; Marguerite is now the active one.
+  await withMarguerite(page);
+  const before = await page.locator(".chars > li").count();
+  expect(before).toBe(2);
+  await page.getByRole("button", { name: "Delete New character" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator(".chars > li")).toHaveCount(before - 1);
+});
+
+test("a value in an unexpected shape explains itself instead of failing silently", async ({ page }) => {
+  await page.goto("/");
+  await importFile(page, { name: "odd.yaml", mimeType: "text/yaml", buffer: Buffer.from("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n") });
+  await expect(page.getByRole("banner")).toContainText("Odd");
+  await go(page, "Core");
+  await page.getByRole("button", { name: "Set Hunger to 3" }).click();
+  await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Can't change tracking.hunger" })).toBeVisible();
+});
