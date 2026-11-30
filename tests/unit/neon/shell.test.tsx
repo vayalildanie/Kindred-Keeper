@@ -39,6 +39,14 @@ describe("clan badge", () => {
     expect(mark.style.getPropertyValue("--mark")).toBe('url("/clan-art/toreador-icon.svg")');
   });
 
+  it("loads the symbol from under the GitHub Pages sub-path", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/Kindred-Keeper");
+    render(<NeonShell />);
+    const mark = document.querySelector(".logo .mark") as HTMLElement;
+    expect(mark.style.getPropertyValue("--mark")).toBe('url("/Kindred-Keeper/clan-art/toreador-icon.svg")');
+    vi.unstubAllEnvs();
+  });
+
   it("keeps KK for a clan the app doesn't know", () => {
     localStorage.clear();
     seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");

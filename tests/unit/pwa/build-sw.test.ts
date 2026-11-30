@@ -1,0 +1,50 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { precacheList, renderWorker } from "../../../scripts/build-sw.mjs";
+
+let out: string;
+
+function file(rel: string) {
+  const full = join(out, rel);
+  mkdirSync(join(full, ".."), { recursive: true });
+  writeFileSync(full, "x");
+}
+
+beforeEach(() => {
+  out = mkdtempSync(join(tmpdir(), "kk-out-"));
+  for (const f of ["index.html", "manifest.webmanifest", "favicon.ico", "icons/icon-192.png",
+    "clan-art/toreador-icon.svg", "clan-art/toreador-logo.svg", "clan-art/README.md",
+    "_next/static/chunks/app.js", "_next/static/chunks/app.js.map"]) file(f);
+});
+afterEach(() => rmSync(out, { recursive: true, force: true }));
+
+describe("precacheList (static export)", () => {
+  it("lists the shell, icons, badge symbols and built assets from the export folder", () => {
+    expect(precacheList(out, "")).toEqual([
+      "/",
+      "/_next/static/chunks/app.js",
+      "/clan-art/toreador-icon.svg",
+      "/favicon.ico",
+      "/icons/icon-192.png",
+      "/manifest.webmanifest",
+    ]);
+  });
+
+  it("prefixes every URL with the GitHub Pages sub-path", () => {
+    const urls: string[] = precacheList(out, "/Kindred-Keeper");
+    expect(urls[0]).toBe("/Kindred-Keeper/");
+    expect(urls.every((u) => u.startsWith("/Kindred-Keeper/"))).toBe(true);
+  });
+});
+
+describe("renderWorker", () => {
+  it("fills in the cache name, base path and precache list", () => {
+    const sw: string = renderWorker("abc", ["/Kindred-Keeper/"], "/Kindred-Keeper");
+    expect(sw).toContain('const CACHE = "kk-abc";');
+    expect(sw).toContain('const BASE = "/Kindred-Keeper";');
+    expect(sw).toContain('"/Kindred-Keeper/"');
+    expect(sw).not.toMatch(/__[A-Z_]+__/);
+  });
+});

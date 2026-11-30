@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "phone-webkit", use: { ...devices["iPhone 14"] } },
   ],
   webServer: {
-    command: "npm run build && npm run start -- -p 3123",
+    command: "npm run build && node scripts/serve-out.mjs 3123",
     url: "http://localhost:3123",
     // Warning: a stale server on 3123 (not started with KK_LAB=1) gives misleading results.
     reuseExistingServer: !process.env.CI,

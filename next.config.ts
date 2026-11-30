@@ -1,20 +1,15 @@
 import type { NextConfig } from "next";
 
+// The site is a static export (out/): no server code, so any static host works. On GitHub Pages it lives under
+// /Kindred-Keeper, set at build time with NEXT_PUBLIC_BASE_PATH (see src/lib/base-path.ts); locally it's the root.
+// Static export ignores `headers()`, so the "never cache sw.js" rule lives in the host (scripts/serve-out.mjs here;
+// GitHub Pages already serves files with a short cache time).
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "") || undefined;
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
+  basePath,
   reactCompiler: true,
-  async headers() {
-    return [
-      {
-        // The worker must never be served from an HTTP cache, or updates would not reach installed apps.
-        source: "/sw.js",
-        headers: [
-          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
-          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-        ],
-      },
-    ];
-  },
 };
 
 export default nextConfig;

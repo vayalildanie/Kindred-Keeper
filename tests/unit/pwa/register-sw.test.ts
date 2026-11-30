@@ -69,6 +69,17 @@ describe("registerServiceWorker", () => {
     expect(container.register).toHaveBeenCalledWith("/sw.js", { scope: "/", updateViaCache: "none" });
   });
 
+  it("registers under the GitHub Pages sub-path when the site is built for it", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/Kindred-Keeper");
+    const container = installServiceWorker(fakeRegistration(), false);
+    registerServiceWorker(() => {});
+    await flush();
+    expect(container.register).toHaveBeenCalledWith("/Kindred-Keeper/sw.js", {
+      scope: "/Kindred-Keeper/",
+      updateViaCache: "none",
+    });
+  });
+
   it("offers an update when a newer worker is already waiting", async () => {
     const reg = fakeRegistration({ waiting: fakeWorker("installed") });
     installServiceWorker(reg, true);

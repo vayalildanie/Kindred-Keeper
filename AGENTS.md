@@ -26,12 +26,13 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
 - **Clan art:** the header badge shows the clan symbol and the page rail shows the clan's name lettering, both lit
   in the clan colour. Every logo is sized so its letters are the same height.
 - **Dev tools:** a "Preview clan" bar (dev server only) to try any clan's colours and art without editing a file.
-- **Not done yet:** editing on Powers and Story, spending experience, deployment (Docker on a Raspberry Pi), the
-  public repo. Full list: `docs/ROADMAP.md`.
+- **Hosting:** static export, deployed to GitHub Pages after CI passes on `main`.
+- **Not done yet:** editing on Powers and Story, spending experience, the deferred minor bugs. Full list:
+  `docs/ROADMAP.md`.
 
 ## Run it on a new machine
 
-Needs **Node 24+** (and Python 3.12 only for the Python checker). From this folder (`kindredkeeper/`):
+Needs **Node 24+** (and Python 3.12 only for the Python checker). From the repo root:
 
 ```bash
 npm ci                      # install exact dependencies from package-lock.json
@@ -40,8 +41,14 @@ npm test                    # unit and component tests (Vitest); watch mode: npx
 npm run check               # lint + typecheck + unit tests + production build (what CI runs first)
 npx playwright install --with-deps chromium webkit   # once per machine, for browser tests
 npm run test:e2e            # browser tests: desktop Chrome, Pixel 7, iPhone 14 (builds and serves on :3123)
-npm run build && npm start  # production build and server (writes public/sw.js after the build)
+npm run build && npm start  # static export to out/ (plus out/sw.js), served at http://localhost:3000
 ```
+
+**Deploy:** pushing to `main` runs CI; when it passes, `.github/workflows/pages.yml` builds with
+`NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper` and publishes `out/` to https://vayalildanie.github.io/Kindred-Keeper/.
+The site is a static export (no server code); any absolute URL to a public file must go through `withBase()`
+(`src/lib/base-path.ts`). To try the Pages build locally (PowerShell): `$env:NEXT_PUBLIC_BASE_PATH='/Kindred-Keeper';
+npm run build; npm start`, then open http://localhost:3000/Kindred-Keeper/.
 
 Python checker: `cd python && pip install "ruamel.yaml>=0.18" "pytest>=8" && python -m pytest -q`.
 
@@ -61,7 +68,9 @@ create that system's baselines once with `npx playwright test tests/e2e/visual.s
    one hook the screens use. Every tap goes through its `edit()`.
 6. `src/components/neon/`: `neon-shell.tsx` (frame, badge, rail sign), `command-bar.tsx`, `dice-preview.tsx`,
    `receipt.tsx`, `dev-clan-bar.tsx`, `pages/*.tsx`. Styles: `src/app/neon.css`; clan colours: `src/lib/clans.ts`.
-7. PWA: `scripts/sw.template.js` (strategy), `scripts/build-sw.mjs` (precache list), `src/lib/pwa/register-sw.ts`.
+7. PWA and hosting: `scripts/sw.template.js` (strategy), `scripts/build-sw.mjs` (precache list, writes `out/sw.js`),
+   `src/lib/pwa/register-sw.ts`, `src/lib/base-path.ts`, `scripts/serve-out.mjs` (local static server),
+   `.github/workflows/pages.yml` (deploy).
 8. Clan art: `scripts/trace-clan-art.mjs` turns PNGs into the SVGs in `public/clan-art/` and writes
    `src/lib/clan-logo-metrics.json`; `src/lib/clan-art.ts` sizes the rail logos.
 

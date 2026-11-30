@@ -13,7 +13,7 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
 | Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. |
 | PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
 | Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
-| Hosting | Raspberry Pi, Docker `linux/arm64`, HTTPS in front (service workers need it). |
+| Hosting | **GitHub Pages** (decided 2026-11-29): static export (`output: "export"`) built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes. Players' data stays in their own browsers. A Raspberry Pi (Caddy serving `out/`) or Cloudflare Pages remain options; they serve the same `out/` folder. |
 
 ## Test method (every change)
 
@@ -70,7 +70,8 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
 - [ ] **Before the public repo:** `public/clan-art/` is traced from Paradox art, so it is still theirs. Replace it with
   hand-drawn SVGs or files from Paradox's official asset archive, or keep it out of the published repo.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
-- [ ] **Ship:** Dockerfile (arm64), `docs/DEPLOY-PI.md` with HTTPS, push and public repo split (needs the owner's go-ahead).
+- [x] **Ship:** own repo (github.com/vayalildanie/Kindred-Keeper) and GitHub Pages deploy.
+- [ ] **Optional hosting:** a custom domain (drops the `/Kindred-Keeper` path), or a Raspberry Pi / Cloudflare Pages copy.
 
 ## Commands
 

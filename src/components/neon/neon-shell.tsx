@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDocumentClan } from "@/components/shell/use-document-clan";
 import { useActiveSheet } from "@/lib/character/use-active-sheet";
+import { withBase } from "@/lib/base-path";
 import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
 import { planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
@@ -237,7 +238,7 @@ function ClanBadge({ clanKey }: { clanKey: string | null }) {
             className="mark"
             style={
               {
-                "--mark": `url("/clan-art/${clanKey}-icon.svg")`,
+                "--mark": `url("${withBase(`/clan-art/${clanKey}-icon.svg`)}")`,
               } as React.CSSProperties
             }
           />

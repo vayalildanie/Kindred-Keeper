@@ -1,6 +1,7 @@
-// Writes public/sw.js from scripts/sw.template.js after `next build`: the cache name carries the build id and
-// the precache list is the shell, icons and every file Next emitted under .next/static.
-import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
+// Writes out/sw.js from scripts/sw.template.js after `next build` (static export to out/). The cache name carries
+// the build id; the precache list is the shell, icons, the 16 badge symbols and every built static asset, all
+// under the base path (NEXT_PUBLIC_BASE_PATH, "/Kindred-Keeper" on GitHub Pages, "" at the root).
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,30 +14,39 @@ function walk(dir) {
   });
 }
 
-const toUrl = (base, prefix, file) => prefix + path.relative(base, file).split(path.sep).join("/");
-
-export function precacheList() {
-  const staticDir = path.join(root, ".next/static");
-  const iconsDir = path.join(root, "public/icons");
-  const urls = ["/", "/manifest.webmanifest", "/favicon.ico"];
-  if (existsSync(iconsDir)) urls.push(...walk(iconsDir).map((f) => toUrl(path.join(root, "public"), "/", f)));
-  // Clan badge symbols are small and shown on every page; the larger logos are cached when first used.
-  const clanArtDir = path.join(root, "public/clan-art");
-  if (existsSync(clanArtDir)) {
-    urls.push(...walk(clanArtDir).filter((f) => f.endsWith("-icon.svg")).map((f) => toUrl(path.join(root, "public"), "/", f)));
-  }
-  urls.push(...walk(staticDir).filter((f) => !f.endsWith(".map")).map((f) => toUrl(staticDir, "/_next/static/", f)));
-  return [...new Set(urls)].sort();
+/** Precache URLs for the exported site in `outDir`, prefixed with `base`. */
+export function precacheList(outDir, base) {
+  const rel = (f) => "/" + path.relative(outDir, f).split(path.sep).join("/");
+  const inDir = (sub, keep) => {
+    const dir = path.join(outDir, sub);
+    return existsSync(dir) ? walk(dir).map(rel).filter(keep) : [];
+  };
+  const urls = [
+    "/",
+    ...["/manifest.webmanifest", "/favicon.ico"].filter((u) => existsSync(path.join(outDir, u))),
+    ...inDir("icons", () => true),
+    // Badge symbols are small and shown on every page; the larger logos are cached when first used.
+    ...inDir("clan-art", (u) => u.endsWith("-icon.svg")),
+    ...inDir("_next/static", (u) => !u.endsWith(".map")),
+  ];
+  return [...new Set(urls)].map((u) => base + u).sort();
 }
 
-export function renderWorker(buildId, urls) {
+export function renderWorker(buildId, urls, base) {
   const template = readFileSync(path.join(root, "scripts/sw.template.js"), "utf8");
-  return template.replace("__BUILD_ID__", buildId).replace("__PRECACHE__", JSON.stringify(urls, null, 2));
+  return template
+    .replace("__BUILD_ID__", buildId)
+    .replace("__BASE__", base)
+    .replace("__PRECACHE__", JSON.stringify(urls, null, 2));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const outDir = path.join(root, "out");
+  const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
   const buildId = readFileSync(path.join(root, ".next/BUILD_ID"), "utf8").trim();
-  const urls = precacheList();
-  writeFileSync(path.join(root, "public/sw.js"), renderWorker(buildId, urls));
-  console.log(`public/sw.js written: ${urls.length} precached URLs, cache kk-${buildId}`);
+  const urls = precacheList(outDir, base);
+  writeFileSync(path.join(outDir, "sw.js"), renderWorker(buildId, urls, base));
+  // GitHub Pages runs Jekyll on plain uploads, which hides folders starting with "_" (like _next).
+  writeFileSync(path.join(outDir, ".nojekyll"), "");
+  console.log(`out/sw.js written: ${urls.length} precached URLs, cache kk-${buildId}, base "${base || "/"}"`);
 }

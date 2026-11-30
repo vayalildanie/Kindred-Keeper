@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from "react";
 import { CREDITS } from "@/config/site";
+import { withBase } from "@/lib/base-path";
 import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
 import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/sheet/import-file";
@@ -128,7 +129,7 @@ export function MorePage({ active }: PageProps) {
             <button type="button" className="btn ghost" onClick={onNew}>
               New character
             </button>
-            <a className="lnk" href="/character-template.yaml" download="character.yaml">
+            <a className="lnk" href={withBase("/character-template.yaml")} download="character.yaml">
               Download the template
             </a>
           </div>
