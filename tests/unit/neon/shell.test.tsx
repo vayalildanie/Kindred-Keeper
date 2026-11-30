@@ -30,6 +30,56 @@ describe("NeonShell", () => {
   });
 });
 
+describe("clan badge", () => {
+  it("shows the clan's traced symbol in place of KK", () => {
+    render(<NeonShell />);
+    const badge = document.querySelector(".logo") as HTMLElement;
+    expect(badge).not.toHaveTextContent("KK");
+    const mark = badge.querySelector(".mark") as HTMLElement;
+    expect(mark.style.getPropertyValue("--mark")).toBe('url("/clan-art/toreador-icon.svg")');
+  });
+
+  it("keeps KK for a clan the app doesn't know", () => {
+    localStorage.clear();
+    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    render(<NeonShell />);
+    const badge = document.querySelector(".logo") as HTMLElement;
+    expect(badge).toHaveTextContent("KK");
+    expect(badge.querySelector(".mark")).toBeNull();
+  });
+});
+
+describe("dev clan preview bar", () => {
+  it("previews another clan's colours and art without changing the file", async () => {
+    const before = localStorage.getItem(localStorage.getItem("kk.sheet.active")!);
+    render(<NeonShell />);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Preview clan" }), "ventrue");
+    expect(document.documentElement.dataset.clan).toBe("ventrue");
+    const mark = document.querySelector(".logo .mark") as HTMLElement;
+    expect(mark.style.getPropertyValue("--mark")).toBe('url("/clan-art/ventrue-icon.svg")');
+    expect(localStorage.getItem(localStorage.getItem("kk.sheet.active")!)).toBe(before);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Preview clan" }), "");
+    expect(document.documentElement.dataset.clan).toBe("toreador");
+  });
+});
+
+describe("rail clan logo", () => {
+  it("shows the clan's logo in place of Open all night", () => {
+    render(<NeonShell />);
+    const sig = document.querySelector(".sig") as HTMLElement;
+    expect(sig).not.toHaveTextContent(/open all night/i);
+    const mark = sig.querySelector(".mark") as HTMLElement;
+    expect(mark.style.getPropertyValue("--mark")).toBe('url("/clan-art/toreador-logo.svg")');
+  });
+
+  it("keeps Open all night for a clan the app doesn't know", () => {
+    localStorage.clear();
+    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    render(<NeonShell />);
+    expect(document.querySelector(".sig")).toHaveTextContent(/open all night/i);
+  });
+});
+
 describe("command bar and dice preview", () => {
   it("previews the pool split by Hunger while typing", async () => {
     render(<NeonShell />);

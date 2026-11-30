@@ -1,0 +1,66 @@
+{
+  "banu_haqim": {
+    "aspect": 5.101,
+    "body": 0.607
+  },
+  "brujah": {
+    "aspect": 1.965,
+    "body": 0.545
+  },
+  "caitiff": {
+    "aspect": 5.119,
+    "body": 0.858
+  },
+  "gangrel": {
+    "aspect": 3.423,
+    "body": 0.747
+  },
+  "hecata": {
+    "aspect": 3.788,
+    "body": 0.669
+  },
+  "lasombra": {
+    "aspect": 4.82,
+    "body": 0.53
+  },
+  "malkavian": {
+    "aspect": 3.751,
+    "body": 0.517
+  },
+  "ministry": {
+    "aspect": 8.636,
+    "body": 0.813
+  },
+  "nosferatu": {
+    "aspect": 3.491,
+    "body": 0.569
+  },
+  "ravnos": {
+    "aspect": 4.032,
+    "body": 0.6
+  },
+  "salubri": {
+    "aspect": 2.778,
+    "body": 0.664
+  },
+  "thin_blood": {
+    "aspect": 8.591,
+    "body": 0.809
+  },
+  "toreador": {
+    "aspect": 1.99,
+    "body": 0.495
+  },
+  "tremere": {
+    "aspect": 5.172,
+    "body": 0.837
+  },
+  "tzimisce": {
+    "aspect": 4.357,
+    "body": 0.763
+  },
+  "ventrue": {
+    "aspect": 6.66,
+    "body": 0.797
+  }
+}

@@ -1,48 +1,48 @@
 # KindredKeeper: handoff for a new chat
 
-Written 2026-11-13. Deadline 2026-11-24 (ship). Repo: `my_site/kindredkeeper/`, branch `main`, head `90eb2a3`, clean tree, **no remote, nothing pushed**.
-
-**Update 2026-11-19:** `my_site/` is now one git repo, and this app's history was merged in under `kindredkeeper/`. Its remote is `origin` = github.com/vayalildanie/kindredkeeper, which is **private** and also holds `sanguinesheet.app/`, `Progeny/` and `PLANNING/`. See `../PLANNING/GIT-UPLOAD-PLAN.md` and `../PLANNING/TIMELINE.md`.
-
-What this changes:
-- Run git commands from anywhere in `my_site`. `git -C kindredkeeper …` still works.
-- CI in `kindredkeeper/.github/` does not run until WP9 moves it to the root `.github/workflows/`.
-- At WP10, the public repo is cut out with `git subtree split --prefix=kindredkeeper`.
+Updated 2026-11-29. Repo: `my_site/` (one private git repo; this app lives under `kindredkeeper/`), branch `main`,
+remote `origin` = github.com/vayalildanie/kindredkeeper (private). Local `main` is ahead of `origin/main`;
+**nothing pushed**.
 
 ## Product
-A PWA character keeper for Vampire: The Masquerade (the data model, with Hunger, Humanity, stains, predator type and clans, looks like 5th Edition; confirm when adding rules). Goals: installable PWA tested on phone and desktop, the user's own details plugged in, self-hostable on a Raspberry Pi, Nocturne (shadcn) design, MIT licence, to be published at github.com/vayalildanie/kindredkeeper.
+A PWA character keeper for Vampire: The Masquerade 5th Edition. Each character is a hand-editable YAML file;
+the app reads it, lets you tap to change tracked values (Hunger, Health, Willpower, Humanity, dots, XP) and
+roll dice from a command line, and writes changes back into the same text without touching comments or layout.
+Installable, offline, self-hostable on a Raspberry Pi, MIT licence, Dark Pack compliant.
+
+## Read first
+1. `docs/CHARACTER-FORMAT.md` and `templates/character.yaml`: the file format.
+2. `docs/AGENT-CONTEXT.md`: architecture, rules, decisions, deferred items.
+3. `docs/ROADMAP.md`: what is done and what is left.
 
 ## Stack
-- Next.js 16.4.6 (pinned), React 19.2, TypeScript strict, Tailwind v4, shadcn/ui on Base UI, Lucide. Read `node_modules/next/dist/docs/` before writing Next code (AGENTS.md).
-- Tests: Vitest + Testing Library (410 pass); Playwright projects desktop, phone (Pixel 7), phone-webkit (iPhone 14) (74 pass, 16 skipped). Visual baselines are win32 only; CI ignores them until linux baselines exist (WP9).
-- Backend `backend/` (package `kindred_progeny`, uv, Pydantic 2, pytest 143 pass, ruff) is the **contract authority** for the Progeny document format. Current contract `progeny_1.0.2`, defined only in `schema/version.json`.
-- Shared fixtures in `schema/fixtures/<case>/` (35 cases) must give byte-identical output from Python and TypeScript. `.gitattributes` has `schema/** -text` (autocrlf=true here).
+- Next.js 16.4.6 (pinned), React 19.2 with the React Compiler, TypeScript strict, Tailwind v4, `yaml` 2.9.
+  Read `node_modules/next/dist/docs/` before writing Next code (AGENTS.md).
+- Tests: Vitest + Testing Library (489 pass); Playwright desktop, phone (Pixel 7), phone-webkit (iPhone 14)
+  (55 pass, 5 skipped). Visual baselines are win32 only.
+- `python/kk_sheet/` (ruamel.yaml, pytest 14 pass) reads the same files; `schema/sheet-fixtures/` (13 cases) must
+  give the same result in Python and TypeScript. `.gitattributes` has `schema/sheet-fixtures/** -text`.
 
-## Done (WP1-7)
-App shell, Nocturne look, import/export/backup, multi-character storage (`kk.*` localStorage keys), migrations 11 / 1.0.0 / 1.0.1 to 1.0.2, TS contract in `src/lib/progeny/`, hooks (`use-active-character`), Characters sheet. All 9 real Progeny files round-trip byte-equal.
+## Code map
+- `src/lib/sheet/`: YAML → `Sheet` reader (`read*.ts`), comment-preserving editor (`edit.ts`), import matching.
+- `src/lib/rules/`: dice, command parsing (`command.ts`), command execution (`run-command.ts`).
+- `src/lib/storage/sheets.ts`: localStorage. `src/lib/character/use-active-sheet.ts`: the hook screens use.
+- `src/components/neon/`: shell, command bar, dice preview, receipts, the five pages.
+- `src/app/neon.css`, `src/lib/clans.ts`: look and clan colours. `scripts/sw.template.js`: service worker.
 
-## Next (on hold until the user says "start screens")
-1. Screens plan: `docs/superpowers/plans/2026-11-10-kindredkeeper-screens.md` (WP8, 6 tasks).
-2. Ship plan: `docs/superpowers/plans/2026-11-10-kindredkeeper-ship.md` (WP9-10). Its Task 7 publish step needs the user's explicit go-ahead.
-3. New input from the user: add **VtM rules context** to the vision. Fold it into the spec before the screens plan so the screens (rolls, hunger dice, health/willpower, humanity, disciplines) follow real rules. Ask the user to paste or point to the rules material they want used.
-
-## Carry-forward rules for screens
-- Skill IDs are the stored keys (`"animal ken"` with a space; ruling R-D14). The plan text may say otherwise.
-- Every edit goes through `clampToCapacity`; never store a doc the importer rejects.
-- `setAt` creates missing parents as objects, so write lists whole.
-- Import warnings must be reachable from the Characters menu (spec section 5, not done).
-- No `storage` listener yet: cross-tab edits overwrite each other.
-- Documents already stored over capacity stay unloadable.
+## Carry-forward notes
+- React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
+- Editor refusals (a value in an unexpected shape) surface as `editError`; keep that path, don't swallow throws.
+- No `storage` listener: edits in two tabs overwrite each other.
 
 ## Standing constraints
-- Never push, add a remote, or create the GitHub repo without explicit go-ahead.
-- Real character files in `../Progeny/` never enter the repo; anonymised fixtures only. The user must read `schema/fixtures/` before the first push.
-- Never copy cdarkmoon or sanguinesheet assets into kindredkeeper (`sanguinesheet.app/` is a private reference clone; never push it). Decide how docs mention them before WP10.
-- Treat the user's email as private for external services. The site shows danielvayalil@yahoo.com publicly, by request.
-- Commit trailer: `Co-Authored-By: <current model> <noreply@anthropic.com>`.
+- Never push, add a remote, or create the public repo without the owner's explicit go-ahead.
+- Real character files in `../Progeny/` never enter the repo; anonymised fixtures only.
+- Never copy cdarkmoon or sanguinesheet assets into kindredkeeper.
+- Dark Pack: own-words text only; the notice is `CREDITS.darkPack.text`, verbatim.
+- Treat the owner's email as private for external services. The site shows the feedback address publicly, by request.
+- Commit only when asked; trailer `Co-Authored-By: <current model> <noreply@anthropic.com>`.
 
-## How the user works
-Execution over re-planning. Pro/con tables in design docs. Keep moving. The previous chat acted as orchestrator using subagent-driven development: ledger at `.superpowers/sdd/<plan>/progress.md`, sonnet for implementers and reviewers, opus for hard tasks and the final review. Rulings (R-D1 to R-D18) from the data plan are in the archived ledger: `C:\Users\danie\AppData\Local\Temp\claude\bc4420f97dc784c4\581c48bf-21af-4033-ba22-51426ed89ab0\scratchpad\data-plan-ledger.md`.
-
-## Starter prompt for the new chat
-> Continue KindredKeeper in `my_site/kindredkeeper/`. Read `docs/HANDOFF.md` and `docs/ROADMAP.md`. I want to add Vampire: The Masquerade rules context to the vision first (I'll paste it), update the spec, then run the screens plan subagent-driven.
+## How the owner works
+Execution over re-planning; plans run natively (one session implements, one fresh reviewer at the end) to save
+credits. Keep moving; ask only for merges, pushes and other outward-facing steps.

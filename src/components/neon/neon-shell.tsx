@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useDocumentClan } from "@/components/shell/use-document-clan";
 import { useActiveSheet } from "@/lib/character/use-active-sheet";
+import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
 import { planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
+import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DicePreview } from "./dice-preview";
 import { LegacyNotice } from "./legacy-notice";
 import { PAGES, type PageKey, type PageProps } from "./page-parts";
@@ -34,10 +36,14 @@ export function NeonShell() {
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
   const [flash, setFlash] = useState<PoolPlan | null>(null);
-  const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [previewClan, setPreviewClan] = useState<string | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useDocumentClan(clanCssKey(active?.sheet.clan.key ?? null));
+  const clanKey = previewClan ?? active?.sheet.clan.key ?? null;
+  useDocumentClan(clanCssKey(clanKey));
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   if (active === null) return <div className="app" aria-busy="true" />;
@@ -76,120 +82,195 @@ export function NeonShell() {
   const View = VIEWS[page];
 
   return (
-    <div className="app">
-      <header className="top">
-        <h1 className="sr">KindredKeeper</h1>
-        <div className="who">
-          <span className="logo" aria-hidden="true">
-            KK
-          </span>
-          <div>
-            <div className="nm">{sheet.name}</div>
-            <div className="meta">
-              <span data-clan-name="">{sheet.clan.label}</span>
-              {sheet.predatorType && ` · ${sheet.predatorType}`}
-              {sheet.generation !== null && ` · Gen ${sheet.generation}`}
+    <>
+      {SHOW_DEV_CLAN_BAR && (
+        <DevClanBar value={previewClan} onChange={setPreviewClan} />
+      )}
+      <div className="app">
+        <header className="top">
+          <h1 className="sr">KindredKeeper</h1>
+          <div className="who">
+            <ClanBadge clanKey={clanKey} />
+            <div>
+              <div className="nm">{sheet.name}</div>
+              <div className="meta">
+                <span data-clan-name="">
+                  {previewClan
+                    ? `${clanLabel(previewClan)} (preview)`
+                    : sheet.clan.label}
+                </span>
+                {sheet.predatorType && ` · ${sheet.predatorType}`}
+                {sheet.generation !== null && ` · Gen ${sheet.generation}`}
+              </div>
             </div>
           </div>
-        </div>
-        <CommandBar
-          value={command}
-          onChange={setCommand}
-          onRun={run}
-          onChip={runChip}
-          history={log.history}
-          chips={chips}
-          sheet={sheet}
-          inputRef={inputRef}
-        />
-        <div className="hm">
-          <span className="hl">Hunger</span>
-          <b>{hunger}</b>
-          <span className="hp" role="img" aria-label={`Hunger ${hunger} of 5`}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <i key={i} className={i <= hunger ? "on" : ""} />
-            ))}
-          </span>
-        </div>
-      </header>
-
-      <nav className="rail" aria-label="Pages">
-        {PAGES.map(([key, label, icon]) => (
-          <button
-            key={key}
-            type="button"
-            aria-current={key === page ? "page" : undefined}
-            onClick={() => {
-              setPage(key);
-              window.scrollTo?.(0, 0);
-            }}
-          >
-            <span className="ic" aria-hidden="true">
-              {icon}
+          <CommandBar
+            value={command}
+            onChange={setCommand}
+            onRun={run}
+            onChip={runChip}
+            history={log.history}
+            chips={chips}
+            sheet={sheet}
+            inputRef={inputRef}
+          />
+          <div className="hm">
+            <span className="hl">Hunger</span>
+            <b>{hunger}</b>
+            <span
+              className="hp"
+              role="img"
+              aria-label={`Hunger ${hunger} of 5`}
+            >
+              {[1, 2, 3, 4, 5].map((i) => (
+                <i key={i} className={i <= hunger ? "on" : ""} />
+              ))}
             </span>
-            {label}
-          </button>
-        ))}
-        <span className="sig" aria-hidden="true">
-          Open all night
-        </span>
-      </nav>
-
-      <main className="main" id="screen-panel">
-        {active.saveState === "unsaved" && (
-          <p className="notice" role="status">
-            Not saved — storage unavailable
-          </p>
-        )}
-        {active.editError && (
-          <p className="notice" role="status">
-            {active.editError}
-          </p>
-        )}
-        <LegacyNotice />
-        <View active={active} log={log} addToCommand={addToCommand} runCommand={run} />
-      </main>
-
-      <aside className="log" aria-label="Roll results">
-        <div className="lh">
-          <h2 className="h">Receipts</h2>
-          {latest && (
-            <button type="button" className="lnk" onClick={() => run("clear")}>
-              Clear
-            </button>
-          )}
-        </div>
-        <p className="hint">
-          try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
-          <br />
-          Press <kbd>/</kbd> to focus the command bar.
-        </p>
-        <div className="legend" aria-hidden="true">
-          <span className="t ok">7</span>normal&nbsp;<span className="t h ok">7</span>hunger
-        </div>
-        {latest ? (
-          <>
-            <Receipt e={latest} fresh />
-            {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
-            {earlier.slice(0, 9).map((e) => (
-              <div key={e.id}>
-                <MiniReceipt e={e} />
-              </div>
-            ))}
-          </>
-        ) : (
-          <div className="empty">
-            No receipts yet.
-            <br />
-            Type a roll in the bar above.
           </div>
-        )}
-      </aside>
+        </header>
 
-      <DicePreview plan={plan} label={typedPlan ? "About to roll" : "Rolling"} />
-      <p className="sr" aria-live="polite">
-        {latest?.text ?? ""}
-      </p>
-    </div>
+        <nav className="rail" aria-label="Pages">
+          {PAGES.map(([key, label, icon]) => (
+            <button
+              key={key}
+              type="button"
+              aria-current={key === page ? "page" : undefined}
+              onClick={() => {
+                setPage(key);
+                window.scrollTo?.(0, 0);
+              }}
+            >
+              <span className="ic" aria-hidden="true">
+                {icon}
+              </span>
+              {label}
+            </button>
+          ))}
+          <RailSign clanKey={clanKey} />
+        </nav>
+
+        <main className="main" id="screen-panel">
+          {active.saveState === "unsaved" && (
+            <p className="notice" role="status">
+              Not saved — storage unavailable
+            </p>
+          )}
+          {active.editError && (
+            <p className="notice" role="status">
+              {active.editError}
+            </p>
+          )}
+          <LegacyNotice />
+          <View
+            active={active}
+            log={log}
+            addToCommand={addToCommand}
+            runCommand={run}
+          />
+        </main>
+
+        <aside className="log" aria-label="Roll results">
+          <div className="lh">
+            <h2 className="h">Receipts</h2>
+            {latest && (
+              <button
+                type="button"
+                className="lnk"
+                onClick={() => run("clear")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <p className="hint">
+            try: <code>dex + stealth diff 3</code> · <code>rouse</code> ·{" "}
+            <code>help</code>
+            <br />
+            Press <kbd>/</kbd> to focus the command bar.
+          </p>
+          <div className="legend" aria-hidden="true">
+            <span className="t ok">7</span>normal&nbsp;
+            <span className="t h ok">7</span>hunger
+          </div>
+          {latest ? (
+            <>
+              <Receipt e={latest} fresh />
+              {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
+              {earlier.slice(0, 9).map((e) => (
+                <div key={e.id}>
+                  <MiniReceipt e={e} />
+                </div>
+              ))}
+            </>
+          ) : (
+            <div className="empty">
+              No receipts yet.
+              <br />
+              Type a roll in the bar above.
+            </div>
+          )}
+        </aside>
+
+        <DicePreview
+          plan={plan}
+          label={typedPlan ? "About to roll" : "Rolling"}
+        />
+        <p className="sr" aria-live="polite">
+          {latest?.text ?? ""}
+        </p>
+      </div>
+    </>
+  );
+}
+
+/**
+ * The header badge: the clan's symbol (public/clan-art/<key>-icon.svg, traced by scripts/trace-clan-art.mjs) used as a
+ * stencil and lit in the clan colour, or "KK" for a clan the app doesn't know.
+ */
+function ClanBadge({ clanKey }: { clanKey: string | null }) {
+  const known = clanCssKey(clanKey) !== null;
+  return (
+    <span className="logo" aria-hidden="true">
+      {known ? (
+        <span className="mark-glow">
+          <i
+            className="mark"
+            style={
+              {
+                "--mark": `url("/clan-art/${clanKey}-icon.svg")`,
+              } as React.CSSProperties
+            }
+          />
+        </span>
+      ) : (
+        "KK"
+      )}
+    </span>
+  );
+}
+
+/** The rail's upright sign: the clan's traced logo lit like the badge, or "Open all night" without one. */
+function RailSign({ clanKey }: { clanKey: string | null }) {
+  const logo = clanLogo(clanKey);
+  if (!logo) {
+    return (
+      <span className="sig" aria-hidden="true">
+        Open all night
+      </span>
+    );
+  }
+  const size = {
+    "--lw": `${logo.width.toFixed(1)}px`,
+    "--lh": `${logo.height.toFixed(1)}px`,
+  } as React.CSSProperties;
+  return (
+    <span className="sig sig-logo" aria-hidden="true" style={size}>
+      <span className="mark-glow">
+        <i
+          className="mark"
+          style={{ "--mark": `url("${logo.url}")` } as React.CSSProperties}
+        />
+      </span>
+    </span>
   );
 }

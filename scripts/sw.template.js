@@ -5,13 +5,13 @@
  *  - install: precache the shell, icons and every built static asset, so the app works offline after one visit.
  *  - navigations: network first, but a slow network (3 s) falls back to the cached shell, and a failed one too.
  *  - same-origin assets: cache first, so repeat loads never wait on the network.
- *  - never touches other origins, /lab or /sw.js itself. Nothing here sends character data anywhere.
+ *  - never touches other origins or /sw.js itself. Nothing here sends character data anywhere.
  *  - an updated worker waits; the page asks it to take over with { type: "SKIP_WAITING" }.
  */
 const CACHE = "kk-__BUILD_ID__";
 const PRECACHE = __PRECACHE__;
 const NAVIGATION_TIMEOUT_MS = 3000;
-const CACHEABLE = /^\/(_next\/static\/|icons\/|favicon\.ico$|manifest\.webmanifest$)/;
+const CACHEABLE = /^\/(_next\/static\/|icons\/|clan-art\/|favicon\.ico$|manifest\.webmanifest$)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/sw.js" || url.pathname.startsWith("/lab")) return;
+  if (url.pathname === "/sw.js") return;
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));

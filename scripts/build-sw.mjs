@@ -1,5 +1,5 @@
 // Writes public/sw.js from scripts/sw.template.js after `next build`: the cache name carries the build id and
-// the precache list is the shell, icons and every file Next emitted under .next/static. /lab is never listed.
+// the precache list is the shell, icons and every file Next emitted under .next/static.
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,8 +20,13 @@ export function precacheList() {
   const iconsDir = path.join(root, "public/icons");
   const urls = ["/", "/manifest.webmanifest", "/favicon.ico"];
   if (existsSync(iconsDir)) urls.push(...walk(iconsDir).map((f) => toUrl(path.join(root, "public"), "/", f)));
+  // Clan badge symbols are small and shown on every page; the larger logos are cached when first used.
+  const clanArtDir = path.join(root, "public/clan-art");
+  if (existsSync(clanArtDir)) {
+    urls.push(...walk(clanArtDir).filter((f) => f.endsWith("-icon.svg")).map((f) => toUrl(path.join(root, "public"), "/", f)));
+  }
   urls.push(...walk(staticDir).filter((f) => !f.endsWith(".map")).map((f) => toUrl(staticDir, "/_next/static/", f)));
-  return [...new Set(urls)].filter((u) => !u.startsWith("/lab")).sort();
+  return [...new Set(urls)].sort();
 }
 
 export function renderWorker(buildId, urls) {

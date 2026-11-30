@@ -1,89 +1,94 @@
-# KindredKeeper.app — 2-week roadmap (2026-11-10 → 2026-11-24)
+# KindredKeeper roadmap
 
-Orchestrated from one session. Each work package (WP) has its own plan under
-`docs/superpowers/plans/` and lands as small commits; every commit leaves `npm run check`
-and both test suites green.
+Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+`docs/CHARACTER-FORMAT.md`. Handoff for a new chat: `docs/HANDOFF.md`.
 
-## Decisions (2026-11-10)
+## Decisions
 
 | Decision | Choice |
 | --- | --- |
-| Where the product lives | **New folder `my_site/kindredkeeper/`, fresh git history**, pushed to `github.com/vayalildanie/kindredkeeper`. `sanguinesheet.app/` stays local and private as a reference; its history holds cdarkmoon's copied CSS, seals and copy and must never be pushed. |
-| Look | **Nocturne** (canvas: https://claude.ai/artifact/NY6425tVCmGYmZ54ahcNQ5): shadcn/ui dark cards, Cormorant Garamond headings, Inter body, segmented-bar pips, hatched/filled health boxes, blood-drop Hunger, tile dice tray, top tabs on desktop, bottom tab bar on phones. Clan accent colours carried over as hex values. |
-| UI building blocks | shadcn/ui (Base UI), Tailwind v4, Lucide icons, `next/font/google`. Nothing from `sanguinesheet.app/public` or `sanguine.css`. |
-| What is reused | Rules logic (dice, ratings, vitals) rewritten test-first from `sanguinesheet.app/src/components/sites/sanguinesheet/logic.ts`; the Python Progeny backend copied whole with its 57 tests; the 1.0.2 contract design (`docs/superpowers/specs/2026-11-05-kindredkeeper-document-design.md`) re-targeted at the new repo. |
-| Not reused | The geometry-fingerprint baseline (it pins the old look), `sanguine.css`, clan seal PNGs, icons, the old `Sheet` model. |
-| Storage | Browser only (localStorage), one `progeny_1.0.2` document per character. Old KindredKeeper backups (`app: "sanguine"`) import through a converter. |
-| PWA | Installable, offline after first load, update prompt. Service worker via Serwist (named in `node_modules/next/dist/docs/01-app/02-guides/progressive-web-apps.md`) unless its Next 16 example fails, then a hand-written `public/sw.js`. |
-| Hosting | Raspberry Pi, Docker `linux/arm64`, HTTPS in front (required for service workers). |
+| Where the product lives | `my_site/kindredkeeper/` inside the private `my_site` repo (remote `origin` = github.com/vayalildanie/kindredkeeper). The public repo is cut out at ship time with `git subtree split --prefix=kindredkeeper`. `sanguinesheet.app/` stays a private reference and is never pushed. |
+| Character format | **YAML**, one file per character, written by hand or from `templates/character.yaml`. Spec: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md` (approved). Replaces the retired Progeny JSON format. |
+| Look | **Neon Nocturne** (mock-up `docs/mockups/e4-neon.html`): command line with dice preview, numbered roll receipts, clan colour with glow. Plain CSS in `src/app/neon.css` plus Tailwind v4; no component library. |
+| Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. |
+| PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
+| Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
+| Hosting | Raspberry Pi, Docker `linux/arm64`, HTTPS in front (service workers need it). |
 
-## Test-driven UI method (applies to every UI task)
+## Test method (every change)
 
-Each component or screen is built **outside-in, red → green → refactor**, on two layers:
+1. **Behaviour (Vitest + Testing Library, jsdom):** write the failing test first, by role and accessible name.
+   Dice take an injected `rng`, so roll tests are exact.
+2. **Layout (Playwright):** `desktop` Chromium 1280×800, `phone` Pixel 7, `phone-webkit` iPhone 14. Specs assert
+   invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
+3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-1. **Behaviour (Vitest + Testing Library, jsdom).** Write the failing test first: what the
-   user clicks and what changes, accessible names (`getByRole`), disabled-in-Play-mode.
-   Randomness is injected (`rng` parameter), so dice tests are exact.
-2. **Layout (Playwright, three projects).** `desktop` Chromium 1280×800, `phone` Chromium
-   Pixel 7, `phone-webkit` iPhone 14. Each screen gets a spec that asserts **layout
-   invariants**, not pixels, so the UI stays free to change:
-   - no horizontal scroll (`scrollWidth <= clientWidth`);
-   - every button/link ≥ 44×44 px on phones; every pip hit area ≥ 24×24 px (WCAG 2.2 2.5.8);
-   - the right navigation is visible (top tabs ≥ 768 px, bottom bar below);
-   - the main task works by tap on phones and by click and keyboard on desktop.
-   Components are exercised on a `/lab` route (dev and test builds only) before a real screen uses them.
-3. Visual snapshots (`toHaveScreenshot`) are added **only after** a screen is signed off, and
-   only for the desktop and phone Chromium projects.
-
-## Where things stand (verified 2026-11-10)
+## Where things stand (2026-11-29)
 
 | Area | State |
 | --- | --- |
-| `sanguinesheet.app` | Working reference app; last commits `1a9ff8f` (Oct 22) and `6492523` (WP3: owner config, today). |
-| Backend | Progeny 1.0.1 interpreter + CLI, 57 tests pass. |
-| `kindredkeeper/` | Week-1 foundation done (WP1–WP5, 2026-11-10): Next 16.4.6 app with rules logic, Nocturne components, responsive shell, Core and Roll screens (in-memory character), backend. WP6–7 done (2026-11-12): characters saved as 1.0.2 documents, Progeny import/download, backup/restore. `npm run check` and Playwright (desktop, phone, phone-webkit) green. Not pushed yet. |
-| Owner details | Decided: Daniel Vayalil, repo `vayalildanie/kindredkeeper`, feedback `danielvayalil@yahoo.com`, no Ko-fi, no domain yet, cdarkmoon credited for inspiration only. |
+| Format core | Done: reader, comment-preserving editor, re-import matching by `tracking.id`, template and newcomer guide, Python checker. Plan `2026-11-29-yaml-format-core.md`. |
+| App on YAML + Neon | Done: five pages (Core, Powers, Story, Advance, More), command line, dice preview, receipts, import/export, lock, old-data notice. Plan `2026-11-29-yaml-app-neon.md`. |
+| Checks | `npm run check` green (489 unit tests, build); Playwright 55 pass, 5 skipped; Python 14 pass. |
+| Git | Merged into local `main`; not pushed. |
 
-## Work packages
+## What is left
 
-### Week 1 (Nov 10–16): foundation — plan: `docs/superpowers/plans/2026-11-10-kindredkeeper-foundation.md`
-- [x] **WP1 Scaffold + test harness:** new app, Vitest, Playwright's three projects, `/lab`, provenance guard, CI.
-- [x] **WP2 Rules logic:** dice, ratings, vitals, ported test-first.
-- [x] **WP3 Backend:** Python Progeny package copied in, tests green under uv.
-- [x] **WP4 Nocturne tokens + components:** theme, clan accents, `Pips`, `TrackerBoxes`, `HungerDrops`, `DiceTray`.
-- [x] **WP5 App shell + Core and Roll screens:** responsive navigation; Core and Roll work on desktop and phone (in-memory character).
-
-### Week 2 (Nov 17–24): data, PWA, ship
-Plans: `docs/superpowers/plans/2026-11-10-kindredkeeper-data.md` (WP6–7, 11 tasks), `…-screens.md` (WP8, 6 tasks), `…-ship.md` (WP9–10, 7 tasks). Run them in that order. Ruling W1: backups from the old local `sanguinesheet.app` are not imported; its characters exist as Progeny files, which import directly.
-- [x] **WP6 Contract 1.0.2:** old plan Tasks 4–11 (`docs/superpowers/plans/2026-11-05-document-foundation.md`) re-targeted at `kindredkeeper/`: `schema/version.json`, migration chain, generated TS types, normalizer, shared fixtures.
-- [x] **WP7 Storage + import/export:** characters saved as documents, Progeny import, JSON download, (old-backup converter dropped — Ruling W1), Play/Edit lock.
-- [ ] **WP8 Remaining screens:** Powers, Story, Advance, Combat, each with the two-layer tests.
-- [ ] **WP9 PWA:** manifest + new icons, service worker, offline reload test, install/update flow, Lighthouse installability check in CI.
-- [ ] **WP10 Ship:** push to GitHub (MIT, LICENSE with both copyright lines), arm64 Docker image, Pi + HTTPS runbook `docs/DEPLOY-PI.md`, newcomer guide.
-
-**Cut line:** WP1–7, 9 and 10 are the release. If time runs short, ship WP8's screens as
-read-only views and finish editing after the 24th.
+- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones (read-only today).
+- [ ] **Spending experience** on the Advance page.
+- [ ] **`humanity: 5` short form:** accept it, or warn (today it silently reads as 7).
+- [ ] **Deferred minors** from the reviews:
+  - a re-roll right after switching characters charges the new character's Willpower;
+  - an unsaved change (storage full) is lost on switching characters;
+  - no cap on typed pool size (`9999999` freezes the preview);
+  - the lock doesn't cover typed commands or the Rouse chip;
+  - the inline confirmations don't take keyboard focus;
+  - the dice preview is announced on every keystroke;
+  - Dismiss on the old-data notice deletes without asking; its download can be invalid JSON;
+  - `xp +N` has no upper limit; a partly failed save shows "Not saved";
+  - editor: `setPath` throws on alias and keyless flow values; a name given as an alias gets a misleading error;
+    Python and TypeScript differ on rare inputs.
+- [ ] **Art:** real Dark Pack logo and clan art in place of placeholders.
+- [x] **Clan badge (low priority, small touch):** the header badge shows the clan's symbol, traced to SVG
+  (`public/clan-art/<key>-icon.svg`, made by `scripts/trace-clan-art.mjs` from the PNGs in the git-ignored
+  `assets/dark-pack/clan-logos/`) and lit as a stencil in the clan colour. Custom clans keep "KK".
+- [x] **Clan logo in the rail (low priority):** the traced clan name (`public/clan-art/<key>-logo.svg`), rotated
+  upright in place of "OPEN ALL NIGHT". **Sizing rule (decided 2026-11-29): equal letter height.** Measure each
+  logo's letter body (the rows holding the middle 80% of its ink, which leaves out swashes and ornaments) and scale
+  so that band is the same height for every clan, capped by the available length. Short names (Brujah, Toreador)
+  stay shorter overall, and Toreador's swashes may run past the band. Fitting all logos to one box was rejected
+  (Toreador lit ~570 px against Tzimisce ~3,960), and so was equal glowing area (letter sizes then vary).
+  Done: `scripts/trace-clan-art.mjs` writes `src/lib/clan-logo-metrics.json`; `src/lib/clan-art.ts` sizes each logo
+  (28 px letter body, 260 px longest); custom clans keep "Open all night".
+- [x] **Better clan symbols:** 15 badge symbols now come from Paradox's official `WoD-Logos-and-Symbols.zip`
+  ("WoD Community Assets" Dropbox, linked from the Free Content page), kept in the git-ignored
+  `assets/dark-pack/wod-pack/`. The lettering logos in the pack are the same files as the wiki ones.
+- [x] **Tremere symbol:** the pack has no Tremere PNG, but its 3600 px `VTM_Tremere_icon_black.jpg` traces cleanly
+  (converted to `clan-logos/tremere-icon.png`), so no EPS converter is needed.
+- [x] **Dev clan preview:** in `npm run dev` only, a slim bar above the app ("Preview clan") switches the clan
+  colours, badge and rail logo without touching the character file (`src/components/neon/dev-clan-bar.tsx`).
+- [ ] **Before the public repo:** `public/clan-art/` is traced from Paradox art, so it is still theirs. Replace it with
+  hand-drawn SVGs or files from Paradox's official asset archive, or keep it out of the published repo.
+- [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
+- [ ] **Ship:** Dockerfile (arm64), `docs/DEPLOY-PI.md` with HTTPS, push and public repo split (needs the owner's go-ahead).
 
 ## Commands
 
-From `kindredkeeper/` once WP1 lands (`sanguinesheet.app/` has the same `dev`/`check`):
+Run from `kindredkeeper/`.
 
 | What | Command |
 | --- | --- |
-| Dev site | `npm run dev` → http://localhost:3000 (component lab at `/lab`) |
+| Dev site | `npm run dev` → http://localhost:3000 |
 | Unit + component tests | `npm test` (watch: `npx vitest`) |
 | Browser tests, all viewports | `npm run test:e2e` (one project: `npx playwright test --project=phone`) |
 | Lint + types + unit + build | `npm run check` |
-| Backend tests | `cd backend && uv sync --locked && uv run pytest` |
-| Validate / normalize a sheet | `uv run progeny validate file.json` / `uv run progeny normalize in.json -o out.json` |
-
-## How to see progress
-- Tick boxes here; checkbox steps inside each plan.
-- `git -C kindredkeeper log --oneline`.
-- `npx playwright show-report` after an e2e run shows every viewport.
+| Python checker tests | `cd python && python -m pytest -q` |
+| Regenerate clan CSS | `npm run gen:clans` |
 
 ## Rules for every session
-1. Execute the plan; no re-brainstorming a decided topic.
-2. Test first, watch it fail, then implement. Commit at the end of every task.
-3. Read `node_modules/next/dist/docs/` before touching Next code.
-4. Never copy files from `sanguinesheet.app/public/` or `sanguine.css`; never put real character files in fixtures.
+
+1. Execute the plan; don't re-brainstorm a decided topic.
+2. Test first, watch it fail, then implement. Commit only when the owner asks or has approved a plan's execution.
+3. Read `node_modules/next/dist/docs/` before touching Next code. The React Compiler is on: never mutate a ref or
+   call a storage read during render.
+4. Never copy files from `sanguinesheet.app/` or cdarkmoon; never put real character files (`../Progeny/`) in the repo.

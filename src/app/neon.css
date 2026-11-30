@@ -32,6 +32,8 @@ code{font:12px var(--mono);color:var(--text)}
 .who{gap:12px;min-width:0;flex:0 1 270px}
 .who>div{min-width:0}
 .logo{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1.5px solid var(--accent);border-radius:9px;font:700 15px var(--sign);color:var(--tube);text-shadow:var(--glow-text);box-shadow:var(--glow),inset 0 0 8px var(--accent-soft)}
+.mark-glow{display:block;filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 5px var(--accent))}
+.mark{display:block;width:26px;height:26px;background:var(--tube);-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat}
 .nm{font-weight:700;font-size:19px;line-height:1.05;letter-spacing:.06em}
 .nm,.meta,.rc-in,.mi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:12px}
@@ -65,6 +67,9 @@ code{font:12px var(--mono);color:var(--text)}
 .rail .ic{width:22px;font:17px var(--sans);text-align:center}
 .rail [aria-current=page]{color:var(--tube);border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--glow);text-shadow:var(--glow-text)}
 .sig{margin-top:auto;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:13px;letter-spacing:.42em;color:var(--text);text-shadow:var(--glow-text);opacity:.55}
+.sig-logo{position:relative;display:block;width:var(--lh);height:var(--lw);writing-mode:horizontal-tb;transform:none;opacity:.9}
+.sig-logo .mark-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.sig-logo .mark{width:var(--lw);height:var(--lh)}
 .main{grid-area:main;min-width:0;padding:24px 26px 60px;container-type:inline-size}
 .ph{gap:6px 14px;margin:0 0 18px}
 .ph p{flex-basis:100%;margin:0;font-size:13px}
@@ -284,3 +289,9 @@ code{font:12px var(--mono);color:var(--text)}
 .hb{height:42px}
 .peek{bottom:calc(192px + env(safe-area-inset-bottom))}
 }
+.devbar{box-sizing:border-box;height:var(--devH);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 16px;background:#0d0e12;border-bottom:1px dashed var(--line);font:12px system-ui,sans-serif;color:var(--mute)}
+.devbar label{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.devbar select{font:inherit;background:#111;color:#ddd;border:1px solid #333;border-radius:6px;padding:2px 6px}
+:root:has(.devbar){--devH:28px}
+:root:has(.devbar) .rail{height:calc(100vh - var(--topH) - var(--devH))}
+@media (max-width:759px){:root:has(.devbar) .rail{height:auto}.devbar span{display:none}}
