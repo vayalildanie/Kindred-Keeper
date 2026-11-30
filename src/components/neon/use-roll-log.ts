@@ -34,7 +34,9 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     const result = runCommand(cmd, input, { text: active.text, sheet: active.sheet, lastRoll: lastRoll.current });
     if (result.text !== undefined) active.actions.applyText(result.text);
     if (result.entry.roll) lastRoll.current = result.entry.roll;
-    const entry: TimedEntry = { ...result.entry, id: nextId.current++, time: Date.now() };
+    const id = nextId.current;
+    nextId.current = id + 1;
+    const entry: TimedEntry = { ...result.entry, id, time: Date.now() };
     setEntries((list) => (result.clearLog ? [] : [entry, ...list].slice(0, 60)));
     return entry;
   }
