@@ -1,0 +1,83 @@
+sheet: kindredkeeper/1
+name: Marguerite Vale
+clan: Toreador
+predator_type: Siren
+generation: 12
+blood_potency: 1
+sire: Celeste Duval
+concept: Torch singer who never left the stage
+ambition: Own the city's best jazz club
+desire: Hear my old song on the radio
+
+attributes:
+  strength: 1
+  dexterity: 3
+  stamina: 2
+  charisma: 4
+  manipulation: 3
+  composure: 3
+  intelligence: 2
+  wits: 2
+  resolve: 2
+
+skills:
+  athletics: 1
+  brawl: 1
+  drive: 1
+  melee: 1
+  stealth: 2
+  etiquette: 2
+  insight: 2
+  intimidation: 1
+  performance: 3
+  persuasion: 3
+  streetwise: 1
+  subterfuge: 2
+  academics: 1
+  awareness: 2
+  finance: 1
+  occult: 1
+
+specialties:
+  performance: [Singing]
+  persuasion: [Seduction]
+
+disciplines:
+  presence:
+    dots: 2
+    powers:
+      - Awe
+      - name: Lingering Kiss
+        level: 2
+        note: my own words for what it does
+  auspex: 1
+  celerity: 1
+  obfuscate:
+    dots: 1
+    powers: [Cloak of Shadows]
+
+merits:
+  Beautiful: 2
+backgrounds:
+  Contacts (Musicians): 2
+  Resources: 2
+  Herd:
+    dots: 1
+    from: predator
+loresheets: {}
+flaws:
+  Prey Exclusion (Mortals): 1
+  Enemy (Rival Singer): 1
+
+convictions:
+  - conviction: Never hurt a fellow musician
+    touchstone: Theo, my old pianist
+  - Keep every promise I make on stage
+
+tracking:
+  hunger: 2
+  health:    { max: 5, superficial: 1, aggravated: 0 }
+  willpower: { max: 5, superficial: 1, aggravated: 0 }
+  humanity:  { rating: 7, stains: 1 }
+  experience: { earned: 15, spent: 15 }
+  id: kk-7f3a2c

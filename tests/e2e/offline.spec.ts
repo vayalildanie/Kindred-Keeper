@@ -23,11 +23,11 @@ test("after one visit the app reloads offline with the last saved character (Rev
   expect(await workerReady(page), "service worker never became ready").toBe(true);
 
   await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
-  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Strength: 4 of 5" })).toBeVisible();
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Strength: 4 of 5" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "KindredKeeper" })).toBeVisible();
 });
 
@@ -40,7 +40,7 @@ test("the offline shell makes no requests to other origins", async ({ page, cont
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("group", { name: /^Strength \d of 5$/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Strength: \d of 5$/ })).toBeVisible();
   expect(foreign).toEqual([]);
 });
 
@@ -72,7 +72,7 @@ test("an update prompt appears, Reload keeps the character, and the toast clears
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
-  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Strength: 4 of 5" })).toBeVisible();
 
   await triggerUpdate(page);
   const toast = page.getByRole("status").filter({ hasText: "Update available" });
@@ -82,7 +82,7 @@ test("an update prompt appears, Reload keeps the character, and the toast clears
   await page.evaluate(() => Object.assign(window, { __beforeReload: true }));
   await press(toast.getByRole("button", { name: "Reload" }), testInfo);
   await page.waitForFunction(() => !("__beforeReload" in window));
-  await expect(page.getByRole("group", { name: "Strength 4 of 5" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Strength: 4 of 5" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Update available" })).toHaveCount(0);
 });
 

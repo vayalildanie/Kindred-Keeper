@@ -1,0 +1,115 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoHorizontalScroll, expectTapTargets, isPhone } from "./helpers/layout";
+
+const FILE = join(__dirname, "fixtures/marguerite.yaml");
+const TEXT = readFileSync(FILE, "utf8");
+
+const nav = (page: Page) => page.getByRole("navigation", { name: "Pages" });
+const input = (page: Page) => page.getByRole("textbox", { name: "Command line for rolls and commands" });
+
+async function go(page: Page, name: string) {
+  await nav(page).getByRole("button", { name }).click();
+  await expect(nav(page).getByRole("button", { name })).toHaveAttribute("aria-current", "page");
+}
+
+async function importFile(page: Page, file: { name: string; mimeType: string; buffer: Buffer } | string) {
+  await go(page, "More");
+  await page.getByLabel("Import .yaml").setInputFiles(file);
+}
+
+async function withMarguerite(page: Page) {
+  await page.goto("/");
+  await expect(page.getByRole("banner")).toContainText("New character");
+  await importFile(page, FILE);
+  await expect(page.getByRole("status").filter({ hasText: "Imported Marguerite Vale" })).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+}
+
+test("an imported character shows with its clan glow and Hunger", async ({ page }) => {
+  await withMarguerite(page);
+  await expect(page.locator("html")).toHaveAttribute("data-clan", "toreador");
+  await expect(page.getByLabel("Hunger 2 of 5")).toBeVisible();
+});
+
+test("the dice preview shows the pool, Enter prints receipt No.0001", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).fill("dex + stealth diff 3");
+  const preview = page.getByTestId("dice-preview");
+  await expect(preview).toHaveClass(/\bon\b/);
+  await expect(preview.getByTestId("die-normal")).toHaveCount(3);
+  await expect(preview.getByTestId("die-hunger")).toHaveCount(2);
+  if (isPhone(testInfo)) {
+    // The toast must never cover the command line on a phone.
+    const p = await preview.boundingBox();
+    const i = await input(page).boundingBox();
+    expect(p!.y + p!.height).toBeLessThanOrEqual(i!.y);
+  }
+  await input(page).press("Enter");
+  await expect(preview).not.toHaveClass(/\bon\b/);
+  // Desktop shows receipts in the side column, phones on the Core page.
+  await expect(page.locator("article.rc").filter({ visible: true }).first()).toContainText("No.0001");
+});
+
+test("a tapped Health box survives a reload", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await page.getByRole("button", { name: /^Health box 2: empty/ }).click();
+  await expect(page.getByRole("button", { name: /^Health box 2: superficial/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^Health box 2: superficial/ })).toBeVisible();
+});
+
+test("export is byte-identical, and re-importing it replaces the character", async ({ page }) => {
+  await withMarguerite(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export .yaml" }).click()]);
+  expect(download.suggestedFilename()).toBe("marguerite-vale.yaml");
+  const exported = readFileSync(await download.path(), "utf8");
+  expect(exported).toBe(TEXT);
+  const count = await page.locator(".chars > li").count();
+  await importFile(page, { name: "marguerite-vale.yaml", mimeType: "text/yaml", buffer: Buffer.from(exported) });
+  await expect(page.getByRole("status").filter({ hasText: "Replaced Marguerite Vale" })).toBeVisible();
+  await expect(page.locator(".chars > li")).toHaveCount(count);
+});
+
+test("a renamed file asks whether it is the same character", async ({ page }) => {
+  await withMarguerite(page);
+  const renamed = TEXT.replace("name: Marguerite Vale", "name: Margot");
+  await importFile(page, { name: "margot.yaml", mimeType: "text/yaml", buffer: Buffer.from(renamed) });
+  const ask = page.getByRole("alertdialog", { name: "Same character renamed, or a new one?" });
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Renamed" }).click();
+  await expect(page.getByRole("banner")).toContainText("Margot");
+});
+
+test("a file with a mistake shows the line and changes nothing", async ({ page }) => {
+  await withMarguerite(page);
+  await importFile(page, { name: "bad.yaml", mimeType: "text/yaml", buffer: Buffer.from("name: A\nclan: B\nskills:\n\tbrawl: 2\n") });
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("line 4");
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+});
+
+test.describe("phone at 360px", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test("no page scrolls sideways and touch targets are at least 40px", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), "phone projects only");
+    await withMarguerite(page);
+    for (const name of ["Core", "Powers", "Story", "Advance", "More"]) {
+      await go(page, name);
+      await expectNoHorizontalScroll(page);
+      await expectTapTargets(page, "main button, nav button, .dock button, .dock input", 40);
+    }
+  });
+});
+
+test("desktop shows the rail, the top command bar and the receipts column", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop only");
+  await page.goto("/");
+  await expect(nav(page)).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Roll results" })).toBeVisible();
+  const bar = await input(page).boundingBox();
+  expect(bar!.y).toBeLessThan(80);
+});

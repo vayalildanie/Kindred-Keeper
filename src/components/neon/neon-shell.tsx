@@ -78,6 +78,7 @@ export function NeonShell() {
   return (
     <div className="app">
       <header className="top">
+        <h1 className="sr">KindredKeeper</h1>
         <div className="who">
           <span className="logo" aria-hidden="true">
             KK

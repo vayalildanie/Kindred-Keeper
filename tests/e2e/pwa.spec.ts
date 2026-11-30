@@ -14,8 +14,8 @@ test("the manifest has the exact fields the install flow needs", async ({ reques
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#0b0c10",
-    theme_color: "#0b0c10",
+    background_color: "#07080a",
+    theme_color: "#07080a",
   });
   const icons = m.icons as Icon[];
   expect(icons.map((i) => `${i.sizes}:${i.purpose ?? "any"}`).sort()).toEqual(["192x192:any", "512x512:any", "512x512:maskable"]);
@@ -46,5 +46,5 @@ test("the page links a 180px apple-touch-icon that exists", async ({ page, reque
 test("the page links the manifest and sets the theme colour", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
-  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#0b0c10");
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#07080a");
 });
