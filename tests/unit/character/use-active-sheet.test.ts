@@ -1,0 +1,134 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
+import { createSheet, getActiveKey, listSheets, loadText, setActiveKey } from "@/lib/storage/sheets";
+
+const MARGUERITE = readFileSync(join(process.cwd(), "schema/sheet-fixtures/full-toreador/input.yaml"), "utf8");
+
+function loaded(result: { current: ActiveSheet | null }): ActiveSheet {
+  expect(result.current).not.toBeNull();
+  return result.current as ActiveSheet;
+}
+
+function withMarguerite() {
+  const key = createSheet(MARGUERITE);
+  setActiveKey(key);
+  return key;
+}
+
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
+
+describe("useActiveSheet", () => {
+  it("creates the starter character when storage is empty", () => {
+    const { result } = renderHook(() => useActiveSheet());
+    const c = loaded(result);
+    expect(c.sheet.name).toBe("New character");
+    expect(c.text.startsWith(STARTER_TEXT)).toBe(true);
+    expect(listSheets()).toHaveLength(1);
+    expect(getActiveKey()).toBe(c.storageKey);
+    expect(c.saveState).toBe("saved");
+  });
+
+  it("loads the active character with its warnings", () => {
+    const key = withMarguerite();
+    const c = loaded(renderHook(() => useActiveSheet()).result);
+    expect(c.storageKey).toBe(key);
+    expect(c.sheet.name).toBe("Marguerite Vale");
+    expect(c.warnings.map((w) => w.code)).toEqual(["out-of-clan"]);
+  });
+
+  it("setHunger edits only that value in the stored text", () => {
+    const key = withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setHunger(3));
+    expect(loaded(result).sheet.tracking.hunger).toBe(3);
+    expect(loadText(key)).toBe(MARGUERITE.replace("  hunger: 2", "  hunger: 3"));
+  });
+
+  it("hunger is clamped to 0-5", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setHunger(9));
+    expect(loaded(result).sheet.tracking.hunger).toBe(5);
+  });
+
+  it("raising Stamina moves a max that matched the formula", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("attributes", "stamina", 4));
+    expect(loaded(result).sheet.tracking.health.max).toBe(7);
+  });
+
+  it("track, max, humanity, stains and xp", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    const a = () => loaded(result).actions;
+    act(() => a().setTrack("willpower", { superficial: 2, aggravated: 1 }));
+    act(() => a().setTrackMax("health", 8));
+    act(() => a().setStains(2));
+    act(() => a().setHumanity(9));
+    act(() => a().setXpEarned(20));
+    const t = loaded(result).sheet.tracking;
+    expect(t.willpower).toMatchObject({ superficial: 2, aggravated: 1 });
+    expect(t.health.max).toBe(8);
+    expect(t.humanity).toEqual({ rating: 9, stains: 1 });
+    expect(t.experience.earned).toBe(20);
+  });
+
+  it("switchTo an unknown key returns false and keeps the character", () => {
+    const key = withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    let ok = true;
+    act(() => {
+      ok = loaded(result).actions.switchTo("kk.sheet.nope");
+    });
+    expect(ok).toBe(false);
+    expect(loaded(result).storageKey).toBe(key);
+  });
+
+  it("switchTo another character", () => {
+    withMarguerite();
+    const other = createSheet("name: Bo\nclan: Gangrel\n");
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => {
+      loaded(result).actions.switchTo(other);
+    });
+    expect(loaded(result).sheet.name).toBe("Bo");
+    expect(getActiveKey()).toBe(other);
+  });
+
+  it("a failed save keeps the change on screen and says so (Review Focus 1)", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    expect(() => act(() => loaded(result).actions.setHunger(4))).not.toThrow();
+    expect(loaded(result).sheet.tracking.hunger).toBe(4);
+    expect(loaded(result).saveState).toBe("unsaved");
+    vi.restoreAllMocks();
+    act(() => loaded(result).actions.setHunger(1));
+    expect(loaded(result).saveState).toBe("saved");
+  });
+
+  it("storage unusable from the start: starter in memory, unsaved", () => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    const c = loaded(renderHook(() => useActiveSheet()).result);
+    expect(c.storageKey).toBeNull();
+    expect(c.saveState).toBe("unsaved");
+    expect(c.sheet.name).toBe("New character");
+  });
+
+  it("lock persists", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setLocked(true));
+    expect(loaded(result).locked).toBe(true);
+    expect(localStorage.getItem("kk.locked")).toBe("1");
+  });
+});

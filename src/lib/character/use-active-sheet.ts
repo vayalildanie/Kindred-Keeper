@@ -1,0 +1,177 @@
+"use client";
+
+/**
+ * The active character as YAML text plus its parsed sheet. Every action edits the text
+ * with the comment-preserving editor (src/lib/sheet/edit.ts), re-reads it and saves it
+ * synchronously; a failed save keeps the change in memory with saveState "unsaved".
+ */
+import { useState, useSyncExternalStore } from "react";
+import { setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { readSheet } from "@/lib/sheet/read";
+import type { Sheet, Warning } from "@/lib/sheet/types";
+import {
+  StorageError,
+  createSheet,
+  getActiveKey,
+  getLocked,
+  listSheets,
+  loadText,
+  saveText,
+  setActiveKey,
+  setLocked as storeLocked,
+} from "@/lib/storage/sheets";
+
+export type SaveState = "saved" | "unsaved";
+
+export interface SheetActions {
+  setTrait(group: "attributes" | "skills", key: string, value: number): void;
+  setHunger(value: number): void;
+  setTrack(track: TrackName, counts: { superficial: number; aggravated: number }): void;
+  setTrackMax(track: TrackName, max: number): void;
+  setHumanity(rating: number): void;
+  setStains(stains: number): void;
+  setXpEarned(earned: number): void;
+  /** Replaces the text (command results); ignored if it does not open. */
+  applyText(text: string): void;
+  setLocked(locked: boolean): void;
+  /** Makes a stored character active; false (and nothing changes) if it cannot be read. */
+  switchTo(storageKey: string): boolean;
+  /** Re-reads the active character from storage (after import or delete). */
+  reload(): void;
+}
+
+export interface ActiveSheet {
+  /** null only while storage is unusable and the character lives in memory. */
+  storageKey: string | null;
+  text: string;
+  sheet: Sheet;
+  warnings: Warning[];
+  locked: boolean;
+  saveState: SaveState;
+  actions: SheetActions;
+}
+
+export const STARTER_TEXT = "name: New character\nclan: Caitiff\n";
+
+type State = Omit<ActiveSheet, "actions">;
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
+
+function parsed(text: string): Pick<State, "text" | "sheet" | "warnings"> | null {
+  const r = readSheet(text);
+  return r.ok ? { text, sheet: r.sheet, warnings: r.warnings } : null;
+}
+
+function tryCreate(text: string): string | null {
+  try {
+    return createSheet(text);
+  } catch (e) {
+    if (e instanceof StorageError) return null;
+    throw e;
+  }
+}
+
+function loadKey(storageKey: string): Pick<State, "text" | "sheet" | "warnings"> | null {
+  const text = loadText(storageKey);
+  return text === null ? null : parsed(text);
+}
+
+function loadInitial(): State {
+  const locked = getLocked();
+  const candidates = [getActiveKey(), ...listSheets().map((s) => s.storageKey)].filter((k): k is string => k !== null);
+  for (const key of candidates) {
+    const p = loadKey(key);
+    if (p) {
+      setActiveKey(key);
+      return { storageKey: key, ...p, locked, saveState: "saved" };
+    }
+  }
+  const key = tryCreate(STARTER_TEXT);
+  if (key !== null) setActiveKey(key);
+  const p = (key !== null && loadKey(key)) || parsed(STARTER_TEXT)!;
+  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved" };
+}
+
+function persist(state: State, text: string): State {
+  const p = parsed(text);
+  if (p === null) return state;
+  if (state.storageKey === null) {
+    const key = tryCreate(text);
+    if (key !== null) setActiveKey(key);
+    const stored = key !== null ? loadKey(key) : null;
+    return { ...state, ...(stored ?? p), storageKey: key, saveState: key === null ? "unsaved" : "saved" };
+  }
+  const result = saveText(state.storageKey, text);
+  return { ...state, ...p, saveState: result.ok ? "saved" : "unsaved" };
+}
+
+interface Store {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): ActiveSheet;
+  getServerSnapshot(): null;
+}
+
+function createStore(): Store {
+  let snapshot: ActiveSheet | null = null;
+  const listeners = new Set<() => void>();
+
+  const current = (): ActiveSheet => (snapshot ??= { ...loadInitial(), actions });
+
+  function commit(next: State) {
+    snapshot = { ...next, actions };
+    for (const l of listeners) l();
+  }
+
+  function edit(change: (text: string, sheet: Sheet) => string) {
+    const s = current();
+    commit(persist(s, change(s.text, s.sheet)));
+  }
+
+  const actions: SheetActions = {
+    setTrait: (group, key, value) => edit((t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5))),
+    setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5))),
+    setTrack: (track, counts) =>
+      edit((t, sheet) => {
+        const max = sheet.tracking[track].max;
+        const aggravated = clamp(counts.aggravated, 0, max);
+        return setTrack(t, track, { aggravated, superficial: clamp(counts.superficial, 0, max - aggravated) });
+      }),
+    setTrackMax: (track, max) => edit((t) => setTrackMax(t, track, clamp(max, 1, 30))),
+    setHumanity: (rating) =>
+      edit((t, sheet) => {
+        const r = clamp(rating, 0, 10);
+        const next = setTracked(t, "humanity.rating", r);
+        return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
+      }),
+    setStains: (stains) => edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating))),
+    setXpEarned: (earned) => edit((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
+    applyText: (text) => edit(() => text),
+    setLocked: (locked) => {
+      storeLocked(locked);
+      commit({ ...current(), locked });
+    },
+    switchTo: (storageKey) => {
+      const p = loadKey(storageKey);
+      if (p === null) return false;
+      setActiveKey(storageKey);
+      commit({ ...current(), storageKey, ...p, saveState: "saved" });
+      return true;
+    },
+    reload: () => commit(loadInitial()),
+  };
+
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    getSnapshot: current,
+    getServerSnapshot: () => null,
+  };
+}
+
+/** The active character; null on the server and during hydration. */
+export function useActiveSheet(): ActiveSheet | null {
+  const [store] = useState(createStore);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+}
