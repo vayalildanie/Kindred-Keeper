@@ -7,7 +7,7 @@ import { CoreScreen } from "@/components/screens/core-screen";
 import { RollScreen } from "@/components/screens/roll-screen";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useActiveCharacter } from "@/lib/character/use-active-character";
-import { CLAN_ACCENTS, styleOf, type ClanKey } from "@/lib/clans";
+import { CLAN_ACCENTS, type ClanKey } from "@/lib/clans";
 import { clanKey } from "@/lib/progeny/defaults";
 import { BottomNav } from "./bottom-nav";
 import { CharactersSheet } from "./characters-sheet";
@@ -37,8 +37,7 @@ export function AppShell() {
   const [charactersOpen, setCharactersOpen] = useState(false);
 
   const clan = clanOf(doc?.clan);
-  const style = doc === null ? undefined : styleOf(doc.theme);
-  useDocumentClan(clan, style);
+  useDocumentClan(clan);
 
   // "Roll" is a phone-only screen; on desktop it is a sheet. Fall back to Core when
   // the viewport grows past the breakpoint so a top tab is always active.
@@ -64,7 +63,7 @@ export function AppShell() {
   const displayName = doc === null ? "" : doc.name || "Unnamed character";
 
   return (
-    <div data-clan={clan ?? undefined} data-style={clan ? style : undefined} className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div data-clan={clan ?? undefined} className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-surface px-4 md:gap-3 lg:gap-4">
         <h1 className="shrink-0 font-[family-name:var(--font-display)] text-xl tracking-wide text-clan-text">KindredKeeper</h1>
         <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex lg:gap-4">

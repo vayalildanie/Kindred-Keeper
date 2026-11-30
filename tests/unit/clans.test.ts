@@ -5,13 +5,11 @@ import {
   CLAN_ACCENTS,
   CLAN_FG,
   CLAN_PALETTE,
-  CLAN_STYLES,
   CLAN_TEXT,
   LIGHTEST_PANEL,
-  STYLE_BACKGROUND,
+  clanCssKey,
   colourDistance,
   contrastRatio,
-  styleOf,
   type ClanKey,
 } from "@/lib/clans";
 import { CLAN_CSS_BEGIN, CLAN_CSS_END, clanCss } from "@/lib/clan-css";
@@ -100,42 +98,35 @@ describe("clan colours are individual", () => {
   });
 });
 
-describe("CLAN_PALETTE (gothic and noir)", () => {
-  const cases = clans.flatMap((k) => CLAN_STYLES.map((style) => [k, style] as const));
-
-  it.each(cases)("%s %s: text >= 4.5:1, icon and pip >= 3:1 on every surface it sits on", (k, style) => {
-    const c = CLAN_PALETTE[k][style];
-    for (const bg of [STYLE_BACKGROUND[style], SURFACE, LIGHTEST_PANEL]) {
+describe("CLAN_PALETTE (gothic glow only)", () => {
+  it.each(clans)("%s: text >= 4.5:1, icon and pip >= 3:1 on every surface it sits on", (k) => {
+    const c = CLAN_PALETTE[k];
+    for (const bg of [BACKGROUND, SURFACE, LIGHTEST_PANEL]) {
       expect(contrastRatio(c.text, bg), `text on ${bg}`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c.icon, bg), `icon on ${bg}`).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(c.pip, bg), `pip on ${bg}`).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it.each(clans)("%s keeps its accent as the base of both styles", (k) => {
+  it.each(clans)("%s keeps its accent as the base", (k) => {
     expect(CLAN_PALETTE[k].accent).toBe(CLAN_ACCENTS[k]);
   });
 
-  it("gothic glows and noir does not", () => {
-    expect(CLAN_PALETTE.tremere.gothic.glow).toMatch(/^0 0 4px #[0-9a-f]{6}99$/);
-    expect(CLAN_PALETTE.tremere.noir.glow).toBe("none");
+  it("glows in three sizes plus a soft fill", () => {
+    expect(CLAN_PALETTE.toreador).toMatchObject({
+      glow: "0 0 4px #e0518f99",
+      glowLg: "0 0 14px #e0518f66, 0 0 3px #e0518faa",
+      glowText: "0 0 6px #e0518faa",
+      soft: "#e0518f22",
+    });
   });
 
-  it("noir is calmer than gothic (lower saturation)", () => {
-    const sat = (hex: string) => {
-      const n = parseInt(hex.slice(1), 16);
-      const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-      return Math.max(...ch) - Math.min(...ch);
-    };
-    expect(sat(CLAN_PALETTE.brujah.noir.icon)).toBeLessThan(sat(CLAN_PALETTE.brujah.gothic.icon));
-  });
-
-  it("styleOf reads the document theme", () => {
-    expect(styleOf("gothic")).toBe("gothic");
-    expect(styleOf("noir")).toBe("noir");
-    expect(styleOf("clan-tremere")).toBe("noir");
-    expect(styleOf(null)).toBe("noir");
-    expect(styleOf(undefined)).toBe("noir");
+  it("maps YAML clan keys to CSS keys", () => {
+    expect(clanCssKey("banu_haqim")).toBe("banu-haqim");
+    expect(clanCssKey("thin_blood")).toBe("thin-blood");
+    expect(clanCssKey("toreador")).toBe("toreador");
+    expect(clanCssKey(null)).toBeNull();
+    expect(clanCssKey("nope")).toBeNull();
   });
 });
 
@@ -151,11 +142,12 @@ describe("globals.css generated clan block", () => {
     expect(block).toBe(clanCss());
   });
 
-  it.each(cases())("%s %s has a style rule", (k, style) => {
-    expect(css).toContain(`[data-clan="${k}"][data-style="${style}"]`);
+  it("has no noir or style variants", () => {
+    expect(css).not.toContain("data-style");
+    expect(css).not.toContain("noir");
   });
 
-  function cases() {
-    return clans.flatMap((k) => CLAN_STYLES.map((style) => [k, style] as const));
-  }
+  it("carries the glow tokens", () => {
+    expect(css).toContain("--glow-lg: 0 0 14px #e0518f66, 0 0 3px #e0518faa");
+  });
 });

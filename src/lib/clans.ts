@@ -77,26 +77,15 @@ export const CLAN_TEXT = mapClans((a) => clanTextColour(a));
 export const CLAN_FG = mapClans(clanFgColour);
 
 // ---------------------------------------------------------------------------------------
-// Visual style (gothic | noir) x clan colour. Derived, never typed by hand, and resolved in
-// CSS only: scripts/gen-clan-css.ts writes the results into globals.css, and a unit test keeps
-// the two in sync. The document's `theme` field is the style; the clan comes from `clan`.
+// Clan colours with the Gothic glow (the only style). Derived, never typed by hand, and
+// resolved in CSS only: scripts/gen-clan-css.ts writes them into globals.css, and a unit
+// test keeps the two in sync.
 // ---------------------------------------------------------------------------------------
-
-export const CLAN_STYLES = ["gothic", "noir"] as const;
-export type ClanStyle = (typeof CLAN_STYLES)[number];
-
-/** Page background of each style (the gothic one also has a faint crimson glow in the look). */
-export const STYLE_BACKGROUND = { gothic: "#0a0a0d", noir: "#101216" } as const satisfies Record<ClanStyle, string>;
 
 /** The lightest panel clan colours sit on; meeting contrast here means meeting it on every darker surface. */
 export const LIGHTEST_PANEL = "#15161c";
 
-/** `noir` unless the document explicitly asks for `gothic`; legacy `clan-*` themes read as noir. */
-export function styleOf(theme: string | null | undefined): ClanStyle {
-  return theme === "gothic" ? "gothic" : "noir";
-}
-
-export type ClanStyleColours = {
+export type ClanColours = {
   /** Clan seal / glyph colour, >= 3:1 on the lightest panel. */
   icon: string;
   /** Clan-coloured text, >= 4.5:1 on the lightest panel. */
@@ -105,8 +94,14 @@ export type ClanStyleColours = {
   pip: string;
   /** Pip outline; decorative, the fill carries the meaning. */
   pipBorder: string;
-  /** CSS box-shadow for filled pips: a soft glow in gothic, none in noir. */
+  /** Small box-shadow glow. */
   glow: string;
+  /** Larger box-shadow glow for highlighted panels. */
+  glowLg: string;
+  /** text-shadow glow. */
+  glowText: string;
+  /** The clan colour at low alpha, for fills. */
+  soft: string;
 };
 
 function rgbOf(hex: string): [number, number, number] {
@@ -120,12 +115,6 @@ function mix(a: string, b: string, t: number): string {
   return `#${hex2(ar + (br - ar) * t)}${hex2(ag + (bg - ag) * t)}${hex2(ab + (bb - ab) * t)}`;
 }
 
-function grey(hex: string): string {
-  const [r, g, b] = rgbOf(hex);
-  const l = 0.299 * r + 0.587 * g + 0.114 * b;
-  return `#${hex2(l)}${hex2(l)}${hex2(l)}`;
-}
-
 /** Lightens `hex` in 5% steps toward white until it reaches `min`:1 on `surface`. */
 function liftTo(hex: string, surface: string, min: number): string {
   for (let i = 0; i <= 20; i++) {
@@ -135,33 +124,28 @@ function liftTo(hex: string, surface: string, min: number): string {
   return "#ffffff";
 }
 
-export function deriveClanStyle(accent: string, style: ClanStyle): ClanStyleColours {
-  if (style === "gothic") {
-    const icon = liftTo(accent, LIGHTEST_PANEL, 3);
-    return {
-      icon,
-      text: liftTo(accent, LIGHTEST_PANEL, 4.5),
-      pip: icon,
-      pipBorder: mix(icon, "#000000", 0.28),
-      glow: `0 0 4px ${icon}99`,
-    };
-  }
-  const base = mix(accent, grey(accent), 0.3); // noir: 30% desaturated
-  const icon = liftTo(base, LIGHTEST_PANEL, 3.2);
+export function deriveClanColours(accent: string): ClanColours {
+  const icon = liftTo(accent, LIGHTEST_PANEL, 3);
   return {
     icon,
-    text: liftTo(base, LIGHTEST_PANEL, 4.5),
+    text: liftTo(accent, LIGHTEST_PANEL, 4.5),
     pip: icon,
-    pipBorder: mix(icon, "#565b64", 0.5),
-    glow: "none",
+    pipBorder: mix(icon, "#000000", 0.28),
+    glow: `0 0 4px ${icon}99`,
+    glowLg: `0 0 14px ${icon}66, 0 0 3px ${icon}aa`,
+    glowText: `0 0 6px ${icon}aa`,
+    soft: `${icon}22`,
   };
 }
 
-export const CLAN_PALETTE = mapClans((accent) => ({
-  accent,
-  gothic: deriveClanStyle(accent, "gothic"),
-  noir: deriveClanStyle(accent, "noir"),
-}));
+export const CLAN_PALETTE = mapClans((accent) => ({ accent, ...deriveClanColours(accent) }));
+
+/** CSS clan key (`banu-haqim`) for a YAML clan key (`banu_haqim`), or null for none or unknown. */
+export function clanCssKey(sheetKey: string | null): ClanKey | null {
+  if (sheetKey === null) return null;
+  const k = sheetKey.replace(/_/g, "-");
+  return Object.hasOwn(CLAN_ACCENTS, k) ? (k as ClanKey) : null;
+}
 
 function labOf(hex: string): [number, number, number] {
   const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
