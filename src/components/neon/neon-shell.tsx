@@ -7,6 +7,7 @@ import { clanCssKey } from "@/lib/clans";
 import { planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DicePreview } from "./dice-preview";
+import { LegacyNotice } from "./legacy-notice";
 import { PAGES, type PageKey, type PageProps } from "./page-parts";
 import { AdvancePage } from "./pages/advance-page";
 import { CorePage } from "./pages/core-page";
@@ -139,6 +140,7 @@ export function NeonShell() {
             Not saved — storage unavailable
           </p>
         )}
+        <LegacyNotice />
         <View active={active} log={log} addToCommand={addToCommand} runCommand={run} />
       </main>
 

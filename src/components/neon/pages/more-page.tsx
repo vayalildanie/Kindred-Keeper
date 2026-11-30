@@ -1,5 +1,199 @@
-import { PageHead, type PageProps } from "../page-parts";
+"use client";
 
-export function MorePage(_props: PageProps) {
-  return <PageHead title="More" sub="Coming in this build." />;
+import { useId, useState, type ChangeEvent } from "react";
+import { CREDITS } from "@/config/site";
+import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
+import { downloadText } from "@/lib/download";
+import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/sheet/import-file";
+import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
+import { PageHead, type PageProps } from "../page-parts";
+import { Card } from "../read-only";
+
+type Message = { kind: "error"; text: string } | { kind: "ok"; text: string; notes: string[] };
+
+/** A small inline confirmation; role alertdialog so screen readers announce the question. */
+function Ask({ question, children }: { question: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <div className="card neon" role="alertdialog" aria-labelledby={id} style={{ marginTop: 12 }}>
+      <p className="q" id={id}>
+        {question}
+      </p>
+      <div className="acts" style={{ marginTop: 10 }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function MorePage({ active }: PageProps) {
+  const [, setVersion] = useState(0);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [pending, setPending] = useState<PendingRename | null>(null);
+  const [deleting, setDeleting] = useState<SheetSummary | null>(null);
+  const refresh = () => setVersion((v) => v + 1);
+  const sheets = listSheets();
+  const { sheet, actions } = active;
+
+  function settle(r: ImportResult) {
+    if (r.kind === "error") {
+      setMessage({ kind: "error", text: r.message });
+      return;
+    }
+    if (r.kind === "ask-renamed") {
+      setPending(r);
+      setMessage(null);
+      return;
+    }
+    setPending(null);
+    if (r.storageKey === active.storageKey) actions.reload();
+    else actions.switchTo(r.storageKey);
+    const now = listSheets().find((s) => s.storageKey === r.storageKey)?.name ?? "";
+    setMessage({ kind: "ok", text: `${r.replaced ? "Replaced" : "Imported"} ${now}`, notes: r.warnings.map((w) => w.message) });
+    refresh();
+  }
+
+  async function onImport(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    settle(importText(await file.text()));
+  }
+
+  function onExport() {
+    const f = exportFile(active.text, sheet.name);
+    downloadText(f.filename, f.text, "text/yaml");
+  }
+
+  function onNew() {
+    try {
+      actions.switchTo(createSheet(STARTER_TEXT));
+      setMessage(null);
+    } catch (e) {
+      if (!(e instanceof StorageError)) throw e;
+      setMessage({ kind: "error", text: e.reason === "quota" ? "Couldn't save: storage is full" : "Couldn't save: storage unavailable" });
+    }
+    refresh();
+  }
+
+  function onDelete(s: SheetSummary) {
+    removeSheet(s.storageKey);
+    setDeleting(null);
+    if (s.storageKey === active.storageKey) actions.reload();
+    refresh();
+  }
+
+  return (
+    <>
+      <PageHead title="More" sub="Characters, files and the small print." />
+      <div className="grid">
+        <Card title="Characters" className="s7">
+          <ul className="chars">
+            {sheets.map((s) => {
+              const current = s.storageKey === active.storageKey;
+              return (
+                <li key={s.storageKey} style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="button"
+                    className={`chr${current ? " cur" : ""}`}
+                    aria-current={current ? "true" : undefined}
+                    disabled={!s.readable}
+                    onClick={() => {
+                      if (!current) actions.switchTo(s.storageKey);
+                      refresh();
+                    }}
+                  >
+                    <b>{s.name || "Unnamed"}</b>
+                    <span>{!s.readable ? "Can't be read" : current ? "Playing now" : "Open this character"}</span>
+                  </button>
+                  <button type="button" className="btn ghost" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}>
+                    ✕
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {deleting && (
+            <Ask question={`Delete ${deleting.name}?`}>
+              <button type="button" className="btn" onClick={() => onDelete(deleting)}>
+                Delete
+              </button>
+              <button type="button" className="btn ghost" onClick={() => setDeleting(null)}>
+                Keep
+              </button>
+            </Ask>
+          )}
+          <div className="acts" style={{ marginTop: 12 }}>
+            <button type="button" className="btn ghost" onClick={onNew}>
+              New character
+            </button>
+            <a className="lnk" href="/character-template.yaml" download="character.yaml">
+              Download the template
+            </a>
+          </div>
+        </Card>
+
+        <Card title="Files" className="s5">
+          <div className="acts">
+            <label className="btn" style={{ display: "inline-flex", alignItems: "center" }}>
+              Import .yaml
+              <input type="file" accept=".yaml,.yml,text/yaml" className="sr" onChange={onImport} />
+            </label>
+            <button type="button" className="btn ghost" onClick={onExport}>
+              Export .yaml
+            </button>
+          </div>
+          <p className="hint">Re-importing a file with the same id replaces that character.</p>
+          {message?.kind === "error" && (
+            <p className="hint" role="alert" style={{ color: "var(--text)" }}>
+              {message.text}
+            </p>
+          )}
+          {message?.kind === "ok" && (
+            <div role="status">
+              <p className="hint">{message.text}</p>
+              {message.notes.length > 0 && (
+                <ul className="lst">
+                  {message.notes.map((n, i) => (
+                    <li key={i} className="note">
+                      {n}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {pending && (
+            <Ask question="Same character renamed, or a new one?">
+              <span className="hint" style={{ flexBasis: "100%" }}>
+                {pending.oldName} → {pending.newName}
+              </span>
+              <button type="button" className="btn" onClick={() => settle(answerRenamed(pending, "renamed"))}>
+                Renamed
+              </button>
+              <button type="button" className="btn ghost" onClick={() => settle(answerRenamed(pending, "new"))}>
+                New character
+              </button>
+            </Ask>
+          )}
+        </Card>
+
+        <Card title="Editing" className="s12">
+          <button type="button" className={`btn${active.locked ? "" : " ghost"}`} aria-pressed={active.locked} onClick={() => actions.setLocked(!active.locked)}>
+            Lock editing
+          </button>
+          <p className="hint">While locked, taps on the sheet change nothing. Rolls still work.</p>
+        </Card>
+
+        <Card title="Dark Pack" className="s12">
+          <div className="legal">
+            <div className="dpl">Dark Pack logo</div>
+            <p className="notice" style={{ whiteSpace: "pre-line" }}>
+              {CREDITS.darkPack.text}
+            </p>
+          </div>
+        </Card>
+      </div>
+    </>
+  );
 }

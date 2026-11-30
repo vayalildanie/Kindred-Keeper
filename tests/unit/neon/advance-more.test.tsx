@@ -1,0 +1,132 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NeonShell } from "@/components/neon/neon-shell";
+import { CREDITS } from "@/config/site";
+import * as download from "@/lib/download";
+import { listSheets, loadText } from "@/lib/storage/sheets";
+import { MARGUERITE, seedMarguerite } from "./helpers";
+
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
+
+async function open(pageName: string) {
+  render(<NeonShell />);
+  await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: pageName }));
+  return screen.getByRole("main");
+}
+const yamlFile = (text: string, name = "c.yaml") => new File([text], name, { type: "text/yaml" });
+
+describe("Advance page", () => {
+  it("+ on experience earned stores it", async () => {
+    const key = seedMarguerite();
+    const main = await open("Advance");
+    await userEvent.click(within(main).getByRole("button", { name: "Raise experience earned" }));
+    expect(loadText(key)).toContain("experience: { earned: 16, spent: 15 }");
+    expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("1");
+  });
+
+  it("shows overspent experience", async () => {
+    seedMarguerite(MARGUERITE.replace("experience: { earned: 15, spent: 15 }", "experience: { earned: 3, spent: 5 }"));
+    const main = await open("Advance");
+    expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("-2");
+    expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("overspent");
+    expect(within(main).getByRole("region", { name: "Raise a stat" })).toHaveTextContent("Spending experience in the app comes later.");
+  });
+});
+
+describe("More page", () => {
+  it("import of a file that does not open shows the line and stores nothing", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile("name: A\nclan: B\nskills:\n\tbrawl: 1\n"));
+    expect(await within(main).findByRole("alert")).toHaveTextContent("line 4");
+    expect(listSheets()).toHaveLength(1);
+  });
+
+  it("import of a new file switches to it and lists warnings", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile("name: Bo\nclan: Gangrel\nskills:\n  hacking: 1\n"));
+    expect(await within(main).findByRole("status")).toHaveTextContent("Imported Bo");
+    expect(within(main).getByRole("status")).toHaveTextContent("hacking");
+    expect(screen.getByRole("banner")).toHaveTextContent("Bo");
+    expect(listSheets()).toHaveLength(2);
+  });
+
+  it("a renamed file asks, and New character keeps both", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    const renamed = MARGUERITE.replace("name: Marguerite Vale", "name: Margot");
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile(renamed));
+    const ask = await within(main).findByRole("alertdialog", { name: "Same character renamed, or a new one?" });
+    await userEvent.click(within(ask).getByRole("button", { name: "New character" }));
+    expect(listSheets().map((s) => s.name).sort()).toEqual(["Margot", "Marguerite Vale"]);
+  });
+
+  it("export downloads the stored text unchanged", async () => {
+    const key = seedMarguerite();
+    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
+    const main = await open("More");
+    await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
+    expect(spy).toHaveBeenCalledWith("marguerite-vale.yaml", loadText(key), "text/yaml");
+  });
+
+  it("switches characters and deletes with confirmation", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    await userEvent.click(within(main).getByRole("button", { name: "New character" }));
+    expect(screen.getByRole("banner")).toHaveTextContent("New character");
+    await userEvent.click(within(main).getByRole("button", { name: /^Marguerite Vale/ }));
+    expect(screen.getByRole("banner")).toHaveTextContent("Marguerite Vale");
+    await userEvent.click(within(main).getByRole("button", { name: "Delete New character" }));
+    const ask = within(main).getByRole("alertdialog", { name: "Delete New character?" });
+    await userEvent.click(within(ask).getByRole("button", { name: "Delete" }));
+    expect(listSheets().map((s) => s.name)).toEqual(["Marguerite Vale"]);
+  });
+
+  it("the lock toggle locks editing", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    await userEvent.click(within(main).getByRole("button", { name: "Lock editing" }));
+    expect(within(main).getByRole("button", { name: "Lock editing" })).toHaveAttribute("aria-pressed", "true");
+    expect(localStorage.getItem("kk.locked")).toBe("1");
+  });
+
+  it("shows the Dark Pack notice verbatim and the logo placeholder", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    const legal = within(main).getByRole("region", { name: "Dark Pack" });
+    expect(legal.querySelector(".notice")?.textContent).toBe(CREDITS.darkPack.text);
+    expect(legal).toHaveTextContent("Dark Pack logo");
+    expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character.");
+  });
+
+  it("offers the template, identical to templates/character.yaml", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    expect(within(main).getByRole("link", { name: "Download the template" })).toHaveAttribute("href", "/character-template.yaml");
+    const a = readFileSync(join(process.cwd(), "templates/character.yaml"), "utf8").replace(/\r\n/g, "\n");
+    const b = readFileSync(join(process.cwd(), "public/character-template.yaml"), "utf8").replace(/\r\n/g, "\n");
+    expect(b).toBe(a);
+  });
+});
+
+describe("old-format notice (Review Focus 5)", () => {
+  it("offers the old data, keeps it until dismissed, then removes it", async () => {
+    seedMarguerite();
+    localStorage.setItem("kk.doc.x", '{"name":"Old Ana"}');
+    localStorage.setItem("kk.characters", JSON.stringify([{ id: "x", name: "Old Ana" }]));
+    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
+    render(<NeonShell />);
+    const notice = screen.getByRole("region", { name: "Characters from the old format" });
+    await userEvent.click(within(notice).getByRole("button", { name: "Download old data" }));
+    expect(spy).toHaveBeenCalledWith("kindredkeeper-old-characters.json", '[{"name":"Old Ana"}]', "application/json");
+    expect(localStorage.getItem("kk.doc.x")).not.toBeNull();
+    await userEvent.click(within(notice).getByRole("button", { name: "Dismiss" }));
+    expect(localStorage.getItem("kk.doc.x")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Characters from the old format" })).toBeNull();
+  });
+});
