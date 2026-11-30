@@ -3,7 +3,7 @@
 Short brief for an agent continuing development. Read this, then `HANDOFF.md` and `ROADMAP.md`. Where this file and the code disagree, the code wins; fix this file.
 
 ## What it is
-A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA (`kindredkeeper/`). Characters are YAML files (see Character format below). Free, non-commercial, MIT for original code. Reference app `../sanguinesheet.app/` is a private clone of someone else's design: never copy its assets, CSS or icons into this product.
+A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this folder is the repo root (github.com/vayalildanie/Kindred-Keeper). Characters are YAML files (see Character format below). Free, non-commercial, MIT for original code; Paradox art under the Dark Pack (see `docs/DARK-PACK-LEGAL-NOTES.md`). The early design was inspired by sanguinesheet.app (cdarkmoon); that reference lives only in the owner's private archive repo, and nothing from it may be copied here.
 
 ## Character format
 - One YAML file per character. Approved design: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. Writer's guide: `docs/CHARACTER-FORMAT.md`; template: `templates/character.yaml` (copied to `public/character-template.yaml`, a test keeps them identical).
@@ -29,7 +29,7 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA (`kindred
 
 ### 3. Repo rules
 - Next 16 differs from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next code.
-- Never push, add a remote, or create the GitHub repo without the user's explicit go-ahead. The workspace repo is private and holds real character files (`../Progeny/`) that must never enter the product repo.
+- Never push or change GitHub settings without the user's explicit go-ahead. Real character files (kept in the owner's private archive) must never enter this repo; fixtures are anonymised.
 - Stat keys are canonical lowercase with underscores (`animal_ken`); the reader also accepts spaces and any case. TypeScript and Python must agree on every case in `schema/sheet-fixtures/` (sheet, warning codes, paths and lines).
 - Commit trailer: `Co-Authored-By: <current model> <noreply@anthropic.com>`.
 

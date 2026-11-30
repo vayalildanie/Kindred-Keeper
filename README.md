@@ -1,4 +1,4 @@
-# KindredKeeper
+# Kindred Keeper
 
 A character sheet for *Vampire: The Masquerade* 5th Edition: a Next.js progressive web app
 that keeps characters in the browser and works offline. Dark "Nocturne" look with
@@ -36,4 +36,15 @@ Requires Node 24+ (and Python 3.12+ for the checker).
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE).
+The original code and docs are MIT, see [`LICENSE`](LICENSE).
+
+**Not covered by MIT:** the clan symbols and lettering in [`public/clan-art/`](public/clan-art/) are traced from
+Paradox Interactive's official World of Darkness asset pack and are used under the Dark Pack Agreement, for free,
+non-commercial use only. Clan and other game names are Paradox's trademarks, used under the same licence.
+See [`docs/DARK-PACK-LEGAL-NOTES.md`](docs/DARK-PACK-LEGAL-NOTES.md).
+
+Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with
+permission. All rights reserved. For more information please visit worldofdarkness.com.
+
+This app is not published, endorsed, or specifically approved by Paradox Interactive. For more about the World of
+Darkness fan content policy visit worldofdarkness.com/dark-pack.

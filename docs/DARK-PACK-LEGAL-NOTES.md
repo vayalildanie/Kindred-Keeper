@@ -27,4 +27,26 @@ The Dark Pack lets fans use World of Darkness material without asking permission
 - Ask Paradox before WP10 (public repo) whether bundling their asset-pack symbols in the repository is acceptable, or whether the app should instead load them from a local, user-supplied folder. The agreement invites contact for cases it does not list.
 - Put the logo, exact notice and "not official" statement on the app's About or footer and in the README, since "advertising or promoting" your material also needs them.
 - Other World of Darkness games (Werewolf, Hunter) fall under the same agreement.
+
+## Paradox material in this repository (2026-11-29)
+
+Current use is free, personal and non-commercial, which the Dark Pack covers without asking permission. The art
+comes from Paradox's own free asset pack (made for Dark Pack projects), not from wikis or other apps. The one open
+question is the public repository: the Dark Pack licence is personal, so bundling Paradox art where anyone can copy
+it is the case worth asking Paradox about. The art is kept apart from the MIT code with its own notice
+(`public/clan-art/README.md`, `README.md` "License").
+
+**If KindredKeeper is ever monetised** (sales, paid tier, ads, in-app purchases, paid hosting), the Dark Pack no
+longer applies. Before that, replace or remove:
+
+| What | Where | Why |
+| --- | --- | --- |
+| Clan symbols and clan lettering (32 SVGs) | `public/clan-art/` | Traced from Paradox's asset pack. Replace with original art, then re-run `scripts/trace-clan-art.mjs` and update `src/lib/clan-logo-metrics.json`. |
+| Dark Pack notice and logo placeholder | `src/config/site.ts` (`CREDITS.darkPack`), More page, `README.md` | Only valid under the Dark Pack. A commercial product needs a licence from Paradox instead. |
+| Clan, discipline, merit, flaw and other game names | `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`, `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Paradox trademarks, usable only under a licence. |
+| "Vampire: The Masquerade" in names and descriptions | `src/app/layout.tsx`, `src/app/manifest.ts`, `README.md` | Trademark. |
+
+Original and safe to keep: the code, the Neon Nocturne look and clan colours (`src/lib/clans.ts`), the app icons
+(`public/icons/`, a blood drop from Lucide's ISC-licensed `droplet` path), the YAML format and the own-words guide
+text.
 - Disputes fall under Swedish law, with the Stockholm courts.

@@ -7,7 +7,7 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
 
 | Decision | Choice |
 | --- | --- |
-| Where the product lives | `my_site/kindredkeeper/` inside the private `my_site` repo (remote `origin` = github.com/vayalildanie/kindredkeeper). The public repo is cut out at ship time with `git subtree split --prefix=kindredkeeper`. `sanguinesheet.app/` stays a private reference and is never pushed. |
+| Where the product lives | Its own repo, github.com/vayalildanie/Kindred-Keeper (this folder is the root), split out on 2026-11-29 with its full history. The old private workspace repo (github.com/vayalildanie/kindredkeeper, tag `reference-website`) keeps the inspiration reference and real character files; neither ever enters this repo. |
 | Character format | **YAML**, one file per character, written by hand or from `templates/character.yaml`. Spec: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md` (approved). Replaces the retired Progeny JSON format. |
 | Look | **Neon Nocturne** (mock-up `docs/mockups/e4-neon.html`): command line with dice preview, numbered roll receipts, clan colour with glow. Plain CSS in `src/app/neon.css` plus Tailwind v4; no component library. |
 | Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. |
@@ -91,4 +91,4 @@ Run from `kindredkeeper/`.
 2. Test first, watch it fail, then implement. Commit only when the owner asks or has approved a plan's execution.
 3. Read `node_modules/next/dist/docs/` before touching Next code. The React Compiler is on: never mutate a ref or
    call a storage read during render.
-4. Never copy files from `sanguinesheet.app/` or cdarkmoon; never put real character files (`../Progeny/`) in the repo.
+4. Never copy anything from sanguinesheet.app or cdarkmoon; never put real character files in the repo; respect `docs/DARK-PACK-LEGAL-NOTES.md`.

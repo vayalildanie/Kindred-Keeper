@@ -75,18 +75,25 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`.
   reads during render: keep such values in `useState` and refresh them explicitly.
 - **Never rewrite the user's file wholesale.** Edits go through `src/lib/sheet/edit.ts`; a value the editor can't
   change surfaces as `editError`, never a silent failure.
-- **Dark Pack licence:** own-words text only; the notice is `CREDITS.darkPack.text`, verbatim. Paradox art
-  (`public/clan-art/` is traced from it) must be replaced or kept out before the repo goes public.
-  The source PNGs live in the git-ignored `assets/dark-pack/` (see its README); re-run
-  `node scripts/trace-clan-art.mjs` after changing them.
-- **Never commit real character files** (`../Progeny/`), never push or create the public repo without the owner's
+- **Dark Pack licence:** own-words text only; the notice is `CREDITS.darkPack.text`, verbatim. `public/clan-art/`
+  is traced from Paradox's official asset pack: fine for free, non-commercial use, not MIT, and the first thing to
+  replace if the project is ever monetised (full list in `docs/DARK-PACK-LEGAL-NOTES.md`). The source PNGs live in
+  the git-ignored `assets/dark-pack/` (see its README); re-run `node scripts/trace-clan-art.mjs` after changing them.
+- **Never commit real character files** (only anonymised fixtures), and never push or change GitHub settings without the owner's
   go-ahead.
+
+## Context files, in reading order
+
+| File | What it gives you |
+| --- | --- |
+| `AGENTS.md` (this file; `CLAUDE.md` just includes it) | Overview, setup commands, code map, rules |
+| `docs/HANDOFF.md` | Current state, carry-forward notes and the hand-off prompt for a new agent |
+| `docs/ROADMAP.md` | Decisions, what is done, what is left (with deferred minor bugs) |
+| `docs/AGENT-CONTEXT.md` | Architecture and the V5 rules as implemented |
+| `docs/CHARACTER-FORMAT.md` | The YAML character format, written for newcomers |
+| `docs/DARK-PACK-LEGAL-NOTES.md` | What the Dark Pack allows, and which files to replace before any monetisation |
+| `docs/superpowers/specs/`, `docs/superpowers/plans/` | Design docs and step plans; the 2026-11-25/29 ones match today's code, older ones are history |
 
 ## Hand-off prompt for the next session
 
-> Continue KindredKeeper in `my_site/kindredkeeper/` (Next.js 16 PWA, YAML character sheets for VtM V5, Neon
-> Nocturne look). Read `AGENTS.md`, then `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md`. Run `npm ci`, `npm run check`
-> and `npm run test:e2e` to confirm a green start. Next goal: <pick from ROADMAP "What is left", e.g. editing
-> disciplines and merits on the Powers page, spending experience on Advance, or the Docker + Raspberry Pi deploy>.
-> Work test-first, keep the user's YAML comments intact through `src/lib/sheet/edit.ts`, follow the Dark Pack
-> rules above, commit only when I ask, and never push without my go-ahead.
+The prompt to paste into a new agent is in `docs/HANDOFF.md` ("Hand-off prompt").
