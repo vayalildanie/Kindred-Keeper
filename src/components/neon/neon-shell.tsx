@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useDocumentClan } from "@/components/shell/use-document-clan";
+import { useActiveSheet } from "@/lib/character/use-active-sheet";
+import { clanCssKey } from "@/lib/clans";
+import { planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
+import { CommandBar, type Chip } from "./command-bar";
+import { DicePreview } from "./dice-preview";
+import { PAGES, type PageKey, type PageProps } from "./page-parts";
+import { AdvancePage } from "./pages/advance-page";
+import { CorePage } from "./pages/core-page";
+import { MorePage } from "./pages/more-page";
+import { PowersPage } from "./pages/powers-page";
+import { StoryPage } from "./pages/story-page";
+import { MiniReceipt, Receipt } from "./receipt";
+import { useRollLog } from "./use-roll-log";
+
+const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
+  core: CorePage,
+  powers: PowersPage,
+  story: StoryPage,
+  advance: AdvancePage,
+  more: MorePage,
+};
+
+const FLASH_MS = 900;
+
+/** The Neon Nocturne app: top command bar, page rail, page, receipts column. */
+export function NeonShell() {
+  const active = useActiveSheet();
+  const log = useRollLog(active);
+  const [page, setPage] = useState<PageKey>("core");
+  const [command, setCommand] = useState("");
+  const [flash, setFlash] = useState<PoolPlan | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useDocumentClan(clanCssKey(active?.sheet.clan.key ?? null));
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
+
+  if (active === null) return <div className="app" aria-busy="true" />;
+  const { sheet } = active;
+  const hunger = sheet.tracking.hunger;
+
+  const typedPlan = command.trim() ? planPool(command, sheet) : null;
+  const plan = typedPlan ?? flash;
+
+  function run(input: string) {
+    log.run(input);
+    setCommand("");
+  }
+
+  function runChip(input: string) {
+    const p = planPool(input, sheet);
+    log.run(input);
+    clearTimeout(flashTimer.current);
+    setFlash(p);
+    if (p) flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
+  }
+
+  function addToCommand(name: string) {
+    const v = command.trim();
+    setCommand(!v ? name : /[+-]$/.test(v) ? `${v} ${name}` : `${v} + ${name}`);
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
+  const chips: Chip[] = [
+    { label: "Rouse", command: "rouse", hot: true },
+    ...quickPools(sheet),
+    { label: "Re-roll (WP)", command: "reroll" },
+    { label: "help", command: "help" },
+  ];
+  const [latest, ...earlier] = log.entries;
+  const View = VIEWS[page];
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="who">
+          <span className="logo" aria-hidden="true">
+            KK
+          </span>
+          <div>
+            <div className="nm">{sheet.name}</div>
+            <div className="meta">
+              <span data-clan-name="">{sheet.clan.label}</span>
+              {sheet.predatorType && ` · ${sheet.predatorType}`}
+              {sheet.generation !== null && ` · Gen ${sheet.generation}`}
+            </div>
+          </div>
+        </div>
+        <CommandBar
+          value={command}
+          onChange={setCommand}
+          onRun={run}
+          onChip={runChip}
+          history={log.history}
+          chips={chips}
+          sheet={sheet}
+          inputRef={inputRef}
+        />
+        <div className="hm">
+          <span className="hl">Hunger</span>
+          <b>{hunger}</b>
+          <span className="hp" role="img" aria-label={`Hunger ${hunger} of 5`}>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <i key={i} className={i <= hunger ? "on" : ""} />
+            ))}
+          </span>
+        </div>
+      </header>
+
+      <nav className="rail" aria-label="Pages">
+        {PAGES.map(([key, label, icon]) => (
+          <button
+            key={key}
+            type="button"
+            aria-current={key === page ? "page" : undefined}
+            onClick={() => {
+              setPage(key);
+              window.scrollTo?.(0, 0);
+            }}
+          >
+            <span className="ic" aria-hidden="true">
+              {icon}
+            </span>
+            {label}
+          </button>
+        ))}
+        <span className="sig" aria-hidden="true">
+          Open all night
+        </span>
+      </nav>
+
+      <main className="main" id="screen-panel">
+        {active.saveState === "unsaved" && (
+          <p className="notice" role="status">
+            Not saved — storage unavailable
+          </p>
+        )}
+        <View active={active} log={log} addToCommand={addToCommand} runCommand={run} />
+      </main>
+
+      <aside className="log" aria-label="Roll results">
+        <div className="lh">
+          <h2 className="h">Receipts</h2>
+          {latest && (
+            <button type="button" className="lnk" onClick={() => run("clear")}>
+              Clear
+            </button>
+          )}
+        </div>
+        <p className="hint">
+          try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
+          <br />
+          Press <kbd>/</kbd> to focus the command bar.
+        </p>
+        <div className="legend" aria-hidden="true">
+          <span className="t ok">7</span>normal&nbsp;<span className="t h ok">7</span>hunger
+        </div>
+        {latest ? (
+          <>
+            <Receipt e={latest} fresh />
+            {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
+            {earlier.slice(0, 9).map((e) => (
+              <div key={e.id}>
+                <MiniReceipt e={e} />
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="empty">
+            No receipts yet.
+            <br />
+            Type a roll in the bar above.
+          </div>
+        )}
+      </aside>
+
+      <DicePreview plan={plan} label={typedPlan ? "About to roll" : "Rolling"} />
+      <p className="sr" aria-live="polite">
+        {latest?.text ?? ""}
+      </p>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
-import { AppShell } from "@/components/shell/app-shell";
+import { NeonShell } from "@/components/neon/neon-shell";
 
 export default function Home() {
-  return <AppShell />;
+  return <NeonShell />;
 }
