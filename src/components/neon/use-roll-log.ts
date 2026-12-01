@@ -81,18 +81,45 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
   }
 
   /** Writes a command's new text; the receipt's note when it couldn't be saved, or null when it was refused. */
-  function apply(a: ActiveSheet, text: string): string | null {
+  function applyText(a: ActiveSheet, text: string): string | null {
     if (text === a.text) return "";
     const outcome = a.actions.applyText(text);
     return outcome === "refused" ? null : outcome === "unsaved" ? NOT_SAVED : "";
   }
 
+  /**
+   * Runs a typed line. Parts split by ";" run left to right, like a terminal: each gets its own receipt and undo
+   * step, a failing part doesn't stop the rest, and each part starts from the text the part before it left (the
+   * saved state only catches up on the next render). History keeps the whole line once. Returns the last receipt.
+   */
   function run(raw: string): TimedEntry | null {
-    const input = raw.trim();
-    if (!input || active === null) return null;
-    setHistory((h) => [...h.slice(-49), input]);
+    const line = raw.trim();
+    if (!line || active === null) return null;
+    setHistory((h) => [...h.slice(-49), line]);
+    let a: ActiveSheet = active;
+    let last: TimedEntry | null = null;
+    for (const part of line.split(";").map((p) => p.trim()).filter(Boolean)) {
+      const out = runOne(part, a);
+      if (out.entry) last = out.entry;
+      if (out.text !== a.text) {
+        const r = readSheet(out.text);
+        a = { ...a, text: out.text, sheet: r.ok ? r.sheet : a.sheet };
+      }
+    }
+    return last;
+  }
+
+  /** One command; returns its receipt (null for nothing to run) and the character's text after it. */
+  function runOne(input: string, active: ActiveSheet): { entry: TimedEntry | null; text: string } {
+    let after = active.text;
+    const apply = (a: ActiveSheet, text: string): string | null => {
+      const note = applyText(a, text);
+      if (note !== null) after = text;
+      return note;
+    };
+    const done = (entry: TimedEntry | null) => ({ entry, text: after });
     const cmd = parseCommand(input, active.sheet);
-    if (cmd === null) return null;
+    if (cmd === null) return done(null);
     const show = (entry: TimedEntry, drop?: number) => {
       setEntries((list) => [entry, ...list.filter((e) => e.id !== drop)].slice(0, 60));
       return entry;
@@ -103,25 +130,25 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       const found = top(steps.current, active);
       if (!found.ok) {
         if (found.clear) steps.current = [];
-        return fail(cmd.kind === "reroll" && found.message === "Nothing to undo" ? "Nothing to reroll yet" : found.message);
+        return done(fail(cmd.kind === "reroll" && found.message === "Nothing to undo" ? "Nothing to reroll yet" : found.message));
       }
       const { step } = found;
-      if (cmd.kind === "reroll" && !ROLLS.has(step.kind)) return fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`);
+      if (cmd.kind === "reroll" && !ROLLS.has(step.kind)) return done(fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`));
 
       if (cmd.kind === "undo") {
         const note = apply(active, step.before);
-        if (note === null) return fail(REFUSED);
+        if (note === null) return done(fail(REFUSED));
         steps.current = pop(steps.current);
         setRoll(step.lastRollBefore, active);
         const waitsAgain = step.surgeBefore > 0 && surgeFor(active) === 0 ? ` · Blood Surge +${step.surgeBefore} waits again` : "";
         setSurge(active, step.surgeBefore);
-        return show(receipt({ input, kind: "set", text: `Undid ${step.input}${waitsAgain}${note}` }), step.entryId);
+        return done(show(receipt({ input, kind: "set", text: `Undid ${step.input}${waitsAgain}${note}` }), step.entryId));
       }
 
       // reroll: run the same command again from the text and roll it started on.
       const opened = readSheet(step.before);
       const again = parseCommand(step.input, opened.ok ? opened.sheet : active.sheet);
-      if (again === null) return fail("Nothing to reroll yet");
+      if (again === null) return done(fail("Nothing to reroll yet"));
       const rollNow = lastRoll.current;
       const surgeNow = surgeFor(active);
       setRoll(step.lastRollBefore, active);
@@ -131,13 +158,13 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       if (note === null) {
         lastRoll.current = rollNow;
         setSurge(active, surgeNow);
-        return fail(REFUSED);
+        return done(fail(REFUSED));
       }
       if (result.entry.roll) setRoll(result.entry.roll, active);
       setSurge(active, surgeAfter(again.kind, result, step.surgeBefore));
       const entry = receipt({ ...result.entry, text: `Reroll. ${result.entry.text}${note}` });
       steps.current = [...pop(steps.current), { ...step, entryId: entry.id, after: text }];
-      return show(entry, step.entryId);
+      return done(show(entry, step.entryId));
     }
 
     const before = active.text;
@@ -145,7 +172,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     const surgeBefore = surgeFor(active);
     const { result, text } = exec(input, cmd, before, active);
     const note = apply(active, text);
-    if (note === null) return fail(REFUSED);
+    if (note === null) return done(fail(REFUSED));
     if (result.entry.roll) setRoll(result.entry.roll, active);
     setSurge(active, surgeAfter(cmd.kind, result, surgeBefore));
     const entry = receipt(note ? { ...result.entry, text: result.entry.text + note } : result.entry);
@@ -154,9 +181,9 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     }
     if (result.clearLog) {
       setEntries([]);
-      return entry;
+      return done(entry);
     }
-    return show(entry);
+    return done(show(entry));
   }
 
   return { entries, history, run, surge: active === null ? 0 : (surgeView.get(active.storageKey) ?? 0) };

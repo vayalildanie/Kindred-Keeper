@@ -185,6 +185,30 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     }
     case "mend": {
       const health = t.health;
+      if (cmd.agg) {
+        if (health.aggravated === 0) return error("No aggravated Health damage to mend");
+        const dice: number[] = [];
+        let hunger = t.hunger;
+        let frenzy = false;
+        for (let i = 0; i < 3; i++) {
+          const r = rouseDie(hunger, rng);
+          dice.push(r.die);
+          hunger = r.hunger;
+          frenzy ||= r.frenzy;
+        }
+        const aggravated = health.aggravated - 1;
+        let next = setTrack(text, "health", { superficial: health.superficial, aggravated });
+        if (hunger !== t.hunger) next = setTracked(next, "hunger", hunger);
+        return {
+          entry: {
+            input,
+            kind: "rouse",
+            text: `Mend aggravated: rolled ${dice.join(", ")}. ${rouseOutcome(t.hunger, hunger, frenzy)}. Health: ${aggravated} aggravated left (healed 1)`,
+            rouse: { dice, hungerBefore: t.hunger, hungerAfter: hunger },
+          },
+          text: next,
+        };
+      }
       if (health.superficial === 0) return error("No superficial Health damage to mend");
       const per = mendAmount(sheet.bloodPotency);
       const dice: number[] = [];
@@ -213,6 +237,11 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     }
     case "rest": {
       const wp = t.willpower;
+      if (cmd.agg) {
+        if (wp.aggravated === 0) return error("No aggravated Willpower damage to recover");
+        const left = wp.aggravated - 1;
+        return set(input, `Rest: 1 aggravated Willpower recovers. ${left} aggravated left`, setTrack(text, "willpower", { superficial: wp.superficial, aggravated: left }));
+      }
       if (wp.superficial === 0) return error("No superficial Willpower damage to recover");
       const { composure, resolve } = sheet.attributes;
       const best = resolve > composure ? `Resolve ${resolve}` : `Composure ${composure}`;

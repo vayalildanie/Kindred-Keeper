@@ -4,7 +4,8 @@
  *   <term> (+|- <term>)* [diff|vs|dc N]   a term is a number or a trait name
  *   (<pool>) with "diff N" and "rouse [n]" (a reminder only) outside the brackets, before or after
  *   rouse [n] · undo · reroll · willpower [d d d] · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
- *   stain [±N] · humanity N · xp +N · help | ? · clear     (a leading "/" is ignored)
+ *   mend [1-3] · mend agg · rest [N] · rest agg · stain [±N] · humanity N · xp +N · help | ? · clear
+ *   (a leading "/" is ignored; ";" chains commands, which the roll log splits and runs in turn)
  * Trait names match exactly, by attribute abbreviation (str, dex, int …), or by a unique
  * prefix, ignoring case and spaces; they cover attributes, skills and listed disciplines.
  */
@@ -18,10 +19,10 @@ export type Command =
   | { kind: "rouse"; count: number }
   /** A Rouse die, then surge dice (by Blood Potency) waiting for the next dice-pool roll. */
   | { kind: "bloodsurge" }
-  /** 1-3 Rouse checks, each healing superficial Health by Blood Potency. */
-  | { kind: "mend"; count: number }
-  /** Recover superficial Willpower: the higher of Composure or Resolve, or `amount`. */
-  | { kind: "rest"; amount: number | null }
+  /** 1-3 Rouse checks, each healing superficial Health by Blood Potency; `agg`: 3 Rouse checks heal 1 aggravated Health. */
+  | { kind: "mend"; count: number; agg?: true }
+  /** Recover superficial Willpower: the higher of Composure or Resolve, or `amount`; `agg`: 1 aggravated Willpower. */
+  | { kind: "rest"; amount: number | null; agg?: true }
   | { kind: "undo" }
   /** Undo the last roll (a dice pool, Rouse check or Willpower re-roll) and run the same command again, free. */
   | { kind: "reroll" }
@@ -65,6 +66,8 @@ export const HELP_LINES: readonly string[] = [
   "bloodsurge · bs          Rouse die; +dice by Blood Potency on your next roll",
   "mend · mend 3            heal superficial Health with blood, up to 3 Rouse checks",
   "rest · rest 2            recover superficial Willpower (higher of Composure or Resolve); rest 2 recovers exactly 2",
+  "mend agg                 3 Rouse checks heal 1 aggravated Health (run it again to mend more)",
+  "rest agg                 recover 1 aggravated Willpower",
   "hunger 3 · hunger +1     set or change Hunger",
   "feed · feed 2            lower Hunger by 1 (or 2)",
   "dmg 2 · dmg 1 agg wp     damage Health (or Willpower)",
@@ -72,6 +75,7 @@ export const HELP_LINES: readonly string[] = [
   "stain · humanity 6       add a stain, set Humanity",
   "xp +3                    add earned experience",
   "clear                    clear the receipts",
+  "3; rouse; dmg 1          run several commands one after another, each with its own receipt",
   "help · ?                 this list",
 ];
 
@@ -208,11 +212,15 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
   if ((m = s.match(/^rouse(?:\s+([1-3]))?$/))) return { kind: "rouse", count: Number(m[1] ?? 1) };
   if (s === "undo") return { kind: "undo" };
   if (s === "bloodsurge" || s === "blood surge") return { kind: "bloodsurge" };
+  if ((m = s.match(/^(mend|rest)\b.*\bagg(?:ravated)?\b/))) {
+    const word = m[1] as "mend" | "rest";
+    if (/^(mend|rest)\s+agg(?:ravated)?$/.test(s)) return word === "mend" ? { kind: "mend", count: 1, agg: true } : { kind: "rest", amount: null, agg: true };
+    return { kind: "error", message: `${word} agg takes no number; run it again to ${word === "mend" ? "mend" : "recover"} more` };
+  }
   if ((m = s.match(/^mend(?:\s+(\d+))?$/))) {
     const count = Number(m[1] ?? 1);
     return count >= 1 && count <= 3 ? { kind: "mend", count } : { kind: "error", message: "Mend 1 to 3 times" };
   }
-  if (/^mend\b.*\bagg/.test(s)) return { kind: "error", message: "Mend heals superficial damage only (mend 1 to 3)" };
   if ((m = s.match(/^rest(?:\s+(\d+))?$/))) {
     if (m[1] && Number(m[1]) < 1) return { kind: "error", message: "Rest at least 1" };
     return { kind: "rest", amount: m[1] ? Number(m[1]) : null };
@@ -258,8 +266,19 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
 }
 
 /** The dice a typed roll would use, with any waiting Blood Surge dice; null if it is not a roll. */
+/**
+ * A line of chained commands ("3; rouse; dex") split into what comes before the part being typed ("3; rouse; ",
+ * normalised to end in "; ") and that part ("dex"). A line with no ";" has an empty head.
+ */
+export function splitLast(input: string): { head: string; last: string } {
+  const i = input.lastIndexOf(";");
+  if (i < 0) return { head: "", last: input };
+  return { head: `${input.slice(0, i).trimEnd()}; `, last: input.slice(i + 1).trimStart() };
+}
+
+/** The dice preview for the part being typed (after the last ";"); null when that part is not a roll. */
 export function planPool(input: string, sheet: Sheet, surge = 0): PoolPlan | null {
-  const c = parseCommand(input, sheet);
+  const c = parseCommand(splitLast(input).last, sheet);
   if (c === null || c.kind !== "roll") return null;
   const total = c.pool + surge;
   const split = splitPool(total, sheet.tracking.hunger, surge);
@@ -272,6 +291,8 @@ export function planPool(input: string, sheet: Sheet, surge = 0): PoolPlan | nul
  * ("(dex) diff 2" → "(dex + stealth) diff 2"); after an open "(" it starts the pool ("(" → "(stealth").
  */
 export function addTrait(command: string, name: string): string {
+  const { head, last } = splitLast(command);
+  if (head) return head + addTrait(last, name);
   const v = command.trim();
   const close = v.lastIndexOf(")");
   if (close >= 0) return addTrait(v.slice(0, close), name) + v.slice(close);
@@ -309,6 +330,11 @@ export function quickPools(sheet: Sheet): { label: string; command: string }[] {
  * "dex + stealth"). More name lists (merits, flaws) can join `singleWordSources` later.
  */
 export function completeLast(input: string, sheet: Sheet): string | null {
+  const { head, last } = splitLast(input);
+  if (head) {
+    const done = completeLast(last, sheet);
+    return done === null ? null : head + done;
+  }
   const one = input.trim().match(/^\/?([a-z][a-z _-]*)$/i);
   if (one && !/\s/.test(one[1].trim())) {
     const word = one[1].trim().toLowerCase();

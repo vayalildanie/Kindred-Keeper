@@ -166,3 +166,15 @@ test("tapping an earlier receipt opens it in full; only one is open", async ({ p
   await expect(lists.first().locator("article.rc")).toHaveCount(1);
   await expect(lists.first().locator("article.rc")).toContainText("No.0001");
 });
+
+test("commands chained with ; each print a receipt; the last one is open", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).fill("3; dmg 1; rest agg");
+  await input(page).press("Enter");
+  const list = page.locator(".rlist:visible").first();
+  await expect(list.locator("article.rc")).toHaveCount(1);
+  await expect(list.locator("article.rc")).toContainText("No aggravated Willpower damage to recover");
+  await expect(list.locator("button.mini-b")).toHaveCount(2);
+  await expect(input(page)).toHaveValue("");
+});

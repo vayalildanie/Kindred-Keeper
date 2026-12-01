@@ -264,6 +264,43 @@ describe("mend and rest (v1.02)", () => {
     expect(run("rest 9", { rng: noDice }).entry.text).toBe("Rest: Willpower recovers 1 (your number). 0 superficial left");
   });
 
+  const withAggWillpower = (sup: number, agg: number) =>
+    TEXT.replace("willpower: { max: 5, superficial: 1, aggravated: 0 }", `willpower: { max: 5, superficial: ${sup}, aggravated: ${agg} }`);
+
+  it("mend agg rolls 3 Rouse dice and heals 1 aggravated Health, leaving superficial damage alone", () => {
+    const r = run("mend agg", { text: withHealth(1, 2), rng: seq(3, 8, 4) });
+    expect(r.entry.kind).toBe("rouse");
+    expect(r.entry.text).toBe("Mend aggravated: rolled 3, 8, 4. Hunger rises to 4. Health: 1 aggravated left (healed 1)");
+    expect(r.entry.rouse).toEqual({ dice: [3, 8, 4], hungerBefore: 2, hungerAfter: 4 });
+    expect(sheetOf(r.text!).tracking.health).toMatchObject({ superficial: 1, aggravated: 1 });
+    expect(sheetOf(r.text!).tracking.hunger).toBe(4);
+  });
+
+  it("mend agg with no aggravated Health damage rolls nothing and changes nothing", () => {
+    const r = run("mend agg", { text: withHealth(3, 0), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No aggravated Health damage to mend" });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("at Hunger 5 mend agg warns of frenzy and still heals", () => {
+    const text = withHealth(0, 1).replace(/^(\s*)hunger: \d+/m, "$1hunger: 5");
+    const r = run("mend agg", { text, rng: seq(2) });
+    expect(r.entry.text).toBe("Mend aggravated: rolled 2, 2, 2. Hunger 5: frenzy risk. Health: 0 aggravated left (healed 1)");
+    expect(sheetOf(r.text!).tracking.health.aggravated).toBe(0);
+  });
+
+  it("rest agg recovers 1 aggravated Willpower with no dice, leaving superficial damage alone", () => {
+    const r = run("rest agg", { text: withAggWillpower(2, 2), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "set", text: "Rest: 1 aggravated Willpower recovers. 1 aggravated left" });
+    expect(sheetOf(r.text!).tracking.willpower).toMatchObject({ superficial: 2, aggravated: 1 });
+  });
+
+  it("rest agg with no aggravated Willpower damage changes nothing", () => {
+    const r = run("rest agg", { text: withAggWillpower(3, 0), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No aggravated Willpower damage to recover" });
+    expect(r.text).toBeUndefined();
+  });
+
   it("rest with no superficial Willpower damage changes nothing", () => {
     const r = run("rest", { text: withWillpower(0), rng: noDice });
     expect(r.entry).toMatchObject({ kind: "error", text: "No superficial Willpower damage to recover" });

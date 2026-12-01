@@ -41,6 +41,11 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
   8–9 4, 10 5); stops once no superficial damage is left; aggravated untouched.
 - `rest [N]`: recovers superficial Willpower by the higher of Composure or Resolve (or N), up to the damage there is.
   No dice; never blocked (the app can't know when a game session starts).
+- `mend agg`: three Rouse dice heal 1 aggravated Health (Hunger 5 warns of frenzy and still heals); `rest agg`:
+  1 aggravated Willpower, no dice. Neither takes a number: run it again for more.
+- `;` chains commands (`3; rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
+  each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
+  and a tapped trait the part being typed.
 
 ## May import
 

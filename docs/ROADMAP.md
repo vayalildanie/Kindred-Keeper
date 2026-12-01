@@ -61,6 +61,10 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **Unreleased (branch `feat/mend-rest-agg-chaining`, on top of the dice symbols branch, 2026-12-01):** spec
+  `docs/superpowers/specs/2026-12-01-mend-rest-agg-chaining-design.md`. `mend agg` (3 Rouse checks heal 1
+  aggravated Health) and `rest agg` (1 aggravated Willpower), neither taking a number; `;` chains commands, each
+  part with its own receipt and undo step.
 - **Unreleased (branch `feat/dice-symbols-receipt-focus`, 2026-12-01):** spec
   `docs/superpowers/specs/2026-12-01-dice-symbols-receipt-focus-design.md`.
   - **Dice symbols** (More → Settings → "Toggle Dice Symbols", per device, off by default): receipt dice show the

@@ -38,6 +38,8 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
 - **Dice symbols and receipt focus (unreleased, 2026-12-01):** More → Settings → "Toggle Dice Symbols" shows the
   Dark Pack dice symbols on receipt dice (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`); one receipt is
   open at a time, tap another to open it.
+- **mend agg, rest agg and `;` (unreleased, 2026-12-01):** `mend agg` makes 3 Rouse checks to heal 1 aggravated
+  Health, `rest agg` recovers 1 aggravated Willpower; `3; rouse; dmg 1` runs several commands, one receipt each.
 - **Not done yet:** character creation (the next release, 1.03), editing on Powers and Story, spending experience,
   the deferred minor bugs. Full list: `docs/ROADMAP.md`.
 

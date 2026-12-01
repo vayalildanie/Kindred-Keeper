@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALIASES, HELP_LINES, completeLast, parseCommand, planPool, quickPools } from "@/lib/rules/command";
+import { ALIASES, HELP_LINES, addTrait, completeLast, parseCommand, planPool, quickPools } from "@/lib/rules/command";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet } from "@/lib/sheet/types";
 
@@ -171,8 +171,14 @@ describe("mend and rest parsing (v1.02)", () => {
     ["rest", { kind: "rest", amount: null }],
     ["rest 2", { kind: "rest", amount: 2 }],
     ["rest 0", { kind: "error", message: "Rest at least 1" }],
-    ["mend agg", { kind: "error", message: "Mend heals superficial damage only (mend 1 to 3)" }],
-    ["mend 2 agg", { kind: "error", message: "Mend heals superficial damage only (mend 1 to 3)" }],
+    ["mend agg", { kind: "mend", count: 1, agg: true }],
+    ["mend aggravated", { kind: "mend", count: 1, agg: true }],
+    ["mend agg 2", { kind: "error", message: "mend agg takes no number; run it again to mend more" }],
+    ["mend 2 agg", { kind: "error", message: "mend agg takes no number; run it again to mend more" }],
+    ["rest agg", { kind: "rest", amount: null, agg: true }],
+    ["rest aggravated", { kind: "rest", amount: null, agg: true }],
+    ["rest agg 2", { kind: "error", message: "rest agg takes no number; run it again to recover more" }],
+    ["rest 2 agg", { kind: "error", message: "rest agg takes no number; run it again to recover more" }],
   ])("%s", (input, cmd) => expect(parse(input)).toEqual(cmd));
   it("Tab: men → mend; traits still win (mel → melee, res → resolve)", () => {
     expect(completeLast("men", sheet)).toBe("mend");
@@ -235,5 +241,28 @@ describe("help menu (v1.02)", () => {
     expect(help).toMatch(/mend · mend 3 .*up to 3/);
     expect(help).toMatch(/rest 2 .*exactly 2/);
   });
+  it("lists mend agg, rest agg and ; chaining", () => {
+    expect(help).toMatch(/mend agg .*3 Rouse checks.*1 aggravated Health/);
+    expect(help).toMatch(/rest agg .*1 aggravated Willpower/);
+    expect(help).toMatch(/3; rouse; dmg 1 .*one after another/);
+  });
   it("no longer mentions an r roll prefix", () => expect(help).not.toMatch(/\br (dex|\d)/));
+});
+
+describe("the part after the last ; (chained commands)", () => {
+  it("planPool previews only the part being typed", () => {
+    expect(planPool("rouse; dex + stealth", sheet)).toMatchObject({ total: 5, parts: ["Dexterity 3", "Stealth 2"] });
+    expect(planPool("dex + stealth; rouse", sheet)).toBeNull();
+    expect(planPool("3;", sheet)).toBeNull();
+  });
+  it("Tab completes the part being typed and keeps the rest", () => {
+    expect(completeLast("rouse; ste", sheet)).toBe("rouse; stealth");
+    expect(completeLast("3;men", sheet)).toBe("3; mend");
+    expect(completeLast("dex + ste; 3", sheet)).toBeNull();
+  });
+  it("a tapped trait joins the part being typed", () => {
+    expect(addTrait("rouse; dex", "stealth")).toBe("rouse; dex + stealth");
+    expect(addTrait("rouse;", "stealth")).toBe("rouse; stealth");
+    expect(addTrait("rouse; (dex) diff 2", "stealth")).toBe("rouse; (dex + stealth) diff 2");
+  });
 });

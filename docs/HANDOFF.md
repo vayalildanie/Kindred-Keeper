@@ -27,6 +27,8 @@ the Dark Pack.
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
 - Unreleased on branch `feat/dice-symbols-receipt-focus`: the Dice Symbols setting (More → Settings) and receipt
   focus (one receipt open; tap to open another). See `docs/ROADMAP.md` "Done".
+- Unreleased on branch `feat/mend-rest-agg-chaining` (built on the branch above): `mend agg`, `rest agg`, and `;`
+  to chain commands.
 - Next: character creation, release 1.03 (`docs/ROADMAP.md` "Now"; draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later" there.
 
