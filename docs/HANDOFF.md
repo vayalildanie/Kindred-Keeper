@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-11-30 (version 1.02 on branch `v1.02`, not yet pushed; 1.01 is live). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
+Updated 2026-11-30 (version 1.02, live). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference and real character files; neither belongs here.
 
@@ -16,9 +16,9 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.02** (`APP_VERSION` in `src/config/site.ts`, shown on More). The live site runs 1.01 until 1.02 is pushed.
+- Version **1.02** (`APP_VERSION` in `src/config/site.ts`, shown on More). Live since 2026-11-30.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- `npm run check` green: 687 unit tests, lint, types, build. Playwright 55 pass, 5 skipped (desktop, Pixel 7,
+- `npm run check` green: 689 unit tests, lint, types, build. Playwright 55 pass, 5 skipped (desktop, Pixel 7,
   iPhone 14). Python checker 14 pass. CI: `.github/workflows/ci.yml` runs all of it on push and pull request.
 - Done: YAML format and editor, five Neon pages, command line with dice preview, receipts, import/export, PWA,
   glowing clan badge and rail logo, dev-only "Preview clan" bar. 1.01: lock keeps play values live, Story clan
