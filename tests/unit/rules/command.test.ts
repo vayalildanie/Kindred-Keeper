@@ -247,6 +247,19 @@ describe("help menu (v1.02)", () => {
     expect(help).toMatch(/3; rouse; dmg 1 .*one after another/);
   });
   it("no longer mentions an r roll prefix", () => expect(help).not.toMatch(/\br (dex|\d)/));
+  it("every line is a command and a description, the descriptions lined up in one column", () => {
+    const starts = HELP_LINES.map((l) => {
+      const parts = l.split(/\s{2,}/);
+      expect(parts, l).toHaveLength(2);
+      return l.indexOf(parts[1]);
+    });
+    expect(new Set(starts).size).toBe(1);
+  });
+  it("mentions the optional words: roll, vs and dc, and wp on heal", () => {
+    expect(help).toMatch(/roll 6/);
+    expect(help).toMatch(/\bvs\b.*\bdc\b/);
+    expect(help).toMatch(/heal 1 agg wp/);
+  });
 });
 
 describe("the part after the last ; (chained commands)", () => {

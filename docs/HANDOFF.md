@@ -25,9 +25,9 @@ the Dark Pack.
   chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
   1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
-- Unreleased on branch `feat/dice-symbols-receipt-focus`: the Dice Symbols setting (More → Settings) and receipt
+- Live on `main` since 2026-12-01: the Dice Symbols setting (More → Settings) and receipt
   focus (one receipt open; tap to open another). See `docs/ROADMAP.md` "Done".
-- Unreleased on branch `feat/mend-rest-agg-chaining` (built on the branch above): `mend agg`, `rest agg`, and `;`
+- Also live since 2026-12-01: a tidied `help` list, `mend agg`, `rest agg`, and `;`
   to chain commands.
 - Next: character creation, release 1.03 (`docs/ROADMAP.md` "Now"; draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later" there.

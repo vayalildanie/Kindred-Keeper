@@ -10,8 +10,8 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-11-30 | `specs/2026-11-30-blood-surge-design.md` | `plans/2026-11-30-blood-surge.md` | Done (1.02) |
 | 2026-11-30 | `specs/2026-11-30-mend-rest-design.md` | `plans/2026-11-30-mend-rest.md` | Done (1.02) |
 | 2026-11-30 | `specs/2026-11-30-roll-syntax-help-design.md` | (no separate plan) | Done (1.02) |
-| 2026-12-01 | `specs/2026-12-01-dice-symbols-receipt-focus-design.md` | `plans/2026-12-01-dice-symbols-receipt-focus.md` | Done (unreleased) |
-| 2026-12-01 | `specs/2026-12-01-mend-rest-agg-chaining-design.md` | (none: small change, built test-first from the spec) | Done (unreleased) |
+| 2026-12-01 | `specs/2026-12-01-dice-symbols-receipt-focus-design.md` | `plans/2026-12-01-dice-symbols-receipt-focus.md` | Done (live) |
+| 2026-12-01 | `specs/2026-12-01-mend-rest-agg-chaining-design.md` | (none: small change, built test-first from the spec) | Done (live) |
 | 2026-11-30 | `specs/2026-11-30-character-creation-design.md` | not written yet | Draft, next |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;
