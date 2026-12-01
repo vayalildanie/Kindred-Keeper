@@ -21,6 +21,8 @@ export interface LogEntry {
   /** Dice a Blood Surge leaves waiting for the next roll. */
   surge?: number;
   lines?: readonly string[];
+  /** A Willpower re-roll: the receipt number of the roll it re-rolled (set by the roll log). */
+  rerollOf?: number;
 }
 
 export interface RunResult {

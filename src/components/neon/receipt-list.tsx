@@ -10,7 +10,20 @@ import type { TimedEntry } from "./use-roll-log";
  * Opening or dismissing swaps a button for an article (or back), which would drop keyboard focus to the page; after a
  * tap the keyboard moves to the opened receipt's heading, or back to the line just folded. A new roll never moves it.
  */
-export function ReceiptList({ entries, focus, limit, freshId }: { entries: TimedEntry[]; focus: ReceiptFocus; limit: number; freshId?: number }) {
+export function ReceiptList({
+  entries,
+  focus,
+  limit,
+  freshId,
+  notice,
+}: {
+  entries: TimedEntry[];
+  focus: ReceiptFocus;
+  limit: number;
+  freshId?: number;
+  /** What the last undo took back, shown above the receipts. */
+  notice?: string | null;
+}) {
   const list = useRef<HTMLDivElement>(null);
   /** Set by a tap (an event handler, never during render); used once after the next render. */
   const moveTo = useRef<{ open: boolean; id: number } | null>(null);
@@ -27,6 +40,11 @@ export function ReceiptList({ entries, focus, limit, freshId }: { entries: Timed
 
   return (
     <div className="rlist" ref={list}>
+      {notice && (
+        <p className="rnote" role="status">
+          {notice}
+        </p>
+      )}
       {entries.slice(0, limit).map((e) =>
         e.id === focus.id ? (
           <Receipt

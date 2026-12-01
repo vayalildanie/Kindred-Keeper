@@ -76,6 +76,7 @@ export function Receipt({ e, fresh, onDismiss }: { e: TimedEntry; fresh?: boolea
             <>
               {" "}
               · <b>re-roll</b>
+              {e.rerollOf !== undefined && <> of No.{String(e.rerollOf).padStart(4, "0")}</>}
             </>
           )}
         </div>

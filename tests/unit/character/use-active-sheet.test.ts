@@ -199,3 +199,47 @@ describe("lock in the store (v1.01): build values ignored, play values saved", (
     expect(loadText(key)).toContain("  hunger: 4\n");
   });
 });
+
+describe("tap journal (one undo history)", () => {
+  it("records each tap that changes the text, with a label and the text before and after", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loaded(result).text;
+    act(() => loaded(result).actions.setHunger(4));
+    act(() => loaded(result).actions.setTrack("health", { superficial: 2, aggravated: 1 }));
+    const taps = loaded(result).taps;
+    expect(taps.map((t) => t.label)).toEqual(["Hunger 4", "Health 2 superficial, 1 aggravated"]);
+    expect(taps[0].before).toBe(before);
+    expect(taps[1].before).toBe(taps[0].after);
+    expect(taps[1].after).toBe(loaded(result).text);
+    expect(taps[1].seq).toBeGreaterThan(taps[0].seq);
+  });
+
+  it("a tap that changes nothing, and a command's applyText, are not taps", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    const hunger = loaded(result).sheet.tracking.hunger;
+    act(() => loaded(result).actions.setHunger(hunger));
+    act(() => void loaded(result).actions.applyText(loaded(result).text.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5")));
+    expect(loaded(result).taps).toEqual([]);
+  });
+
+  it("loading (import reload, switching character) starts the journal afresh", () => {
+    withMarguerite();
+    const other = createSheet(MARGUERITE);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setHunger(4));
+    act(() => loaded(result).actions.reload());
+    expect(loaded(result).taps).toEqual([]);
+    act(() => loaded(result).actions.setHunger(3));
+    act(() => void loaded(result).actions.switchTo(other));
+    expect(loaded(result).taps).toEqual([]);
+  });
+
+  it("keeps the last 30 taps", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    for (let i = 0; i < 35; i++) act(() => loaded(result).actions.setHunger(i % 2 ? 1 : 4));
+    expect(loaded(result).taps).toHaveLength(30);
+  });
+});

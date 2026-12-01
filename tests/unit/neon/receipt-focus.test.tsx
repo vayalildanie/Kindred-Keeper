@@ -68,7 +68,7 @@ describe("receipt focus", () => {
     await threeRolls();
     await type("undo");
     expect(full(panel())).toHaveLength(1);
-    expect(panel().querySelector(".rlist > :first-child")!.matches("article.rc")).toBe(true);
+    expect(panel().querySelector(".rlist > article.rc, .rlist > .mini-b")!.matches("article.rc")).toBe(true);
   });
 
   it("clear while an old receipt is focused, then a roll: the roll is in focus (Review Focus 2)", async () => {

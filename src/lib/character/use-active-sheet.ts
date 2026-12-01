@@ -27,6 +27,22 @@ import {
 
 export type SaveState = "saved" | "unsaved";
 
+/**
+ * One tap on the sheet (any action but `applyText`) that changed the text. The roll log turns these into undo steps,
+ * so a tap between commands joins the undo history instead of ending it. Loading a character starts the list afresh.
+ */
+export interface Tap {
+  /** Increases with every tap, across characters, so the roll log can tell which taps it has already taken. */
+  seq: number;
+  /** What the tap set, for the undo note: "Hunger 4", "Health 2 superficial, 1 aggravated". */
+  label: string;
+  before: string;
+  after: string;
+}
+
+/** Taps kept: as many as the undo history holds. */
+export const TAP_LIMIT = 30;
+
 export interface SheetActions {
   setTrait(group: "attributes" | "skills", key: string, value: number): void;
   setHunger(value: number): void;
@@ -57,6 +73,8 @@ export interface ActiveSheet {
   saveState: SaveState;
   /** Why the last tap changed nothing (a value written in a shape the editor can't change), else null. */
   editError: string | null;
+  /** The latest taps on this character, oldest first (at most TAP_LIMIT). */
+  taps: readonly Tap[];
   actions: SheetActions;
 }
 
@@ -99,13 +117,13 @@ function loadInitial(): State {
     const p = loadKey(key);
     if (p) {
       setActiveKey(key);
-      return { storageKey: key, ...p, locked, saveState: "saved", editError: null };
+      return { storageKey: key, ...p, locked, saveState: "saved", editError: null, taps: [] };
     }
   }
   const key = tryCreate(STARTER_TEXT);
   if (key !== null) setActiveKey(key);
   const p = (key !== null && loadKey(key)) || parsed(STARTER_TEXT)!;
-  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null };
+  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null, taps: [] };
 }
 
 function persist(state: State, text: string): State {
@@ -138,7 +156,10 @@ function createStore(): Store {
     for (const l of listeners) l();
   }
 
-  function edit(change: (text: string, sheet: Sheet) => string) {
+  let seq = 0;
+
+  /** Changes the text. With `label` (a tap) a change that took is added to `taps`, named from the new sheet. */
+  function edit(change: (text: string, sheet: Sheet) => string, label?: (sheet: Sheet) => string) {
     const s = current();
     let next: string;
     try {
@@ -147,33 +168,51 @@ function createStore(): Store {
       commit({ ...s, editError: editErrorMessage(e) });
       return;
     }
-    commit({ ...persist(s, next), editError: null });
+    const saved = persist(s, next);
+    const tapped = label !== undefined && saved.text !== s.text;
+    const taps = tapped ? [...s.taps.slice(-(TAP_LIMIT - 1)), { seq: ++seq, label: label(saved.sheet), before: s.text, after: saved.text }] : s.taps;
+    commit({ ...saved, taps, editError: null });
   }
 
   /** A build value: ignored while locked. */
-  function build(change: (text: string, sheet: Sheet) => string) {
-    if (!current().locked) edit(change);
+  function build(change: (text: string, sheet: Sheet) => string, label: (sheet: Sheet) => string) {
+    if (!current().locked) edit(change, label);
   }
 
+  const counts = (name: string, c: { superficial: number; aggravated: number }) => `${name} ${c.superficial} superficial, ${c.aggravated} aggravated`;
+  const trackName = (track: TrackName) => (track === "health" ? "Health" : "Willpower");
+  const words = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
   const actions: SheetActions = {
-    setTrait: (group, key, value) => build((t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5))),
-    setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5))),
-    setTrack: (track, counts) =>
-      edit((t, sheet) => {
-        const max = sheet.tracking[track].max;
-        const aggravated = clamp(counts.aggravated, 0, max);
-        return setTrack(t, track, { aggravated, superficial: clamp(counts.superficial, 0, max - aggravated) });
-      }),
-    setTrackMax: (track, max) => build((t) => setTrackMax(t, track, clamp(max, 1, 30))),
+    setTrait: (group, key, value) =>
+      build(
+        (t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5)),
+        (sheet) => `${words(key)} ${(sheet[group] as Record<string, number>)[key]}`,
+      ),
+    setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5)), (sheet) => `Hunger ${sheet.tracking.hunger}`),
+    setTrack: (track, c) =>
+      edit(
+        (t, sheet) => {
+          const max = sheet.tracking[track].max;
+          const aggravated = clamp(c.aggravated, 0, max);
+          return setTrack(t, track, { aggravated, superficial: clamp(c.superficial, 0, max - aggravated) });
+        },
+        (sheet) => counts(trackName(track), sheet.tracking[track]),
+      ),
+    setTrackMax: (track, max) => build((t) => setTrackMax(t, track, clamp(max, 1, 30)), (sheet) => `${trackName(track)} max ${sheet.tracking[track].max}`),
     setHumanity: (rating) =>
-      edit((t, sheet) => {
-        const r = clamp(rating, 0, 10);
-        const next = setTracked(t, "humanity.rating", r);
-        return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
-      }),
-    setStains: (stains) => edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating))),
-    setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
-    setClan: (label) => build((t) => setClan(t, label)),
+      edit(
+        (t, sheet) => {
+          const r = clamp(rating, 0, 10);
+          const next = setTracked(t, "humanity.rating", r);
+          return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
+        },
+        (sheet) => `Humanity ${sheet.tracking.humanity.rating}`,
+      ),
+    setStains: (stains) =>
+      edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating)), (sheet) => `Stains ${sheet.tracking.humanity.stains}`),
+    setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999)), (sheet) => `Experience ${sheet.tracking.experience.earned}`),
+    setClan: (label) => build((t) => setClan(t, label), (sheet) => `Clan ${sheet.clan.label}`),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });
@@ -190,7 +229,7 @@ function createStore(): Store {
       const p = loadKey(storageKey);
       if (p === null) return false;
       setActiveKey(storageKey);
-      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null });
+      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null, taps: [] });
       return true;
     },
     reload: () => commit(loadInitial()),

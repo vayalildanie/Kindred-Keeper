@@ -1,13 +1,13 @@
 /**
  * The undo stack behind `undo` and `reroll` (no React). Each step keeps the sheet text before and after one
- * command, so undo can restore it and reroll can run the command again from the same start.
+ * command or one tap on the sheet, so undo can restore it and reroll can run a command again from the same start.
  */
 import type { Command } from "@/lib/rules/command";
 import type { Roll } from "@/lib/rules/dice";
 
 export interface Step {
   input: string;
-  /** The receipt the command printed, removed again on undo. */
+  /** The receipt the command printed, removed again on undo (0: a tap, which prints none). */
   entryId: number;
   storageKey: string | null;
   before: string;
@@ -16,13 +16,14 @@ export interface Step {
   lastRollBefore: Roll | null;
   /** Blood Surge dice waiting before this command (0: none). */
   surgeBefore: number;
-  kind: Command["kind"];
+  /** "tap": a tap on the sheet (Hunger, Health …), taken into the history before the next command. */
+  kind: Command["kind"] | "tap";
 }
 
 export const UNDO_LIMIT = 30;
 
 /** Build values: these commands need editing unlocked (More → Lock editing). */
-const BUILD: ReadonlySet<Command["kind"]> = new Set(["xp"]);
+const BUILD: ReadonlySet<Step["kind"]> = new Set(["xp"]);
 
 export function push(steps: readonly Step[], step: Step): Step[] {
   return [...steps.slice(-(UNDO_LIMIT - 1)), step];

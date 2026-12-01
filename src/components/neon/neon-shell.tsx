@@ -221,8 +221,8 @@ export function NeonShell() {
               <span className="t ok" data-face="success"><span className="tv">7</span></span>normal&nbsp;
               <span className="t h ok" data-face="success"><span className="tv">7</span></span>hunger
             </div>
-            {latest ? (
-              <ReceiptList entries={log.entries} focus={focus} limit={10} freshId={latest.id} />
+            {latest || log.notice ? (
+              <ReceiptList entries={log.entries} focus={focus} limit={10} freshId={latest?.id} notice={log.notice} />
             ) : (
               <div className="empty">
                 No receipts yet.

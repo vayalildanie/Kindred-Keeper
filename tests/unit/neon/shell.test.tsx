@@ -195,13 +195,15 @@ describe("undo and reroll (v1.01)", () => {
     expect(log()).toHaveTextContent("Nothing to undo");
   });
 
-  it("a tap on the sheet after a command stops undo from overwriting it", async () => {
+  it("a tap on the sheet after a command joins the undo history: undo takes back the tap, then the command", async () => {
     render(<NeonShell />);
     await type("hunger 4");
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Set Hunger to 1" }));
     await type("undo");
-    expect(screen.getByLabelText("Hunger 1 of 5")).toBeInTheDocument();
-    expect(log()).toHaveTextContent("changed since");
+    expect(screen.getByLabelText("Hunger 4 of 5")).toBeInTheDocument();
+    expect(log()).toHaveTextContent("Undid tap: Hunger 1");
+    await type("undo");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
   });
 
   it("reroll undoes the last Rouse and runs it again from the same Hunger", async () => {

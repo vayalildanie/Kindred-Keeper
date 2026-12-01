@@ -201,8 +201,8 @@ export function CorePage(props: PageProps) {
         </div>
         {!receipts.open ? (
           latest && <MiniReceipt e={latest} />
-        ) : latest ? (
-          <ReceiptList entries={log.entries} focus={focus} limit={4} />
+        ) : latest || log.notice ? (
+          <ReceiptList entries={log.entries} focus={focus} limit={4} notice={log.notice} />
         ) : (
           <div className="card">
             <p className="hint">

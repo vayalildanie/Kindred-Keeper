@@ -20,10 +20,12 @@ export interface RollLog {
   run(input: string): TimedEntry | null;
   /** Blood Surge dice waiting for the active character's next roll (0: none). */
   surge: number;
+  /** What the last `undo` took back ("Undid 4", "Undid tap: Hunger 3"); cleared by the next command. */
+  notice: string | null;
 }
 
 /** Commands `reroll` can run again. */
-const ROLLS: ReadonlySet<Command["kind"]> = new Set(["roll", "rouse", "willpower", "bloodsurge", "mend"]);
+const ROLLS: ReadonlySet<Step["kind"]> = new Set(["roll", "rouse", "willpower", "bloodsurge", "mend"]);
 /** Build values: these commands need editing unlocked (More → Lock editing). */
 const BUILD: ReadonlySet<Command["kind"]> = new Set(["xp"]);
 const NOT_SAVED = " · Not saved: storage is full or blocked";
@@ -41,11 +43,42 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
   /** Blood Surge dice waiting, per character. The ref is read by commands; the state copy is read by render. */
   const surges = useRef<ReadonlyMap<string | null, number>>(NO_SURGES);
   const [surgeView, setSurgeView] = useState<ReadonlyMap<string | null, number>>(NO_SURGES);
+  const [notice, setNotice] = useState<string | null>(null);
+  /** The newest tap already taken into the undo history. */
+  const tapSeen = useRef(0);
+  /** The receipt each dice roll first appeared on, so a Willpower re-roll can name it (even after undos). */
+  const rollIds = useRef(new WeakMap<Roll, number>());
 
   function receipt(entry: RunResult["entry"]): TimedEntry {
     const id = nextId.current;
     nextId.current = id + 1;
     return { ...entry, id, time: Date.now() };
+  }
+
+  /** Taps on the sheet since the last command become undo steps, oldest first, so undo takes them back one by one. */
+  function takeTaps(a: ActiveSheet) {
+    for (const t of a.taps) {
+      if (t.seq <= tapSeen.current) continue;
+      tapSeen.current = t.seq;
+      steps.current = push(steps.current, {
+        input: t.label,
+        entryId: 0,
+        storageKey: a.storageKey,
+        before: t.before,
+        after: t.after,
+        lastRollBefore: rollFor(a),
+        surgeBefore: surgeFor(a),
+        kind: "tap",
+      });
+    }
+  }
+
+  /** A roll's receipt: a Willpower re-roll names the roll it re-rolled; any other roll is remembered by its receipt. */
+  function rollReceipt(entry: RunResult["entry"], kind: Command["kind"], rolledFrom: Roll | null): TimedEntry {
+    const rerollOf = kind === "willpower" && rolledFrom ? rollIds.current.get(rolledFrom) : undefined;
+    const e = receipt(rerollOf !== undefined ? { ...entry, rerollOf } : entry);
+    if (kind !== "willpower" && e.roll) rollIds.current.set(e.roll, e.id);
+    return e;
   }
 
   const rollFor = (a: ActiveSheet) => (lastRoll.current?.storageKey === a.storageKey ? lastRoll.current.roll : null);
@@ -96,6 +129,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     const line = raw.trim();
     if (!line || active === null) return null;
     setHistory((h) => [...h.slice(-49), line]);
+    setNotice(null);
     let a: ActiveSheet = active;
     let last: TimedEntry | null = null;
     for (const part of line.split(";").map((p) => p.trim()).filter(Boolean)) {
@@ -118,6 +152,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       return note;
     };
     const done = (entry: TimedEntry | null) => ({ entry, text: after });
+    takeTaps(active);
     const cmd = parseCommand(input, active.sheet);
     if (cmd === null) return done(null);
     const show = (entry: TimedEntry, drop?: number) => {
@@ -133,6 +168,9 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
         return done(fail(cmd.kind === "reroll" && found.message === "Nothing to undo" ? "Nothing to reroll yet" : found.message));
       }
       const { step } = found;
+      if (cmd.kind === "reroll" && step.kind === "tap") {
+        return done(fail(`Nothing to reroll: the last change was a tap (${step.input}). Use undo to take it back`));
+      }
       if (cmd.kind === "reroll" && !ROLLS.has(step.kind)) return done(fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`));
 
       if (cmd.kind === "undo") {
@@ -142,7 +180,10 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
         setRoll(step.lastRollBefore, active);
         const waitsAgain = step.surgeBefore > 0 && surgeFor(active) === 0 ? ` · Blood Surge +${step.surgeBefore} waits again` : "";
         setSurge(active, step.surgeBefore);
-        return done(show(receipt({ input, kind: "set", text: `Undid ${step.input}${waitsAgain}${note}` }), step.entryId));
+        // Undo prints no receipt: the undone one goes, and a note says what was taken back.
+        setEntries((list) => list.filter((e) => e.id !== step.entryId));
+        setNotice(`Undid ${step.kind === "tap" ? "tap: " : ""}${step.input}${waitsAgain}${note}`);
+        return done(null);
       }
 
       // reroll: run the same command again from the text and roll it started on.
@@ -162,7 +203,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       }
       if (result.entry.roll) setRoll(result.entry.roll, active);
       setSurge(active, surgeAfter(again.kind, result, step.surgeBefore));
-      const entry = receipt({ ...result.entry, text: `Reroll. ${result.entry.text}${note}` });
+      const entry = rollReceipt({ ...result.entry, text: `Reroll. ${result.entry.text}${note}` }, again.kind, step.lastRollBefore);
       steps.current = [...pop(steps.current), { ...step, entryId: entry.id, after: text }];
       return done(show(entry, step.entryId));
     }
@@ -175,7 +216,7 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     if (note === null) return done(fail(REFUSED));
     if (result.entry.roll) setRoll(result.entry.roll, active);
     setSurge(active, surgeAfter(cmd.kind, result, surgeBefore));
-    const entry = receipt(note ? { ...result.entry, text: result.entry.text + note } : result.entry);
+    const entry = rollReceipt(note ? { ...result.entry, text: result.entry.text + note } : result.entry, cmd.kind, rollBefore);
     if (result.entry.kind !== "error" && (text !== before || ROLLS.has(cmd.kind))) {
       steps.current = push(steps.current, { input, entryId: entry.id, storageKey: active.storageKey, before, after: text, lastRollBefore: rollBefore, surgeBefore, kind: cmd.kind });
     }
@@ -186,5 +227,5 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     return done(show(entry));
   }
 
-  return { entries, history, run, surge: active === null ? 0 : (surgeView.get(active.storageKey) ?? 0) };
+  return { entries, history, run, surge: active === null ? 0 : (surgeView.get(active.storageKey) ?? 0), notice };
 }
