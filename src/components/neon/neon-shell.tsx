@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDocumentClan } from "@/components/shell/use-document-clan";
 import { useActiveSheet } from "@/lib/character/use-active-sheet";
 import { withBase } from "@/lib/base-path";
 import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
+import { diceArtVars } from "@/lib/dice-art";
 import { addTrait, planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
@@ -19,6 +20,7 @@ import { PowersPage } from "./pages/powers-page";
 import { StoryPage } from "./pages/story-page";
 import { MiniReceipt, Receipt } from "./receipt";
 import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
+import { useDiceSymbols } from "./use-dice-symbols";
 import { useRollLog } from "./use-roll-log";
 
 const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
@@ -36,6 +38,7 @@ export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
   const receipts = useReceiptsOpen();
+  const diceSymbols = useDiceSymbols();
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
   const [flash, setFlash] = useState<PoolPlan | null>(null);
@@ -96,7 +99,7 @@ export function NeonShell() {
       {SHOW_DEV_CLAN_BAR && (
         <DevClanBar value={previewClan} onChange={setPreviewClan} />
       )}
-      <div className={`app${receipts.open ? "" : " rfold"}`}>
+      <div className={`app${receipts.open ? "" : " rfold"}${diceSymbols.on ? " dsym" : ""}`} style={diceArtVars() as CSSProperties}>
         <header className="top">
           <h1 className="sr">KindredKeeper</h1>
           <div className="who">
@@ -211,8 +214,8 @@ export function NeonShell() {
               Press <kbd>/</kbd> to focus the command bar.
             </p>
             <div className="legend" aria-hidden="true">
-              <span className="t ok">7</span>normal&nbsp;
-              <span className="t h ok">7</span>hunger
+              <span className="t ok" data-face="success"><span className="tv">7</span></span>normal&nbsp;
+              <span className="t h ok" data-face="success"><span className="tv">7</span></span>hunger
             </div>
             {latest ? (
               <>

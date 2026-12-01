@@ -1,3 +1,4 @@
+import { dieFace, rouseFace } from "@/lib/dice-art";
 import type { Die } from "@/lib/rules/dice";
 import type { TimedEntry } from "./use-roll-log";
 
@@ -26,8 +27,8 @@ const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit"
 function Tile({ d, n }: { d: Die; n?: number }) {
   const cls = ["t", d.hunger && "h", d.surge && "s", d.value >= 6 && "ok", d.value === 10 && "ten", d.hunger && d.value === 1 && "one"].filter(Boolean).join(" ");
   return (
-    <span className={cls}>
-      {d.value}
+    <span className={cls} data-face={dieFace(d.value, d.hunger)}>
+      <span className="tv">{d.value}</span>
       {n !== undefined && <small>{n}</small>}
     </span>
   );
@@ -99,8 +100,8 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
         <Top e={e} />
         <div className="tiles" role="img" aria-label={`Rouse dice: ${dice.join(", ")}`} style={{ marginTop: 10 }}>
           {dice.map((d, i) => (
-            <span key={i} className={`t${d <= 5 ? " h" : " ok"}`}>
-              {d}
+            <span key={i} className={`t r${d <= 5 ? " h" : " ok"}`} data-face={rouseFace(d)}>
+              <span className="tv">{d}</span>
             </span>
           ))}
         </div>

@@ -168,6 +168,17 @@ code{font:12px var(--mono);color:var(--text)}
 .t.ten::after,.t.one::after{position:absolute;top:-7px;right:-6px;width:15px;height:15px;border:1px solid var(--accent);border-radius:50%;background:#07080a;color:var(--text);font:800 9px/13px var(--sans);text-align:center}
 .t.ten::after{content:"★"}
 .t.one::after{content:"!"}
+/* Dice symbols (More → Settings): Dark Pack symbols as masks, no glow. Normal and Rouse dice black with white
+   symbols; Hunger dice off-white with the pack's red. Symbol URLs come from diceArtVars() on .app. */
+.dsym .t,.dsym .t.ok,.dsym .t.r.h{border-color:var(--grey);background:#0a0a0c;color:#fff;box-shadow:none}
+.dsym .t.h:not(.r),.dsym .t.h.ok:not(.r){border-color:#ece6da;background:#ece6da;color:#c03f3f;box-shadow:none}
+.dsym .t .tv,.dsym .t.ten::after,.dsym .t.one::after{display:none}
+.dsym .t[data-face=success]{--die:var(--die-success)}
+.dsym .t[data-face=crit]{--die:var(--die-crit)}
+.dsym .t[data-face=messy]{--die:var(--die-messy)}
+.dsym .t[data-face=bestial]{--die:var(--die-bestial)}
+.dsym .t[data-face]:not([data-face=blank])::before{content:"";position:absolute;inset:3px;background:#fff;-webkit-mask:var(--die) center/contain no-repeat;mask:var(--die) center/contain no-repeat}
+.dsym .t.h:not(.r)[data-face]::before{background:#c03f3f}
 .sep{width:1px;height:28px;margin:0 2px;background:var(--grey)}
 .out{gap:6px 14px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#121318}
 .out .n{font:800 44px/.9 var(--sans)}
