@@ -8,7 +8,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | File | What it does |
 | --- | --- |
 | `neon-shell.tsx` | The frame: header with the clan badge, page rail with the clan logo, the page, the receipts column, the command chips. |
-| `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, Tab) and the dice toast while typing. |
+| `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, Tab) and the dice toast while typing (numbered dice, Hunger and Blood Surge marks, a Rouse reminder). Tapping a trait name on Core adds it to the command line (`addTrait`). |
 | `use-roll-log.ts` | Runs commands for the active character and prints receipts; keeps a waiting Blood Surge per character. Keeps the last roll with the character it belongs to, so `willpower` only uses a roll the current character made. |
 | `undo-stack.ts` | The steps behind `undo` and `reroll` (pure, no React). |
 | `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`. |

@@ -34,10 +34,11 @@ It opens with no warnings. A test should keep it opening cleanly.
 **Needed underneath:** the reader must tell a blank attribute from a 1 (today a blank reads as 1), and a blank skill
 from a 0, so the app knows the values were empty.
 
-## Locked taps (proposed, not yet confirmed by the owner)
+## Locked taps
 
-While locked, tapping dots never changes them. Tapping an attribute or skill instead builds a roll in the command
-line: Dexterity gives `dexterity + `, then Stealth gives `dexterity + stealth`; Enter rolls.
+Already in the app (found 2026-11-30): tapping a trait **name** on Core adds it to the command line, locked or not
+(`dex` then Stealth gives `dex + stealth`; inside brackets it goes before the `)`). While locked the dots don't
+change. Still to confirm with the owner: whether a locked tap on the **dots** should also add the trait to the roll.
 
 ## Still to design
 

@@ -16,7 +16,7 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
 
 | File | What it does |
 | --- | --- |
-| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeLast` (Tab), `planPool` (the dice preview), `quickPools` (phone chips), `HELP_LINES`. A typed pool stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
+| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeLast` (Tab), `addTrait` (a tapped trait name joins the pool, inside brackets if there are any), `planPool` (the dice preview), `quickPools` (phone chips), `HELP_LINES`. A typed pool stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
 | `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
 | `run-command.ts` | `runCommand`: rolls, Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |

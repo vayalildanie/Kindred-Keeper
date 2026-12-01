@@ -21,8 +21,10 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
 - **App:** five pages (Core, Powers, Story, Advance, More); command line with a dice preview that marks Hunger dice
   before you roll; numbered roll receipts (messy criticals, bestial failures, Willpower re-rolls, Rouse checks);
-  `undo` (take back the last command), `reroll` (undo the last roll, Rouse checks too, and run it again, free) and
-  `willpower` (1 Willpower to re-roll up to 3 normal dice); aliases `r`, `rr`, `u`, `wp`;
+  `undo` (take back the last command), `reroll` (undo the last roll, Rouse checks too, and run it again, free),
+  `willpower` (1 Willpower to re-roll up to 3 normal dice), `bloodsurge` (dice by Blood Potency on the next roll),
+  `mend` (heal superficial Health with blood) and `rest` (recover Willpower); aliases `r`, `rr`, `u`, `wp`, `bs`;
+  rolls as a bare pool or `(pool)` with `diff N` and a Rouse reminder outside; numbered dice in preview and receipts;
   receipts that fold from their heading (on wide screens the whole side column folds away and comes back when a
   command runs; on phones the fold stays); several characters in browser storage; an old-data notice.
 - **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
@@ -33,8 +35,8 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   in the clan colour. Every logo is sized so its letters are the same height.
 - **Dev tools:** a "Preview clan" bar (dev server only) to try any clan's colours and art without editing a file.
 - **Hosting:** static export, deployed to GitHub Pages after CI passes on `main`.
-- **Not done yet:** editing on Powers and Story, spending experience, the deferred minor bugs. Full list:
-  `docs/ROADMAP.md`.
+- **Not done yet:** character creation (the next release, 1.03), editing on Powers and Story, spending experience,
+  the deferred minor bugs. Full list: `docs/ROADMAP.md`.
 
 ## Run it on a new machine
 

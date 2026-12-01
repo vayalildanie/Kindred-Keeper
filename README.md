@@ -10,9 +10,10 @@ your own browser, so use More → Export now and then as a backup).
 
 **Version 1.02.** `willpower` (or `wp`) spends 1 Willpower to re-roll up to 3 normal dice, never Hunger dice;
 `bloodsurge` (or `bs`) adds dice by Blood Potency to your next roll; `mend` heals superficial Health with blood and
-`rest` recovers Willpower; rolls can be written `(brawl + resolve) diff 2` with an optional Rouse reminder; short commands `r` (rouse), `rr` (reroll, free),
-`u` (undo); the dice preview numbers the dice; pools stop at 30 dice; tighter code and docs.
-Since 1.01: the lock keeps play values live while freezing the build, a Clan box on Story, roll history on export. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+`rest` recovers Willpower; rolls can be written `(brawl + resolve) diff 2` with an optional Rouse reminder; short
+commands `r` (rouse), `rr` (reroll, free), `u` (undo); the dice preview numbers the dice; pools stop at 30 dice.
+Type `help` in the app for every command. Since 1.01: the lock keeps play values live while freezing the build, a
+Clan box on Story, roll history on export. Next: character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Layout
 
@@ -20,8 +21,10 @@ Since 1.01: the lock keeps play values live while freezing the build, a Clan box
 | --- | --- |
 | `src/lib/sheet/` | The YAML character format: read, check, edit without damaging the text, import matching |
 | `src/lib/rules/` | Dice, command line and vitals rules (pure, randomness injected) |
-| `src/components/neon/` | The Neon Nocturne screens, command bar and receipts |
+| `src/lib/storage/`, `src/lib/character/` | Browser storage, import/export, and the one hook the screens use |
+| `src/components/neon/` | The Neon Nocturne screens, command bar, receipts and undo stack |
 | `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Character template and the guide for writing one |
+| `templates/examples/dracula.yaml` | A filled-in sample character to compare with the template |
 | `schema/sheet-fixtures/` | Shared YAML test cases (read by TypeScript and Python) |
 | `tests/unit/`, `tests/e2e/` | Vitest + Testing Library; Playwright (desktop, phone, phone-webkit) |
 | `python/` | Python checker for the YAML fixtures (test tool only) |

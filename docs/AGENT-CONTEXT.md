@@ -7,7 +7,7 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this fol
 
 ## Character format
 - One YAML file per character. Approved design: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. Writer's guide: `docs/CHARACTER-FORMAT.md`; template: `templates/character.yaml` (copied to `public/character-template.yaml`, a test keeps them identical).
-- Library: `src/lib/sheet/` — `readSheet` (open + validate, warnings with line numbers), `edit.ts` (comment-preserving edits by splicing the source text; never re-serialise), `match.ts` (re-import by `tracking.id`, option B; import and export run from `src/lib/storage/import-file.ts`), rules data in `data/rules.json` (`verified: false`).
+- Library: `src/lib/sheet/` — `readSheet` (open + validate, warnings with line numbers), `edit.ts` (comment-preserving edits by splicing the source text; never re-serialise), `match.ts` (re-import by `tracking.id`, option B; import and export run from `src/lib/storage/import-file.ts`), rules data in `src/lib/sheet/data/rules.json` (`verified: false`; its Blood Potency table drives Blood Surge and mend).
 - Storage: `src/lib/storage/sheets.ts`, keys `kk.sheet.index`, `kk.sheet.<uuid>` (the YAML text exactly as written), `kk.sheet.active`, `kk.locked`. Old JSON-format keys (`kk.doc.*`, `kk.characters`, `kk.active`, `kk.rolllog.*`) are only read by the one-time download notice.
 - Shared fixtures `schema/sheet-fixtures/` (kept byte-exact by `.gitattributes`); regenerate outputs with `npx tsx scripts/sheet-fixtures.ts --write` and review them. Python checker in `python/` (`python/.venv/Scripts/python -m pytest -q`) reads the same fixtures.
 - Screens: Neon Nocturne (`src/components/neon/`, styles `src/app/neon.css`, reference `docs/mockups/e4-neon.html`). Command line rules in `src/lib/rules/command.ts` and `run-command.ts`; `undo`/`reroll` live in the roll log (`src/components/neon/use-roll-log.ts`), which stays in memory only.
@@ -84,5 +84,5 @@ Full evidence and confidence labels: `reports/V5 character sheet minimum stats.m
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 
 ## State and next steps
-- Version 1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll (1 superficial Willpower, up to 3 normal dice, Impaired when no box is free); aliases `r`, `rr`, `u`, `wp`; tighter code. `reroll` stays free.
+- Version 1.02 (live): `willpower` (alias `wp`) is the V5 Willpower re-roll (1 superficial Willpower, up to 3 normal dice, Impaired when no box is free); `bloodsurge` (`bs`) adds dice by Blood Potency to the next roll; `mend` heals superficial Health for Rouse checks; `rest` recovers Willpower; rolls take a bare pool or `(pool)` with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`, `wp`, `bs`; `reroll` stays free. The rules as implemented are listed in `src/lib/rules/AGENTS.md`.
 - Done, next and later: `docs/ROADMAP.md` (the one task list). Next is character creation.

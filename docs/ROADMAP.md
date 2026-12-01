@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-11-30. Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-11-30 (1.02 live). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -24,32 +24,7 @@ The one task list. Updated 2026-11-30. Architecture and rules: `docs/AGENT-CONTE
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Now: version 1.02
-
-Spec `docs/superpowers/specs/2026-11-30-v1.02-willpower-aliases-cleanup-design.md`, plan
-`docs/superpowers/plans/2026-11-30-v1.02-willpower-aliases-cleanup.md`.
-
-- `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the lowest
-  failed ones by default, or picked by the numbers on the receipt (`willpower 2 5`). Refused as **Impaired** when
-  every Willpower box is damaged, and once per roll. Replaces 1.01's `wp reroll`. `reroll` stays free.
-- `bloodsurge` (alias `bs`): a Rouse die, then dice by Blood Potency added to the next dice-pool roll, marked in the
-  preview and on the receipt; safe through `undo`, `reroll` and `willpower`. Spec
-  `docs/superpowers/specs/2026-11-30-blood-surge-design.md`. The preview now numbers the dice too.
-- `mend` (1–3 Rouse checks, each healing superficial Health by Blood Potency) and `rest` (superficial Willpower back
-  by the higher of Composure or Resolve). Spec `docs/superpowers/specs/2026-11-30-mend-rest-design.md`.
-- Roll syntax: a pool in brackets with `diff N` and a `rouse` reminder outside, before or after
-  (`(brawl + resolve) diff 2`, `diff 2 (cha + persuasion)`, `(dex + stealth) rouse`); bare pools still roll; the
-  `r` roll prefix is gone. The help menu lists every command with its limits. Spec
-  `docs/superpowers/specs/2026-11-30-roll-syntax-help-design.md`.
-- Aliases in one table (`ALIASES` in `src/lib/rules/command.ts`): `r` rouse, `rr` reroll, `u` undo,
-  `wp` willpower, `bs` bloodsurge; Tab writes them out, and a single word completes to a command or trait name.
-- Tighter code: undo stack in its own module, the last roll belongs to one character, failed saves are shown on the
-  receipt, pools stop at 30 dice, `xp` adds at most 100, the dice preview no longer announces every keystroke,
-  one 760px breakpoint, dead code and unused owner details removed, import and export moved to `lib/storage`,
-  folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules` and `components/neon`.
-- Docs: this file is the one task list; no self-hosting plans; superseded specs and plans removed.
-
-## Next: character creation
+## Now: character creation (next release, 1.03)
 
 Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
@@ -59,7 +34,8 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 - [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
   is the filled-in comparison.
 - [ ] `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
-- [ ] Confirm with the owner: a locked tap on an attribute or skill builds a roll in the command line.
+- [ ] Tapping a trait name on Core already adds it to the roll, locked or unlocked (`addTrait` in `command.ts`, which
+  also puts it inside brackets). Confirm with the owner whether locked taps on the dots should do anything more.
 
 ## Later
 
@@ -72,6 +48,10 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
   - the inline confirmations don't take keyboard focus;
   - Dismiss on the old-data notice deletes without asking; its download can be invalid JSON;
   - undo history lives only for the visit (memory only);
+  - only one last roll is kept: A rolls, switch to B, B rolls, back to A, and `willpower` says "Nothing to re-roll
+    yet" (it never charges the wrong character);
+  - `(dex) diff 2rouse` names "diff" in its error; a Willpower re-roll receipt doesn't repeat a roll's Rouse
+    reminder (the original receipt keeps it);
   - editor: `setPath` throws on YAML aliases and keyless flow values; a name given as an alias gets a misleading
     error; Python and TypeScript differ on rare inputs.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
@@ -81,7 +61,27 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **1.02 (2026-11-30):** see "Now" above.
+- **1.02 (2026-11-30, live):** one squashed commit on `main`; its specs and plans are listed in
+  `docs/superpowers/README.md`.
+  - `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the lowest
+    failed ones by default, or picked by the numbers on the receipt (`willpower 2 5`). Refused as **Impaired** when
+    every Willpower box is damaged, and once per roll. Replaces 1.01's `wp reroll`. `reroll` stays free.
+  - `bloodsurge` (alias `bs`): a Rouse die, then dice by Blood Potency added to the next dice-pool roll, marked in the
+    preview and on the receipt; safe through `undo`, `reroll` and `willpower`. Spec
+    `docs/superpowers/specs/2026-11-30-blood-surge-design.md`. The preview now numbers the dice too.
+  - `mend` (1–3 Rouse checks, each healing superficial Health by Blood Potency) and `rest` (superficial Willpower back
+    by the higher of Composure or Resolve). Spec `docs/superpowers/specs/2026-11-30-mend-rest-design.md`.
+  - Roll syntax: a pool in brackets with `diff N` and a `rouse` reminder outside, before or after
+    (`(brawl + resolve) diff 2`, `diff 2 (cha + persuasion)`, `(dex + stealth) rouse`); bare pools still roll; the
+    `r` roll prefix is gone. The help menu lists every command with its limits. Spec
+    `docs/superpowers/specs/2026-11-30-roll-syntax-help-design.md`.
+  - Aliases in one table (`ALIASES` in `src/lib/rules/command.ts`): `r` rouse, `rr` reroll, `u` undo,
+    `wp` willpower, `bs` bloodsurge; Tab writes them out, and a single word completes to a command or trait name.
+  - Tighter code: undo stack in its own module, the last roll belongs to one character, failed saves are shown on the
+    receipt, pools stop at 30 dice, `xp` adds at most 100, the dice preview no longer announces every keystroke,
+    one 760px breakpoint, dead code and unused owner details removed, import and export moved to `lib/storage`,
+    folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules` and `components/neon`.
+  - Docs: this file is the one task list; no self-hosting plans; superseded specs and plans removed.
 - **1.01 (2026-11-29):** the lock (play values always editable and saved; dots, maximums, experience and clan only
   while unlocked, guarded in the store too); a Clan box on Story; `undo` and `reroll`; "Include roll history" on
   export; folding receipts (the side column folds away on wide screens); the official Dark Pack logo.

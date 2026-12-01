@@ -23,9 +23,10 @@ the Dark Pack.
 - Done: YAML format and editor, five Neon pages, command line with dice preview, receipts, import/export, PWA,
   glowing clan badge and rail logo, dev-only "Preview clan" bar. 1.01: lock keeps play values live, Story clan
   chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
-  1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; aliases `r`, `rr`, `u`; undo stack in
+  1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
-- Next: character creation (`docs/ROADMAP.md` "Next"); everything else is under "Later" there.
+- Next: character creation, release 1.03 (`docs/ROADMAP.md` "Now"; draft spec
+  `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later" there.
 
 ## Carry-forward notes
 - React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
@@ -33,7 +34,13 @@ the Dark Pack.
 - No `storage` listener: edits in two tabs overwrite each other.
 - Lock rule (1.01): play values never lock; build values go through `build()` in `use-active-sheet.ts`, which
   ignores them while locked. A new editable value must pick one side.
-- The last roll belongs to one character: `willpower` never spends another character's Willpower.
+- The last roll and a waiting Blood Surge belong to one character: `willpower` never spends another character's
+  Willpower, and a surge never follows you to another character.
+- Every command that changes the sheet or the roll state goes through the undo stack (`undo-stack.ts`); each step
+  records the text, last roll and waiting surge before it. New commands need tests for undo, reroll, lock and a
+  character switch.
+- Side sessions must work on their own branch or worktree: on 2026-11-30 a side session committed onto the branch
+  the main session had checked out, right after a squash.
 - `undo`/`reroll` compare the sheet text with what the command left behind and stop if anything else changed it;
   keep that guard if you add new ways to edit.
 - Visual screenshot baselines are Windows-only; other systems need `--update-snapshots` once.
@@ -65,7 +72,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 > It is at version 1.02 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
-> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. the character-creation guide on Core,
+> Goal for this session: <pick from ROADMAP "Now" or "Later", e.g. the character-creation guide on Core,
 > editing disciplines and merits on the Powers page, or spending experience on Advance>.
 > Rules: work test-first; change the user's YAML only through `src/lib/sheet/edit.ts` so comments and layout
 > survive; keep to the Dark Pack (own-words text only, the notice verbatim from `CREDITS.darkPack.text`, no
