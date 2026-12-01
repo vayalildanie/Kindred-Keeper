@@ -17,17 +17,19 @@ beforeEach(() => {
   for (const f of ["index.html", "manifest.webmanifest", "favicon.ico", "icons/icon-192.png",
     "clan-art/toreador-icon.svg", "clan-art/toreador-logo.svg", "clan-art/README.md",
     "dark-pack/dark-pack-logo.webp", "dark-pack/README.md",
+    "dice-art/success.svg", "dice-art/README.md",
     "_next/static/chunks/app.js", "_next/static/chunks/app.js.map"]) file(f);
 });
 afterEach(() => rmSync(out, { recursive: true, force: true }));
 
 describe("precacheList (static export)", () => {
-  it("lists the shell, icons, badge symbols and built assets from the export folder", () => {
+  it("lists the shell, icons, badge symbols, dice symbols and built assets from the export folder", () => {
     expect(precacheList(out, "")).toEqual([
       "/",
       "/_next/static/chunks/app.js",
       "/clan-art/toreador-icon.svg",
       "/dark-pack/dark-pack-logo.webp",
+      "/dice-art/success.svg",
       "/favicon.ico",
       "/icons/icon-192.png",
       "/manifest.webmanifest",

@@ -29,6 +29,8 @@ export function precacheList(outDir, base) {
     ...inDir("clan-art", (u) => u.endsWith("-icon.svg")),
     // The Dark Pack logo sits beside the notice on More; it must show offline too.
     ...inDir("dark-pack", (u) => u.endsWith(".webp")),
+    // Dice symbols are tiny and every roll can show them, so they must work offline.
+    ...inDir("dice-art", (u) => u.endsWith(".svg")),
     ...inDir("_next/static", (u) => !u.endsWith(".map")),
   ];
   return [...new Set(urls)].map((u) => base + u).sort();
