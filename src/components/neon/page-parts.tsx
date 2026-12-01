@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
+import type { ReceiptFocus } from "./use-receipt-focus";
 import type { RollLog } from "./use-roll-log";
 
 export type PageKey = "core" | "powers" | "story" | "advance" | "more";
@@ -21,6 +22,8 @@ export interface PageProps {
   runCommand(input: string): void;
   /** Receipts folded or not (shared by the side panel and the block on Core on phones). */
   receipts: { open: boolean; toggle(): void; show(): void };
+  /** The one receipt in focus (shared by the side panel and the block on Core on phones). */
+  focus: ReceiptFocus;
 }
 
 /** The "Receipts" heading as a fold button; the chevron is hidden from screen readers. */

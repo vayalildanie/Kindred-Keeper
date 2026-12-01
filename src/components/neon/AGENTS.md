@@ -11,9 +11,11 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, Tab) and the dice toast while typing (numbered dice, Hunger and Blood Surge marks, a Rouse reminder). Tapping a trait name on Core adds it to the command line (`addTrait`). |
 | `use-roll-log.ts` | Runs commands for the active character and prints receipts; keeps a waiting Blood Surge per character. Keeps the last roll with the character it belongs to, so `willpower` only uses a roll the current character made. |
 | `undo-stack.ts` | The steps behind `undo` and `reroll` (pure, no React). |
-| `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`. |
+| `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`. Each die carries `data-face` for the dice symbols. |
+| `receipt-list.tsx`, `use-receipt-focus.ts` | The receipts list: one receipt in focus (shown in full), the rest one-line buttons. Tapping a line focuses it, tapping the open heading dismisses it, and any new command (or `undo`, `clear`) hands focus to the newest. Shared by the side panel and Core's phone block. |
+| `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. |
-| `pages/*.tsx` | Core (dots, trackers, Hunger), Powers, Story (clan chooser), Advance, More (characters, import/export, lock). |
+| `pages/*.tsx` | Core (dots, trackers, Hunger), Powers, Story (clan chooser), Advance, More (characters, import/export, lock, Settings). |
 | `dev-clan-bar.tsx`, `legacy-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old-data notice, shared bits. |
 
 ## May import

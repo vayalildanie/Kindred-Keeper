@@ -18,9 +18,11 @@ import { CorePage } from "./pages/core-page";
 import { MorePage } from "./pages/more-page";
 import { PowersPage } from "./pages/powers-page";
 import { StoryPage } from "./pages/story-page";
-import { MiniReceipt, Receipt } from "./receipt";
+import { MiniReceipt } from "./receipt";
+import { ReceiptList } from "./receipt-list";
 import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
 import { useDiceSymbols } from "./use-dice-symbols";
+import { useReceiptFocus } from "./use-receipt-focus";
 import { useRollLog } from "./use-roll-log";
 
 const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
@@ -37,6 +39,7 @@ const FLASH_MS = 900;
 export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
+  const focus = useReceiptFocus(log.entries);
   const receipts = useReceiptsOpen();
   const diceSymbols = useDiceSymbols();
   const [page, setPage] = useState<PageKey>("core");
@@ -91,7 +94,7 @@ export function NeonShell() {
     { label: "Willpower", command: "willpower" },
     { label: "help", command: "help" },
   ];
-  const [latest, ...earlier] = log.entries;
+  const latest = log.entries[0];
   const View = VIEWS[page];
 
   return (
@@ -180,6 +183,7 @@ export function NeonShell() {
             addToCommand={addToCommand}
             runCommand={run}
             receipts={receipts}
+            focus={focus}
           />
         </main>
 
@@ -218,15 +222,7 @@ export function NeonShell() {
               <span className="t h ok" data-face="success"><span className="tv">7</span></span>hunger
             </div>
             {latest ? (
-              <>
-                <Receipt e={latest} fresh />
-                {earlier.length > 0 && <h3 className="sub">Earlier</h3>}
-                {earlier.slice(0, 9).map((e) => (
-                  <div key={e.id}>
-                    <MiniReceipt e={e} />
-                  </div>
-                ))}
-              </>
+              <ReceiptList entries={log.entries} focus={focus} limit={10} freshId={latest.id} />
             ) : (
               <div className="empty">
                 No receipts yet.

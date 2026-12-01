@@ -4,7 +4,8 @@ import { ATTRIBUTES, SKILLS } from "@/lib/sheet/names";
 import type { Sheet } from "@/lib/sheet/types";
 import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
-import { MiniReceipt, Receipt } from "../receipt";
+import { MiniReceipt } from "../receipt";
+import { ReceiptList } from "../receipt-list";
 import { PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
 
 const title = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
@@ -183,10 +184,10 @@ function TraitCard(props: { title: string; note: string; group: "attributes" | "
 }
 
 export function CorePage(props: PageProps) {
-  const { active, log, runCommand, receipts } = props;
+  const { active, log, runCommand, receipts, focus } = props;
   const locked = active.locked;
   const h = active.sheet.tracking.hunger;
-  const [latest, ...earlier] = log.entries;
+  const latest = log.entries[0];
 
   return (
     <>
@@ -201,14 +202,7 @@ export function CorePage(props: PageProps) {
         {!receipts.open ? (
           latest && <MiniReceipt e={latest} />
         ) : latest ? (
-          <>
-            <Receipt e={latest} />
-            {earlier.slice(0, 3).map((e) => (
-              <div key={e.id}>
-                <MiniReceipt e={e} />
-              </div>
-            ))}
-          </>
+          <ReceiptList entries={log.entries} focus={focus} limit={4} />
         ) : (
           <div className="card">
             <p className="hint">

@@ -34,18 +34,26 @@ function Tile({ d, n }: { d: Die; n?: number }) {
   );
 }
 
-function Top({ e }: { e: TimedEntry }) {
-  return (
-    <div className="rc-top">
+/** The receipt's heading; with `onDismiss` it is a button that folds the receipt back to its one line. */
+function Top({ e, onDismiss }: { e: TimedEntry; onDismiss?: () => void }) {
+  const inner = (
+    <>
       <span className="rc-in">› {e.input}</span>
       <span>
         No.{String(e.id).padStart(4, "0")} · {time(e.time)}
       </span>
-    </div>
+    </>
+  );
+  return onDismiss ? (
+    <button type="button" className="rc-top" aria-expanded={true} onClick={onDismiss}>
+      {inner}
+    </button>
+  ) : (
+    <div className="rc-top">{inner}</div>
   );
 }
 
-export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
+export function Receipt({ e, fresh, onDismiss }: { e: TimedEntry; fresh?: boolean; onDismiss?: () => void }) {
   const c = `rc${fresh ? " new" : ""}`;
   if (e.kind === "roll" && e.roll && e.summary) {
     const { cls, word } = rollResult(e);
@@ -55,7 +63,7 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
     const label = `Normal dice: ${normal.map((d, i) => `${i + 1} is ${d.value}${mark(d)}`).join(", ") || "none"}. Hunger dice: ${hunger.map((d) => `${d.value}${mark(d)}`).join(", ") || "none"}.`;
     return (
       <article className={`${c} ${cls}`}>
-        <Top e={e} />
+        <Top e={e} onDismiss={onDismiss} />
         <div className="rc-pool">
           {e.parts?.join(" + ")} = <b>{e.roll.dice.length}</b> dice
           {e.roll.difficulty > 0 && (
@@ -97,7 +105,7 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
     const up = hungerAfter > hungerBefore;
     return (
       <article className={`${c} rz-${risk ? "risk" : up ? "up" : "hold"}`}>
-        <Top e={e} />
+        <Top e={e} onDismiss={onDismiss} />
         <div className="tiles" role="img" aria-label={`Rouse dice: ${dice.join(", ")}`} style={{ marginTop: 10 }}>
           {dice.map((d, i) => (
             <span key={i} className={`t r${d <= 5 ? " h" : " ok"}`} data-face={rouseFace(d)}>
@@ -117,8 +125,8 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
     );
   }
   if (e.kind === "set") {
-    return (
-      <article className={`${c} rc-s`}>
+    const body = (
+      <>
         <span className="ck" aria-hidden="true">
           ✓
         </span>
@@ -126,13 +134,24 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
           <b>{e.text}</b>
           <small>› {e.input}</small>
         </span>
+      </>
+    );
+    return (
+      <article className={`${c} rc-s`}>
+        {onDismiss ? (
+          <button type="button" className="rc-s-b" aria-expanded={true} onClick={onDismiss}>
+            {body}
+          </button>
+        ) : (
+          body
+        )}
       </article>
     );
   }
   if (e.kind === "help") {
     return (
       <article className={c}>
-        <Top e={e} />
+        <Top e={e} onDismiss={onDismiss} />
         <ul className="help">
           {e.lines?.map((l) => {
             const [a, b] = l.split(/\s{2,}/);
@@ -149,7 +168,7 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
   }
   return (
     <article className={`${c} rc-e`}>
-      <Top e={e} />
+      <Top e={e} onDismiss={onDismiss} />
       <p className="rc-txt">
         <b>?</b> {e.text}. Type <code>help</code> for the list.
       </p>
