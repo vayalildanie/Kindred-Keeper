@@ -1,14 +1,12 @@
 # Kindred Keeper
 
-A character keeper for *Vampire: The Masquerade* 5th Edition: a free, installable web app that works offline.
-Each character is a hand-editable YAML file; the app tracks Hunger, damage, Humanity and dots, and rolls dice from
-a command line, writing every change back into your file with its comments intact. Neon look lit in your clan's
-colour; a side column on desktop, a bottom tab bar on phones.
+A fun little Character Sheet Manager for your beloved Kindred Character's (for *Vampire: The Masquerade* 5th Edition): Goal was to be a free, installable web app that works offline, and allows characters to be represented by a simple YAML file; letting the app track vitals from a session like Health, Hunger, Willpower, Humanity, as well as a dice roller that does the math of counting out your dice pool for you, also a small cmd line for a snappy terminal feel, like your a Nosferatu long accustomed to the SchreckNet.
 
-**Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in
-your own browser, so use More → Export now and then as a backup).
+Changes get auto-saved to your yaml, and a neon esthetic customized for each clan. 
 
-**Version 1.02.** `willpower` (or `wp`) spends 1 Willpower to re-roll up to 3 normal dice, never Hunger dice;
+**Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
+
+**Version 1.02.** Just added `willpower` (or `wp`) spends 1 Willpower to re-roll up to 3 normal dice, never Hunger dice;
 `bloodsurge` (or `bs`) adds dice by Blood Potency to your next roll; `mend` heals superficial Health with blood and
 `rest` recovers Willpower; rolls can be written `(brawl + resolve) diff 2` with an optional Rouse reminder; short
 commands `r` (rouse), `rr` (reroll, free), `u` (undo); the dice preview numbers the dice; pools stop at 30 dice.
