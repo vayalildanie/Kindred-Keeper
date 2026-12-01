@@ -95,3 +95,21 @@ describe("receipt focus", () => {
     expect(input()).toHaveValue("5");
   });
 });
+
+describe("receipt focus from the keyboard (final review I1)", () => {
+  it("Enter on a line moves keyboard focus to the opened receipt's heading, and back to the line on dismiss", async () => {
+    await threeRolls();
+    mini(panel(), "3").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(focusedNo(panel())).toEqual(["No.0001"]);
+    expect(document.activeElement).toBe(within(panel()).getByRole("button", { name: /No\.0001/ }));
+    await userEvent.keyboard("{Enter}");
+    expect(full(panel())).toHaveLength(0);
+    expect(document.activeElement).toBe(mini(panel(), "3"));
+  });
+
+  it("a new roll does not pull keyboard focus away from the command line", async () => {
+    await threeRolls();
+    expect(document.activeElement).toBe(input());
+  });
+});
