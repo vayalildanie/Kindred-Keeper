@@ -171,3 +171,45 @@ describe("deleting another character (final review I1)", () => {
     expect(within(main).queryByRole("button", { name: "Delete New character" })).toBeNull();
   });
 });
+
+describe("Settings: dice symbols", () => {
+  const sw = (main: HTMLElement) => within(main).getByRole("switch", { name: "Toggle Dice Symbols" });
+
+  it("sits in a Settings card directly above Dark Pack", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    const settings = within(main).getByRole("region", { name: "Settings" });
+    const darkPack = within(main).getByRole("region", { name: "Dark Pack" });
+    expect(settings.nextElementSibling).toBe(darkPack);
+    expect(within(settings).getByRole("switch", { name: "Toggle Dice Symbols" })).toBeInTheDocument();
+  });
+
+  it("starts off, turns on, remembers it on this device and changes its hint", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    const settings = within(main).getByRole("region", { name: "Settings" });
+    expect(sw(main)).toHaveAttribute("aria-checked", "false");
+    const before = settings.querySelector(".hint")!.textContent;
+    await userEvent.click(sw(main));
+    expect(sw(main)).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem("kk.diceSymbols")).toBe("on");
+    expect(settings.querySelector(".hint")!.textContent).not.toBe(before);
+  });
+
+  it("reads a stored choice", async () => {
+    seedMarguerite();
+    localStorage.setItem("kk.diceSymbols", "on");
+    const main = await open("More");
+    expect(sw(main)).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("still flips for the session when storage is blocked", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    await userEvent.click(sw(main));
+    expect(sw(main)).toHaveAttribute("aria-checked", "true");
+  });
+});

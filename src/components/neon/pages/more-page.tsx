@@ -10,6 +10,7 @@ import { answerRenamed, exportFile, importText, type ImportResult, type PendingR
 import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
+import { useDiceSymbols } from "../use-dice-symbols";
 
 type Message = { kind: "error"; text: string } | { kind: "ok"; text: string; notes: string[] };
 
@@ -34,6 +35,7 @@ export function MorePage({ active, log }: PageProps) {
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<PendingRename | null>(null);
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
+  const diceSymbols = useDiceSymbols();
   // Kept in state and re-read on every change: a plain listSheets() call in render
   // would be cached by the React Compiler and miss deletions.
   const refresh = () => setSheets(listSheets());
@@ -194,6 +196,20 @@ export function MorePage({ active, log }: PageProps) {
             {active.locked
               ? "Locked: Hunger, Health and Willpower damage, Humanity and stains still change and save at once. Dots, maximums, experience and clan are fixed."
               : "Unlocked: everything the app can edit is open, including dots, maximums, experience and the clan on Story. Lock it during play to keep the build safe."}
+          </p>
+        </Card>
+
+        <Card title="Settings" className="s12">
+          <button type="button" role="switch" aria-checked={diceSymbols.on} className="sw" onClick={diceSymbols.toggle}>
+            <span className="sw-track" aria-hidden="true">
+              <span className="sw-knob" />
+            </span>
+            Toggle Dice Symbols
+          </button>
+          <p className="hint">
+            {diceSymbols.on
+              ? "On: receipts show the dice symbols. Normal dice are black with white symbols; Hunger dice are off-white with red ones. A blank face is a failure."
+              : "Off: receipts show each die as its number."}
           </p>
         </Card>
 
