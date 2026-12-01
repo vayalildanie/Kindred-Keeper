@@ -61,6 +61,13 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **Unreleased (branch `feat/dice-symbols-receipt-focus`, 2026-12-01):** spec
+  `docs/superpowers/specs/2026-12-01-dice-symbols-receipt-focus-design.md`.
+  - **Dice symbols** (More → Settings → "Toggle Dice Symbols", per device, off by default): receipt dice show the
+    Dark Pack symbols traced into `public/dice-art/` (not MIT). Normal, Blood Surge, re-rolled and Rouse dice are
+    black with white symbols; Hunger dice are off-white with red ones; failures are blank.
+  - **Receipt focus:** one receipt open at a time; tap a one-line receipt to open it, tap the open heading to fold
+    it; every new command opens its own. Up and Down stay with the command line.
 - **1.02 (2026-11-30, live):** one squashed commit on `main`; its specs and plans are listed in
   `docs/superpowers/README.md`.
   - `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the lowest

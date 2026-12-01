@@ -132,3 +132,37 @@ test("a value in an unexpected shape explains itself instead of failing silently
   await page.getByRole("button", { name: "Set Hunger to 3" }).click();
   await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Can't change tracking.hunger" })).toBeVisible();
 });
+
+test("Settings: dice symbols show the Dark Pack art on rolled dice", async ({ page }) => {
+  await withMarguerite(page);
+  const sw = page.getByRole("switch", { name: "Toggle Dice Symbols" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await go(page, "Core");
+  // 15 dice: the chance that every one comes up blank is far below one in a billion.
+  await input(page).fill("15");
+  await input(page).press("Enter");
+  const symbol = page.locator(".dsym article.rc .t[data-face]:not([data-face=blank]):visible").first();
+  await expect(symbol).toBeVisible();
+  const mask = await symbol.evaluate((el) => {
+    const s = getComputedStyle(el, "::before");
+    return s.maskImage || s.getPropertyValue("-webkit-mask-image");
+  });
+  expect(mask).toContain("dice-art/");
+  await expect(page.locator(".dsym article.rc .t[data-face] .tv").first()).toBeHidden();
+});
+
+test("tapping an earlier receipt opens it in full; only one is open", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  for (const n of ["3", "4"]) {
+    await input(page).fill(n);
+    await input(page).press("Enter");
+  }
+  const lists = page.locator(".rlist:visible");
+  await expect(lists.first().locator("article.rc")).toHaveCount(1);
+  await lists.first().locator("button.mini-b").first().click();
+  await expect(lists.first().locator("article.rc")).toHaveCount(1);
+  await expect(lists.first().locator("article.rc")).toContainText("No.0001");
+});

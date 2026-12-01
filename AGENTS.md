@@ -35,6 +35,9 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   in the clan colour. Every logo is sized so its letters are the same height.
 - **Dev tools:** a "Preview clan" bar (dev server only) to try any clan's colours and art without editing a file.
 - **Hosting:** static export, deployed to GitHub Pages after CI passes on `main`.
+- **Dice symbols and receipt focus (unreleased, 2026-12-01):** More → Settings → "Toggle Dice Symbols" shows the
+  Dark Pack dice symbols on receipt dice (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`); one receipt is
+  open at a time, tap another to open it.
 - **Not done yet:** character creation (the next release, 1.03), editing on Powers and Story, spending experience,
   the deferred minor bugs. Full list: `docs/ROADMAP.md`.
 
@@ -95,6 +98,7 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
   is traced from Paradox's official asset pack: fine for free, non-commercial use, not MIT, and the first thing to
   replace if the project is ever monetised (full list in `docs/DARK-PACK-LEGAL-NOTES.md`). The source PNGs live in
   the git-ignored `assets/dark-pack/` (see its README); re-run `node scripts/trace-clan-art.mjs` after changing them.
+  `public/dice-art/` (dice symbols, `node scripts/trace-dice-art.mjs`) is under the same terms.
 - **Never commit real character files** (only anonymised fixtures), and never push or change GitHub settings without the owner's
   go-ahead.
 

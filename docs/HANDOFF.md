@@ -25,6 +25,8 @@ the Dark Pack.
   chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
   1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
+- Unreleased on branch `feat/dice-symbols-receipt-focus`: the Dice Symbols setting (More → Settings) and receipt
+  focus (one receipt open; tap to open another). See `docs/ROADMAP.md` "Done".
 - Next: character creation, release 1.03 (`docs/ROADMAP.md` "Now"; draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later" there.
 
@@ -48,6 +50,7 @@ the Dark Pack.
 ## Paradox material that would break the Dark Pack if monetised
 Fine today (free, personal, non-commercial). Before any sale, ads, paid tier or paid hosting, replace:
 - `public/clan-art/` — 32 SVGs traced from Paradox's official asset pack (not MIT; see its README).
+- `public/dice-art/` — 4 dice-symbol SVGs traced from the same pack (not MIT; see its README).
 - The Dark Pack notice and logo — `src/config/site.ts`, `public/dark-pack/` (official logo), More page, `README.md`.
 - Game names (clans, disciplines, merits, flaws) — `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`,
   `templates/character.yaml`, `docs/CHARACTER-FORMAT.md`.
