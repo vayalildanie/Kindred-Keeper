@@ -7,6 +7,14 @@ const APP = join(__dirname, "../../..");
 const tpl = () => readFileSync(join(APP, "templates/character.yaml"), "utf8");
 
 describe("template and guide", () => {
+  test("the Dracula sample opens with no warnings and every tracked value set", () => {
+    const r = readSheet(readFileSync(join(APP, "templates/examples/dracula.yaml"), "utf8"));
+    expect(r.ok && r.warnings).toEqual([]);
+    if (!r.ok) return;
+    expect(r.sheet.name).toBe("Dracula");
+    expect(r.sheet.tracking.id).toBe("kk-21f529");
+    expect(r.sheet.tracking.willpower).toMatchObject({ max: 5, superficial: 2, aggravated: 0 });
+  });
   test("template with name and clan filled opens with no warnings", () => {
     const r = readSheet(tpl().replace(/^name:.*$/m, "name: Test").replace(/^clan:.*$/m, "clan: Brujah"));
     expect(r.ok && r.warnings).toEqual([]);

@@ -1,25 +1,7 @@
-/**
- * Single source of truth for owner details and credits.
- * Everything that shows who runs KindredKeeper (menu, About text, metadata)
- * reads from here. Change details in this file only.
- */
+/** The app version shown on More, and the credits (third-party wording kept verbatim). */
 
-export const siteName = "KindredKeeper";
-/** Shown on More. 1.01: lock keeps play values live, Story clan chooser, undo/reroll, optional roll history on export, Dark Pack logo. */
-export const APP_VERSION = "1.01";
-export const ownerName = "Daniel Vayalil";
-export const ownerUrl = "https://github.com/vayalildanie";
-export const repoUrl = "https://github.com/vayalildanie/Kindred-Keeper";
-export const feedbackEmail = "danielvayalil@yahoo.com";
-
-/** Ko-fi page. `null` hides the "Support on Ko-fi" menu item. */
-export const kofiUrl: string | null = null;
-
-/**
- * Public base URL, used as Next.js `metadataBase`.
- * TODO: set this (e.g. "https://kindredkeeper.app") once the Pi's domain exists.
- */
-export const siteUrl: string | null = null;
+/** Shown on More. 1.02: willpower re-roll (1 Willpower, up to 3 normal dice), command aliases, tighter code and docs. */
+export const APP_VERSION = "1.02";
 
 /* ------------------------------------------------------------------------- */
 /* CREDITS — keep these. Third-party wording below is copied verbatim; do not */

@@ -353,7 +353,7 @@ describe("undo and reroll: chains and locks (review follow-up)", () => {
     render(<NeonShell />);
     await type("6");
     await type("undo");
-    await type("wp reroll");
+    await type("willpower");
     expect(log()).toHaveTextContent("Nothing to re-roll yet");
   });
 
@@ -370,5 +370,179 @@ describe("undo and reroll: chains and locks (review follow-up)", () => {
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
     await type("undo");
     expect(localStorage.getItem(key)).toContain("earned: 15");
+  });
+});
+
+describe("Hunger dice follow the character's Hunger (v1.02)", () => {
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const log = () => screen.getByRole("complementary", { name: "Roll results" });
+  const faces = (face: number) =>
+    ((a: Uint32Array) => {
+      a[0] = face - 1;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues;
+  const newestTiles = () => within(log()).getAllByRole("img", { name: /^Normal dice/ })[0].getAttribute("aria-label")!;
+
+  it("the preview shows the new Hunger after a Hunger command", async () => {
+    render(<NeonShell />);
+    await type("hunger 4");
+    await userEvent.type(input(), "dex + stealth");
+    expect(within(preview()).getByRole("img")).toHaveAccessibleName("1 normal dice and 4 Hunger dice");
+  });
+
+  it("reroll re-rolls the whole pool with the Hunger from before the roll", async () => {
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(3));
+    render(<NeonShell />);
+    await type("dex + stealth");
+    await type("reroll");
+    expect(newestTiles()).toMatch(/Hunger dice: 3, 3\.$/);
+  });
+
+  it("willpower leaves every Hunger die as it was", async () => {
+    const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(2));
+    render(<NeonShell />);
+    await type("dex + stealth");
+    spy.mockImplementation(faces(9));
+    await type("willpower");
+    expect(newestTiles()).toMatch(/Hunger dice: 2, 2\.$/);
+    expect(newestTiles()).not.toMatch(/ is 2[,.]/);
+  });
+});
+
+describe("receipts number the normal dice (v1.02)", () => {
+  it("each normal die shows its number for willpower picks; Hunger dice show none", async () => {
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(((a: Uint32Array) => {
+      a[0] = 6;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues);
+    render(<NeonShell />);
+    await userEvent.type(input(), "dex + stealth{Enter}");
+    const log = screen.getByRole("complementary", { name: "Roll results" });
+    const tiles = within(log).getAllByRole("img", { name: /^Normal dice/ })[0];
+    expect(tiles).toHaveAccessibleName("Normal dice: 1 is 7, 2 is 7, 3 is 7. Hunger dice: 7, 7.");
+    expect([...tiles.querySelectorAll(".t:not(.h) small")].map((n) => n.textContent)).toEqual(["1", "2", "3"]);
+    expect(tiles.querySelectorAll(".t.h small")).toHaveLength(0);
+  });
+});
+
+describe("aliases in the app (v1.02)", () => {
+  it("the Willpower chip runs willpower", async () => {
+    render(<NeonShell />);
+    await userEvent.click(screen.getByRole("button", { name: "Willpower" }));
+    const log = screen.getByRole("complementary", { name: "Roll results" });
+    expect(log).toHaveTextContent("› willpower");
+    expect(log).toHaveTextContent("Nothing to re-roll yet");
+  });
+
+  it("u then Enter undoes; R then Tab gives rouse", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "hunger 4{Enter}");
+    expect(screen.getByLabelText("Hunger 4 of 5")).toBeInTheDocument();
+    await userEvent.type(input(), "u{Enter}");
+    expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
+    await userEvent.type(input(), "R{Tab}");
+    expect(input()).toHaveValue("rouse");
+  });
+});
+
+describe("last roll per character and failed saves (v1.02)", () => {
+  const wpSuperficial = () => screen.queryAllByLabelText(/^Willpower box \d+: superficial/).length;
+  const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+  const log = () => screen.getByRole("complementary", { name: "Roll results" });
+  const faces = (face: number) =>
+    ((a: Uint32Array) => {
+      a[0] = face - 1;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues;
+
+  it("willpower after switching characters doesn't touch the new character", async () => {
+    render(<NeonShell />);
+    await type("6");
+    const nav = screen.getByRole("navigation", { name: "Pages" });
+    await userEvent.click(within(nav).getByRole("button", { name: "More" }));
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "New character" }));
+    expect(screen.getByRole("banner")).toHaveTextContent("New character");
+    await type("willpower");
+    expect(log()).toHaveTextContent("Nothing to re-roll yet");
+  });
+
+  it("undo after willpower restores Willpower, and willpower runs again on the original roll", async () => {
+    const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(2));
+    render(<NeonShell />);
+    await type("dex + stealth");
+    spy.mockImplementation(faces(9));
+    await type("willpower");
+    expect(wpSuperficial()).toBe(2);
+    await type("undo");
+    expect(wpSuperficial()).toBe(1);
+    await type("willpower");
+    expect(log()).toHaveTextContent("Willpower re-roll.");
+    expect(log()).not.toHaveTextContent("already used");
+  });
+
+  it("reroll after willpower runs the Willpower re-roll again without a second Willpower", async () => {
+    const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation(faces(2));
+    render(<NeonShell />);
+    await type("dex + stealth");
+    spy.mockImplementation(faces(9));
+    await type("willpower");
+    await type("reroll");
+    expect(wpSuperficial()).toBe(2);
+    expect(log()).toHaveTextContent("Reroll. Willpower re-roll.");
+  });
+
+  it("a command whose change can't be saved says so on its receipt", async () => {
+    render(<NeonShell />);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await type("hunger 4");
+    expect(log()).toHaveTextContent("Not saved");
+  });
+});
+
+describe("quieter dice preview (v1.02)", () => {
+  it("the preview isn't a live region; the receipt still is announced", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "dex + stealth");
+    expect(preview()).not.toHaveAttribute("aria-live");
+    expect(preview()).not.toHaveAttribute("role", "status");
+    await userEvent.type(input(), "{Enter}");
+    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent(/success/i);
+  });
+});
+
+describe("roll syntax in the app (v1.02)", () => {
+  it("tapping traits adds them inside the brackets, before diff", async () => {
+    render(<NeonShell />);
+    const main = screen.getByRole("main");
+    await userEvent.type(input(), "(dex) diff 2");
+    await userEvent.click(within(main).getByRole("button", { name: "Stealth" }));
+    expect(input()).toHaveValue("(dex + stealth) diff 2");
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(");
+    await userEvent.click(within(main).getByRole("button", { name: "Stealth" }));
+    expect(input()).toHaveValue("(stealth");
+  });
+
+  it("a bracketed roll uses a waiting Blood Surge", async () => {
+    vi.spyOn(crypto, "getRandomValues").mockImplementation(((a: Uint32Array) => {
+      a[0] = 7;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues);
+    render(<NeonShell />);
+    await userEvent.type(input(), "bs{Enter}");
+    await userEvent.type(input(), "(dex + stealth) diff 2{Enter}");
+    const log = screen.getByRole("complementary", { name: "Roll results" });
+    expect(Number(log.querySelector(".rc-pool b")!.textContent)).toBe(7);
+  });
+
+  it("the preview shows the Rouse reminder before rolling, and a parenthesised pool rolls", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex + stealth) rouse");
+    expect(preview()).toHaveClass("on");
+    expect(preview()).toHaveTextContent("Rouse check needed: type rouse");
+    await userEvent.type(input(), "{Enter}");
+    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Rouse check needed: type rouse");
   });
 });

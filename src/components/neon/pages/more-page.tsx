@@ -6,7 +6,7 @@ import { withBase } from "@/lib/base-path";
 import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
 import { withHistory } from "@/lib/rules/history";
-import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/sheet/import-file";
+import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/storage/import-file";
 import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";

@@ -1,0 +1,17 @@
+# Design docs and step plans
+
+Specs say what to build and why; plans are the step-by-step tasks that built it. The current ones:
+
+| Date | Spec | Plan | State |
+| --- | --- | --- | --- |
+| 2026-11-25 | `specs/2026-11-25-yaml-character-format-design.md` (the YAML format) | `plans/2026-11-29-yaml-format-core.md` | Done (1.0) |
+| 2026-11-29 | (same format, the app on it) | `plans/2026-11-29-yaml-app-neon.md` | Done (1.0) |
+| 2026-11-30 | `specs/2026-11-30-v1.02-willpower-aliases-cleanup-design.md` | `plans/2026-11-30-v1.02-willpower-aliases-cleanup.md` | Done (1.02) |
+| 2026-11-30 | `specs/2026-11-30-blood-surge-design.md` | `plans/2026-11-30-blood-surge.md` | Done (1.02) |
+| 2026-11-30 | `specs/2026-11-30-mend-rest-design.md` | `plans/2026-11-30-mend-rest.md` | Done (1.02) |
+| 2026-11-30 | `specs/2026-11-30-roll-syntax-help-design.md` | (no separate plan) | Done (1.02) |
+| 2026-11-30 | `specs/2026-11-30-character-creation-design.md` | not written yet | Draft, next |
+
+Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;
+they are in git history (for example `git show 2cf62b1:docs/superpowers/plans/2026-11-10-kindredkeeper-ship.md`).
+`docs/ROADMAP.md` is the task list; this folder is the reasoning behind it.

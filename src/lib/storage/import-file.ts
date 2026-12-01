@@ -2,10 +2,10 @@
  * Import and export of character files (spec: "Matching a re-imported file", option B).
  * Import stores nothing when the file does not open; warnings come back for display.
  */
-import { StorageError, createSheet, listSheets, saveText, type StorageFailure } from "@/lib/storage/sheets";
-import { asNewCopy, matchImport } from "./match";
-import { readSheet } from "./read";
-import type { Warning } from "./types";
+import { asNewCopy, matchImport } from "@/lib/sheet/match";
+import { readSheet } from "@/lib/sheet/read";
+import type { Warning } from "@/lib/sheet/types";
+import { StorageError, createSheet, listSheets, saveText, type StorageFailure } from "./sheets";
 
 export type ImportResult =
   | { kind: "error"; message: string; line: number | null }

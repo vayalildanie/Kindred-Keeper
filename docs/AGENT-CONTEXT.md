@@ -7,7 +7,7 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this fol
 
 ## Character format
 - One YAML file per character. Approved design: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. Writer's guide: `docs/CHARACTER-FORMAT.md`; template: `templates/character.yaml` (copied to `public/character-template.yaml`, a test keeps them identical).
-- Library: `src/lib/sheet/` — `readSheet` (open + validate, warnings with line numbers), `edit.ts` (comment-preserving edits by splicing the source text; never re-serialise), `match.ts` and `import-file.ts` (re-import by `tracking.id`, option B), rules data in `data/rules.json` (`verified: false`).
+- Library: `src/lib/sheet/` — `readSheet` (open + validate, warnings with line numbers), `edit.ts` (comment-preserving edits by splicing the source text; never re-serialise), `match.ts` (re-import by `tracking.id`, option B; import and export run from `src/lib/storage/import-file.ts`), rules data in `data/rules.json` (`verified: false`).
 - Storage: `src/lib/storage/sheets.ts`, keys `kk.sheet.index`, `kk.sheet.<uuid>` (the YAML text exactly as written), `kk.sheet.active`, `kk.locked`. Old JSON-format keys (`kk.doc.*`, `kk.characters`, `kk.active`, `kk.rolllog.*`) are only read by the one-time download notice.
 - Shared fixtures `schema/sheet-fixtures/` (kept byte-exact by `.gitattributes`); regenerate outputs with `npx tsx scripts/sheet-fixtures.ts --write` and review them. Python checker in `python/` (`python/.venv/Scripts/python -m pytest -q`) reads the same fixtures.
 - Screens: Neon Nocturne (`src/components/neon/`, styles `src/app/neon.css`, reference `docs/mockups/e4-neon.html`). Command line rules in `src/lib/rules/command.ts` and `run-command.ts`; `undo`/`reroll` live in the roll log (`src/components/neon/use-roll-log.ts`), which stays in memory only.
@@ -21,10 +21,10 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this fol
 - Clan art ships as small local files that are precached. Prefer one SVG per clan, or one single-colour transparent PNG per clan recoloured with CSS `mask-image` + `background-color: var(--clan-icon)`, so each clan needs one file, not one per colour.
 - Suggested targets (my proposal, not yet agreed): interaction feedback under 100 ms, Lighthouse performance 95+ on a mid phone, no layout shift when a clan changes, all clan art under about 100 KB total.
 
-### 2. Stay a real PWA (WP9 Tasks 1-3 done on branch `wp9-pwa`; Tasks 4-7 open)
+### 2. Stay a real PWA (done; a Lighthouse installability check in CI is still open)
 - Done: `src/app/manifest.ts`, icons from `npm run icons` (`scripts/make-icons.mjs`), a hand-written worker generated after `next build` (a static export to `out/`) by `scripts/build-sw.mjs` from `scripts/sw.template.js` (`out/sw.js`, cache `kk-<build id>`, scoped to the base path from `NEXT_PUBLIC_BASE_PATH`; GitHub Pages uses `/Kindred-Keeper`), `src/lib/pwa/register-sw.ts`, the Update available prompt, and offline and update tests in `tests/e2e/offline.spec.ts` and `tests/unit/pwa/`. Serwist was not used. `npm run build` now also writes the worker, so always build with it.
 - Precache the app shell, fonts and clan art. HTML network-first with cache fallback; static assets cache-first with a versioned cache name. Never cache anything that lets stale JS read a newer document schema.
-- Needs HTTPS (Raspberry Pi behind a proxy). Add an offline reload test to Playwright and a Lighthouse installability check to CI.
+- Needs HTTPS: GitHub Pages provides it. The offline reload test lives in `tests/e2e/offline.spec.ts`.
 - Every write goes through `src/lib/sheet/edit.ts` and is re-read with `readSheet`; storage refuses text that does not open.
 
 ### 3. Repo rules
@@ -43,13 +43,12 @@ One style only: the Gothic clan glow (the noir style was dropped with the move t
 Uniqueness (done 2026-11-24): every clan pair is at least 18 apart by CIE76 distance, enforced by a test, **except** Caitiff `#d9dbe0` (cool ash white) and Thin-blood `#f2f1ee` (warm bone white), which are deliberately colourless and similar. Still never rely on colour alone: the clan name always accompanies it.
 
 ## Clan art
-- In the repo today: nothing usable. The reference app's 16 `clan-*.png` files are 121 x 128 raster images from someone else's project; do not reuse them.
-- Official source: Paradox's free **World of Darkness assets archive** (logos, clan, faction and dice symbols for V:tM), listed in their Free Content library (`paradoxinteractive.com/games/world-of-darkness/community/free-content`) with a direct file link in their "Assets Update" news post. I did not download it, so its file formats and exact terms are unchecked. A person should download it, open the licence text inside, and confirm it ships vector or transparent single-colour art before anything is committed.
-- I found no open-source (MIT, CC0, CC-BY) set of V5 clan symbols. If the official pack is unsuitable, draw original glyphs. Do not use unofficial "vector" sites.
-- Where they live: keep Paradox-owned art out of the MIT-licensed code tree (see `DARK-PACK-LEGAL-NOTES.md`), for example in `public/wod-assets/` with its own README, and recolour only through CSS.
+- Done: `public/clan-art/` holds 32 SVGs (a badge symbol and a name logo per clan) traced by `scripts/trace-clan-art.mjs` from Paradox's official asset pack (source PNGs in the git-ignored `assets/dark-pack/`). Not MIT; its README says so. Lit with CSS masks in the clan colour.
+- The official Dark Pack logo is in `public/dark-pack/` (unaltered, not MIT).
+- Never take art from the reference app, wikis or unofficial "vector" sites.
 
 ## Latency testing (same suites as the functional tests)
-Low latency is a tested property. Proposed budgets (my numbers; adjust once measured on the Raspberry Pi and a mid Android phone):
+Low latency is a tested property. Proposed budgets (my numbers; adjust once measured on a mid Android phone):
 1. **Interaction (Playwright, `phone` and `desktop`):** tapping a pip, tracker box or Hunger drop updates the DOM and storage in under 100 ms (`performance.now()` around the click, or Event Timing / INP), on a character with a full sheet.
 2. **Offline (WP9 `offline.spec.ts`):** with `context.setOffline(true)`, reload to interactive in under 1 s with no failed requests.
 3. **No-network guard:** after load, fail on any request to another origin (fonts, analytics, CDN).
@@ -85,6 +84,5 @@ Full evidence and confidence labels: `reports/V5 character sheet minimum stats.m
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 
 ## State and next steps
-- Version 1.01: lock keeps play values live and freezes build values; Story clan chooser; `undo` and `reroll` commands (`wp reroll` is the Willpower re-roll); roll history optional on export; folding receipts; official Dark Pack logo.
-- Done: WP1-7 (shell, storage, Characters), WP9 Tasks 1-3 (PWA), YAML format parts 1 and 2 (branch `yaml-format-core`): Neon Nocturne Core (editable), Powers and Story (read-only), Advance (XP earned), More (characters, import/export, lock, Dark Pack notice).
-- Next, on hold until the user says "start screens": edit controls on Powers, Story and Advance (spending XP), then WP9 Tasks 4-7, then WP10 publish (needs explicit go-ahead). Clan art and the real Dark Pack logo are still open.
+- Version 1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll (1 superficial Willpower, up to 3 normal dice, Impaired when no box is free); aliases `r`, `rr`, `u`, `wp`; tighter code. `reroll` stays free.
+- Done, next and later: `docs/ROADMAP.md` (the one task list). Next is character creation.

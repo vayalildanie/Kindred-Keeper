@@ -40,9 +40,16 @@ function subscribe(listener: () => void) {
 
 const snapshot = () => (open ??= read());
 
-/** True where the receipts live in their own side column (the CSS breakpoint in neon.css). */
+/**
+ * Screens this wide or wider have the side column; narrower ones are phones. neon.css repeats the number in its media
+ * queries (760px and 759px); tests/unit/neon/breakpoint.test.ts keeps them in step.
+ */
+export const SIDE_COLUMN_PX = 760;
+export const SIDE_COLUMN_QUERY = `(min-width: ${SIDE_COLUMN_PX}px)`;
+
+/** True where the receipts live in their own side column. */
 export function hasSideColumn(): boolean {
-  return typeof window.matchMedia === "function" && window.matchMedia("(min-width: 760px)").matches;
+  return typeof window.matchMedia === "function" && window.matchMedia(SIDE_COLUMN_QUERY).matches;
 }
 
 export function useReceiptsOpen(): { open: boolean; toggle(): void; show(): void } {

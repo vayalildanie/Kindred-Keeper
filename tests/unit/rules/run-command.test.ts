@@ -17,11 +17,11 @@ const seq = (...values: number[]) => {
   let i = 0;
   return () => values[i++ % values.length];
 };
-function run(input: string, opts: { text?: string; lastRoll?: Roll | null; rng?: () => number } = {}) {
+function run(input: string, opts: { text?: string; lastRoll?: Roll | null; rng?: () => number; surge?: number } = {}) {
   const text = opts.text ?? TEXT;
   const sheet = sheetOf(text);
   const cmd = parseCommand(input, sheet)!;
-  return runCommand(cmd, input, { text, sheet, lastRoll: opts.lastRoll ?? null, rng: opts.rng ?? seq(7) });
+  return runCommand(cmd, input, { text, sheet, lastRoll: opts.lastRoll ?? null, rng: opts.rng ?? seq(7), surge: opts.surge });
 }
 
 describe("runCommand", () => {
@@ -36,21 +36,89 @@ describe("runCommand", () => {
     expect(r.text).toBeUndefined();
   });
 
-  it("wp reroll without a roll is an error and changes nothing", () => {
-    const r = run("wp reroll");
+  it("willpower without a roll: Nothing to re-roll yet, nothing marked", () => {
+    const r = run("willpower");
     expect(r.entry).toMatchObject({ kind: "error", text: "Nothing to re-roll yet" });
     expect(r.text).toBeUndefined();
   });
 
-  it("wp reroll re-rolls up to 3 failed normal dice and costs 1 superficial Willpower", () => {
+  it("willpower re-rolls the lowest failed normal dice in place and marks 1 superficial Willpower", () => {
     const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
-    const r = run("wp reroll", { lastRoll: first.entry.roll!, rng: seq(8) });
+    const r = run("willpower", { lastRoll: first.entry.roll!, rng: seq(8) });
     expect(r.entry.kind).toBe("roll");
     expect(r.entry.roll!.rerolled).toBe(true);
-    expect(r.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value).sort()).toEqual([8, 8, 9]);
+    // newRoll sorts the normal dice to [9, 3, 2]; the failed 3 and 2 become 8 in place
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 8]);
     expect(r.entry.roll!.dice.filter((d) => d.hunger).map((d) => d.value)).toEqual([1, 1]);
+    expect(r.entry.text).toMatch(/^Willpower re-roll\. /);
     expect(sheetOf(r.text!).tracking.willpower.superficial).toBe(2);
-    expect(run("wp reroll", { lastRoll: r.entry.roll! }).entry.kind).toBe("error");
+  });
+
+  it("willpower 1 re-rolls die 1 even though it succeeded", () => {
+    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const r = run("willpower 1", { lastRoll: first.entry.roll!, rng: seq(4) });
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([4, 3, 2]);
+  });
+
+  it("a second willpower on the same roll is refused", () => {
+    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const r = run("willpower", { lastRoll: first.entry.roll!, rng: seq(8) });
+    const again = run("willpower", { text: r.text!, lastRoll: r.entry.roll! });
+    expect(again.entry).toMatchObject({ kind: "error", text: "That roll already used its Willpower re-roll" });
+    expect(again.text).toBeUndefined();
+  });
+
+  const IMPAIRED = TEXT.replace("willpower: { max: 5, superficial: 1, aggravated: 0 }", "willpower: { max: 5, superficial: 3, aggravated: 2 }");
+
+  it("Impaired: every Willpower box damaged, so nothing is rolled or marked", () => {
+    const first = run("dex + stealth", { text: IMPAIRED, rng: seq(2, 3, 9, 1, 1) });
+    const r = run("willpower", { text: IMPAIRED, lastRoll: first.entry.roll! });
+    expect(r.entry).toMatchObject({ kind: "error", text: "Impaired: no undamaged Willpower to spend" });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("Impaired is checked before choosing dice", () => {
+    const first = run("dex + stealth", { text: IMPAIRED, rng: seq(9, 9, 9, 9, 9) });
+    expect(run("willpower", { text: IMPAIRED, lastRoll: first.entry.roll! }).entry.text).toBe("Impaired: no undamaged Willpower to spend");
+  });
+
+  it("no failed normal dice: says to pick dice by number", () => {
+    const first = run("dex + stealth", { rng: seq(9, 8, 7, 1, 1) });
+    const r = run("willpower", { lastRoll: first.entry.roll! });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No failed normal dice. Pick dice by number, e.g. willpower 1 2" });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("an all-Hunger roll has no normal dice to re-roll, picked or automatic", () => {
+    const first = run("2", { rng: seq(3, 4) });
+    expect(first.entry.roll!.dice.every((d) => d.hunger)).toBe(true);
+    const r = run("willpower 1", { lastRoll: first.entry.roll! });
+    expect(r.entry).toMatchObject({ kind: "error", text: "That roll has no normal dice to re-roll" });
+    expect(r.text).toBeUndefined();
+    expect(run("willpower", { lastRoll: first.entry.roll! }).entry.text).toBe("That roll has no normal dice to re-roll");
+  });
+
+  it.each([
+    ["willpower 0", "There is no normal die 0"],
+    ["willpower 9", "There is no normal die 9"],
+    ["willpower 1 1", "Die 1 is picked twice"],
+  ])("%s is refused and nothing is marked", (input, message) => {
+    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const r = run(input, { lastRoll: first.entry.roll! });
+    expect(r.entry).toMatchObject({ kind: "error", text: message });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("a roll uses as many Hunger dice as the character's Hunger, capped at the pool", () => {
+    const hungerOf = (n: number) => TEXT.replace(/^(\s*)hunger: \d+/m, `$1hunger: ${n}`);
+    const count = (text: string, input: string) => {
+      const dice = run(input, { text, rng: seq(7) }).entry.roll!.dice;
+      return [dice.filter((d) => !d.hunger).length, dice.filter((d) => d.hunger).length];
+    };
+    expect(sheetOf(hungerOf(4)).tracking.hunger).toBe(4);
+    expect(count(hungerOf(4), "dex + stealth")).toEqual([1, 4]);
+    expect(count(hungerOf(4), "3")).toEqual([0, 3]);
+    expect(count(hungerOf(0), "dex + stealth")).toEqual([5, 0]);
   });
 
   it("rouse: 1-5 raises Hunger, 6+ holds", () => {
@@ -92,5 +160,126 @@ describe("runCommand", () => {
     expect(run("dex + hacking").entry).toMatchObject({ kind: "error", text: 'I don\'t know "hacking"' });
     expect(run("help").entry.lines).toEqual(HELP_LINES);
     expect(run("clear").clearLog).toBe(true);
+  });
+});
+
+describe("bloodsurge (v1.02)", () => {
+  // The fixture has Blood Potency 1 (surge +2) and Hunger 2.
+  it("a Rouse die of 1-5 raises Hunger and leaves the surge waiting", () => {
+    const r = run("bloodsurge", { rng: seq(3) });
+    expect(r.entry).toMatchObject({ kind: "rouse", surge: 2, rouse: { dice: [3], hungerBefore: 2, hungerAfter: 3 } });
+    expect(r.entry.text).toBe("Blood Surge: rolled 3. Hunger rises to 3. +2 dice on your next roll");
+    expect(sheetOf(r.text!).tracking.hunger).toBe(3);
+  });
+  it("a Rouse die of 6+ holds Hunger and changes nothing in the file", () => {
+    const r = run("bloodsurge", { rng: seq(8) });
+    expect(r.entry.text).toBe("Blood Surge: rolled 8. Hunger holds at 2. +2 dice on your next roll");
+    expect(r.entry.surge).toBe(2);
+    expect(r.text).toBeUndefined();
+  });
+  it("at Hunger 5 a failed Rouse die warns of frenzy and the surge still waits", () => {
+    const text = TEXT.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5");
+    const r = run("bloodsurge", { text, rng: seq(2) });
+    expect(r.entry.text).toBe("Blood Surge: rolled 2. Hunger 5: frenzy risk. +2 dice on your next roll");
+    expect(r.entry.surge).toBe(2);
+    expect(r.text).toBeUndefined();
+  });
+  it("the surge size follows Blood Potency", () => {
+    const text = TEXT.replace(/^blood_potency: \d+/m, "blood_potency: 5");
+    expect(run("bloodsurge", { text, rng: seq(8) }).entry.surge).toBe(4);
+  });
+  it("a second surge while one waits is refused and rolls nothing", () => {
+    const r = run("bloodsurge", { surge: 2, rng: seq(3) });
+    expect(r.entry).toMatchObject({ kind: "error", text: "Blood Surge is already waiting" });
+    expect(r.text).toBeUndefined();
+  });
+  it("a roll with a waiting surge adds the surge dice and names them in the pool", () => {
+    const r = run("dex + stealth", { surge: 2, rng: seq(7) });
+    expect(r.entry.roll!.dice).toHaveLength(7);
+    expect(r.entry.parts).toEqual(["Dexterity 3", "Stealth 2", "Blood Surge 2"]);
+  });
+});
+
+describe("mend and rest (v1.02)", () => {
+  // The fixture: Blood Potency 1 (mend 1), Hunger 2, Health 5 with 1 superficial, Composure 3, Resolve 2, Willpower 1 superficial.
+  const withHealth = (sup: number, agg = 0, text = TEXT) =>
+    text.replace("health:    { max: 5, superficial: 1, aggravated: 0 }", `health:    { max: 5, superficial: ${sup}, aggravated: ${agg} }`);
+  const withWillpower = (sup: number, text = TEXT) =>
+    text.replace("willpower: { max: 5, superficial: 1, aggravated: 0 }", `willpower: { max: 5, superficial: ${sup}, aggravated: 0 }`);
+  const noDice = () => {
+    throw new Error("no die should be rolled");
+  };
+
+  it("mend: a Rouse die of 1-5 raises Hunger, and superficial Health heals by the mend amount", () => {
+    const r = run("mend", { rng: seq(3) });
+    expect(r.entry.text).toBe("Mend: rolled 3. Hunger rises to 3. Health: 0 superficial left (healed 1)");
+    expect(r.entry.rouse).toEqual({ dice: [3], hungerBefore: 2, hungerAfter: 3 });
+    expect(sheetOf(r.text!).tracking.hunger).toBe(3);
+    expect(sheetOf(r.text!).tracking.health).toMatchObject({ superficial: 0, aggravated: 0 });
+  });
+
+  it("mend 2 rolls one die per mend and names them all", () => {
+    const r = run("mend 2", { text: withHealth(3), rng: seq(3, 8) });
+    expect(r.entry.text).toBe("Mend: rolled 3, 8. Hunger rises to 3. Health: 1 superficial left (healed 2)");
+  });
+
+  it("mend 3 stops rolling once the superficial damage is gone, and leaves aggravated damage alone", () => {
+    const r = run("mend 3", { text: withHealth(2, 1), rng: seq(9) });
+    expect(r.entry.rouse!.dice).toEqual([9, 9]);
+    expect(sheetOf(r.text!).tracking.health).toMatchObject({ superficial: 0, aggravated: 1 });
+  });
+
+  it("mend heals by Blood Potency", () => {
+    const text = withHealth(4).replace(/^blood_potency: \d+/m, "blood_potency: 4");
+    expect(sheetOf(run("mend", { text, rng: seq(8) }).text!).tracking.health.superficial).toBe(1);
+  });
+
+  it("mend with only aggravated damage rolls nothing and changes nothing", () => {
+    const r = run("mend", { text: withHealth(0, 2), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No superficial Health damage to mend" });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("at Hunger 5 mend warns of frenzy and still heals", () => {
+    const text = TEXT.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5");
+    const r = run("mend", { text, rng: seq(2) });
+    expect(r.entry.text).toBe("Mend: rolled 2. Hunger 5: frenzy risk. Health: 0 superficial left (healed 1)");
+    expect(sheetOf(r.text!).tracking.hunger).toBe(5);
+  });
+
+  it("rest recovers by the higher of Composure and Resolve, up to the damage there is", () => {
+    const r = run("rest", { text: withWillpower(4), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "set", text: "Rest: Willpower recovers 3 (Composure 3). 1 superficial left" });
+    expect(sheetOf(r.text!).tracking.willpower.superficial).toBe(1);
+    expect(run("rest", { rng: noDice }).entry.text).toBe("Rest: Willpower recovers 1 (Composure 3). 0 superficial left");
+  });
+
+  it("rest names Composure when Composure and Resolve tie", () => {
+    const text = withWillpower(4).replace(/^(\s*)resolve: \d+/m, "$1resolve: 3");
+    expect(run("rest", { text, rng: noDice }).entry.text).toBe("Rest: Willpower recovers 3 (Composure 3). 1 superficial left");
+  });
+
+  it("rest N recovers N, never more than the damage", () => {
+    expect(run("rest 2", { text: withWillpower(3), rng: noDice }).entry.text).toBe("Rest: Willpower recovers 2 (your number). 1 superficial left");
+    expect(run("rest 9", { rng: noDice }).entry.text).toBe("Rest: Willpower recovers 1 (your number). 0 superficial left");
+  });
+
+  it("rest with no superficial Willpower damage changes nothing", () => {
+    const r = run("rest", { text: withWillpower(0), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No superficial Willpower damage to recover" });
+    expect(r.text).toBeUndefined();
+  });
+});
+
+describe("Rouse reminder beside a roll (v1.02)", () => {
+  it("the roll's receipt reminds of the Rouse check, and no Rouse die is rolled", () => {
+    const r = run("(dex + stealth) rouse", { rng: seq(7) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.text).toMatch(/\. Rouse check needed: type rouse$/);
+    expect(r.entry.rouse).toBeUndefined();
+    expect(r.text).toBeUndefined();
+  });
+  it("names how many Rouse checks", () => {
+    expect(run("rouse 2 (dex)", { rng: seq(7) }).entry.text).toMatch(/\. 2 Rouse checks needed: type rouse 2$/);
   });
 });

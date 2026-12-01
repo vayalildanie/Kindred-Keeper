@@ -4,8 +4,9 @@
  */
 import { setTrack, setTracked } from "@/lib/sheet/edit";
 import type { Sheet, Track } from "@/lib/sheet/types";
-import { HELP_LINES, type Command } from "./command";
-import { newRoll, rollD10, summarizeRoll, type Rng, type Roll } from "./dice";
+import { mendAmount, surgeDice } from "./blood-surge";
+import { HELP_LINES, rouseReminder, surgePart, type Command } from "./command";
+import { autoPicks, newRoll, normalIndexes, rerollNormal, rollD10, summarizeRoll, type Rng, type Roll } from "./dice";
 
 export interface LogEntry {
   id: number;
@@ -17,6 +18,8 @@ export interface LogEntry {
   summary?: ReturnType<typeof summarizeRoll>;
   parts?: string[];
   rouse?: { dice: number[]; hungerBefore: number; hungerAfter: number };
+  /** Dice a Blood Surge leaves waiting for the next roll. */
+  surge?: number;
   lines?: readonly string[];
 }
 
@@ -32,6 +35,8 @@ export interface RunContext {
   sheet: Sheet;
   lastRoll: Roll | null;
   rng?: Rng;
+  /** Blood Surge dice waiting for this character's next roll (0 or absent: none). */
+  surge?: number;
 }
 
 type Counts = { superficial: number; aggravated: number };
@@ -73,18 +78,35 @@ function rollEntry(input: string, roll: Roll, parts: string[]): RunResult["entry
     roll,
     summary,
     parts,
-    text: `${roll.rerolled ? "Re-roll. " : ""}${label}: ${summary.successes} success${summary.successes === 1 ? "" : "es"}${vs}`,
+    text: `${roll.rerolled ? "Willpower re-roll. " : ""}${label}: ${summary.successes} success${summary.successes === 1 ? "" : "es"}${vs}`,
   };
 }
 
-/** Re-rolls up to three failed normal dice (the player's best choice), once per roll. */
-function rerollFailed(roll: Roll, rng: Rng): Roll | null {
-  const dice = roll.dice.map((d) => ({ ...d }));
-  const failed = dice.filter((d) => !d.hunger && d.value < 6).slice(0, 3);
-  if (failed.length === 0) return null;
-  for (const d of failed) d.value = rng();
-  return { dice, difficulty: roll.difficulty, rerolled: true };
+/** The dice a Willpower re-roll takes: the player's picks, checked, or the automatic choice. A string is a refusal. */
+function willpowerPicks(roll: Roll, picks: number[] | null): number[] | string {
+  if (normalIndexes(roll).length === 0) return "That roll has no normal dice to re-roll";
+  if (picks === null) {
+    const auto = autoPicks(roll);
+    return auto.length ? auto : "No failed normal dice. Pick dice by number, e.g. willpower 1 2";
+  }
+  const normal = normalIndexes(roll).length;
+  for (const [i, n] of picks.entries()) {
+    if (!Number.isInteger(n) || n < 1 || n > normal) return `There is no normal die ${n}`;
+    if (picks.indexOf(n) !== i) return `Die ${n} is picked twice`;
+  }
+  return picks;
 }
+
+/** One Rouse die: 1-5 raises Hunger by 1; at Hunger 5 it can't rise, and the receipt warns of frenzy instead. */
+function rouseDie(hunger: number, rng: Rng): { die: number; hunger: number; frenzy: boolean } {
+  const die = rng();
+  if (die > 5) return { die, hunger, frenzy: false };
+  return hunger < 5 ? { die, hunger: hunger + 1, frenzy: false } : { die, hunger, frenzy: true };
+}
+
+/** How a run of Rouse dice ended: "Hunger 5: frenzy risk", "Hunger rises to 3" or "Hunger holds at 2". */
+const rouseOutcome = (before: number, after: number, frenzy: boolean) =>
+  frenzy ? "Hunger 5: frenzy risk" : after > before ? `Hunger rises to ${after}` : `Hunger holds at ${after}`;
 
 export function runCommand(cmd: Command, input: string, ctx: RunContext): RunResult {
   const { text, sheet } = ctx;
@@ -100,34 +122,54 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     case "clear":
       return { entry: { input, kind: "set", text: "Receipts cleared" }, clearLog: true };
     case "roll": {
-      const roll = newRoll(cmd.pool, Math.min(t.hunger, cmd.pool), cmd.difficulty ?? 0, rng);
-      return { entry: rollEntry(input, roll, cmd.parts.map((p) => p.label)) };
+      const surge = ctx.surge ?? 0;
+      const roll = newRoll(cmd.pool + surge, t.hunger, cmd.difficulty ?? 0, rng, surge);
+      const parts = cmd.parts.map((p) => p.label);
+      const entry = rollEntry(input, roll, surge > 0 ? [...parts, surgePart(surge)] : parts);
+      return { entry: cmd.rouse ? { ...entry, text: `${entry.text}. ${rouseReminder(cmd.rouse)}` } : entry };
+    }
+    case "bloodsurge": {
+      if ((ctx.surge ?? 0) > 0) return error("Blood Surge is already waiting");
+      const { die: d, hunger, frenzy } = rouseDie(t.hunger, rng);
+      const outcome = rouseOutcome(t.hunger, hunger, frenzy);
+      const surge = surgeDice(sheet.bloodPotency);
+      return {
+        entry: {
+          input,
+          kind: "rouse",
+          text: `Blood Surge: rolled ${d}. ${outcome}. +${surge} dice on your next roll`,
+          rouse: { dice: [d], hungerBefore: t.hunger, hungerAfter: hunger },
+          surge,
+        },
+        text: hunger !== t.hunger ? setTracked(text, "hunger", hunger) : undefined,
+      };
     }
     case "undo":
     case "reroll":
       // Both need the receipt list, so the roll log (use-roll-log.ts) handles them.
       return error(`"${cmd.kind}" works from the command line`);
-    case "wpReroll": {
-      if (ctx.lastRoll === null) return error("Nothing to re-roll yet");
-      if (ctx.lastRoll.rerolled) return error("That roll was already re-rolled");
-      const roll = rerollFailed(ctx.lastRoll, rng);
-      if (roll === null) return error("No failed normal dice to re-roll");
-      const parts = ["Willpower re-roll"];
-      return { entry: rollEntry(input, roll, parts), text: setTrack(text, "willpower", applyDamage(t.willpower, "superficial", 1)) };
+    case "willpower": {
+      const last = ctx.lastRoll;
+      if (last === null) return error("Nothing to re-roll yet");
+      if (last.rerolled) return error("That roll already used its Willpower re-roll");
+      const wp = t.willpower;
+      if (wp.superficial + wp.aggravated >= wp.max) return error("Impaired: no undamaged Willpower to spend");
+      const picks = willpowerPicks(last, cmd.picks);
+      if (typeof picks === "string") return error(picks);
+      const roll = rerollNormal(last, picks, rng);
+      return { entry: rollEntry(input, roll, ["Willpower re-roll"]), text: setTrack(text, "willpower", applyDamage(wp, "superficial", 1)) };
     }
     case "rouse": {
       const dice: number[] = [];
       let hunger = t.hunger;
       let frenzy = false;
       for (let i = 0; i < cmd.count; i++) {
-        const d = rng();
-        dice.push(d);
-        if (d <= 5) {
-          if (hunger < 5) hunger++;
-          else frenzy = true;
-        }
+        const r = rouseDie(hunger, rng);
+        dice.push(r.die);
+        hunger = r.hunger;
+        frenzy ||= r.frenzy;
       }
-      const outcome = frenzy ? "Hunger 5: frenzy risk" : hunger > t.hunger ? `Hunger rises to ${hunger}` : `Hunger holds at ${hunger}`;
+      const outcome = rouseOutcome(t.hunger, hunger, frenzy);
       return {
         entry: { input, kind: "rouse", text: `Rouse check: rolled ${dice.join(", ")}. ${outcome}`, rouse: { dice, hungerBefore: t.hunger, hungerAfter: hunger } },
         text: hunger !== t.hunger ? setTracked(text, "hunger", hunger) : undefined,
@@ -140,6 +182,48 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     case "feed": {
       const h = Math.max(0, t.hunger - cmd.amount);
       return set(input, `Fed. Hunger ${h}`, setTracked(text, "hunger", h));
+    }
+    case "mend": {
+      const health = t.health;
+      if (health.superficial === 0) return error("No superficial Health damage to mend");
+      const per = mendAmount(sheet.bloodPotency);
+      const dice: number[] = [];
+      let hunger = t.hunger;
+      let frenzy = false;
+      let superficial = health.superficial;
+      for (let i = 0; i < cmd.count && superficial > 0; i++) {
+        const r = rouseDie(hunger, rng);
+        dice.push(r.die);
+        hunger = r.hunger;
+        frenzy ||= r.frenzy;
+        superficial = Math.max(0, superficial - per);
+      }
+      const healed = health.superficial - superficial;
+      let next = setTrack(text, "health", { superficial, aggravated: health.aggravated });
+      if (hunger !== t.hunger) next = setTracked(next, "hunger", hunger);
+      return {
+        entry: {
+          input,
+          kind: "rouse",
+          text: `Mend: rolled ${dice.join(", ")}. ${rouseOutcome(t.hunger, hunger, frenzy)}. Health: ${superficial} superficial left (healed ${healed})`,
+          rouse: { dice, hungerBefore: t.hunger, hungerAfter: hunger },
+        },
+        text: next,
+      };
+    }
+    case "rest": {
+      const wp = t.willpower;
+      if (wp.superficial === 0) return error("No superficial Willpower damage to recover");
+      const { composure, resolve } = sheet.attributes;
+      const best = resolve > composure ? `Resolve ${resolve}` : `Composure ${composure}`;
+      const want = cmd.amount ?? Math.max(composure, resolve);
+      const recovered = Math.min(wp.superficial, want);
+      const left = wp.superficial - recovered;
+      return set(
+        input,
+        `Rest: Willpower recovers ${recovered} (${cmd.amount === null ? best : "your number"}). ${left} superficial left`,
+        setTrack(text, "willpower", { superficial: left, aggravated: wp.aggravated }),
+      );
     }
     case "damage":
     case "heal": {

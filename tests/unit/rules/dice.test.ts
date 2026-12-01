@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newRoll, rerollWillpower, rollD10, summarizeRoll, type Die, type Rng, type Roll } from "@/lib/rules/dice";
+import { autoPicks, newRoll, normalIndexes, rerollNormal, rollD10, splitPool, summarizeRoll, type Die, type Rng, type Roll } from "@/lib/rules/dice";
 
 function seq(...values: number[]): Rng {
   let i = 0;
@@ -82,20 +82,63 @@ describe("summarizeRoll", () => {
   });
 });
 
-describe("rerollWillpower", () => {
-  it("rerolls only the three lowest regular dice once", () => {
-    const start = roll([reg(9), reg(7), reg(4), reg(2), hun(1)], 2);
-    const { roll: next, count } = rerollWillpower(start, seq(10, 10, 10));
-    expect(count).toBe(3);
+describe("re-rolling normal dice (willpower)", () => {
+  const start = roll([reg(9), reg(4), reg(2), reg(5), reg(3), hun(1), hun(10)], 2);
+  it("normalIndexes lists the places of normal dice in display order", () => {
+    expect(normalIndexes(roll([reg(9), hun(1), reg(2)]))).toEqual([0, 2]);
+  });
+  it("autoPicks takes the lowest failed normal dice, at most 3", () => {
+    expect(autoPicks(start)).toEqual([3, 5, 2]);
+  });
+  it("autoPicks ignores successes and Hunger dice", () => {
+    expect(autoPicks(roll([reg(7), reg(2), hun(1)]))).toEqual([2]);
+    expect(autoPicks(roll([reg(7), hun(1)]))).toEqual([]);
+  });
+  it("rerollNormal changes only the picked normal dice and keeps their places", () => {
+    const next = rerollNormal(start, [1, 3], seq(6, 8));
+    expect(next.dice.map((d) => d.value)).toEqual([6, 4, 8, 5, 3, 1, 10]);
     expect(next.rerolled).toBe(true);
     expect(next.difficulty).toBe(2);
-    expect(next.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([10, 10, 10, 9]);
-    expect(next.dice.filter((d) => d.hunger).map((d) => d.value)).toEqual([1]);
+    expect(start.dice[0].value).toBe(9);
     expect(start.rerolled).toBe(false);
-    expect(summarizeRoll(next).canReroll).toBe(false);
-    expect(summarizeRoll(start).canReroll).toBe(true);
   });
-  it("all-hunger roll cannot reroll", () => {
-    expect(summarizeRoll(roll([hun(5), hun(6)])).canReroll).toBe(false);
+  it("rerollNormal never touches Hunger dice", () => {
+    const next = rerollNormal(start, autoPicks(start), seq(10, 10, 10));
+    expect(next.dice.filter((d) => d.hunger).map((d) => d.value)).toEqual([1, 10]);
+  });
+});
+
+describe("Blood Surge dice in a pool (v1.02)", () => {
+  it("splitPool takes Hunger dice from the whole pool and marks normal dice first", () => {
+    expect(splitPool(7, 2, 2)).toEqual({ normal: 5, hunger: 2, surgeNormal: 2, surgeHunger: 0 });
+    expect(splitPool(5, 4, 2)).toEqual({ normal: 1, hunger: 4, surgeNormal: 1, surgeHunger: 1 });
+    expect(splitPool(4, 4, 2)).toEqual({ normal: 0, hunger: 4, surgeNormal: 0, surgeHunger: 2 });
+    expect(splitPool(5, 2, 0)).toEqual({ normal: 3, hunger: 2, surgeNormal: 0, surgeHunger: 0 });
+  });
+  it("newRoll orders plain normal, surge normal, plain Hunger, surge Hunger, each highest first", () => {
+    const r = newRoll(6, 2, 0, seq(3, 5, 9, 7, 4, 6), 2);
+    expect(r.dice.map((d) => [d.value, d.hunger, !!d.surge])).toEqual([
+      [5, false, false],
+      [3, false, false],
+      [9, false, true],
+      [7, false, true],
+      [6, true, false],
+      [4, true, false],
+    ]);
+  });
+  it("surge marks spill onto Hunger dice only when normal dice run out", () => {
+    const r = newRoll(5, 4, 0, seq(2, 8, 8, 8, 1), 2);
+    expect(r.dice.map((d) => [d.hunger, !!d.surge])).toEqual([
+      [false, true],
+      [true, false],
+      [true, false],
+      [true, false],
+      [true, true],
+    ]);
+  });
+  it("normal dice, surge ones included, are numbered for willpower", () => {
+    const r = newRoll(6, 2, 0, seq(3, 5, 9, 7, 4, 6), 2);
+    expect(normalIndexes(r)).toEqual([0, 1, 2, 3]);
+    expect(rerollNormal(r, [3], seq(1)).dice[2]).toEqual({ value: 1, hunger: false, surge: true });
   });
 });

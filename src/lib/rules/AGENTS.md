@@ -1,0 +1,53 @@
+# src/lib/rules: dice and the command line
+
+The V5 rules the app plays by, and the command line that drives them. Pure TypeScript: given text, a sheet and a
+random source, everything here returns a result; nothing here touches storage or React.
+
+## The flow
+
+```
+typed text ──parseCommand──▶ Command ──runCommand──▶ { entry (a receipt), text? (new YAML) }
+              (command.ts)                (run-command.ts, uses dice.ts and lib/sheet/edit.ts)
+```
+
+The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new text and keeps the undo stack.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeLast` (Tab), `planPool` (the dice preview), `quickPools` (phone chips), `HELP_LINES`. A typed pool stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
+| `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
+| `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
+| `run-command.ts` | `runCommand`: rolls, Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
+| `history.ts` | Receipts as YAML comments for "Include roll history" on export. |
+| `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
+
+## Rules as implemented
+
+- A roll is a bare pool (`dex`, `dex + stealth diff 3`) or a pool in brackets with words outside, in any order:
+  `(brawl + resolve) diff 2`, `diff 2 (cha + persuasion)`, `(dex + stealth) rouse`. `rouse [n]` beside a pool is
+  only a reminder on the receipt and in the preview; no Rouse die is rolled. There is no `r` roll prefix (`r` alone
+  is rouse); `roll dex` still works.
+- A pool's Hunger dice are the character's current Hunger, capped at the pool size.
+- `willpower`: 1 superficial Willpower; re-rolls up to 3 normal dice (the lowest failed ones, or the ones picked
+  by number); never a Hunger die; once per roll; refused as Impaired when every Willpower box is damaged.
+- `reroll` is free: it undoes the last roll and runs the same command again (in the roll log, not here).
+- Rouse check: 1–5 raises Hunger; at Hunger 5 it warns of frenzy instead.
+- `bloodsurge`: one Rouse die, then surge dice by Blood Potency (BP 0 +1, 1–2 +2, 3–4 +3, 5–6 +4, 7–8 +5, 9–10 +6)
+  wait for the character's next dice-pool roll; one at a time. The roll log keeps what waits and restores it on
+  `undo` and `reroll`.
+- `mend [1-3]`: one Rouse die per mend, each healing superficial Health by Blood Potency (BP 0–1 1, 2–3 2, 4–7 3,
+  8–9 4, 10 5); stops once no superficial damage is left; aggravated untouched.
+- `rest [N]`: recovers superficial Willpower by the higher of Composure or Resolve (or N), up to the damage there is.
+  No dice; never blocked (the app can't know when a game session starts).
+
+## May import
+
+`src/lib/sheet/` only.
+
+## Rules that bite
+
+- Dice take an injected `rng`, so tests are exact. Never call `Math.random` here.
+- New commands: parse in `command.ts`, run in `run-command.ts`, a help line in `HELP_LINES`, the name in
+  `COMMAND_NAMES` for Tab. Tests: `tests/unit/rules/`.

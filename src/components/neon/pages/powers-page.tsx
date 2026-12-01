@@ -4,7 +4,7 @@ import { EDIT_HINT, PageHead, type PageProps } from "../page-parts";
 import { Card, FileNotes, Pips } from "../read-only";
 
 /** Blood Potency effects in words, looked up from the rules table. */
-export function bloodPotencyEffects(bp: number): string[] {
+function bloodPotencyEffects(bp: number): string[] {
   const row = RULES.bloodPotency[Math.min(10, Math.max(0, bp))];
   return [
     `Blood surge +${row.surge} dice`,

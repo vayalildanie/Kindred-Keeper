@@ -1,23 +1,32 @@
 /**
  * The command line: parses what the player types into a command, and plans a dice
  * pool for the preview toast. Grammar (ported from docs/mockups/src/engine.js):
- *   [roll] <term> (+|- <term>)* [diff|vs|dc N]   a term is a number or a trait name
- *   rouse [n] · undo · reroll · wp reroll · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
+ *   <term> (+|- <term>)* [diff|vs|dc N]   a term is a number or a trait name
+ *   (<pool>) with "diff N" and "rouse [n]" (a reminder only) outside the brackets, before or after
+ *   rouse [n] · undo · reroll · willpower [d d d] · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
  *   stain [±N] · humanity N · xp +N · help | ? · clear     (a leading "/" is ignored)
  * Trait names match exactly, by attribute abbreviation (str, dex, int …), or by a unique
  * prefix, ignoring case and spaces; they cover attributes, skills and listed disciplines.
  */
 import { ATTRIBUTES, SKILLS, canonicalKey } from "@/lib/sheet/names";
+import { splitPool } from "./dice";
 import type { Sheet } from "@/lib/sheet/types";
 
 export type Command =
-  | { kind: "roll"; pool: number; parts: { label: string; n: number }[]; difficulty: number | null }
+  /** `rouse`: Rouse checks the roll reminds the player to make (written beside a parenthesised pool); never rolled here. */
+  | { kind: "roll"; pool: number; parts: { label: string; n: number }[]; difficulty: number | null; rouse?: number }
   | { kind: "rouse"; count: number }
+  /** A Rouse die, then surge dice (by Blood Potency) waiting for the next dice-pool roll. */
+  | { kind: "bloodsurge" }
+  /** 1-3 Rouse checks, each healing superficial Health by Blood Potency. */
+  | { kind: "mend"; count: number }
+  /** Recover superficial Willpower: the higher of Composure or Resolve, or `amount`. */
+  | { kind: "rest"; amount: number | null }
   | { kind: "undo" }
-  /** Undo the last roll (a dice pool, Rouse check or Willpower re-roll) and run the same command again. */
+  /** Undo the last roll (a dice pool, Rouse check or Willpower re-roll) and run the same command again, free. */
   | { kind: "reroll" }
-  /** V5 Willpower re-roll: up to 3 failed normal dice for 1 superficial Willpower. */
-  | { kind: "wpReroll" }
+  /** V5 Willpower re-roll: 1 superficial Willpower to re-roll up to 3 normal dice; `picks` are die numbers, null = automatic. */
+  | { kind: "willpower"; picks: number[] | null }
   | { kind: "hunger"; set?: number; delta?: number }
   | { kind: "feed"; amount: number }
   | { kind: "damage" | "heal"; track: "health" | "willpower"; type: "superficial" | "aggravated"; amount: number }
@@ -32,25 +41,66 @@ export interface PoolPlan {
   total: number;
   normal: number;
   hunger: number;
+  /** Rouse checks the roll reminds the player to make (0: none). */
+  rouse: number;
+  /** Blood Surge dice in the pool, and how many of them are normal or Hunger dice. */
+  surge: number;
+  surgeNormal: number;
+  surgeHunger: number;
   parts: string[];
   difficulty: number | null;
 }
 
 export const HELP_LINES: readonly string[] = [
-  "dex + stealth            roll a pool (short names work)",
-  "cha + persuasion + 1 diff 3   add dice, set a difficulty",
+  "dex · dex + stealth      roll a pool (short names work; Tab completes them)",
+  "(brawl + resolve) diff 2   a pool in brackets, difficulty outside",
+  "diff 2 (cha + persuasion)  ... the difficulty can come first",
+  "(dex + stealth) rouse    roll, with a reminder that a Rouse check is needed",
   "6 diff 2                 roll a plain number of dice",
-  "undo                     take back the last command (its receipt and changes)",
-  "reroll                   undo the last roll (Rouse too) and roll it again",
-  "wp reroll                spend Willpower to re-roll up to 3 failed normal dice",
-  "rouse · rouse 2          Rouse check (1-5 raises Hunger)",
-  "hunger 3 · hunger +1     set or change Hunger; feed lowers it",
+  "undo · u                 take back the last command (its receipt and changes)",
+  "reroll · rr              roll the last roll again from the start, free (Rouse too)",
+  "willpower · wp           spend 1 Willpower: re-roll up to 3 failed normal dice",
+  "willpower 2 5            ... or the normal dice numbered 2 and 5 on the receipt",
+  "rouse · r · rouse 2      Rouse check (1-5 raises Hunger)",
+  "bloodsurge · bs          Rouse die; +dice by Blood Potency on your next roll",
+  "mend · mend 3            heal superficial Health with blood, up to 3 Rouse checks",
+  "rest · rest 2            recover superficial Willpower (higher of Composure or Resolve); rest 2 recovers exactly 2",
+  "hunger 3 · hunger +1     set or change Hunger",
+  "feed · feed 2            lower Hunger by 1 (or 2)",
   "dmg 2 · dmg 1 agg wp     damage Health (or Willpower)",
   "heal 1 · heal 1 agg      heal damage",
   "stain · humanity 6       add a stain, set Humanity",
   "xp +3                    add earned experience",
   "clear                    clear the receipts",
+  "help · ?                 this list",
 ];
+
+/** Short names for commands: Enter runs them, Tab writes them out. One line per alias. */
+export const ALIASES: Readonly<Record<string, string>> = {
+  r: "rouse",
+  rr: "reroll",
+  u: "undo",
+  wp: "willpower",
+  bs: "bloodsurge",
+};
+
+/** Command words, for Tab completion of a single word. */
+export const COMMAND_NAMES: readonly string[] = [
+  "help", "clear", "rouse", "bloodsurge", "mend", "rest", "undo", "reroll", "willpower", "hunger", "feed", "damage", "heal", "stain", "humanity", "xp",
+];
+
+/**
+ * Replaces an alias in the first word ("wp 2 3" → "willpower 2 3"). "r" is only rouse on its own; "r dex" is not a
+ * command and is refused like any other unknown input.
+ */
+export function expandAlias(input: string): string {
+  const m = input.trim().match(/^(\/?)(\S+)(.*)$/);
+  if (!m) return input;
+  const word = m[2].toLowerCase();
+  const full = ALIASES[word];
+  if (full === undefined || (word === "r" && m[3].trim() !== "")) return input;
+  return m[1] + full + m[3];
+}
 
 const ABBREVIATIONS: Record<string, string> = {
   str: "strength", dex: "dexterity", sta: "stamina", stam: "stamina",
@@ -75,6 +125,11 @@ function traits(sheet: Sheet): Trait[] {
 }
 
 class CommandError extends Error {}
+
+/** Largest pool the command line rolls (a typo like 9999999 would otherwise freeze the preview). */
+const MAX_POOL = 30;
+/** Most experience one `xp +N` adds. */
+const MAX_XP = 100;
 
 function resolve(word: string, all: Trait[]): Trait {
   const w = canonicalKey(word);
@@ -112,19 +167,62 @@ function parsePool(expr: string, sheet: Sheet): { pool: number; parts: { label: 
     parts.push({ label: `${sign < 0 ? "−" : ""}${t.label} ${t.dots}`, n: sign * t.dots });
   }
   if (parts.length === 0) throw new CommandError("Nothing to roll");
+  if (pool > MAX_POOL) throw new CommandError(`Pools stop at ${MAX_POOL} dice`);
   return { pool: Math.max(1, pool), parts };
 }
 
+/**
+ * A pool in parentheses, with a difficulty and a Rouse reminder outside it, in any order:
+ * "(brawl + resolve) diff 2", "diff 2 (cha + persuasion)", "rouse (dex + stealth)".
+ */
+function parseMarked(s: string, sheet: Sheet): Command {
+  const opens = s.split("(").length - 1;
+  if (opens !== s.split(")").length - 1) throw new CommandError("Close the parentheses");
+  const m = s.match(/^([^()]*)\(([^()]*)\)([^()]*)$/);
+  if (opens > 1 || !m) throw new CommandError("One pair of brackets, around the pool");
+  let outside = `${m[1]} ${m[3]}`.trim();
+  let difficulty: number | null = null;
+  let rouse = 0;
+  while (outside) {
+    let w: RegExpMatchArray | null;
+    if ((w = outside.match(/^(?:diff|difficulty|vs|dc)\s*(\d+)(?:\s+|$)/))) {
+      if (difficulty !== null) throw new CommandError("Only one difficulty");
+      difficulty = Number(w[1]);
+    } else if ((w = outside.match(/^rouse(?:\s+(\d+))?(?:\s+|$)/))) {
+      if (rouse > 0) throw new CommandError("Only one Rouse reminder");
+      rouse = Number(w[1] ?? 1);
+      if (rouse < 1 || rouse > 3) throw new CommandError("Rouse 1 to 3");
+    } else throw new CommandError(`I don't know "${outside.split(/\s+/)[0]}"`);
+    outside = outside.slice(w[0].length).trim();
+  }
+  const pool = parsePool(m[2], sheet);
+  return rouse > 0 ? { kind: "roll", ...pool, difficulty, rouse } : { kind: "roll", ...pool, difficulty };
+}
+
 export function parseCommand(input: string, sheet: Sheet): Command | null {
-  let s = input.trim().toLowerCase().replace(/^\//, "").trim();
+  let s = expandAlias(input).trim().toLowerCase().replace(/^\//, "").trim();
   if (!s) return null;
   let m: RegExpMatchArray | null;
   if (s === "help" || s === "?") return { kind: "help" };
   if (s === "clear") return { kind: "clear" };
   if ((m = s.match(/^rouse(?:\s+([1-3]))?$/))) return { kind: "rouse", count: Number(m[1] ?? 1) };
   if (s === "undo") return { kind: "undo" };
+  if (s === "bloodsurge" || s === "blood surge") return { kind: "bloodsurge" };
+  if ((m = s.match(/^mend(?:\s+(\d+))?$/))) {
+    const count = Number(m[1] ?? 1);
+    return count >= 1 && count <= 3 ? { kind: "mend", count } : { kind: "error", message: "Mend 1 to 3 times" };
+  }
+  if (/^mend\b.*\bagg/.test(s)) return { kind: "error", message: "Mend heals superficial damage only (mend 1 to 3)" };
+  if ((m = s.match(/^rest(?:\s+(\d+))?$/))) {
+    if (m[1] && Number(m[1]) < 1) return { kind: "error", message: "Rest at least 1" };
+    return { kind: "rest", amount: m[1] ? Number(m[1]) : null };
+  }
   if (s === "reroll" || s === "re-roll") return { kind: "reroll" };
-  if (/^(wp|willpower)\s+re-?roll$/.test(s)) return { kind: "wpReroll" };
+  if ((m = s.match(/^willpower((?:[\s,]+\d+)*)$/))) {
+    const picks = m[1].split(/[\s,]+/).filter(Boolean).map(Number);
+    if (picks.length > 3) return { kind: "error", message: "Pick up to 3 dice" };
+    return { kind: "willpower", picks: picks.length ? picks : null };
+  }
   if ((m = s.match(/^hunger\s+([+-]?)(\d)$/))) {
     return m[1] ? { kind: "hunger", delta: (m[1] === "-" ? -1 : 1) * Number(m[2]) } : { kind: "hunger", set: Number(m[2]) };
   }
@@ -139,15 +237,19 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
   }
   if ((m = s.match(/^stain(?:\s+([+-]?\d+))?$/))) return { kind: "stain", delta: m[1] ? Number(m[1]) : 1 };
   if ((m = s.match(/^humanity\s+(\d+)$/))) return { kind: "humanity", set: Number(m[1]) };
-  if ((m = s.match(/^xp\s+\+?(\d+)$/))) return { kind: "xp", delta: Number(m[1]) };
-
-  s = s.replace(/^(roll|r)\s+/, "");
-  let difficulty: number | null = null;
-  if ((m = s.match(/\s*(?:diff|difficulty|vs|dc)\s*(\d+)$/))) {
-    difficulty = Number(m[1]);
-    s = s.slice(0, m.index);
+  if ((m = s.match(/^xp\s+\+?(\d+)$/))) {
+    const delta = Number(m[1]);
+    return delta > MAX_XP ? { kind: "error", message: `At most ${MAX_XP} experience at a time` } : { kind: "xp", delta };
   }
+
+  s = s.replace(/^roll\s+/, "");
   try {
+    if (/[()]/.test(s)) return parseMarked(s, sheet);
+    let difficulty: number | null = null;
+    if ((m = s.match(/\s*(?:diff|difficulty|vs|dc)\s*(\d+)$/))) {
+      difficulty = Number(m[1]);
+      s = s.slice(0, m.index);
+    }
     return { kind: "roll", ...parsePool(s, sheet), difficulty };
   } catch (e) {
     if (e instanceof CommandError) return { kind: "error", message: e.message };
@@ -155,13 +257,33 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
   }
 }
 
-/** The dice a typed roll would use, split into normal and Hunger dice; null if it is not a roll. */
-export function planPool(input: string, sheet: Sheet): PoolPlan | null {
+/** The dice a typed roll would use, with any waiting Blood Surge dice; null if it is not a roll. */
+export function planPool(input: string, sheet: Sheet, surge = 0): PoolPlan | null {
   const c = parseCommand(input, sheet);
   if (c === null || c.kind !== "roll") return null;
-  const hunger = Math.min(sheet.tracking.hunger, c.pool);
-  return { total: c.pool, normal: c.pool - hunger, hunger, parts: c.parts.map((p) => p.label), difficulty: c.difficulty };
+  const total = c.pool + surge;
+  const split = splitPool(total, sheet.tracking.hunger, surge);
+  const parts = c.parts.map((p) => p.label);
+  return { total, ...split, surge, parts: surge > 0 ? [...parts, surgePart(surge)] : parts, difficulty: c.difficulty, rouse: c.rouse ?? 0 };
 }
+
+/**
+ * The command line after tapping a trait: "dex" → "dex + stealth"; inside brackets the trait goes before the ")"
+ * ("(dex) diff 2" → "(dex + stealth) diff 2"); after an open "(" it starts the pool ("(" → "(stealth").
+ */
+export function addTrait(command: string, name: string): string {
+  const v = command.trim();
+  const close = v.lastIndexOf(")");
+  if (close >= 0) return addTrait(v.slice(0, close), name) + v.slice(close);
+  if (!v || v.endsWith("(")) return v + name;
+  return /[+-]$/.test(v) ? `${v} ${name}` : `${v} + ${name}`;
+}
+
+/** The reminder a roll carries when the player wrote a Rouse check beside it (owner's rule: never rolled for them). */
+export const rouseReminder = (n: number) => (n === 1 ? "Rouse check needed: type rouse" : `${n} Rouse checks needed: type rouse ${n}`);
+
+/** The pool line's name for Blood Surge dice. */
+export const surgePart = (n: number) => `Blood Surge ${n}`;
 
 const CHIP_POOLS = [
   "dex + stealth", "cha + persuasion", "man + subterfuge", "wits + awareness",
@@ -181,8 +303,25 @@ export function quickPools(sheet: Sheet): { label: string; command: string }[] {
   return [...withSkill, ...rest].slice(0, 4).map(({ label, command }) => ({ label, command }));
 }
 
-/** Completes the last trait name typed when it is unique, e.g. "dex + stea" → "dex + stealth". */
+/**
+ * Tab completion. A single word: an alias writes out its command ("wp" → "willpower"); otherwise a unique prefix
+ * of a trait name, or of a command name when no trait fits ("wi" → "wits", "wil" → "willpower"). Several words: the last trait name ("dex + stea" →
+ * "dex + stealth"). More name lists (merits, flaws) can join `singleWordSources` later.
+ */
 export function completeLast(input: string, sheet: Sheet): string | null {
+  const one = input.trim().match(/^\/?([a-z][a-z _-]*)$/i);
+  if (one && !/\s/.test(one[1].trim())) {
+    const word = one[1].trim().toLowerCase();
+    if (ALIASES[word] !== undefined) return ALIASES[word];
+    const w = canonicalKey(word);
+    // Traits first, so a pool's first word completes as it always did ("wi" → wits); commands only when no trait fits.
+    for (const names of singleWordSources(sheet)) {
+      const hits = names.filter((n) => n.startsWith(w));
+      if (hits.length === 0) continue;
+      return hits.length === 1 && hits[0] !== w ? hits[0].replace(/_/g, " ") : null;
+    }
+    return null;
+  }
   const m = input.match(/^(.*?)([a-z][a-z _-]*)$/i);
   if (!m) return null;
   const w = canonicalKey(m[2]);
@@ -190,4 +329,9 @@ export function completeLast(input: string, sheet: Sheet): string | null {
   const hits = traits(sheet).filter((t) => t.key.startsWith(w));
   if (hits.length !== 1 || hits[0].key === w) return null;
   return m[1] + hits[0].key.replace(/_/g, " ");
+}
+
+/** What a single word can complete to, in order of preference: the character's traits, then command names. */
+function singleWordSources(sheet: Sheet): readonly (readonly string[])[] {
+  return [traits(sheet).map((t) => t.key), COMMAND_NAMES];
 }

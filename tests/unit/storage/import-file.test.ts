@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answerRenamed, exportFile, importText } from "@/lib/sheet/import-file";
+import { answerRenamed, exportFile, importText } from "@/lib/storage/import-file";
 import { listSheets, loadText } from "@/lib/storage/sheets";
 
 beforeEach(() => localStorage.clear());

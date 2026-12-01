@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clickRating, cycleBox, type Box } from "@/lib/rules/ratings";
-
-describe("clickRating", () => {
-  it("clears the top dot when clicked again", () => {
-    expect(clickRating(3, 2)).toBe(2);
-    expect(clickRating(1, 0)).toBe(0);
-  });
-  it("fills up to the clicked dot", () => {
-    expect(clickRating(3, 4)).toBe(5);
-    expect(clickRating(3, 0)).toBe(1);
-  });
-});
+import { cycleBox, type Box } from "@/lib/rules/ratings";
 
 describe("cycleBox", () => {
   it("cycles through all states", () => {

@@ -114,6 +114,30 @@ describe("useActiveSheet", () => {
     expect(loaded(result).saveState).toBe("saved");
   });
 
+  it("applyText reports whether the new text was saved, held unsaved, or refused (v1.02)", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loaded(result).text;
+    let r = "";
+    act(() => {
+      r = loaded(result).actions.applyText("name: [broken");
+    });
+    expect(r).toBe("refused");
+    expect(loaded(result).text).toBe(before);
+    expect(loaded(result).editError).toMatch(/doesn't open/);
+    act(() => {
+      r = loaded(result).actions.applyText(before.replace(/hunger: \d/, "hunger: 4"));
+    });
+    expect(r).toBe("saved");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    act(() => {
+      r = loaded(result).actions.applyText(before);
+    });
+    expect(r).toBe("unsaved");
+  });
+
   it("storage unusable from the start: starter in memory, unsaved", () => {
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new Error("denied");

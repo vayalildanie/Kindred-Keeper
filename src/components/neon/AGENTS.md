@@ -1,0 +1,33 @@
+# src/components/neon: the app's screens
+
+The Neon Nocturne interface: the frame, the command line, the receipts and the five pages. Styles live in
+`src/app/neon.css`; clan colours come from `src/lib/clans.ts` through CSS variables set by `data-clan` on `<html>`.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `neon-shell.tsx` | The frame: header with the clan badge, page rail with the clan logo, the page, the receipts column, the command chips. |
+| `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, Tab) and the dice toast while typing. |
+| `use-roll-log.ts` | Runs commands for the active character and prints receipts; keeps a waiting Blood Surge per character. Keeps the last roll with the character it belongs to, so `willpower` only uses a roll the current character made. |
+| `undo-stack.ts` | The steps behind `undo` and `reroll` (pure, no React). |
+| `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`. |
+| `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. |
+| `pages/*.tsx` | Core (dots, trackers, Hunger), Powers, Story (clan chooser), Advance, More (characters, import/export, lock). |
+| `dev-clan-bar.tsx`, `legacy-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old-data notice, shared bits. |
+
+## May import
+
+Anything in `src/lib/`. Pages get the active character from `useActiveSheet()` (`src/lib/character/`) and change it
+only through its actions.
+
+## Rules that bite
+
+- **The lock.** Play values (Hunger, damage, Humanity, stains, Rouse, Feed) always change and save. Build values
+  (dots, maximums, experience, clan) change only while unlocked; the store's `build()` enforces it too. A new
+  editable value must pick a side.
+- **Undo guard.** `undo` and `reroll` stop if anything else changed the sheet since the command (a tap, an import,
+  another character). Keep that check for any new way to edit.
+- **React Compiler is on.** Never write `ref.current` during render; never read storage during render.
+- **Breakpoint.** Change 760px in `use-receipts-open.ts` and `neon.css` together; a test checks they match.
+- Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

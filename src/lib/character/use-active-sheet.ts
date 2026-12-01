@@ -38,7 +38,8 @@ export interface SheetActions {
   /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
   setClan(label: string): void;
   /** Replaces the text (command results); ignored if it does not open. */
-  applyText(text: string): void;
+  /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
+  applyText(text: string): "saved" | "unsaved" | "refused";
   setLocked(locked: boolean): void;
   /** Makes a stored character active; false (and nothing changes) if it cannot be read. */
   switchTo(storageKey: string): boolean;
@@ -173,7 +174,14 @@ function createStore(): Store {
     setStains: (stains) => edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating))),
     setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
     setClan: (label) => build((t) => setClan(t, label)),
-    applyText: (text) => edit(() => text),
+    applyText: (text) => {
+      if (parsed(text) === null) {
+        commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });
+        return "refused";
+      }
+      edit(() => text);
+      return current().saveState === "saved" ? "saved" : "unsaved";
+    },
     setLocked: (locked) => {
       storeLocked(locked);
       commit({ ...current(), locked });

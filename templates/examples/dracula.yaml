@@ -1,0 +1,91 @@
+# KindredKeeper sample character: every field of templates/character.yaml filled in.
+# A made-up example for comparing with the empty template. Attributes, skills and
+# the tracked values were rolled at random (attributes 4/3/3/3/2/2/2/2/1, skills
+# in the Balanced spread: three at 3, five at 2, seven at 1). Disciplines, merits
+# and flaws are left empty on purpose.
+
+# ---- Who they are -----------------------------------------------------------
+name: Dracula
+clan: Tzimisce
+predator_type: Siren
+generation: 13
+blood_potency: 1
+sire: Unknown, never spoken of
+concept: Old-world noble who refuses to admit the world moved on
+ambition: Restore his house to the power it once held
+desire: Find out who has been watching his manor
+
+# ---- Attributes: 1 to 5 dots each -------------------------------------------
+attributes:
+  strength: 2
+  dexterity: 3
+  stamina: 1
+  charisma: 3
+  manipulation: 2
+  composure: 2
+  intelligence: 4
+  wits: 2
+  resolve: 3
+
+# ---- Skills: 0 to 5 dots ------------------------------------------------------
+skills:
+  athletics: 1
+  brawl: 1
+  craft: 0
+  drive: 2
+  firearms: 0
+  larceny: 0
+  melee: 2
+  stealth: 0
+  survival: 0
+  animal_ken: 0
+  etiquette: 1
+  insight: 0
+  intimidation: 1
+  leadership: 2
+  performance: 0
+  persuasion: 2
+  streetwise: 0
+  subterfuge: 3
+  academics: 1
+  awareness: 3
+  finance: 0
+  investigation: 1
+  medicine: 2
+  occult: 0
+  politics: 3
+  science: 1
+  technology: 0
+
+# ---- Specialties ---------------------------------------------------------------
+specialties:
+  politics: [Old Nobility]
+
+# ---- Disciplines (left empty for this sample) ----------------------------------
+disciplines:
+
+# ---- Advantages and flaws (left empty for this sample) -------------------------
+merits:
+backgrounds:
+loresheets:
+flaws:
+
+# ---- Convictions ----------------------------------------------------------------
+convictions:
+  - conviction: Never break a promise made under his own roof
+    touchstone: Mina, the archivist who keeps his letters
+
+# ---- Anything else ----------------------------------------------------------------
+notes: |
+  Sample file. Compare it line by line with templates/character.yaml.
+
+# ---- Play tracking ------------------------------------------------------------------
+# Health max = Stamina 1 + 3 = 4. Willpower max = Composure 2 + Resolve 3 = 5.
+# The id line is what the app adds the first time it saves a character.
+tracking:
+  id: kk-21f529
+  hunger: 1
+  health:    { max: 4, superficial: 1, aggravated: 0 }
+  willpower: { max: 5, superficial: 2, aggravated: 0 }
+  humanity:  { rating: 5, stains: 0 }
+  experience: { earned: 0, spent: 0 }

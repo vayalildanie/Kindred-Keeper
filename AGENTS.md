@@ -15,13 +15,14 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.01, 2026-11-29)
+## What is done (version 1.02, 2026-11-30)
 
 - **Character format:** YAML reader, comment-preserving editor, import/export, re-import matching by `tracking.id`,
   a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
 - **App:** five pages (Core, Powers, Story, Advance, More); command line with a dice preview that marks Hunger dice
   before you roll; numbered roll receipts (messy criticals, bestial failures, Willpower re-rolls, Rouse checks);
-  `undo` (take back the last command) and `reroll` (undo the last roll, Rouse checks too, and run it again);
+  `undo` (take back the last command), `reroll` (undo the last roll, Rouse checks too, and run it again, free) and
+  `willpower` (1 Willpower to re-roll up to 3 normal dice); aliases `r`, `rr`, `u`, `wp`;
   receipts that fold from their heading (on wide screens the whole side column folds away and comes back when a
   command runs; on phones the fold stays); several characters in browser storage; an old-data notice.
 - **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
@@ -64,22 +65,21 @@ create that system's baselines once with `npx playwright test tests/e2e/visual.s
 
 1. `docs/CHARACTER-FORMAT.md` and `templates/character.yaml`: what a character file looks like. Everything serves this.
 2. `docs/AGENT-CONTEXT.md`: architecture, V5 rules as implemented, decisions. `docs/ROADMAP.md`: done and left.
-3. `src/lib/sheet/`: the core, no React. `read.ts` + `read-*.ts` turn YAML into a typed `Sheet` (`types.ts`) plus
-   warnings; `edit.ts` changes one value in the text without disturbing anything else; `schema/sheet-fixtures/`
-   holds the shared input/output cases.
-4. `src/lib/rules/`: `dice.ts` (pools, criticals, bestial failures), `command.ts` (typed text to a pool, Tab
-   completion), `run-command.ts` (runs a command, returns new text and a receipt).
-5. `src/lib/storage/sheets.ts` (localStorage, `kk.sheet.*` keys) and `src/lib/character/use-active-sheet.ts`, the
-   one hook the screens use. Every tap goes through its `edit()`.
-6. `src/components/neon/`: `neon-shell.tsx` (frame, badge, rail sign), `command-bar.tsx`, `dice-preview.tsx`,
-   `receipt.tsx`, `dev-clan-bar.tsx`, `pages/*.tsx`. Styles: `src/app/neon.css`; clan colours: `src/lib/clans.ts`.
+3. `src/lib/sheet/` (its `AGENTS.md`): the core, no React. YAML text to a typed `Sheet` plus warnings, and
+   comment-preserving edits; `schema/sheet-fixtures/` holds the shared input/output cases.
+4. `src/lib/rules/` (its `AGENTS.md`): dice, the command line, aliases and the V5 rules as implemented.
+5. `src/lib/storage/` (`sheets.ts`: localStorage, `kk.sheet.*` keys; `import-file.ts`: import and export) and
+   `src/lib/character/use-active-sheet.ts`, the one hook the screens use. Every tap goes through its `edit()`.
+6. `src/components/neon/` (its `AGENTS.md`): the frame, command line, receipts, undo stack and pages. Styles:
+   `src/app/neon.css`; clan colours: `src/lib/clans.ts`.
 7. PWA and hosting: `scripts/sw.template.js` (strategy), `scripts/build-sw.mjs` (precache list, writes `out/sw.js`),
    `src/lib/pwa/register-sw.ts`, `src/lib/base-path.ts`, `scripts/serve-out.mjs` (local static server),
    `.github/workflows/pages.yml` (deploy).
 8. Clan art: `scripts/trace-clan-art.mjs` turns PNGs into the SVGs in `public/clan-art/` and writes
    `src/lib/clan-logo-metrics.json`; `src/lib/clan-art.ts` sizes the rail logos.
 
-Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`.
+Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. Layers import one way:
+`lib/sheet` → `lib/rules` and `lib/storage` → `lib/character` → `components`.
 
 ## Rules that bite
 
@@ -102,11 +102,11 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`.
 | --- | --- |
 | `AGENTS.md` (this file; `CLAUDE.md` just includes it) | Overview, setup commands, code map, rules |
 | `docs/HANDOFF.md` | Current state, carry-forward notes and the hand-off prompt for a new agent |
-| `docs/ROADMAP.md` | Decisions, what is done, what is left (with deferred minor bugs) |
+| `docs/ROADMAP.md` | The one task list: decisions, Now, Next, Later, Done |
 | `docs/AGENT-CONTEXT.md` | Architecture and the V5 rules as implemented |
-| `docs/CHARACTER-FORMAT.md` | The YAML character format, written for newcomers |
+| `docs/CHARACTER-FORMAT.md` | The YAML character format, written for newcomers (`templates/examples/dracula.yaml` is a filled-in sample) |
 | `docs/DARK-PACK-LEGAL-NOTES.md` | What the Dark Pack allows, and which files to replace before any monetisation |
-| `docs/superpowers/specs/`, `docs/superpowers/plans/` | Design docs and step plans; the 2026-11-25/29 ones match today's code, older ones are history |
+| `docs/superpowers/README.md` | Which design docs and step plans are current |
 
 ## Hand-off prompt for the next session
 

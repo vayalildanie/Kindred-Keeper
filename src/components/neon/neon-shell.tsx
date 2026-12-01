@@ -6,7 +6,7 @@ import { useActiveSheet } from "@/lib/character/use-active-sheet";
 import { withBase } from "@/lib/base-path";
 import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
-import { planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
+import { addTrait, planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DicePreview } from "./dice-preview";
@@ -53,7 +53,7 @@ export function NeonShell() {
   const { sheet } = active;
   const hunger = sheet.tracking.hunger;
 
-  const typedPlan = command.trim() ? planPool(command, sheet) : null;
+  const typedPlan = command.trim() ? planPool(command, sheet, log.surge) : null;
   const plan = typedPlan ?? flash;
 
   /** Wide screens: a folded receipts column comes back when a command runs. Phones keep the fold. */
@@ -68,7 +68,7 @@ export function NeonShell() {
   }
 
   function runChip(input: string) {
-    const p = planPool(input, sheet);
+    const p = planPool(input, sheet, log.surge);
     runLogged(input);
     clearTimeout(flashTimer.current);
     setFlash(p);
@@ -76,8 +76,7 @@ export function NeonShell() {
   }
 
   function addToCommand(name: string) {
-    const v = command.trim();
-    setCommand(!v ? name : /[+-]$/.test(v) ? `${v} ${name}` : `${v} + ${name}`);
+    setCommand(addTrait(command, name));
     inputRef.current?.focus({ preventScroll: true });
   }
 
@@ -86,7 +85,7 @@ export function NeonShell() {
     ...quickPools(sheet),
     { label: "Reroll", command: "reroll" },
     { label: "Undo", command: "undo" },
-    { label: "Re-roll (WP)", command: "wp reroll" },
+    { label: "Willpower", command: "willpower" },
     { label: "help", command: "help" },
   ];
   const [latest, ...earlier] = log.entries;

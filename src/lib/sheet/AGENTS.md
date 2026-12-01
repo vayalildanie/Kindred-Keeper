@@ -1,0 +1,31 @@
+# src/lib/sheet: the character file
+
+Turns a character's YAML text into a typed `Sheet`, and changes single values in that text without disturbing the
+rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in the app builds on this folder.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `read.ts` | `readSheet(text)`: opens the YAML and returns `{ ok, sheet, warnings }` or `{ ok: false, error }` with a line number. Only broken YAML, duplicate keys, tabs and a missing name or clan stop a file opening; everything else is a warning. |
+| `read-traits.ts`, `read-disciplines.ts`, `read-advantages.ts`, `read-tracking.ts` | One section each: identity, attributes, skills, specialties; disciplines; merits, backgrounds, loresheets, flaws, convictions; the `tracking:` block. |
+| `types.ts` | The `Sheet` shape and warning codes. |
+| `names.ts` | Canonical trait, discipline and clan names and spellings. |
+| `numbers.ts`, `yaml-nodes.ts` | Small helpers for reading dots and walking YAML nodes. |
+| `edit.ts` | Comment-preserving edits: `setTracked`, `setTrack`, `setTrait`, `setClan`, `ensureId`, `writeId`. Each splices the new value into the original text. |
+| `match.ts` | Re-import matching by `tracking.id` (new, replace, or ask about a rename). |
+
+## May import
+
+Only the `yaml` package and other files in this folder. Storage (`src/lib/storage/`), rules and React import *this*
+folder, never the other way round.
+
+## Rules that bite
+
+- **Never re-serialise the document.** Edits splice text, so the user's comments, order and spacing survive byte for
+  byte. A value written in a shape the editor can't change throws; callers show that as `editError`.
+- **Fixtures are the contract.** `schema/sheet-fixtures/<case>/` holds an input file and the expected output. The
+  Python reader in `python/kk_sheet/` reads the same fixtures; change both readers together. Regenerate outputs with
+  `npx tsx scripts/sheet-fixtures.ts --write` and review the diff.
+- A blank value means "use the default" (an attribute reads as 1, a skill as 0, Hunger as 1).
+- Tests: `tests/unit/sheet/`.

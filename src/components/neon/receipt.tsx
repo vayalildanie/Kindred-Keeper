@@ -22,9 +22,15 @@ export function rollResult(e: TimedEntry): { cls: string; word: string } {
 
 const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-function Tile({ d }: { d: Die }) {
-  const cls = ["t", d.hunger && "h", d.value >= 6 && "ok", d.value === 10 && "ten", d.hunger && d.value === 1 && "one"].filter(Boolean).join(" ");
-  return <span className={cls}>{d.value}</span>;
+/** One die. `n` is its number among the normal dice (for `willpower 2 5`); Hunger dice have none. */
+function Tile({ d, n }: { d: Die; n?: number }) {
+  const cls = ["t", d.hunger && "h", d.surge && "s", d.value >= 6 && "ok", d.value === 10 && "ten", d.hunger && d.value === 1 && "one"].filter(Boolean).join(" ");
+  return (
+    <span className={cls}>
+      {d.value}
+      {n !== undefined && <small>{n}</small>}
+    </span>
+  );
 }
 
 function Top({ e }: { e: TimedEntry }) {
@@ -44,7 +50,8 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
     const { cls, word } = rollResult(e);
     const normal = e.roll.dice.filter((d) => !d.hunger);
     const hunger = e.roll.dice.filter((d) => d.hunger);
-    const label = `Normal dice: ${normal.map((d) => d.value).join(", ") || "none"}. Hunger dice: ${hunger.map((d) => d.value).join(", ") || "none"}.`;
+    const mark = (d: Die) => (d.surge ? " (Blood Surge)" : "");
+    const label = `Normal dice: ${normal.map((d, i) => `${i + 1} is ${d.value}${mark(d)}`).join(", ") || "none"}. Hunger dice: ${hunger.map((d) => `${d.value}${mark(d)}`).join(", ") || "none"}.`;
     return (
       <article className={`${c} ${cls}`}>
         <Top e={e} />
@@ -65,7 +72,7 @@ export function Receipt({ e, fresh }: { e: TimedEntry; fresh?: boolean }) {
         </div>
         <div className="tiles" role="img" aria-label={label}>
           {normal.map((d, i) => (
-            <Tile key={`n${i}`} d={d} />
+            <Tile key={`n${i}`} d={d} n={i + 1} />
           ))}
           {normal.length > 0 && hunger.length > 0 && <span className="sep" />}
           {hunger.map((d, i) => (

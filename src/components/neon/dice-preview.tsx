@@ -1,12 +1,20 @@
-import type { PoolPlan } from "@/lib/rules/command";
+import { rouseReminder, type PoolPlan } from "@/lib/rules/command";
 
 /**
  * The toast that shows the dice about to be rolled: normal dice, then Hunger dice with
- * a "!" badge. Hidden (and faded out) when `plan` is null.
+ * a "!" badge. Hidden (and faded out) when `plan` is null. Not a live region: screen readers hear the receipt
+ * when the roll runs, not every keystroke.
  */
+/** "5 normal dice, 2 of them Blood Surge, and 2 Hunger dice": the same order and marks as the tiles. */
+function previewName(plan: PoolPlan): string {
+  const normal = `${plan.normal} normal dice${plan.surgeNormal > 0 ? `, ${plan.surgeNormal} of them Blood Surge,` : ""}`;
+  const hunger = `${plan.hunger} Hunger dice${plan.surgeHunger > 0 ? `, ${plan.surgeHunger} of them Blood Surge` : ""}`;
+  return `${normal} and ${hunger}`;
+}
+
 export function DicePreview({ plan, label }: { plan: PoolPlan | null; label: string }) {
   return (
-    <div className={`pv${plan ? " on" : ""}`} data-testid="dice-preview" role="status" aria-live="polite">
+    <div className={`pv${plan ? " on" : ""}`} data-testid="dice-preview">
       {plan && (
         <>
           <div className="pv-h">
@@ -16,19 +24,21 @@ export function DicePreview({ plan, label }: { plan: PoolPlan | null; label: str
               {plan.difficulty !== null ? ` · diff ${plan.difficulty}` : ""}
             </b>
           </div>
-          <div className="tiles" role="img" aria-label={`${plan.normal} normal dice and ${plan.hunger} Hunger dice`}>
+          <div className="tiles" role="img" aria-label={previewName(plan)}>
             {Array.from({ length: plan.normal }, (_, i) => (
-              <span key={`n${i}`} className="t" data-testid="die-normal">
-                ?
+              <span key={`n${i}`} className={i >= plan.normal - plan.surgeNormal ? "t s" : "t"} data-testid="die-normal">
+                ?<small>{i + 1}</small>
               </span>
             ))}
             {Array.from({ length: plan.hunger }, (_, i) => (
-              <span key={`h${i}`} className="t h" data-testid="die-hunger">
+              <span key={`h${i}`} className={i >= plan.hunger - plan.surgeHunger ? "t h s" : "t h"} data-testid="die-hunger">
                 ?
               </span>
             ))}
           </div>
           <p className="safe">{plan.parts.join(" + ")}</p>
+          {plan.surge > 0 && <p className="safe">Blood Surge +{plan.surge}</p>}
+          {plan.rouse > 0 && <p>{rouseReminder(plan.rouse)}</p>}
           {plan.hunger > 0 ? (
             <p>
               {plan.hunger} Hunger {plan.hunger === 1 ? "die" : "dice"} (!): a 10 can make a critical messy, a 1 can make a failure

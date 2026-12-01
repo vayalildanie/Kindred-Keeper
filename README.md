@@ -8,9 +8,11 @@ colour; a side column on desktop, a bottom tab bar on phones.
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in
 your own browser, so use More → Export now and then as a backup).
 
-**Version 1.01.** Lock editing keeps play values (Hunger, damage, Humanity, stains) live while freezing the build;
-a Clan box on Story; `undo` and `reroll` commands (Rouse checks included); optional roll history on export;
-folding receipts; the official Dark Pack logo. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Version 1.02.** `willpower` (or `wp`) spends 1 Willpower to re-roll up to 3 normal dice, never Hunger dice;
+`bloodsurge` (or `bs`) adds dice by Blood Potency to your next roll; `mend` heals superficial Health with blood and
+`rest` recovers Willpower; rolls can be written `(brawl + resolve) diff 2` with an optional Rouse reminder; short commands `r` (rouse), `rr` (reroll, free),
+`u` (undo); the dice preview numbers the dice; pools stop at 30 dice; tighter code and docs.
+Since 1.01: the lock keeps play values live while freezing the build, a Clan box on Story, roll history on export. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Layout
 

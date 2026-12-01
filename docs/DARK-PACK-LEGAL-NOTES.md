@@ -11,7 +11,7 @@ The Dark Pack lets fans use World of Darkness material without asking permission
 | Item | Allowed? | Notes |
 | --- | --- | --- |
 | Free character creator and keeper, web, PWA or downloadable | Yes | Named in the agreement. Must stay free. |
-| Self-hosting on a Raspberry Pi, personal use | Yes | Non-commercial. |
+| Hosting on GitHub Pages, free | Yes | Non-commercial. |
 | Donation link (Ko-fi, Patreon) | Yes | For time and materials only. Do not gate features behind it. |
 | In-app purchases, ads, paid tier, paid hosting | No | Needs a separate licence. |
 | Clan, discipline and merit names; dot ratings; ids | Yes | Names are trademarks used under the licence. Keep the notice visible. |

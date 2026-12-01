@@ -6,6 +6,7 @@ import { parseCommand, type Command } from "@/lib/rules/command";
 import type { Roll } from "@/lib/rules/dice";
 import { runCommand, type LogEntry, type RunResult } from "@/lib/rules/run-command";
 import { readSheet } from "@/lib/sheet/read";
+import { pop, push, top, type Step } from "./undo-stack";
 
 export interface TimedEntry extends LogEntry {
   time: number;
@@ -17,40 +18,52 @@ export interface RollLog {
   /** Typed commands, oldest first, for ArrowUp/ArrowDown. */
   history: string[];
   run(input: string): TimedEntry | null;
+  /** Blood Surge dice waiting for the active character's next roll (0: none). */
+  surge: number;
 }
 
-/**
- * One command that can be taken back (v1.01): the text before and after it, so `undo` can
- * restore it and `reroll` can run it again from the same starting point.
- */
-interface Step {
-  input: string;
-  entryId: number;
-  storageKey: string | null;
-  before: string;
-  after: string;
-  lastRollBefore: Roll | null;
-  kind: Command["kind"];
-}
-
-const ROLLS: ReadonlySet<Command["kind"]> = new Set(["roll", "rouse", "wpReroll"]);
+/** Commands `reroll` can run again. */
+const ROLLS: ReadonlySet<Command["kind"]> = new Set(["roll", "rouse", "willpower", "bloodsurge", "mend"]);
 /** Build values: these commands need editing unlocked (More → Lock editing). */
 const BUILD: ReadonlySet<Command["kind"]> = new Set(["xp"]);
-const UNDO_LIMIT = 30;
+const NOT_SAVED = " · Not saved: storage is full or blocked";
+const NO_SURGES: ReadonlyMap<string | null, number> = new Map();
+const REFUSED = "That change would leave a file that doesn't open, so nothing changed";
 
 /** The receipts for this visit (kept in memory only; a reload starts a fresh list). */
 export function useRollLog(active: ActiveSheet | null): RollLog {
   const [entries, setEntries] = useState<TimedEntry[]>([]);
   const [history, setHistory] = useState<string[]>([]);
-  const lastRoll = useRef<Roll | null>(null);
+  /** The last dice roll and whose it was, so `willpower` never spends another character's Willpower. */
+  const lastRoll = useRef<{ roll: Roll; storageKey: string | null } | null>(null);
   const nextId = useRef(1);
   const steps = useRef<Step[]>([]);
+  /** Blood Surge dice waiting, per character. The ref is read by commands; the state copy is read by render. */
+  const surges = useRef<ReadonlyMap<string | null, number>>(NO_SURGES);
+  const [surgeView, setSurgeView] = useState<ReadonlyMap<string | null, number>>(NO_SURGES);
 
   function receipt(entry: RunResult["entry"]): TimedEntry {
     const id = nextId.current;
     nextId.current = id + 1;
     return { ...entry, id, time: Date.now() };
   }
+
+  const rollFor = (a: ActiveSheet) => (lastRoll.current?.storageKey === a.storageKey ? lastRoll.current.roll : null);
+  const setRoll = (roll: Roll | null, a: ActiveSheet) => {
+    lastRoll.current = roll === null ? null : { roll, storageKey: a.storageKey };
+  };
+  const surgeFor = (a: ActiveSheet) => surges.current.get(a.storageKey) ?? 0;
+  const setSurge = (a: ActiveSheet, n: number) => {
+    if (surgeFor(a) === n) return;
+    const next = new Map(surges.current);
+    if (n > 0) next.set(a.storageKey, n);
+    else next.delete(a.storageKey);
+    surges.current = next;
+    setSurgeView(next);
+  };
+  /** What waits after a command: a roll uses the surge up, a Blood Surge leaves its dice, anything else changes nothing. */
+  const surgeAfter = (kind: Command["kind"], result: RunResult, before: number) =>
+    result.entry.kind === "error" ? before : kind === "roll" ? 0 : kind === "bloodsurge" ? (result.entry.surge ?? before) : before;
 
   function exec(input: string, cmd: Command, text: string, a: ActiveSheet): { result: RunResult; text: string } {
     if (a.locked && BUILD.has(cmd.kind)) {
@@ -60,24 +73,18 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     const sheet = r.ok ? r.sheet : a.sheet;
     let result: RunResult;
     try {
-      result = runCommand(cmd, input, { text, sheet, lastRoll: lastRoll.current });
+      result = runCommand(cmd, input, { text, sheet, lastRoll: rollFor(a), surge: surgeFor(a) });
     } catch (e) {
       result = { entry: { input, kind: "error", text: editErrorMessage(e) } };
     }
     return { result, text: result.text ?? text };
   }
 
-  /** The newest step, if the sheet still matches what it left behind; else a reason. */
-  function lastStep(a: ActiveSheet): Step | string {
-    const step = steps.current[steps.current.length - 1];
-    if (!step) return "Nothing to undo";
-    if (step.storageKey !== a.storageKey || step.after !== a.text) {
-      steps.current = [];
-      return `The sheet changed since "${step.input}" (a tap, an import or another character), so undo stops here`;
-    }
-    // The lock freezes build values, so taking back a build command waits for unlocking (the step is kept).
-    if (a.locked && BUILD.has(step.kind)) return `Unlock editing (More) to take back "${step.input}"`;
-    return step;
+  /** Writes a command's new text; the receipt's note when it couldn't be saved, or null when it was refused. */
+  function apply(a: ActiveSheet, text: string): string | null {
+    if (text === a.text) return "";
+    const outcome = a.actions.applyText(text);
+    return outcome === "refused" ? null : outcome === "unsaved" ? NOT_SAVED : "";
   }
 
   function run(raw: string): TimedEntry | null {
@@ -86,54 +93,71 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     setHistory((h) => [...h.slice(-49), input]);
     const cmd = parseCommand(input, active.sheet);
     if (cmd === null) return null;
-    const fail = (text: string) => {
-      const entry = receipt({ input, kind: "error", text });
-      setEntries((list) => [entry, ...list].slice(0, 60));
+    const show = (entry: TimedEntry, drop?: number) => {
+      setEntries((list) => [entry, ...list.filter((e) => e.id !== drop)].slice(0, 60));
       return entry;
     };
+    const fail = (text: string) => show(receipt({ input, kind: "error", text }));
 
     if (cmd.kind === "undo" || cmd.kind === "reroll") {
-      const step = lastStep(active);
-      if (typeof step === "string") return fail(cmd.kind === "reroll" && step === "Nothing to undo" ? "Nothing to reroll yet" : step);
+      const found = top(steps.current, active);
+      if (!found.ok) {
+        if (found.clear) steps.current = [];
+        return fail(cmd.kind === "reroll" && found.message === "Nothing to undo" ? "Nothing to reroll yet" : found.message);
+      }
+      const { step } = found;
       if (cmd.kind === "reroll" && !ROLLS.has(step.kind)) return fail(`Nothing to reroll: the last command was "${step.input}". Use undo to take it back`);
-      steps.current = steps.current.slice(0, -1);
-      lastRoll.current = step.lastRollBefore;
 
       if (cmd.kind === "undo") {
-        if (step.before !== step.after) active.actions.applyText(step.before);
-        const entry = receipt({ input, kind: "set", text: `Undid ${step.input}` });
-        setEntries((list) => [entry, ...list.filter((e) => e.id !== step.entryId)].slice(0, 60));
-        return entry;
+        const note = apply(active, step.before);
+        if (note === null) return fail(REFUSED);
+        steps.current = pop(steps.current);
+        setRoll(step.lastRollBefore, active);
+        const waitsAgain = step.surgeBefore > 0 && surgeFor(active) === 0 ? ` · Blood Surge +${step.surgeBefore} waits again` : "";
+        setSurge(active, step.surgeBefore);
+        return show(receipt({ input, kind: "set", text: `Undid ${step.input}${waitsAgain}${note}` }), step.entryId);
       }
 
-      // reroll: run the same command again from the text it started on.
+      // reroll: run the same command again from the text and roll it started on.
       const opened = readSheet(step.before);
       const again = parseCommand(step.input, opened.ok ? opened.sheet : active.sheet);
       if (again === null) return fail("Nothing to reroll yet");
+      const rollNow = lastRoll.current;
+      const surgeNow = surgeFor(active);
+      setRoll(step.lastRollBefore, active);
+      setSurge(active, step.surgeBefore);
       const { result, text } = exec(step.input, again, step.before, active);
-      if (text !== active.text) active.actions.applyText(text);
-      const entry = receipt({ ...result.entry, text: `Reroll. ${result.entry.text}` });
-      if (result.entry.roll) lastRoll.current = result.entry.roll;
-      steps.current = [...steps.current, { ...step, entryId: entry.id, after: text }];
-      setEntries((list) => [entry, ...list.filter((e) => e.id !== step.entryId)].slice(0, 60));
+      const note = apply(active, text);
+      if (note === null) {
+        lastRoll.current = rollNow;
+        setSurge(active, surgeNow);
+        return fail(REFUSED);
+      }
+      if (result.entry.roll) setRoll(result.entry.roll, active);
+      setSurge(active, surgeAfter(again.kind, result, step.surgeBefore));
+      const entry = receipt({ ...result.entry, text: `Reroll. ${result.entry.text}${note}` });
+      steps.current = [...pop(steps.current), { ...step, entryId: entry.id, after: text }];
+      return show(entry, step.entryId);
+    }
+
+    const before = active.text;
+    const rollBefore = rollFor(active);
+    const surgeBefore = surgeFor(active);
+    const { result, text } = exec(input, cmd, before, active);
+    const note = apply(active, text);
+    if (note === null) return fail(REFUSED);
+    if (result.entry.roll) setRoll(result.entry.roll, active);
+    setSurge(active, surgeAfter(cmd.kind, result, surgeBefore));
+    const entry = receipt(note ? { ...result.entry, text: result.entry.text + note } : result.entry);
+    if (result.entry.kind !== "error" && (text !== before || ROLLS.has(cmd.kind))) {
+      steps.current = push(steps.current, { input, entryId: entry.id, storageKey: active.storageKey, before, after: text, lastRollBefore: rollBefore, surgeBefore, kind: cmd.kind });
+    }
+    if (result.clearLog) {
+      setEntries([]);
       return entry;
     }
-
-    const { result, text } = exec(input, cmd, active.text, active);
-    const before = active.text;
-    const rollBefore = lastRoll.current;
-    if (text !== before) active.actions.applyText(text);
-    if (result.entry.roll) lastRoll.current = result.entry.roll;
-    const entry = receipt(result.entry);
-    if (result.entry.kind !== "error" && (text !== before || ROLLS.has(cmd.kind))) {
-      steps.current = [
-        ...steps.current.slice(-(UNDO_LIMIT - 1)),
-        { input, entryId: entry.id, storageKey: active.storageKey, before, after: text, lastRollBefore: rollBefore, kind: cmd.kind },
-      ];
-    }
-    setEntries((list) => (result.clearLog ? [] : [entry, ...list].slice(0, 60)));
-    return entry;
+    return show(entry);
   }
 
-  return { entries, history, run };
+  return { entries, history, run, surge: active === null ? 0 : (surgeView.get(active.storageKey) ?? 0) };
 }

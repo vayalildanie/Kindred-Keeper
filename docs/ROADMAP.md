@@ -1,19 +1,20 @@
 # KindredKeeper roadmap
 
-Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
-`docs/CHARACTER-FORMAT.md`. Handoff for a new chat: `docs/HANDOFF.md`.
+The one task list. Updated 2026-11-30. Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+`docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
 
 | Decision | Choice |
 | --- | --- |
-| Where the product lives | Its own repo, github.com/vayalildanie/Kindred-Keeper (this folder is the root), split out on 2026-11-29 with its full history. The old private workspace repo (github.com/vayalildanie/kindredkeeper, tag `reference-website`) keeps the inspiration reference and real character files; neither ever enters this repo. |
-| Character format | **YAML**, one file per character, written by hand or from `templates/character.yaml`. Spec: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md` (approved). Replaces the retired Progeny JSON format. |
+| Where the product lives | Its own repo, github.com/vayalildanie/Kindred-Keeper (this folder is the root), split out on 2026-11-29 with its full history. The old private workspace repo keeps the inspiration reference and real character files; neither ever enters this repo. |
+| Character format | **YAML**, one file per character, written by hand or from `templates/character.yaml`. Spec: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. |
 | Look | **Neon Nocturne** (mock-up `docs/mockups/e4-neon.html`): command line with dice preview, numbered roll receipts, clan colour with glow. Plain CSS in `src/app/neon.css` plus Tailwind v4; no component library. |
 | Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. |
 | PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
 | Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
-| Hosting | **GitHub Pages** (decided 2026-11-29): static export (`output: "export"`) built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes. Players' data stays in their own browsers. A Raspberry Pi (Caddy serving `out/`) or Cloudflare Pages remain options; they serve the same `out/` folder. |
+| Hosting | **GitHub Pages**: static export built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes on `main`. Players' data stays in their own browsers. |
+| Releases | Named "Kindred-Keeper version X" in commits and `APP_VERSION` (`src/config/site.ts`, shown on More). |
 
 ## Test method (every change)
 
@@ -23,75 +24,75 @@ Updated 2026-11-29. Current architecture and rules: `docs/AGENT-CONTEXT.md`. Cha
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Version 1.01 (2026-11-29)
+## Now: version 1.02
 
-- **Lock:** play values (Hunger, Health/Willpower damage, Humanity, stains, Rouse, Feed) always editable and saved;
-  build values (dots, maximums, experience, clan) only while unlocked. Guarded in the store (`build()` in
-  `use-active-sheet.ts`) as well as the UI; the `xp` command is refused while locked.
-- **Story:** a Clan box writes `clan:` through `setClan` (`edit.ts`), so it is kept on export.
-- **Export:** an "Include roll history" box (off by default) appends the receipts as YAML comments (`src/lib/rules/history.ts`).
-- **Commands:** `undo` restores the text before the last command and removes its receipt; `reroll` does that for the
-  last roll (pool, Rouse or Willpower re-roll) and runs the same command again. Both stop if a tap, import or
-  character switch changed the sheet since. The V5 Willpower re-roll is now `wp reroll`. Logic: `use-roll-log.ts`.
-- **Dark Pack logo:** the official logo (`public/dark-pack/`) replaces the placeholder on More and is precached.
-- **Receipts fold:** the "Receipts" heading folds them, leaving the newest result's one line. On screens 760 px and
-  wider the whole side column folds away (a "Show receipts" tab on the right edge brings it back) and any command
-  reopens it; on phones the fold stays when a command runs. Remembered per device (`kk.receipts`,
-  `use-receipts-open.ts`).
+Spec `docs/superpowers/specs/2026-11-30-v1.02-willpower-aliases-cleanup-design.md`, plan
+`docs/superpowers/plans/2026-11-30-v1.02-willpower-aliases-cleanup.md`.
 
-## Where things stand (version 1.01, 2026-11-30)
+- `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the lowest
+  failed ones by default, or picked by the numbers on the receipt (`willpower 2 5`). Refused as **Impaired** when
+  every Willpower box is damaged, and once per roll. Replaces 1.01's `wp reroll`. `reroll` stays free.
+- `bloodsurge` (alias `bs`): a Rouse die, then dice by Blood Potency added to the next dice-pool roll, marked in the
+  preview and on the receipt; safe through `undo`, `reroll` and `willpower`. Spec
+  `docs/superpowers/specs/2026-11-30-blood-surge-design.md`. The preview now numbers the dice too.
+- `mend` (1–3 Rouse checks, each healing superficial Health by Blood Potency) and `rest` (superficial Willpower back
+  by the higher of Composure or Resolve). Spec `docs/superpowers/specs/2026-11-30-mend-rest-design.md`.
+- Roll syntax: a pool in brackets with `diff N` and a `rouse` reminder outside, before or after
+  (`(brawl + resolve) diff 2`, `diff 2 (cha + persuasion)`, `(dex + stealth) rouse`); bare pools still roll; the
+  `r` roll prefix is gone. The help menu lists every command with its limits. Spec
+  `docs/superpowers/specs/2026-11-30-roll-syntax-help-design.md`.
+- Aliases in one table (`ALIASES` in `src/lib/rules/command.ts`): `r` rouse, `rr` reroll, `u` undo,
+  `wp` willpower, `bs` bloodsurge; Tab writes them out, and a single word completes to a command or trait name.
+- Tighter code: undo stack in its own module, the last roll belongs to one character, failed saves are shown on the
+  receipt, pools stop at 30 dice, `xp` adds at most 100, the dice preview no longer announces every keystroke,
+  one 760px breakpoint, dead code and unused owner details removed, import and export moved to `lib/storage`,
+  folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules` and `components/neon`.
+- Docs: this file is the one task list; no self-hosting plans; superseded specs and plans removed.
 
-| Area | State |
-| --- | --- |
-| Format core | Done: reader, comment-preserving editor, re-import matching by `tracking.id`, template and newcomer guide, Python checker. Plan `2026-11-29-yaml-format-core.md`. |
-| App on YAML + Neon | Done: five pages (Core, Powers, Story, Advance, More), command line, dice preview, receipts, import/export, lock, old-data notice. Plan `2026-11-29-yaml-app-neon.md`. |
-| Checks | `npm run check` green (536 unit tests, build); Playwright 55 pass, 5 skipped; Python 14 pass. |
-| Git | `main` on GitHub; deployed to GitHub Pages after CI. |
+## Next: character creation
 
-## What is left
+Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
-- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones (read-only today).
+- [ ] A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1) and a
+  skill-spread box (Jack of all trades, Balanced, Specialist), counting down until everything is placed.
+- [ ] The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
+- [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
+  is the filled-in comparison.
+- [ ] `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
+- [ ] Confirm with the owner: a locked tap on an attribute or skill builds a roll in the command line.
+
+## Later
+
+- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones.
 - [ ] **Spending experience** on the Advance page.
-- [ ] **`humanity: 5` short form:** accept it, or warn (today it silently reads as 7).
-- [ ] **Deferred minors** from the reviews:
-  - a re-roll right after switching characters charges the new character's Willpower;
-  - an unsaved change (storage full) is lost on switching characters;
-  - no cap on typed pool size (`9999999` freezes the preview);
-  - undo history lives only for the visit (memory only);
+- [ ] **Willpower and Health:** Impaired penalties; mending aggravated damage (`mend agg`); optional aliases for
+  `mend` and `rest`.
+- [ ] **Deferred minors:**
+  - two browser tabs editing the same character overwrite each other (no `storage` listener);
   - the inline confirmations don't take keyboard focus;
-  - the dice preview is announced on every keystroke;
   - Dismiss on the old-data notice deletes without asking; its download can be invalid JSON;
-  - `xp +N` has no upper limit; a partly failed save shows "Not saved";
-  - editor: `setPath` throws on alias and keyless flow values; a name given as an alias gets a misleading error;
-    Python and TypeScript differ on rare inputs.
-- [x] **Dark Pack logo:** the official logo on More (1.01).
-- [x] **Clan badge (low priority, small touch):** the header badge shows the clan's symbol, traced to SVG
-  (`public/clan-art/<key>-icon.svg`, made by `scripts/trace-clan-art.mjs` from the PNGs in the git-ignored
-  `assets/dark-pack/clan-logos/`) and lit as a stencil in the clan colour. Custom clans keep "KK".
-- [x] **Clan logo in the rail (low priority):** the traced clan name (`public/clan-art/<key>-logo.svg`), rotated
-  upright in place of "OPEN ALL NIGHT". **Sizing rule (decided 2026-11-29): equal letter height.** Measure each
-  logo's letter body (the rows holding the middle 80% of its ink, which leaves out swashes and ornaments) and scale
-  so that band is the same height for every clan, capped by the available length. Short names (Brujah, Toreador)
-  stay shorter overall, and Toreador's swashes may run past the band. Fitting all logos to one box was rejected
-  (Toreador lit ~570 px against Tzimisce ~3,960), and so was equal glowing area (letter sizes then vary).
-  Done: `scripts/trace-clan-art.mjs` writes `src/lib/clan-logo-metrics.json`; `src/lib/clan-art.ts` sizes each logo
-  (28 px letter body, 260 px longest); custom clans keep "Open all night".
-- [x] **Better clan symbols:** 15 badge symbols now come from Paradox's official `WoD-Logos-and-Symbols.zip`
-  ("WoD Community Assets" Dropbox, linked from the Free Content page), kept in the git-ignored
-  `assets/dark-pack/wod-pack/`. The lettering logos in the pack are the same files as the wiki ones.
-- [x] **Tremere symbol:** the pack has no Tremere PNG, but its 3600 px `VTM_Tremere_icon_black.jpg` traces cleanly
-  (converted to `clan-logos/tremere-icon.png`), so no EPS converter is needed.
-- [x] **Dev clan preview:** in `npm run dev` only, a slim bar above the app ("Preview clan") switches the clan
-  colours, badge and rail logo without touching the character file (`src/components/neon/dev-clan-bar.tsx`).
-- [ ] **Before the public repo:** `public/clan-art/` is traced from Paradox art, so it is still theirs. Replace it with
-  hand-drawn SVGs or files from Paradox's official asset archive, or keep it out of the published repo.
+  - undo history lives only for the visit (memory only);
+  - editor: `setPath` throws on YAML aliases and keyless flow values; a name given as an alias gets a misleading
+    error; Python and TypeScript differ on rare inputs.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
-- [x] **Ship:** own repo (github.com/vayalildanie/Kindred-Keeper) and GitHub Pages deploy.
-- [ ] **Optional hosting:** a custom domain (drops the `/Kindred-Keeper` path), or a Raspberry Pi / Cloudflare Pages copy.
+- [ ] **Optional:** a custom domain (drops the `/Kindred-Keeper` path).
+- [ ] **Before any monetisation:** replace the Paradox material listed in `docs/DARK-PACK-LEGAL-NOTES.md`
+  (`public/clan-art/`, `public/dark-pack/`).
+
+## Done
+
+- **1.02 (2026-11-30):** see "Now" above.
+- **1.01 (2026-11-29):** the lock (play values always editable and saved; dots, maximums, experience and clan only
+  while unlocked, guarded in the store too); a Clan box on Story; `undo` and `reroll`; "Include roll history" on
+  export; folding receipts (the side column folds away on wide screens); the official Dark Pack logo.
+- **1.0 (2026-11-29):** YAML format core (reader, comment-preserving editor, re-import by `tracking.id`, template,
+  newcomer guide, Python checker); Neon Nocturne app (five pages, command line, dice preview, receipts,
+  import/export, old-data notice); PWA; glowing clan badge and rail logo traced from Paradox's official pack;
+  dev-only clan preview; own repo and GitHub Pages deploy.
 
 ## Commands
 
-Run from `kindredkeeper/`.
+Run from the repo root.
 
 | What | Command |
 | --- | --- |
