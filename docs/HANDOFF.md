@@ -31,8 +31,9 @@ the Dark Pack.
 - 1.03: the Dice Symbols setting (More → Settings); one receipt open (tap to open another); one undo history
   that includes taps (`taps` in `use-active-sheet.ts`, taken in by `use-roll-log.ts`); `mend agg`, `rest agg`,
   `remorse`, `;` to chain commands, a tidied `help`. See `docs/ROADMAP.md` "Done".
-- Next: the Powers locked view (`docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`), then character
-  creation, release 1.05 (draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything
+- Unreleased on `feat/powers-locked-view`: the Powers locked view (every Discipline, neon symbols, folding rows,
+  the Locked chip, a first dot from a row while unlocked).
+- Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything
   else is under "Later" in `docs/ROADMAP.md`.
 
 ## Carry-forward notes

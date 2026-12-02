@@ -51,10 +51,14 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
     naming what to fix. Rituals, ceremonies and formulae can carry a level. No backward compatibility: characters
     saved before 1.04 get a one-time notice to download them, then they're removed.
   - **Powers stage 1:** a Clan Disciplines card, powers by level, a short out-of-clan reminder while unlocked, and
-    Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`). Until the locked view, only Disciplines
-    with dots get a card.
-- **Not done yet:** the Powers locked view (next; spec `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`),
-  character creation (1.05), editing on Powers and Story, spending experience, the deferred minor bugs. Full list:
+    Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`).
+- **Powers locked view (unreleased, branch `feat/powers-locked-view`):** every Discipline shows. Those with dots are
+  lit cards with their Dark Pack symbol glowing in the clan colour (`public/discipline-art/`, traced by
+  `scripts/trace-discipline-art.mjs`; `discipline-symbol.tsx`) and "N dots unnamed" top right; those at 0 are
+  dimmed rows under "Not learned yet · N" (clan's own first, then A to Z) that fold like receipts; a "Locked" chip
+  while locked; unlocked, an unfolded row takes a first dot.
+- **Not done yet:** the unlocked Powers design (choosing powers from the books, experience offers, option B writes),
+  character creation (1.05), editing on Story, spending experience, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine
@@ -114,7 +118,8 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
   is traced from Paradox's official asset pack: fine for free, non-commercial use, not MIT, and the first thing to
   replace if the project is ever monetised (full list in `docs/DARK-PACK-LEGAL-NOTES.md`). The source PNGs live in
   the git-ignored `assets/dark-pack/` (see its README); re-run `node scripts/trace-clan-art.mjs` after changing them.
-  `public/dice-art/` (dice symbols, `node scripts/trace-dice-art.mjs`) is under the same terms.
+  `public/dice-art/` (dice symbols, `node scripts/trace-dice-art.mjs`) and `public/discipline-art/` (Discipline
+  symbols, `node scripts/trace-discipline-art.mjs`) are under the same terms.
 - **Never commit real character files** (only anonymised fixtures), and never push or change GitHub settings without the owner's
   go-ahead.
 

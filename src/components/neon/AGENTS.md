@@ -15,7 +15,8 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `receipt-list.tsx`, `use-receipt-focus.ts` | The receipts list: one receipt in focus (shown in full), the rest one-line buttons. Tapping a line focuses it, tapping the open heading dismisses it, and any new command (or `undo`, `clear`) hands focus to the newest. Shared by the side panel and Core's phone block. |
 | `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. |
-| `pages/*.tsx` | Core (dots, trackers, Hunger), Powers (clan card, powers by level, Discipline dots while unlocked), Story (clan chooser), Advance, More (characters, import/export, lock, Settings). |
+| `pages/*.tsx` | Core (dots, trackers, Hunger), Powers (clan card; lit cards for Disciplines with dots, folding "Not learned yet" rows for the rest, the Locked chip; dots while unlocked), Story (clan chooser), Advance, More (characters, import/export, lock, Settings). |
+| `discipline-symbol.tsx` | A Discipline's Dark Pack symbol (`public/discipline-art/`, `src/lib/discipline-art.ts`) as a mask: lit in the clan colour with a glow, or unlit grey; a plain diamond for a Storyteller's own. |
 | `dev-clan-bar.tsx`, `legacy-notice.tsx`, `old-format-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old JSON-data notice, the notice for characters saved before 1.04 (download each, then remove), shared bits. |
 
 ## May import

@@ -215,3 +215,19 @@ test("Powers: the clan card, and a dots tap that undo takes back", async ({ page
   await input(page).press("Enter");
   await expect(main.getByRole("group", { name: "Presence: 2 of 5" })).toBeVisible();
 });
+
+test("Powers locked view: dimmed rows unfold, and the Locked chip shows once editing is locked", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Powers");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Not learned yet · 8");
+  const row = main.getByRole("button", { name: /^Animalism/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(main.getByText("0 dots, not learned yet.")).toBeVisible();
+  await expect(main.getByRole("button", { name: "Set Animalism to 1" })).toBeVisible();
+  await go(page, "More");
+  await main.getByRole("button", { name: "Lock editing" }).click();
+  await go(page, "Powers");
+  await expect(main.locator(".rob.lock")).toHaveText("Locked");
+});

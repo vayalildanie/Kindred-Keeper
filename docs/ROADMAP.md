@@ -24,11 +24,12 @@ The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGEN
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Next: the Powers locked view
+## Next: the unlocked Powers design
 
-Spec `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`: every Discipline shown, lit in the clan colour
-when it has dots and dimmed (folded, at the bottom) when it has none; the Discipline symbols traced into neon; a
-"Locked" chip; "N dots unnamed" at the top right of each card. Built on the 1.04 format.
+Not designed yet. Choosing powers from the owner's books (Core, Players Guide, Blood Sigils) into the unfolded rows
+and the "N dots unnamed" slots, without overwhelming a new player with many unspent dots; amalgams under their main
+Discipline; the "Record N XP spent?" offer (never blocking); option B writes of the `disciplines:` section; the lock
+visible on every page.
 
 ## Then: character creation (release 1.05)
 
@@ -76,6 +77,11 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **Powers locked view (unreleased, branch `feat/powers-locked-view`):** spec
+  `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`. Every Discipline shows: lit cards (dots above 0)
+  with the Dark Pack Discipline symbols traced into neon (`public/discipline-art/`), "N dots unnamed" top right;
+  dimmed, folding "Not learned yet · N" rows (clan's own first, then A to Z); a "Locked" chip; unlocked, a first dot
+  from an unfolded row.
 - **1.04 (unreleased, branch `feat/format-1.04`):** character format 1.04 (spec
   `docs/superpowers/specs/2026-12-02-format-1.04-design.md`): `sheet: 1.04` on every file, all 12 Disciplines in the
   long form with `dots:`, refusals that name what to fix (old or newer version, short form, no `dots:`, Disciplines
