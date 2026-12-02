@@ -31,6 +31,8 @@ export function precacheList(outDir, base) {
     ...inDir("dark-pack", (u) => u.endsWith(".webp")),
     // Dice symbols are tiny and every roll can show them, so they must work offline.
     ...inDir("dice-art", (u) => u.endsWith(".svg")),
+    // Discipline symbols (about 25 KB for all 12) light up Powers; without them offline the cards lose their symbols.
+    ...inDir("discipline-art", (u) => u.endsWith(".svg")),
     ...inDir("_next/static", (u) => !u.endsWith(".map")),
   ];
   return [...new Set(urls)].map((u) => base + u).sort();

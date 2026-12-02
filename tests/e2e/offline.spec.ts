@@ -49,7 +49,7 @@ test("the precache covers the shell, icons and built assets", async ({ request }
   const list = /const PRECACHE = (\[[^;]*\]);/.exec(sw);
   expect(list, "no PRECACHE array in sw.js").not.toBeNull();
   const urls = JSON.parse(list![1]) as string[];
-  expect(urls).toEqual(expect.arrayContaining(["/", "/manifest.webmanifest", "/icons/icon-192.png", "/clan-art/toreador-icon.svg", "/dice-art/success.svg"]));
+  expect(urls).toEqual(expect.arrayContaining(["/", "/manifest.webmanifest", "/icons/icon-192.png", "/clan-art/toreador-icon.svg", "/dice-art/success.svg", "/discipline-art/presence.svg"]));
   expect(urls.filter((u) => u.startsWith("/clan-art/") && !u.endsWith("-icon.svg"))).toEqual([]);
   expect(urls.some((u) => u.startsWith("/_next/static/chunks/") && u.endsWith(".js"))).toBe(true);
   for (const url of urls) expect((await request.get(url)).status(), url).toBe(200);

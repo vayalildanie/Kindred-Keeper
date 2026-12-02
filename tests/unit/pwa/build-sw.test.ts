@@ -18,6 +18,7 @@ beforeEach(() => {
     "clan-art/toreador-icon.svg", "clan-art/toreador-logo.svg", "clan-art/README.md",
     "dark-pack/dark-pack-logo.webp", "dark-pack/README.md",
     "dice-art/success.svg", "dice-art/README.md",
+    "discipline-art/presence.svg", "discipline-art/README.md",
     "_next/static/chunks/app.js", "_next/static/chunks/app.js.map"]) file(f);
 });
 afterEach(() => rmSync(out, { recursive: true, force: true }));
@@ -30,6 +31,7 @@ describe("precacheList (static export)", () => {
       "/clan-art/toreador-icon.svg",
       "/dark-pack/dark-pack-logo.webp",
       "/dice-art/success.svg",
+      "/discipline-art/presence.svg",
       "/favicon.ico",
       "/icons/icon-192.png",
       "/manifest.webmanifest",
