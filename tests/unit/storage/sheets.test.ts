@@ -7,6 +7,8 @@ import {
   getLocked,
   legacyEntries,
   listSheets,
+  oldFormatSheets,
+  removeOldFormatSheets,
   loadText,
   removeSheet,
   saveText,
@@ -14,6 +16,14 @@ import {
   setLocked,
 } from "@/lib/storage/sheets";
 import { as104 } from "../sheet/open";
+
+/** Stores a pre-1.04 character the way 1.03 saved it: text and an index entry. */
+function seedOld(name: string, key = "kk.sheet.old-1") {
+  localStorage.setItem(key, `sheet: kindredkeeper/1\nname: ${name}\nclan: Brujah\n`);
+  const index = JSON.parse(localStorage.getItem("kk.sheet.index") ?? "[]");
+  index.push({ storageKey: key, id: "kk-111111", name });
+  localStorage.setItem("kk.sheet.index", JSON.stringify(index));
+}
 
 const quotaError = () => new DOMException("full", "QuotaExceededError");
 const ANA = as104("# my vampire\nname: Ana\nclan: Brujah\n");
@@ -50,9 +60,20 @@ describe("YAML sheet storage", () => {
     expect(() => createSheet("clan: B\n")).toThrow(/does not open/);
   });
 
+  it("characters saved before 1.04 are left out of the list, offered, then removed", () => {
+    const now = createSheet(ANA);
+    seedOld("Old Ana");
+    expect(listSheets().map((s) => s.name)).toEqual(["Ana"]);
+    expect(oldFormatSheets()).toEqual([{ storageKey: "kk.sheet.old-1", name: "Old Ana", text: "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n" }]);
+    removeOldFormatSheets();
+    expect(localStorage.getItem("kk.sheet.old-1")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("kk.sheet.index")!).map((e: { storageKey: string }) => e.storageKey)).toEqual([now]);
+    expect(oldFormatSheets()).toEqual([]);
+  });
+
   it("marks unreadable stored text", () => {
     const key = createSheet(ANA);
-    localStorage.setItem(key, "name: [");
+    localStorage.setItem(key, "sheet: 1.04\nname: [");
     expect(listSheets()[0].readable).toBe(false);
   });
 

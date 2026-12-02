@@ -161,6 +161,26 @@ describe("old-format notice (Review Focus 5)", () => {
   });
 });
 
+describe("characters saved before 1.04", () => {
+  it("names them, offers each as a .yaml download, then removes them", async () => {
+    seedMarguerite();
+    localStorage.setItem("kk.sheet.old-1", "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n");
+    const index = JSON.parse(localStorage.getItem("kk.sheet.index")!);
+    localStorage.setItem("kk.sheet.index", JSON.stringify([...index, { storageKey: "kk.sheet.old-1", id: "kk-111111", name: "Old Ana" }]));
+    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
+    render(<NeonShell />);
+    const notice = screen.getByRole("region", { name: "Characters from before 1.04" });
+    expect(notice).toHaveTextContent(
+      "1 saved character (Old Ana) uses the old format and no longer opens. Download it, copy it into the new template, then import it.",
+    );
+    await userEvent.click(within(notice).getByRole("button", { name: "Download Old Ana" }));
+    expect(spy).toHaveBeenCalledWith("old-ana.yaml", "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n", "text/yaml");
+    await userEvent.click(within(notice).getByRole("button", { name: "Remove them" }));
+    expect(localStorage.getItem("kk.sheet.old-1")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Characters from before 1.04" })).toBeNull();
+  });
+});
+
 describe("deleting another character (final review I1)", () => {
   it("removes it from the list", async () => {
     seedMarguerite();

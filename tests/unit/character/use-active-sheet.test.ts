@@ -245,6 +245,24 @@ describe("tap journal (one undo history)", () => {
   });
 });
 
+describe("a character saved before 1.04 (Review Focus 5)", () => {
+  it("as the active one: the store opens the next 1.04 character without throwing", () => {
+    const good = createSheet(MARGUERITE);
+    localStorage.setItem("kk.sheet.old-1", "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n");
+    setActiveKey("kk.sheet.old-1");
+    const { result } = renderHook(() => useActiveSheet());
+    expect(loaded(result).sheet.name).toBe("Marguerite Vale");
+    expect(getActiveKey()).toBe(good);
+  });
+  it("when it's the only one: a new blank character", () => {
+    localStorage.setItem("kk.sheet.old-1", "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n");
+    localStorage.setItem("kk.sheet.index", JSON.stringify([{ storageKey: "kk.sheet.old-1", id: "kk-111111", name: "Old Ana" }]));
+    setActiveKey("kk.sheet.old-1");
+    const { result } = renderHook(() => useActiveSheet());
+    expect(loaded(result).sheet.name).toBe("New character");
+  });
+});
+
 describe("setDisciplineDots in the store (Powers stage 1)", () => {
   const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
 

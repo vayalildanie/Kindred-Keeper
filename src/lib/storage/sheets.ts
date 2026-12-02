@@ -8,6 +8,7 @@
  */
 import { ensureId } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
+import { isOldFormat } from "@/lib/sheet/version";
 
 const INDEX_KEY = "kk.sheet.index";
 const ACTIVE_KEY = "kk.sheet.active";
@@ -113,11 +114,32 @@ function opened(text: string) {
   return r.sheet;
 }
 
+/** Characters saved before 1.04 (no sheet: line, or an older one): they no longer open. */
+const isOld = (e: IndexEntry) => {
+  const text = read(e.storageKey);
+  return text !== null && isOldFormat(text);
+};
+
+/** The characters this app can show: anything saved before 1.04 is left out (see oldFormatSheets). */
 export function listSheets(): SheetSummary[] {
-  return readIndex().map((e) => {
-    const text = read(e.storageKey);
-    return { ...e, readable: text !== null && readSheet(text).ok };
-  });
+  return readIndex()
+    .filter((e) => !isOld(e))
+    .map((e) => {
+      const text = read(e.storageKey);
+      return { ...e, readable: text !== null && readSheet(text).ok };
+    });
+}
+
+/** Characters saved before 1.04, with their text, for the download-then-remove notice. */
+export function oldFormatSheets(): { storageKey: string; name: string; text: string }[] {
+  return readIndex()
+    .filter(isOld)
+    .map((e) => ({ storageKey: e.storageKey, name: e.name, text: read(e.storageKey)! }));
+}
+
+/** Removes every character saved before 1.04 (text and index entry). */
+export function removeOldFormatSheets(): void {
+  for (const e of oldFormatSheets()) removeSheet(e.storageKey);
 }
 
 export function loadText(storageKey: string): string | null {

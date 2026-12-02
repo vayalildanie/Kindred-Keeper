@@ -12,6 +12,7 @@ import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DicePreview } from "./dice-preview";
 import { LegacyNotice } from "./legacy-notice";
+import { OldFormatNotice } from "./old-format-notice";
 import { PAGES, ReceiptsToggle, type PageKey, type PageProps } from "./page-parts";
 import { AdvancePage } from "./pages/advance-page";
 import { CorePage } from "./pages/core-page";
@@ -177,6 +178,7 @@ export function NeonShell() {
             </p>
           )}
           <LegacyNotice />
+          <OldFormatNotice />
           <View
             active={active}
             log={log}
