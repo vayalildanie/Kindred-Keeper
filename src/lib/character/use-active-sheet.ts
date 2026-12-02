@@ -10,7 +10,8 @@
  * clan) change only while unlocked; their actions do nothing while locked.
  */
 import { useState, useSyncExternalStore } from "react";
-import { setClan, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { canonicalKey } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet, Warning } from "@/lib/sheet/types";
 import {
@@ -51,6 +52,8 @@ export interface SheetActions {
   setHumanity(rating: number): void;
   setStains(stains: number): void;
   setXpEarned(earned: number): void;
+  /** A Discipline's dots, 0 to 5 (`key` in any spelling); only while unlocked. */
+  setDisciplineDots(key: string, dots: number): void;
   /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
   setClan(label: string): void;
   /** Replaces the text (command results); ignored if it does not open. */
@@ -213,6 +216,14 @@ function createStore(): Store {
       edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating)), (sheet) => `Stains ${sheet.tracking.humanity.stains}`),
     setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999)), (sheet) => `Experience ${sheet.tracking.experience.earned}`),
     setClan: (label) => build((t) => setClan(t, label), (sheet) => `Clan ${sheet.clan.label}`),
+    setDisciplineDots: (key, dots) =>
+      build(
+        (t) => setDisciplineDots(t, key, clamp(dots, 0, 5)),
+        (sheet) => {
+          const d = sheet.disciplines.find((x) => x.key === canonicalKey(key));
+          return d ? `${d.label} ${d.dots}` : `${words(canonicalKey(key))} ${clamp(dots, 0, 5)}`;
+        },
+      ),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });

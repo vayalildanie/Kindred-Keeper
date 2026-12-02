@@ -6,7 +6,7 @@ import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
 import { MiniReceipt } from "../receipt";
 import { ReceiptList } from "../receipt-list";
-import { PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
+import { Dots, PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
 
 const title = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const FIVE = [1, 2, 3, 4, 5];
@@ -28,22 +28,6 @@ function Stepper(props: { label: string; name: string; value: number; disabled?:
   );
 }
 
-function Dots({ name, value, disabled, onChange }: { name: string; value: number; disabled: boolean; onChange(v: number): void }) {
-  return (
-    <span className="dots" role="group" aria-label={`${name}: ${value} of 5`}>
-      {FIVE.map((i) => (
-        <button
-          key={i}
-          type="button"
-          className={`dot${i <= value ? " on" : ""}`}
-          aria-label={i === value ? `${name} ${i}, tap to lower` : `Set ${name} to ${i}`}
-          disabled={disabled}
-          onClick={() => onChange(i === value ? i - 1 : i)}
-        />
-      ))}
-    </span>
-  );
-}
 
 function TrackCard({ track, label, active, locked }: { track: "health" | "willpower"; label: string; active: PageProps["active"]; locked: boolean }) {
   const t = active.sheet.tracking[track];

@@ -243,3 +243,41 @@ describe("tap journal (one undo history)", () => {
     expect(loaded(result).taps).toHaveLength(30);
   });
 });
+
+describe("setDisciplineDots in the store (Powers stage 1)", () => {
+  const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
+
+  it("sets the dots and records a tap named after the Discipline", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setDisciplineDots("presence", 3));
+    expect(presence(loaded(result))).toBe(3);
+    expect(loaded(result).taps.at(-1)?.label).toBe("Presence 3");
+  });
+
+  it("clamps to 0-5", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setDisciplineDots("auspex", 9));
+    expect(loaded(result).sheet.disciplines.find((d) => d.key === "auspex")!.dots).toBe(5);
+  });
+
+  it("does nothing while locked", () => {
+    withMarguerite();
+    setLocked(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setDisciplineDots("presence", 3));
+    expect(presence(loaded(result))).toBe(2);
+    expect(loaded(result).taps).toEqual([]);
+  });
+
+  it("a shape the editor can't change leaves the text alone and explains", () => {
+    const key = createSheet(MARGUERITE.replace("  auspex: 1", "  auspex: [1]"));
+    setActiveKey(key);
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loaded(result).text;
+    act(() => loaded(result).actions.setDisciplineDots("auspex", 2));
+    expect(loaded(result).text).toBe(before);
+    expect(loaded(result).editError).toMatch(/Can't change/);
+  });
+});

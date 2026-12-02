@@ -50,3 +50,23 @@ export function PageHead({ title, sub, file }: { title: string; sub: ReactNode; 
     </div>
   );
 }
+
+const FIVE = [1, 2, 3, 4, 5];
+
+/** Five dot buttons: tap one to set the value there, tap the current top dot to lower it by one. */
+export function Dots({ name, value, disabled, onChange }: { name: string; value: number; disabled: boolean; onChange(v: number): void }) {
+  return (
+    <span className="dots" role="group" aria-label={`${name}: ${value} of 5`}>
+      {FIVE.map((i) => (
+        <button
+          key={i}
+          type="button"
+          className={`dot${i <= value ? " on" : ""}`}
+          aria-label={i === value ? `${name} ${i}, tap to lower` : `Set ${name} to ${i}`}
+          disabled={disabled}
+          onClick={() => onChange(i === value ? i - 1 : i)}
+        />
+      ))}
+    </span>
+  );
+}
