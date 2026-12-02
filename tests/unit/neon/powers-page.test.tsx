@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
@@ -63,23 +63,12 @@ describe("Powers page: Disciplines", () => {
     for (const name of ["Presence", "Auspex", "Celerity", "Obfuscate"]) expect(card(main, name).querySelector(".tag")).toBeNull();
   });
 
-  it("a Discipline at 0 dots has no card yet", async () => {
-    const main = await powers(MARGUERITE.replace("  auspex:\n    dots: 1\n", "  auspex:\n    dots: 0\n"));
-    expect(within(main).queryByRole("region", { name: "Auspex" })).toBeNull();
-  });
-
   it("groups powers by level; a power without a level goes under Level not given", async () => {
     const main = await powers();
     const presence = card(main, "Presence");
     expect(presence).toHaveTextContent(/Level 2\s*Lingering Kiss/);
     expect(presence).toHaveTextContent(/Level not given\s*Awe/);
     expect(presence).not.toHaveTextContent("Level 1");
-  });
-
-  it("dots without a named power are counted", async () => {
-    const main = await powers();
-    expect(card(main, "Auspex")).toHaveTextContent("1 dot without a power named");
-    expect(card(main, "Presence")).not.toHaveTextContent("without a power named");
   });
 
   it("blood magic shows under its Discipline", async () => {
@@ -126,11 +115,87 @@ describe("Powers page: unlocked and locked", () => {
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Undid tap: Presence 3");
   });
 
-  it("locked: no reminder, no buttons, the export hint", async () => {
+  it("locked: no reminder, only the 8 fold buttons, the export hint", async () => {
     setLocked(true);
     const main = await powers();
     expect(main).not.toHaveTextContent("Not one of");
-    expect(within(main).queryAllByRole("button")).toEqual([]);
+    expect(within(main).queryAllByRole("button")).toHaveLength(8);
+    expect(within(main).queryAllByRole("button", { name: /^Set / })).toEqual([]);
     expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
+  });
+});
+describe("Powers page: every Discipline (locked view)", () => {
+  // The dimmed rows, by name, top to bottom.
+  const rows = (main: HTMLElement) => [...main.querySelectorAll(".drow .dname")].map((e) => e.textContent);
+
+  it("lit cards: every Discipline above 0 dots, in file order, with a lit symbol", async () => {
+    const main = await powers();
+    expect([...main.querySelectorAll(".card.lit .h")].map((h) => h.textContent)).toEqual(["Presence", "Auspex", "Celerity", "Obfuscate"]);
+    expect(card(main, "Presence").querySelector('.dsg[data-disc="presence"]')).toHaveAttribute("data-lit", "true");
+    expect(within(main).queryByRole("region", { name: "Animalism" })).toBeNull();
+  });
+
+  it("dimmed rows: Not learned yet · 8, A to Z for a Toreador with all three in clan lit", async () => {
+    const main = await powers();
+    expect(main).toHaveTextContent("Not learned yet · 8");
+    expect(rows(main)).toEqual(["Animalism", "Blood Sorcery", "Dominate", "Fortitude", "Oblivion", "Potence", "Protean", "Thin-blood Alchemy"]);
+    expect(main.querySelector('.drow .dsg[data-disc="animalism"]')).toHaveAttribute("data-lit", "false");
+  });
+
+  it("the clan's own dimmed Disciplines come first (Tremere)", async () => {
+    const main = await powers(withClan("Tremere"));
+    expect(rows(main).slice(0, 3)).toEqual(["Blood Sorcery", "Dominate", "Animalism"]);
+  });
+
+  it("thin-blood: Thin-blood Alchemy first; a clan the app doesn't know: plain A to Z", async () => {
+    expect(rows(await powers(withClan("Thin-blood")))[0]).toBe("Thin-blood Alchemy");
+    cleanup();
+    expect(rows(await powers(withClan("Moonborn")))[0]).toBe("Animalism");
+  });
+
+  it("a row unfolds and folds", async () => {
+    const main = await powers();
+    const row = within(main).getByRole("button", { name: /^Animalism/ });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(main).toHaveTextContent("0 dots, not learned yet.");
+    await userEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    expect(main).not.toHaveTextContent("0 dots, not learned yet.");
+  });
+
+  it("an unfolded row shows what is still written under it", async () => {
+    const main = await powers(MARGUERITE.replace("    rituals: []\n", "    rituals: [Ward against Ghouls]\n"));
+    await userEvent.click(within(main).getByRole("button", { name: /^Blood Sorcery/ }));
+    expect(main).toHaveTextContent("Ward against Ghouls");
+  });
+
+  it("dots without a named power show top right", async () => {
+    const main = await powers(MARGUERITE.replace("  auspex:\n    dots: 1\n", "  auspex:\n    dots: 2\n"));
+    expect(card(main, "Auspex")).toHaveTextContent("2 dots unnamed");
+    expect(card(main, "Celerity")).toHaveTextContent("1 dot unnamed");
+    expect(card(main, "Presence")).not.toHaveTextContent("unnamed");
+    expect(main).not.toHaveTextContent("without a power named");
+  });
+
+  it("a Storyteller-made Discipline: lit above 0 with the plain diamond", async () => {
+    const main = await powers(MARGUERITE.replace("  thin_blood_alchemy:", "  Bloodlust:\n    dots: 1\n  thin_blood_alchemy:"));
+    expect(card(main, "Bloodlust").querySelector(".dsg")).toHaveClass("plain");
+  });
+
+  it("every Discipline at 0: a 'No Discipline has dots yet.' card and 12 rows", async () => {
+    const zero = MARGUERITE.replace(/(\n {2}(presence|auspex|celerity|obfuscate):\n {4}dots: )\d/g, "$10");
+    const main = await powers(zero);
+    expect(main).toHaveTextContent("No Discipline has dots yet.");
+    expect(main).toHaveTextContent("Not learned yet · 12");
+  });
+
+  it("locked: the Locked chip; unlocked: none", async () => {
+    setLocked(true);
+    expect(await powers()).toHaveTextContent(/Locked/);
+    cleanup();
+    setLocked(false);
+    expect(await powers()).not.toHaveTextContent(/Locked/);
   });
 });

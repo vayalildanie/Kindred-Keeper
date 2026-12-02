@@ -1,6 +1,8 @@
+import { useId, useState } from "react";
 import { DISCIPLINES, RULES, inClanDisciplines } from "@/lib/sheet/names";
 import type { Clan, Discipline, Power, Rite } from "@/lib/sheet/types";
 import { Dots, EDIT_HINT, PageHead, type PageProps } from "../page-parts";
+import { DisciplineSymbol } from "../discipline-symbol";
 import { Card, FileNotes, Pips } from "../read-only";
 
 const UNLOCKED_HINT = "Tap the dots to change a Discipline. Powers and rituals: Export, edit in a text editor, Import.";
@@ -71,25 +73,15 @@ function powerGroups(powers: Power[]): [string, Power[]][] {
   return groups;
 }
 
-function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan; locked: boolean; onDots(v: number): void }) {
-  const status = clanStatus(d, clan);
-  const open = d.dots - d.powers.length;
+/** Everything written under a Discipline: powers by level, the method, and its rituals, ceremonies or formulae. */
+function Written({ d }: { d: Discipline }) {
   const lists: [string, Rite[]][] = [
     ["Rituals", d.rituals],
     ["Ceremonies", d.ceremonies],
     ["Formulae", d.formulae],
   ];
   return (
-    <Card title={d.label} file className="s4">
-      <div className="dn">
-        <b className="big">{d.dots}</b>
-        {locked ? <Pips value={d.dots} /> : <Dots name={d.label} value={d.dots} disabled={false} onChange={onDots} />}
-      </div>
-      {!locked && status === "out" && (
-        <p className="remind">
-          {clan.kind === "thin-blood" ? "Not one of the thin-bloods' Disciplines" : `Not one of ${clan.label}'s Disciplines`}
-        </p>
-      )}
+    <>
       {powerGroups(d.powers).map(([label, items]) => (
         <div key={label} className="lvl">
           <h4 className="sub">{label}</h4>
@@ -100,7 +92,6 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
           </ul>
         </div>
       ))}
-      {open > 0 && <p className="hint">{open === 1 ? "1 dot without a power named" : `${open} dots without a power named`}</p>}
       {d.method && <p className="hint">Method: {d.method}</p>}
       {lists.map(([label, items]) =>
         items.length > 0 ? (
@@ -118,17 +109,91 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
           </div>
         ) : null,
       )}
+    </>
+  );
+}
+
+/** "1 dot unnamed" / "N dots unnamed": dots with no power named yet; null when every dot has one. */
+function unnamed(d: Discipline): string | null {
+  const n = d.dots - d.powers.length;
+  return n <= 0 ? null : n === 1 ? "1 dot unnamed" : `${n} dots unnamed`;
+}
+
+/** A Discipline with dots: lit symbol, count, pips (dots while unlocked), and what's written under it. */
+function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan; locked: boolean; onDots(v: number): void }) {
+  const status = clanStatus(d, clan);
+  const count = unnamed(d);
+  return (
+    <Card title={d.label} file className="lit s4" aside={count && <span className="hint">{count}</span>}>
+      <div className="dn">
+        <DisciplineSymbol disc={d.key} lit />
+        <b className="big">{d.dots}</b>
+        {locked ? <Pips value={d.dots} /> : <Dots name={d.label} value={d.dots} disabled={false} onChange={onDots} />}
+      </div>
+      {!locked && status === "out" && (
+        <p className="remind">
+          {clan.kind === "thin-blood" ? "Not one of the thin-bloods' Disciplines" : `Not one of ${clan.label}'s Disciplines`}
+        </p>
+      )}
+      <Written d={d} />
     </Card>
+  );
+}
+
+/** The clan's own Disciplines, which lead the dimmed rows: none for Caitiff or a clan the app doesn't know. */
+function clanOwn(clan: Clan): readonly string[] {
+  if (clan.kind === "thin-blood") return ["thin_blood_alchemy"];
+  if (clan.kind === "caitiff" || clan.kind === "custom") return [];
+  return inClanDisciplines(clan);
+}
+
+/** Dimmed rows: the clan's own first, then A to Z by name. */
+function dimOrder(ds: Discipline[], clan: Clan): Discipline[] {
+  const own = clanOwn(clan);
+  return [...ds].sort((a, b) => Number(!own.includes(a.key)) - Number(!own.includes(b.key)) || a.label.localeCompare(b.label));
+}
+
+/** A Discipline at 0 dots: one folded row (unlit symbol, name, empty pips); tapping it unfolds what's under it. */
+function DimRow({ d, id, open, onToggle }: { d: Discipline; id: string; open: boolean; onToggle(): void }) {
+  return (
+    <div className={open ? "card drow open" : "card drow"}>
+      <button type="button" className="drow-b" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        <DisciplineSymbol disc={d.key} lit={false} small />
+        <span className="dname">{d.label}</span>
+        <Pips value={0} />
+        <span className="chev" aria-hidden="true">
+          ›
+        </span>
+      </button>
+      {open && (
+        <div id={id} className="drow-more">
+          <p className="hint">0 dots, not learned yet.</p>
+          <Written d={d} />
+        </div>
+      )}
+    </div>
   );
 }
 
 export function PowersPage({ active }: PageProps) {
   const { sheet, warnings, locked } = active;
-  // Until the locked view: a card only for Disciplines with dots (and any the app doesn't know).
-  const shown = sheet.disciplines.filter((d) => d.dots > 0 || !DISCIPLINES.includes(d.key));
+  const baseId = useId();
+  // Each dimmed row folds on its own; all start folded on every visit (nothing is remembered).
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpen((was) => {
+      const next = new Set(was);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  const lit = sheet.disciplines.filter((d) => d.dots > 0);
+  const dim = dimOrder(
+    sheet.disciplines.filter((d) => d.dots === 0),
+    sheet.clan,
+  );
   return (
     <>
-      <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} file />
+      <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} file locked={locked} />
       <div className="grid">
         <ClanCard clan={sheet.clan} />
         <Card title="Blood Potency" file className="neon s4 tall">
@@ -141,14 +206,18 @@ export function PowersPage({ active }: PageProps) {
             ))}
           </ul>
         </Card>
-        {shown.map((d) => (
+        {lit.map((d) => (
           <DisciplineCard key={d.key} d={d} clan={sheet.clan} locked={locked} onDots={(v) => active.actions.setDisciplineDots(d.key, v)} />
         ))}
-        {shown.length === 0 && (
+        {lit.length === 0 && (
           <Card title="Disciplines" file className="s8">
-            <p className="none">No disciplines in your file yet.</p>
+            <p className="none">No Discipline has dots yet.</p>
           </Card>
         )}
+        {dim.length > 0 && <h3 className="sect">Not learned yet · {dim.length}</h3>}
+        {dim.map((d) => (
+          <DimRow key={d.key} d={d} id={`${baseId}-${d.key}`} open={open.has(d.key)} onToggle={() => toggle(d.key)} />
+        ))}
         <FileNotes warnings={warnings} />
       </div>
     </>

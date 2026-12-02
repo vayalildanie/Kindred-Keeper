@@ -348,3 +348,17 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 .clan-l{margin:6px 0 0}
 .lvl .sub{margin-top:8px}
 .remind{margin:8px 0 0;padding:6px 9px;border-left:2px solid var(--accent);color:var(--mute);font-size:12.5px}
+
+/* Powers locked view: lit cards, the "Not learned yet" rows that fold like receipts, the Locked chip. */
+.rob.lock{margin-left:6px;color:var(--text);box-shadow:var(--glow);text-shadow:var(--glow-text)}
+.card.lit{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.card.lit .dn{gap:12px}
+.grid>.sect{grid-column:1/-1;margin:10px 2px -4px;font:700 11px var(--sign);font-stretch:condensed;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.grid>.drow{grid-column:1/-1;padding:0;background:#0a0b0e;border-color:#191a20}
+.drow-b{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.drow-b .dname{flex:1;min-width:0;color:var(--mute);font-size:14px}
+.drow-b .pips i{border-color:var(--grey)}
+.drow-b .chev{color:var(--grey);transition:transform .15s}
+.drow.open .chev{transform:rotate(90deg)}
+.drow-more{padding:0 16px 12px 56px}
+.drow-more .hint{margin:0}
