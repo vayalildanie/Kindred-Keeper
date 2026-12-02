@@ -335,3 +335,8 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 :root:has(.devbar){--devH:28px}
 :root:has(.devbar) .rail{height:calc(100vh - var(--topH) - var(--devH))}
 @media (max-width:759px){:root:has(.devbar) .rail{height:auto}.devbar span{display:none}}
+
+/* Powers (stage 1): clan card lines, level groups, the soft out-of-clan reminder. */
+.clan-l{margin:6px 0 0}
+.lvl .sub{margin-top:8px}
+.remind{margin:8px 0 0;padding:6px 9px;border-left:2px solid var(--accent);color:var(--mute);font-size:12.5px}

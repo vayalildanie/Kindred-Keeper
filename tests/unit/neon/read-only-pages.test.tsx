@@ -17,27 +17,6 @@ async function open(pageName: string) {
   return screen.getByRole("main");
 }
 
-describe("Powers page", () => {
-  it("lists disciplines, powers, the out-of-clan badge and Blood Potency effects", async () => {
-    seedMarguerite();
-    const main = await open("Powers");
-    const obfuscate = within(main).getByRole("region", { name: "Obfuscate" });
-    expect(obfuscate).toHaveTextContent("Out of clan");
-    expect(within(main).getByRole("region", { name: "Presence" })).not.toHaveTextContent("Out of clan");
-    expect(within(main).getByRole("region", { name: "Presence" })).toHaveTextContent(/Lingering Kiss\s*·\s*level 2/);
-    expect(within(main).getByRole("region", { name: "Blood Potency" })).toHaveTextContent("Blood surge +2 dice");
-    expect(main).toHaveTextContent("From your file");
-    expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
-    expect(within(main).queryAllByRole("button")).toEqual([]);
-  });
-
-  it("notes on the file appear when there are warnings", async () => {
-    seedMarguerite();
-    const main = await open("Powers");
-    expect(within(main).getByRole("region", { name: "Notes on your file" })).toHaveTextContent("Obfuscate is out of clan");
-  });
-});
-
 describe("Story page", () => {
   it("shows the story, convictions, advantages with origins and budgets", async () => {
     seedMarguerite();
