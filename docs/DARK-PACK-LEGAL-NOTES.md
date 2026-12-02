@@ -43,6 +43,7 @@ longer applies. Before that, replace or remove:
 | --- | --- | --- |
 | Clan symbols and clan lettering (32 SVGs) | `public/clan-art/` | Traced from Paradox's asset pack. Replace with original art, then re-run `scripts/trace-clan-art.mjs` and update `src/lib/clan-logo-metrics.json`. |
 | Dice symbols (4 SVGs) | `public/dice-art/` | Traced from Paradox's asset pack (`Vampire Dice Symbols`) by `scripts/trace-dice-art.mjs`. Replace with original art or drop the Dice Symbols setting. |
+| Discipline symbols (12 SVGs) | `public/discipline-art/` | Traced from Paradox's asset pack (`Vampire Discipline Symbols`; Thaumaturgy stands for Blood Sorcery) by `scripts/trace-discipline-art.mjs`, white parts only. Replace with original art; the Powers page falls back to a plain diamond for any key without a file. |
 | Dark Pack notice and logo | `src/config/site.ts` (`CREDITS.darkPack`), `public/dark-pack/` (official logo), More page, `README.md` | Only valid under the Dark Pack. A commercial product needs a licence from Paradox instead. |
 | Clan, discipline, merit, flaw and other game names | `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`, `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Paradox trademarks, usable only under a licence. |
 | "Vampire: The Masquerade" in names and descriptions | `src/app/layout.tsx`, `src/app/manifest.ts`, `README.md` | Trademark. |

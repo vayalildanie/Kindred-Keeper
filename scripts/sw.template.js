@@ -14,7 +14,7 @@ const BASE = "__BASE__";
 const SHELL = BASE + "/";
 const PRECACHE = __PRECACHE__;
 const NAVIGATION_TIMEOUT_MS = 3000;
-const CACHEABLE = /^\/(_next\/static\/|icons\/|clan-art\/|dark-pack\/|favicon\.ico$|manifest\.webmanifest$)/;
+const CACHEABLE = /^\/(_next\/static\/|icons\/|clan-art\/|discipline-art\/|dark-pack\/|favicon\.ico$|manifest\.webmanifest$)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -47,6 +47,7 @@ describe("renderWorker", () => {
   it("fills in the cache name, base path and precache list", () => {
     const sw: string = renderWorker("abc", ["/Kindred-Keeper/"], "/Kindred-Keeper");
     expect(sw).toContain('const CACHE = "kk-abc";');
+    expect(sw).toContain("discipline-art\\/"); // the Discipline symbols are served from the cache, so they work offline
     expect(sw).toContain('const BASE = "/Kindred-Keeper";');
     expect(sw).toContain('"/Kindred-Keeper/"');
     expect(sw).not.toMatch(/__[A-Z_]+__/);
