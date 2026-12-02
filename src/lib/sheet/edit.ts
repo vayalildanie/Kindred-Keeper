@@ -214,6 +214,33 @@ export function setTrait(text: string, group: "attributes" | "skills", key: stri
   return done(s);
 }
 
+/**
+ * Sets a Discipline's dots, in the short form (`auspex: 2`) or the long form (`dots:` under it, added if missing).
+ * `key` may be any spelling. Throws when the Discipline isn't in the file, is written in another shape, or the result
+ * re-reads as anything but that one change (nothing is saved then).
+ */
+export function setDisciplineDots(text: string, key: string, dots: number): string {
+  const before = readSheet(text);
+  if (!before.ok) throw new Error("This file doesn't open, so it can't be edited");
+  const k = canonicalKey(key);
+  const doc = parseDocument(load(text).text, { version: "1.2", uniqueKeys: true });
+  const section = isMap(doc.contents) ? find(doc.contents, "disciplines")?.value : undefined;
+  const pair = isMap(section) ? find(section, k) : undefined;
+  if (!pair) throw new Error(`disciplines.${k} isn't in the file`);
+  const v = pair.value;
+  const s = load(text);
+  if (isMap(v)) setPath(s, ["disciplines", k, "dots"], String(dots));
+  else if (v === null || isScalar(v)) setPath(s, ["disciplines", k], String(dots));
+  else throw new Error(`disciplines.${k} holds a section, not a value`);
+  const out = done(s);
+
+  // Guard: the new text must read as the old sheet with only this Discipline's dots changed.
+  const after = readSheet(out);
+  const expected = { ...before.sheet, disciplines: before.sheet.disciplines.map((d) => (d.key === k ? { ...d, dots } : d)) };
+  if (!after.ok || JSON.stringify(after.sheet) !== JSON.stringify(expected)) throw new Error(`disciplines.${k} can't be edited safely`);
+  return out;
+}
+
 /** Writes the clan name (a label such as "Banu Haqim"), keeping any comment on the line. */
 export function setClan(text: string, label: string): string {
   const s = load(text);

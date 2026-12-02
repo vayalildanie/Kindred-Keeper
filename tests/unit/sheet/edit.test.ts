@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ensureId, newId, setClan, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
+import { ensureId, newId, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 
 const base = "# my vampire\nname: Ana   # she/her\nclan: Brujah\nattributes:\n  Stamina: 2   # tough\n";
@@ -119,5 +119,62 @@ describe("setClan (v1.01)", () => {
   test("a two-word clan reads back as that clan", () => {
     const r = readSheet(setClan("name: A\nclan: Toreador\n", "The Ministry"));
     expect(r.ok && r.sheet.clan.key).toBe("ministry");
+  });
+});
+
+describe("setDisciplineDots", () => {
+  const head = "name: Ana\nclan: Tremere\ndisciplines:\n";
+  const sheetOf = (t: string) => {
+    const r = readSheet(t);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.sheet;
+  };
+  const dotsOf = (t: string, key: string) => sheetOf(t).disciplines.find((d) => d.key === key)?.dots;
+
+  test("short form", () => {
+    const out = setDisciplineDots(head + "  auspex: 1\n", "auspex", 3);
+    expect(out).toBe(head + "  auspex: 3\n");
+    expect(dotsOf(out, "auspex")).toBe(3);
+  });
+  test("a comment on the line is kept", () => {
+    expect(setDisciplineDots(head + "  auspex: 1  # from my sire\n", "auspex", 3)).toBe(head + "  auspex: 3  # from my sire\n");
+  });
+  test("long form block: only dots changes", () => {
+    const t = head + "  presence:\n    dots: 2\n    powers:\n      - Awe\n";
+    expect(setDisciplineDots(t, "presence", 4)).toBe(head + "  presence:\n    dots: 4\n    powers:\n      - Awe\n");
+  });
+  test("flow map stays flow", () => {
+    const t = head + "  obfuscate: { dots: 1, powers: [Cloak of Shadows] }\n";
+    expect(setDisciplineDots(t, "obfuscate", 2)).toBe(head + "  obfuscate: { dots: 2, powers: [Cloak of Shadows] }\n");
+  });
+  test("long form without dots gets dots, powers kept", () => {
+    const out = setDisciplineDots(head + "  fortitude:\n    powers: [Resilience]\n", "fortitude", 2);
+    const d = sheetOf(out).disciplines.find((x) => x.key === "fortitude")!;
+    expect(d.dots).toBe(2);
+    expect(d.powers.map((p) => p.name)).toEqual(["Resilience"]);
+  });
+  test("another spelling edits that entry, no duplicate", () => {
+    const out = setDisciplineDots(head + "  Blood Sorcery: 1\n", "blood_sorcery", 2);
+    expect(out).toBe(head + "  Blood Sorcery: 2\n");
+    expect(sheetOf(out).disciplines).toHaveLength(1);
+  });
+  test("zero keeps the Discipline listed", () => {
+    const out = setDisciplineDots(head + "  auspex: 1\n", "auspex", 0);
+    expect(out).toBe(head + "  auspex: 0\n");
+    expect(sheetOf(out).disciplines.map((d) => d.key)).toEqual(["auspex"]);
+  });
+  test("every other line is untouched", () => {
+    const t = "# my vampire\n" + head + "  auspex: 1\n  presence:   # social\n    dots: 2\n    powers: [Awe]\ntracking:\n  hunger: 2\n";
+    const before = t.split("\n");
+    const after = setDisciplineDots(t, "presence", 3).split("\n");
+    expect(after).toHaveLength(before.length);
+    const changed = after.flatMap((l, i) => (l === before[i] ? [] : [i]));
+    expect(changed.map((i) => after[i])).toEqual(["    dots: 3"]);
+  });
+  test("a shape the editor doesn't change is refused", () => {
+    expect(() => setDisciplineDots(head + "  auspex: [1]\n", "auspex", 2)).toThrow(/auspex/);
+  });
+  test("a Discipline not in the file is refused", () => {
+    expect(() => setDisciplineDots(head + "  auspex: 1\n", "celerity", 2)).toThrow(/celerity/);
   });
 });

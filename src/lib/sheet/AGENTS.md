@@ -12,7 +12,7 @@ rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in
 | `types.ts` | The `Sheet` shape and warning codes. |
 | `names.ts` | Canonical trait, discipline and clan names and spellings. |
 | `numbers.ts`, `yaml-nodes.ts` | Small helpers for reading dots and walking YAML nodes. |
-| `edit.ts` | Comment-preserving edits: `setTracked`, `setTrack`, `setTrait`, `setClan`, `ensureId`, `writeId`. Each splices the new value into the original text. |
+| `edit.ts` | Comment-preserving edits: `setTracked`, `setTrack`, `setTrait`, `setClan`, `setDisciplineDots` (re-reads its result and refuses anything but that one change), `ensureId`, `writeId`. Each splices the new value into the original text. |
 | `match.ts` | Re-import matching by `tracking.id` (new, replace, or ask about a rename). |
 
 ## May import
