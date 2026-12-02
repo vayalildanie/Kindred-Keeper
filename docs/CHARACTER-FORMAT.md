@@ -104,7 +104,7 @@ disciplines:
     formulae: [Far Reach]
 ```
 
-A discipline outside your clan's three is never refused. It gets an "out of clan" badge, because it costs more experience to raise.
+A discipline outside your clan's three is never refused. While editing is unlocked, the Powers page notes it ("Not one of Toreador's Disciplines").
 
 ## Advantages and flaws
 
