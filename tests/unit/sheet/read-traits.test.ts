@@ -16,7 +16,7 @@ describe("readSheet: identity and traits", () => {
   test("quoted number, blank and junk", () => {
     const { sheet, warnings } = open('attributes:\n  strength: "3"\n  dexterity:\n  stamina: lots\n');
     expect(sheet.attributes).toMatchObject({ strength: 3, dexterity: 1, stamina: 1 });
-    expect(warnings.map((w) => [w.code, w.line])).toEqual([["bad-number", 6]]);
+    expect(warnings.map((w) => [w.code, w.line])).toEqual([["bad-number", 7]]);
   });
   test("a fraction is not a whole number", () => {
     expect(open("skills:\n  brawl: 2.5\n").warnings[0].code).toBe("bad-number");
@@ -40,7 +40,7 @@ describe("readSheet: identity and traits", () => {
   test("specialties: list or single text; 0-dot skill warns", () => {
     const { sheet, warnings } = open("skills:\n  occult: 1\nspecialties:\n  occult: [Ghosts, Grimoires]\n  Animal Ken: Dogs\n");
     expect(sheet.specialties).toEqual({ occult: ["Ghosts", "Grimoires"], animal_ken: ["Dogs"] });
-    expect(warnings.map((w) => [w.code, w.line])).toEqual([["specialty-no-dots", 7]]);
+    expect(warnings.map((w) => [w.code, w.line])).toEqual([["specialty-no-dots", 8]]);
   });
   test("identity fields and blood potency default", () => {
     const { sheet } = open("predator_type: Siren\ngeneration: 12\nsire: Marcel\nconcept: Singer\nambition: Fame\ndesire: Applause\n");
@@ -52,7 +52,7 @@ describe("readSheet: identity and traits", () => {
   });
   test("final review I2: a section in the wrong shape warns and is kept", () => {
     const one = open("attributes:\n  strength:2\n");
-    expect(one.warnings.map((w) => [w.code, w.line])).toEqual([["not-a-section", 4]]);
+    expect(one.warnings.map((w) => [w.code, w.line])).toEqual([["not-a-section", 5]]);
     expect(one.sheet.extras).toContainEqual({ key: "attributes", value: "strength:2" });
     const list = open("merits:\n  - Haven\n  - Herd\n");
     expect(list.warnings.map((w) => w.code)).toEqual(["not-a-section"]);

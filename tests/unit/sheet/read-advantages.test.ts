@@ -42,7 +42,7 @@ describe("readSheet: advantages, convictions, extras", () => {
     expect(warnings.map((w) => w.code)).toEqual(["too-many-convictions"]);
   });
   test("unknown sections kept in order, silently; sheet: is not an extra", () => {
-    const { sheet, warnings } = open("sheet: kindredkeeper/1\nnotes: hello\nstyle: noir\nhaven:\n  - Loft\n");
+    const { sheet, warnings } = open("notes: hello\nstyle: noir\nhaven:\n  - Loft\n");
     expect(sheet.extras).toEqual([
       { key: "notes", value: "hello" },
       { key: "style", value: "noir" },

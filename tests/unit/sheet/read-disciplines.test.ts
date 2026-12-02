@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { disciplinesSection } from "@/lib/sheet/blank";
 import { open } from "./open";
 
 describe("readSheet: disciplines", () => {
@@ -20,7 +21,7 @@ describe("readSheet: disciplines", () => {
   test("out of clan is flagged, never refused", () => {
     const { sheet, warnings } = open("disciplines:\n  dominate: 1\n");
     expect(sheet.disciplines[0]).toMatchObject({ key: "dominate", dots: 1, outOfClan: true });
-    expect(warnings.map((w) => [w.code, w.line])).toEqual([["out-of-clan", 4]]);
+    expect(warnings.map((w) => [w.code, w.line])).toEqual([["out-of-clan", 5]]);
   });
   test("caitiff never flagged; thin-blood flags all but alchemy", () => {
     expect(open("disciplines:\n  dominate: 1\n", "Caitiff").sheet.disciplines[0].outOfClan).toBe(false);
@@ -48,5 +49,12 @@ describe("readSheet: disciplines", () => {
     const { sheet, warnings } = open("disciplines:\n  potence: lots\n");
     expect(sheet.disciplines[0].dots).toBe(0);
     expect(warnings[0].code).toBe("bad-number");
+  });
+
+  test("out of clan only warns above 0 dots", () => {
+    const zero = open(disciplinesSection(), "Toreador");
+    expect(zero.warnings.filter((w) => w.code === "out-of-clan")).toEqual([]);
+    const one = open(disciplinesSection({ obfuscate: "dots: 1" }), "Toreador");
+    expect(one.warnings.filter((w) => w.code === "out-of-clan").map((w) => w.path)).toEqual([["disciplines", "obfuscate"]]);
   });
 });

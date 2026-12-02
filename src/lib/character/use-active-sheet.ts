@@ -10,6 +10,7 @@
  * clan) change only while unlocked; their actions do nothing while locked.
  */
 import { useState, useSyncExternalStore } from "react";
+import { blankSheetText } from "@/lib/sheet/blank";
 import { setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
 import { canonicalKey } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
@@ -81,7 +82,7 @@ export interface ActiveSheet {
   actions: SheetActions;
 }
 
-export const STARTER_TEXT = "name: New character\nclan: Caitiff\n";
+export const STARTER_TEXT = blankSheetText();
 
 type State = Omit<ActiveSheet, "actions">;
 

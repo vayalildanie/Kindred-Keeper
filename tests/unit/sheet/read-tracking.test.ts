@@ -26,7 +26,7 @@ describe("readSheet: tracking", () => {
   test("hand-set max is kept and noted", () => {
     const { sheet, warnings } = open("tracking:\n  health: { max: 8 }\n");
     expect(sheet.tracking.health).toMatchObject({ max: 8, formula: 4 });
-    expect(warnings.map((w) => [w.code, w.line])).toEqual([["max-differs", 4]]);
+    expect(warnings.map((w) => [w.code, w.line])).toEqual([["max-differs", 5]]);
   });
   test("damage clamps to max, stains to empty humanity boxes", () => {
     const { sheet } = open("tracking:\n  health: { max: 4, superficial: 3, aggravated: 3 }\n  humanity: { rating: 8, stains: 5 }\n");

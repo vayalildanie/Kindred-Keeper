@@ -83,7 +83,7 @@ export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipli
       warn("misplaced-list", [...path, "method"], findPair(p.value, "method")?.key, "method belongs under Thin-blood Alchemy; kept as written");
     }
 
-    if (d.outOfClan) warn("out-of-clan", path, p.key, `${d.label} is out of clan for ${clan.label}`);
+    if (d.outOfClan && d.dots > 0) warn("out-of-clan", path, p.key, `${d.label} is out of clan for ${clan.label}`);
     out.push(d);
   }
   return out;

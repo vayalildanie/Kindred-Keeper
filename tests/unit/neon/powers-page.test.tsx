@@ -63,6 +63,11 @@ describe("Powers page: Disciplines", () => {
     for (const name of ["Presence", "Auspex", "Celerity", "Obfuscate"]) expect(card(main, name).querySelector(".tag")).toBeNull();
   });
 
+  it("a Discipline at 0 dots has no card yet", async () => {
+    const main = await powers(MARGUERITE.replace("  auspex: 1\n", "  auspex: 0\n"));
+    expect(within(main).queryByRole("region", { name: "Auspex" })).toBeNull();
+  });
+
   it("groups powers by level; a power without a level goes under Level not given", async () => {
     const main = await powers();
     const presence = card(main, "Presence");

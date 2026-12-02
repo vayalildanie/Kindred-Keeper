@@ -374,7 +374,7 @@ def _disciplines(r: Reader, m: Any, clan: dict) -> list[dict]:
                 r.warn("misplaced-list", path + [lst], at(v, lst, True), "misplaced list")
         if key != "thin_blood_alchemy" and d["method"] is not None:
             r.warn("misplaced-list", path + ["method"], at(v, "method", True), "misplaced method")
-        if d["outOfClan"]:
+        if d["outOfClan"] and d["dots"] > 0:
             r.warn("out-of-clan", path, Where(m, raw, True), "out of clan")
         out.append(d)
     return out

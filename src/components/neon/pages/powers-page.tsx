@@ -120,6 +120,8 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
 
 export function PowersPage({ active }: PageProps) {
   const { sheet, warnings, locked } = active;
+  // Until the locked view: a card only for Disciplines with dots (and any the app doesn't know).
+  const shown = sheet.disciplines.filter((d) => d.dots > 0 || !DISCIPLINES.includes(d.key));
   return (
     <>
       <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} file />
@@ -135,10 +137,10 @@ export function PowersPage({ active }: PageProps) {
             ))}
           </ul>
         </Card>
-        {sheet.disciplines.map((d) => (
+        {shown.map((d) => (
           <DisciplineCard key={d.key} d={d} clan={sheet.clan} locked={locked} onDots={(v) => active.actions.setDisciplineDots(d.key, v)} />
         ))}
-        {sheet.disciplines.length === 0 && (
+        {shown.length === 0 && (
           <Card title="Disciplines" file className="s8">
             <p className="none">No disciplines in your file yet.</p>
           </Card>
