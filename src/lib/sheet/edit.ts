@@ -227,11 +227,10 @@ export function setDisciplineDots(text: string, key: string, dots: number): stri
   const section = isMap(doc.contents) ? find(doc.contents, "disciplines")?.value : undefined;
   const pair = isMap(section) ? find(section, k) : undefined;
   if (!pair) throw new Error(`disciplines.${k} isn't in the file`);
-  const v = pair.value;
+  // 1.04: a file only opens when every Discipline is a section with a dots: line, so only that line changes.
+  if (!isMap(pair.value)) throw new Error(`disciplines.${k} isn't in the long form`);
   const s = load(text);
-  if (isMap(v)) setPath(s, ["disciplines", k, "dots"], String(dots));
-  else if (v === null || isScalar(v)) setPath(s, ["disciplines", k], String(dots));
-  else throw new Error(`disciplines.${k} holds a section, not a value`);
+  setPath(s, ["disciplines", k, "dots"], String(dots));
   const out = done(s);
 
   // Guard: the new text must read as the old sheet with only this Discipline's dots changed.

@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { DISCIPLINES } from "@/lib/sheet/names";
 import type { Sheet } from "@/lib/sheet/types";
-import { open } from "./open";
+import { readSheet } from "@/lib/sheet/read";
+import { open, sheetText } from "./open";
 
 const of = (sheet: Sheet, key: string) => sheet.disciplines.find((d) => d.key === key)!;
 
@@ -72,5 +73,43 @@ describe("readSheet: disciplines", () => {
     expect(zero.warnings.filter((w) => w.code === "out-of-clan")).toEqual([]);
     const one = open(disciplinesSection({ obfuscate: "dots: 1" }), "Toreador");
     expect(one.warnings.filter((w) => w.code === "out-of-clan").map((w) => w.path)).toEqual([["disciplines", "obfuscate"]]);
+  });
+});
+
+describe("readSheet: a complete Disciplines section (1.04)", () => {
+  test("missing Disciplines are named, in list order", () => {
+    const t = sheetText(
+      disciplinesSection()
+        .replace(/  oblivion:\n    dots: 0\n    ceremonies: \[\]\n/, "")
+        .replace(/  animalism:\n    dots: 0\n/, ""),
+    );
+    const r = readSheet(t);
+    expect(!r.ok && r.error.message).toBe("Disciplines missing: Animalism, Oblivion. List all 12, with dots: 0 for any you haven't learned.");
+    expect(!r.ok && r.error.line).toBe(4);
+  });
+  test("no disciplines section at all names all 12", () => {
+    const r = readSheet("sheet: 1.04\nname: Ana\nclan: Brujah\n");
+    expect(!r.ok && r.error.message).toMatch(/^Disciplines missing: Animalism, Auspex, Blood Sorcery, .*Thin-blood Alchemy\. /);
+    expect(!r.ok && r.error.line).toBeNull();
+  });
+  test("short form is refused and quoted", () => {
+    const r = readSheet(sheetText(disciplinesSection().replace("  auspex:\n    dots: 0", "  auspex: 1")));
+    expect(!r.ok && r.error.message).toMatch(/^auspex: 1 is the old short form \(line \d+\)\. Write auspex: with dots: 1 on the line under it\.$/);
+  });
+  test("a Storyteller-made Discipline in short form is refused too", () => {
+    expect(readSheet(sheetText(disciplinesSection() + "  bloodlust: 2\n")).ok).toBe(false);
+  });
+  test("blank entry and a map without dots need a dots: line", () => {
+    for (const body of ["  presence:", "  presence:\n    powers: [Awe]"]) {
+      const r = readSheet(sheetText(disciplinesSection().replace("  presence:\n    dots: 0", body)));
+      expect(!r.ok && r.error.message).toMatch(/^presence needs a dots: line \(line \d+\)\.$/);
+    }
+  });
+  test("odd spellings count as present; flow maps and long-form Storyteller-made Disciplines open", () => {
+    const t = disciplinesSection({ bloodlust: "dots: 1" })
+      .replace("  blood_sorcery:", "  Blood Sorcery:")
+      .replace("  thin_blood_alchemy:", "  Thin-Blood Alchemy:")
+      .replace("  auspex:\n    dots: 0", "  auspex: { dots: 1 }");
+    expect(readSheet(sheetText(t)).ok).toBe(true);
   });
 });

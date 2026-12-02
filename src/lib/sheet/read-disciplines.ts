@@ -1,5 +1,5 @@
-/** Disciplines: short form (dots) or long form (dots, powers and their own lists). */
-import { isMap, isScalar, isSeq } from "yaml";
+/** Disciplines (1.04): all 12 listed, each a section with dots, powers and its own lists. */
+import { isMap, isScalar, isSeq, type Pair } from "yaml";
 import { DISCIPLINES, canonicalKey, inClanDisciplines } from "./names";
 import { dotValue, optionalInt } from "./numbers";
 import type { Clan, Discipline, Path, Power } from "./types";
@@ -37,6 +37,33 @@ function readPower(node: unknown, path: Path, warn: Warn): Power | null {
     requires: textOf(v("requires")),
     note: textOf(v("note")),
   };
+}
+
+/**
+ * 1.04: every one of the 12 is listed, each as a section with a dots: line. The first problem found, as a refusal
+ * (missing Disciplines first, then each entry in file order), or null.
+ */
+export function disciplinesError(pair: Pair | undefined, lineAt: (node: unknown) => number | null): { message: string; line: number | null } | null {
+  const entries = isMap(pair?.value) ? pairs(pair.value) : [];
+  const present = new Set(entries.map((p) => canonicalKey(keyText(p))));
+  const missing = DISCIPLINES.filter((k) => !present.has(k));
+  if (missing.length > 0) {
+    return {
+      message: `Disciplines missing: ${missing.map((k) => label(k, k)).join(", ")}. List all 12, with dots: 0 for any you haven't learned.`,
+      line: pair ? lineAt(pair.key) : null,
+    };
+  }
+  for (const p of entries) {
+    const key = keyText(p);
+    const line = lineAt(p.key);
+    const v = p.value;
+    if (isScalar(v) && v.value !== null && v.value !== "") {
+      const value = String(v.value);
+      return { message: `${key}: ${value} is the old short form (line ${line}). Write ${key}: with dots: ${value} on the line under it.`, line };
+    }
+    if (!isMap(v) || !findPair(v, "dots")) return { message: `${key} needs a dots: line (line ${line}).`, line };
+  }
+  return null;
 }
 
 export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipline[] {

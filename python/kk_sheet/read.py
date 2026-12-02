@@ -268,6 +268,9 @@ def read_sheet(source: str) -> dict:
     clan_text, clan_line = required("clan")
     if clan_text is None:
         return {"ok": False, "error": {"message": "The file needs a clan: line", "line": clan_line}}
+    disc_error = _disciplines_error(root)
+    if disc_error is not None:
+        return {"ok": False, "error": disc_error}
 
     r = Reader()
     clan = resolve_clan(clan_text)
@@ -377,6 +380,30 @@ def _power(r: Reader, item: Any, seq: Any, i: int, path: list) -> dict | None:
         return None
     name = text(item)
     return None if name is None else {**blank, "name": name}
+
+
+def _disciplines_error(root: dict) -> dict | None:
+    """1.04: all 12 listed, each a section with dots (same rules and messages as disciplinesError in the app)."""
+    hit = find(root, "disciplines")
+    section = hit[1] if hit else None
+    entries = list(section.items()) if isinstance(section, dict) else []
+    present = {canonical_key(k) for k, _ in entries}
+    missing = [k for k in DISCIPLINES if k not in present]
+    if missing:
+        labels = ", ".join(_label(k, k) for k in missing)
+        return {
+            "message": f"Disciplines missing: {labels}. List all 12, with dots: 0 for any you haven't learned.",
+            "line": Where(root, hit[0], True).line() if hit else None,
+        }
+    for k, v in entries:
+        key = str(k)
+        line = Where(section, k, True).line()
+        if v is not None and not isinstance(v, (dict, list)) and str(v) != "":
+            value = str(v).lower() if isinstance(v, bool) else str(v)
+            return {"message": f"{key}: {value} is the old short form (line {line}). Write {key}: with dots: {value} on the line under it.", "line": line}
+        if not isinstance(v, dict) or find(v, "dots") is None:
+            return {"message": f"{key} needs a dots: line (line {line}).", "line": line}
+    return None
 
 
 def _disciplines(r: Reader, m: Any, clan: dict) -> list[dict]:

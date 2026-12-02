@@ -7,7 +7,7 @@ import { LineCounter, isMap, isScalar, parseDocument } from "yaml";
 import type { YAMLMap } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
 import { budgets, readAdvantages, readConvictions } from "./read-advantages";
-import { readDisciplines } from "./read-disciplines";
+import { disciplinesError, readDisciplines } from "./read-disciplines";
 import { versionError } from "./version";
 import { readTracking } from "./read-tracking";
 import { readTraits } from "./read-traits";
@@ -80,6 +80,8 @@ export function readSheet(text: string): ReadResult {
   if (name.value === null) return { ok: false, error: { message: "The file needs a name: line", line: name.line } };
   const clanText = required("clan");
   if (clanText.value === null) return { ok: false, error: { message: "The file needs a clan: line", line: clanText.line } };
+  const disciplines = disciplinesError(findPair(root, "disciplines"), (node) => lineOf(lc, node));
+  if (disciplines) return { ok: false, error: disciplines };
 
   const warnings: Warning[] = [];
   const warn = makeWarn(lc, warnings);

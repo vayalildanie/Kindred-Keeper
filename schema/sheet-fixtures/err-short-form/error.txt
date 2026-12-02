@@ -1,0 +1,2 @@
+line: 53
+auspex: 1 is the old short form (line 53). Write auspex: with dots: 1 on the line under it.
