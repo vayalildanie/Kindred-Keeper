@@ -11,6 +11,8 @@ import { oldFormatSheets, removeOldFormatSheets } from "@/lib/storage/sheets";
  */
 export function OldFormatNotice() {
   const [entries, setEntries] = useState(oldFormatSheets);
+  // Removing is permanent and the text may be the player's only copy, so it asks first.
+  const [asking, setAsking] = useState(false);
   const id = useId();
   if (entries.length === 0) return null;
   const one = entries.length === 1;
@@ -39,17 +41,30 @@ export function OldFormatNotice() {
             Download {e.name}
           </button>
         ))}
-        <button
-          type="button"
-          className="btn ghost"
-          onClick={() => {
-            removeOldFormatSheets();
-            setEntries([]);
-          }}
-        >
-          Remove them
-        </button>
+        {!asking && (
+          <button type="button" className="btn ghost" onClick={() => setAsking(true)}>
+            Remove them
+          </button>
+        )}
       </div>
+      {asking && (
+        <div className="acts" style={{ marginTop: 10 }}>
+          <p className="hint">This deletes them from this device and can&apos;t be undone.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              removeOldFormatSheets();
+              setEntries([]);
+            }}
+          >
+            Remove for good
+          </button>
+          <button type="button" className="btn ghost" onClick={() => setAsking(false)}>
+            Keep them
+          </button>
+        </div>
+      )}
     </section>
   );
 }

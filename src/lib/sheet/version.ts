@@ -25,10 +25,12 @@ export type VersionStatus = "ok" | "missing" | "invalid" | "old" | "newer";
 /** Finds the top-level `sheet:` line (comment and spaces removed) and says whether this app opens it. */
 export function versionStatus(text: string): { status: VersionStatus; raw: string | null; line: number | null } {
   const lines = (text.startsWith("\uFEFF") ? text.slice(1) : text).split("\n");
-  const i = lines.findIndex((l) => /^sheet:/.test(l));
+  // The key is as forgiving as every other: any case, spaces before the colon (Sheet: 1.04, sheet : 1.04).
+  const KEY = /^sheet\s*:/i;
+  const i = lines.findIndex((l) => KEY.test(l));
   if (i < 0) return { status: "missing", raw: null, line: null };
   // trimEnd first: a Windows "\r" would stop `.*$` from reaching the end of the line.
-  const raw = lines[i].replace(/^sheet:/, "").trimEnd().replace(/\s#.*$/, "").trim();
+  const raw = lines[i].replace(KEY, "").trimEnd().replace(/\s#.*$/, "").trim();
   const line = i + 1;
   if (/^kindredkeeper\/\d+$/i.test(raw)) return { status: "old", raw, line };
   const v = parseVersion(raw);

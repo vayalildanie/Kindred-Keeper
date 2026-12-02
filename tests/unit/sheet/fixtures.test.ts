@@ -13,7 +13,7 @@ describe("shared YAML fixtures", () => {
 
   test.each(cases.filter((c) => !c.endsWith("-version") && !["err-missing-discipline", "err-short-form", "err-no-dots"].includes(c)))("%s is written in the 1.04 form", (c) => {
     const t = readFileSync(file(c, "input.yaml"), "utf8").replace(/^\uFEFF/, "");
-    expect(t).toMatch(/^sheet: 1\.04\r?$/m);
+    expect(t).toMatch(/^sheet\s*: 1\.04\r?$/im);
     if (existsSync(file(c, "error.txt"))) return;
     if (c === "odd-spelling") {
       const r = readSheet(t);

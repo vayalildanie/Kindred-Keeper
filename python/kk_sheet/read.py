@@ -28,10 +28,11 @@ def parse_version(raw: str) -> tuple[int, int] | None:
 def version_status(text_: str) -> dict:
     """The top-level sheet: line and whether this app opens it (same rules as src/lib/sheet/version.ts)."""
     lines = (text_[1:] if text_.startswith("\ufeff") else text_).split("\n")
-    i = next((n for n, l in enumerate(lines) if l.startswith("sheet:")), None)
+    key = re.compile(r"^sheet\s*:", re.I)  # as forgiving as every other key
+    i = next((n for n, l in enumerate(lines) if key.match(l)), None)
     if i is None:
         return {"status": "missing", "raw": None, "line": None}
-    raw = re.sub(r"\s#.*$", "", lines[i][len("sheet:"):]).strip()
+    raw = re.sub(r"\s#.*$", "", key.sub("", lines[i], count=1).rstrip()).strip()
     line = i + 1
     if re.match(r"^kindredkeeper/\d+$", raw, re.I):
         return {"status": "old", "raw": raw, "line": line}

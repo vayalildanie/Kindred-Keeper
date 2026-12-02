@@ -43,6 +43,11 @@ describe("the sheet: version line", () => {
       expect(readSheet(t).ok).toBe(true);
     }
   });
+  test("the sheet key is forgiving like every other key: Sheet: and sheet : open (final review I1)", () => {
+    expect(readSheet(sheetText().replace("sheet: 1.04", "Sheet: 1.04")).ok).toBe(true);
+    expect(readSheet(sheetText().replace("sheet: 1.04", "sheet : 1.04")).ok).toBe(true);
+    expect(isOldFormat(sheetText().replace("sheet: 1.04", "SHEET: 1.04"))).toBe(false);
+  });
   test("isOldFormat", () => {
     expect(isOldFormat("name: A\nclan: B\n")).toBe(true);
     expect(isOldFormat("sheet: kindredkeeper/1\nname: A\n")).toBe(true);

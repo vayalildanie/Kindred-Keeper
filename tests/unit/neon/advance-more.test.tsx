@@ -175,7 +175,14 @@ describe("characters saved before 1.04", () => {
     );
     await userEvent.click(within(notice).getByRole("button", { name: "Download Old Ana" }));
     expect(spy).toHaveBeenCalledWith("old-ana.yaml", "sheet: kindredkeeper/1\nname: Old Ana\nclan: Brujah\n", "text/yaml");
+    // Final review: removing is permanent, so it asks first (the text may be the player's only copy).
     await userEvent.click(within(notice).getByRole("button", { name: "Remove them" }));
+    expect(notice).toHaveTextContent("This deletes them from this device and can't be undone.");
+    expect(localStorage.getItem("kk.sheet.old-1")).not.toBeNull();
+    await userEvent.click(within(notice).getByRole("button", { name: "Keep them" }));
+    expect(localStorage.getItem("kk.sheet.old-1")).not.toBeNull();
+    await userEvent.click(within(notice).getByRole("button", { name: "Remove them" }));
+    await userEvent.click(within(notice).getByRole("button", { name: "Remove for good" }));
     expect(localStorage.getItem("kk.sheet.old-1")).toBeNull();
     expect(screen.queryByRole("region", { name: "Characters from before 1.04" })).toBeNull();
   });
