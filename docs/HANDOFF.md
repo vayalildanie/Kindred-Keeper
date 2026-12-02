@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-11-30 (version 1.02, live). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
+Updated 2026-12-01 (version 1.03). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference and real character files; neither belongs here.
 
@@ -16,7 +16,7 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.02** (`APP_VERSION` in `src/config/site.ts`, shown on More). Live since 2026-11-30.
+- Version **1.03** (`APP_VERSION` in `src/config/site.ts`, shown on More), 2026-12-01.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - `npm run check` green: 689 unit tests, lint, types, build. Playwright 55 pass, 5 skipped (desktop, Pixel 7,
   iPhone 14). Python checker 14 pass. CI: `.github/workflows/ci.yml` runs all of it on push and pull request.
@@ -25,11 +25,10 @@ the Dark Pack.
   chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
   1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
-- Live on `main` since 2026-12-01: the Dice Symbols setting (More → Settings) and receipt
-  focus (one receipt open; tap to open another). See `docs/ROADMAP.md` "Done".
-- Also live since 2026-12-01: a tidied `help` list, `mend agg`, `rest agg`, and `;`
-  to chain commands.
-- Next: character creation, release 1.03 (`docs/ROADMAP.md` "Now"; draft spec
+- 1.03: the Dice Symbols setting (More → Settings); one receipt open (tap to open another); one undo history
+  that includes taps (`taps` in `use-active-sheet.ts`, taken in by `use-roll-log.ts`); `mend agg`, `rest agg`,
+  `remorse`, `;` to chain commands, a tidied `help`. See `docs/ROADMAP.md` "Done".
+- Next: character creation, release 1.04 (`docs/ROADMAP.md` "Now"; draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later" there.
 
 ## Carry-forward notes
@@ -74,7 +73,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.02 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.03 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Now" or "Later", e.g. the character-creation guide on Core,
@@ -85,5 +84,5 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 > pack: fine for this free project, but flag it, and the other items in `docs/DARK-PACK-LEGAL-NOTES.md`, before
 > any monetisation (that includes the official Dark Pack logo in `public/dark-pack/`). Keep the lock rule:
 > play values (Hunger, damage, Humanity, stains) always editable, build values only while unlocked. Name the next
-> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.03"). Commit only when I ask and never
+> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.04"). Commit only when I ask and never
 > push without my go-ahead, since a push to `main` publishes the site.

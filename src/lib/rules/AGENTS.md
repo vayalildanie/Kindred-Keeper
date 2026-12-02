@@ -43,6 +43,9 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
   No dice; never blocked (the app can't know when a game session starts).
 - `mend agg`: three Rouse dice heal 1 aggravated Health (Hunger 5 warns of frenzy and still heals); `rest agg`:
   1 aggravated Willpower, no dice. Neither takes a number: run it again for more.
+- `remorse`: one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never Hunger dice; any
+  success clears the stains, none costs 1 Humanity (stains clear either way). Refused with no stains. The roll log
+  leaves no roll for `willpower` after it.
 - `;` chains commands (`3; rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
   each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
   and a tapped trait the part being typed.

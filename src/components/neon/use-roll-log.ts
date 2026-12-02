@@ -25,7 +25,7 @@ export interface RollLog {
 }
 
 /** Commands `reroll` can run again. */
-const ROLLS: ReadonlySet<Step["kind"]> = new Set(["roll", "rouse", "willpower", "bloodsurge", "mend"]);
+const ROLLS: ReadonlySet<Step["kind"]> = new Set(["roll", "rouse", "willpower", "bloodsurge", "mend", "remorse"]);
 /** Build values: these commands need editing unlocked (More → Lock editing). */
 const BUILD: ReadonlySet<Command["kind"]> = new Set(["xp"]);
 const NOT_SAVED = " · Not saved: storage is full or blocked";
@@ -201,7 +201,8 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
         setSurge(active, surgeNow);
         return done(fail(REFUSED));
       }
-      if (result.entry.roll) setRoll(result.entry.roll, active);
+      if (again.kind === "remorse") setRoll(null, active);
+      else if (result.entry.roll) setRoll(result.entry.roll, active);
       setSurge(active, surgeAfter(again.kind, result, step.surgeBefore));
       const entry = rollReceipt({ ...result.entry, text: `Reroll. ${result.entry.text}${note}` }, again.kind, step.lastRollBefore);
       steps.current = [...pop(steps.current), { ...step, entryId: entry.id, after: text }];
@@ -214,7 +215,9 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     const { result, text } = exec(input, cmd, before, active);
     const note = apply(active, text);
     if (note === null) return done(fail(REFUSED));
-    if (result.entry.roll) setRoll(result.entry.roll, active);
+    // A Remorse check can't be re-rolled with Willpower: it leaves no roll for `willpower`.
+    if (cmd.kind === "remorse") setRoll(null, active);
+    else if (result.entry.roll) setRoll(result.entry.roll, active);
     setSurge(active, surgeAfter(cmd.kind, result, surgeBefore));
     const entry = rollReceipt(note ? { ...result.entry, text: result.entry.text + note } : result.entry, cmd.kind, rollBefore);
     if (result.entry.kind !== "error" && (text !== before || ROLLS.has(cmd.kind))) {

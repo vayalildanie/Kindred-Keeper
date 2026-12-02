@@ -1,7 +1,10 @@
 /** The app version shown on More, and the credits (third-party wording kept verbatim). */
 
-/** Shown on More. 1.02: willpower re-roll (1 Willpower, up to 3 normal dice), command aliases, tighter code and docs. */
-export const APP_VERSION = "1.02";
+/**
+ * Shown on More. 1.03: dice symbols, one receipt open at a time (tap to open another), one undo history (taps
+ * included; Willpower receipts name their roll), `mend agg`, `rest agg`, `remorse`, `;` to chain commands.
+ */
+export const APP_VERSION = "1.03";
 
 /* ------------------------------------------------------------------------- */
 /* CREDITS — keep these. Third-party wording below is copied verbatim; do not */

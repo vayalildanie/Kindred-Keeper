@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.02, 2026-11-30)
+## What is done (version 1.03, 2026-12-01)
 
 - **Character format:** YAML reader, comment-preserving editor, import/export, re-import matching by `tracking.id`,
   a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
@@ -35,12 +35,16 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   in the clan colour. Every logo is sized so its letters are the same height.
 - **Dev tools:** a "Preview clan" bar (dev server only) to try any clan's colours and art without editing a file.
 - **Hosting:** static export, deployed to GitHub Pages after CI passes on `main`.
-- **Dice symbols and receipt focus (live, 2026-12-01):** More → Settings → "Toggle Dice Symbols" shows the
-  Dark Pack dice symbols on receipt dice (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`); one receipt is
-  open at a time, tap another to open it.
-- **mend agg, rest agg and `;` (live, 2026-12-01):** a tidied `help` list; `mend agg` makes 3 Rouse checks to heal 1 aggravated
-  Health, `rest agg` recovers 1 aggravated Willpower; `3; rouse; dmg 1` runs several commands, one receipt each.
-- **Not done yet:** character creation (the next release, 1.03), editing on Powers and Story, spending experience,
+- **1.03 (2026-12-01):**
+  - **Dice symbols:** More → Settings → "Toggle Dice Symbols" shows the Dark Pack dice symbols on receipt dice
+    (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`).
+  - **Receipts:** one is open at a time; tap another to open it, tap its heading to fold it.
+  - **One undo history:** taps on the sheet join the undo history (the store's `taps` journal, taken in by the roll
+    log before each command), so `undo` walks back through taps and commands alike; undo removes the receipt and
+    shows a note instead of printing one; a Willpower receipt says which roll it re-rolled ("re-roll of No.0001").
+  - **Commands:** `mend agg` (3 Rouse checks heal 1 aggravated Health), `rest agg` (1 aggravated Willpower),
+    `remorse` (V5 Remorse check), `;` to run several commands, a tidied `help` list.
+- **Not done yet:** character creation (the next release, 1.04), editing on Powers and Story, spending experience,
   the deferred minor bugs. Full list: `docs/ROADMAP.md`.
 
 ## Run it on a new machine

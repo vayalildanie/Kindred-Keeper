@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-11-30 (1.02 live). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -24,7 +24,7 @@ The one task list. Updated 2026-11-30 (1.02 live). Architecture and rules: `docs
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Now: character creation (next release, 1.03)
+## Now: character creation (next release, 1.04)
 
 Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
@@ -61,11 +61,18 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **Live on `main` since 2026-12-01 (no version number):** spec
-  `docs/superpowers/specs/2026-12-01-mend-rest-agg-chaining-design.md`. `mend agg` (3 Rouse checks heal 1
-  aggravated Health) and `rest agg` (1 aggravated Willpower), neither taking a number; `;` chains commands, each
-  part with its own receipt and undo step.
-- **Live on `main` since 2026-12-01 (no version number):** spec
+- **1.03 (2026-12-01):**
+  - **Remorse** (`remorse`): one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never
+    Hunger dice; any success clears the stains and keeps Humanity, none costs 1 Humanity and the stains clear too.
+    Not a roll Willpower can re-roll. Refused with no stains.
+  - **One undo history:** taps on the sheet (Hunger, Health, Willpower, Humanity, stains, dots) are recorded by the
+    store and become undo steps before the next command, so a tap no longer ends the history. Undo removes the
+    undone receipt and shows a note ("Undid 4", "Undid tap: Hunger 3") instead of printing a receipt. A Willpower
+    receipt names its roll ("re-roll of No.0001"). Loading or switching character still starts afresh.
+  - `mend agg`, `rest agg` and `;` chaining: spec `docs/superpowers/specs/2026-12-01-mend-rest-agg-chaining-design.md`.
+    `mend agg` (3 Rouse checks heal 1 aggravated Health) and `rest agg` (1 aggravated Willpower), neither taking a
+    number; `;` chains commands, each part with its own receipt and undo step. The `help` list was tidied.
+- **1.03, dice symbols and receipt focus:** spec
   `docs/superpowers/specs/2026-12-01-dice-symbols-receipt-focus-design.md`.
   - **Dice symbols** (More → Settings → "Toggle Dice Symbols", per device, off by default): receipt dice show the
     Dark Pack symbols traced into `public/dice-art/` (not MIT). Normal, Blood Surge, re-rolled and Rouse dice are

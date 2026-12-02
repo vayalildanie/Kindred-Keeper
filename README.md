@@ -6,12 +6,13 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
-**Version 1.02.** Just added `willpower` (or `wp`) spends 1 Willpower to re-roll up to 3 normal dice, never Hunger dice;
-`bloodsurge` (or `bs`) adds dice by Blood Potency to your next roll; `mend` heals superficial Health with blood and
-`rest` recovers Willpower; rolls can be written `(brawl + resolve) diff 2` with an optional Rouse reminder; short
-commands `r` (rouse), `rr` (reroll, free), `u` (undo); the dice preview numbers the dice; pools stop at 30 dice.
-Type `help` in the app for every command. Since 1.01: the lock keeps play values live while freezing the build, a
-Clan box on Story, roll history on export. Next: character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Version 1.03.** Just added: a Settings card on More with **dice symbols** (the Dark Pack symbols on your dice
+instead of numbers); tap any earlier receipt to open it; **one undo history**, so taps on the sheet can be undone
+too and you can walk back to an earlier roll and try its Willpower re-roll again (the receipt names the roll it
+re-rolled); `remorse` for Remorse checks; `mend agg` and `rest agg` for aggravated damage; and `;` to run several
+commands at once (`3; rouse; dmg 1`). Type `help` in the app for every command. Since 1.02: `willpower` (`wp`),
+`bloodsurge` (`bs`), `mend` and `rest`, bracketed rolls with a Rouse reminder, short commands `r`, `rr`, `u`.
+Next: character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Layout
 

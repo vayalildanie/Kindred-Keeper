@@ -84,5 +84,6 @@ Full evidence and confidence labels: `reports/V5 character sheet minimum stats.m
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 
 ## State and next steps
+- Version 1.03 (2026-12-01): dice symbols (More → Settings), one receipt open at a time, one undo history that includes taps on the sheet (Willpower receipts name their roll), `mend agg`, `rest agg`, `remorse`, `;` to chain commands. Details in `docs/ROADMAP.md` "Done".
 - Version 1.02 (live): `willpower` (alias `wp`) is the V5 Willpower re-roll (1 superficial Willpower, up to 3 normal dice, Impaired when no box is free); `bloodsurge` (`bs`) adds dice by Blood Potency to the next roll; `mend` heals superficial Health for Rouse checks; `rest` recovers Willpower; rolls take a bare pool or `(pool)` with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`, `wp`, `bs`; `reroll` stays free. The rules as implemented are listed in `src/lib/rules/AGENTS.md`.
 - Done, next and later: `docs/ROADMAP.md` (the one task list). Next is character creation.

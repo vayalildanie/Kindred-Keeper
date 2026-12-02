@@ -35,7 +35,7 @@ export function pop(steps: readonly Step[]): Step[] {
 
 /**
  * The newest step, if the sheet still matches what it left behind. Otherwise why not: `clear` says the whole stack
- * is stale (a tap, an import or another character changed the sheet); a locked build step is kept for later.
+ * is stale (an import or another character changed the sheet; taps are taken in as steps first); a locked build step is kept for later.
  */
 export function top(
   steps: readonly Step[],
@@ -44,7 +44,7 @@ export function top(
   const step = steps[steps.length - 1];
   if (!step) return { ok: false, message: "Nothing to undo", clear: false };
   if (step.storageKey !== now.storageKey || step.after !== now.text) {
-    return { ok: false, clear: true, message: `The sheet changed since "${step.input}" (a tap, an import or another character), so undo stops here` };
+    return { ok: false, clear: true, message: `The sheet changed since "${step.input}" (an import or another character), so undo stops here` };
   }
   if (now.locked && BUILD.has(step.kind)) return { ok: false, clear: false, message: `Unlock editing (More) to take back "${step.input}"` };
   return { ok: true, step };

@@ -320,3 +320,52 @@ describe("Rouse reminder beside a roll (v1.02)", () => {
     expect(run("rouse 2 (dex)", { rng: seq(7) }).entry.text).toMatch(/\. 2 Rouse checks needed: type rouse 2$/);
   });
 });
+
+describe("remorse (1.03)", () => {
+  // The fixture: Humanity 7 with 1 stain, Hunger 2: 2 empty Humanity boxes.
+  const humanity = (rating: number, stains: number, text = TEXT) =>
+    text.replace("humanity:  { rating: 7, stains: 1 }", `humanity:  { rating: ${rating}, stains: ${stains} }`);
+  const noDice = () => {
+    throw new Error("no die should be rolled");
+  };
+
+  it("parses remorse; a number is refused", () => {
+    const sheet = sheetOf(TEXT);
+    expect(parseCommand("remorse", sheet)).toEqual({ kind: "remorse" });
+    expect(parseCommand("remorse 2", sheet)).toEqual({ kind: "error", message: "remorse takes no number" });
+  });
+
+  it("with no stains, nothing to roll", () => {
+    const r = run("remorse", { text: humanity(7, 0), rng: noDice });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No stains: no Remorse check needed" });
+    expect(r.text).toBeUndefined();
+  });
+
+  it("rolls one die per empty Humanity box, never Hunger dice", () => {
+    const r = run("remorse", { rng: seq(3, 4) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.roll!.dice).toEqual([{ value: 4, hunger: false }, { value: 3, hunger: false }]);
+    expect(r.entry.parts).toEqual(["Remorse: 2 empty Humanity boxes"]);
+  });
+
+  it("always rolls at least one die", () => {
+    const r = run("remorse", { text: humanity(7, 3), rng: seq(8) });
+    expect(r.entry.roll!.dice).toHaveLength(1);
+  });
+
+  it("any success clears the stains and keeps Humanity", () => {
+    const r = run("remorse", { text: humanity(6, 2), rng: seq(2, 6) });
+    expect(r.entry.text).toBe("Remorse: success. Stains cleared; Humanity stays 6");
+    expect(sheetOf(r.text!).tracking.humanity).toEqual({ rating: 6, stains: 0 });
+  });
+
+  it("no success costs 1 Humanity, and the stains clear", () => {
+    const r = run("remorse", { rng: seq(1, 5) });
+    expect(r.entry.text).toBe("Remorse: failed. Humanity drops to 6; stains cleared");
+    expect(sheetOf(r.text!).tracking.humanity).toEqual({ rating: 6, stains: 0 });
+  });
+
+  it("is listed in help", () => {
+    expect(HELP_LINES.join("\n")).toMatch(/remorse .*stains/);
+  });
+});

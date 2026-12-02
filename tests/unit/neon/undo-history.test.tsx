@@ -15,7 +15,12 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const input = () => screen.getByRole("textbox", { name: "Command line for rolls and commands" });
-const type = async (s: string) => userEvent.type(input(), `${s}{Enter}`);
+/** Pastes a command and presses Enter (pasting, not typing key by key, keeps these long scenarios fast). */
+const type = async (s: string) => {
+  await userEvent.click(input());
+  await userEvent.paste(s);
+  await userEvent.keyboard("{Enter}");
+};
 const panel = () => screen.getByRole("complementary", { name: "Roll results" });
 const receipts = () => [...panel().querySelectorAll(".rlist > .rc, .rlist > .mini-b")];
 const open = () => panel().querySelector("article.rc");
@@ -132,5 +137,19 @@ describe("a Willpower receipt names the roll it re-rolled", () => {
     await type("willpower");
     await type("reroll");
     expect(open()).toHaveTextContent("re-roll of No.0001");
+  });
+});
+
+describe("remorse in the roll log (1.03)", () => {
+  it("a Remorse check is not a roll Willpower can re-roll; undo puts Humanity and stains back", async () => {
+    threes();
+    render(<NeonShell />);
+    await type("remorse");
+    expect(tracking().humanity).toEqual({ rating: 6, stains: 0 });
+    await type("willpower");
+    expect(open()).toHaveTextContent("Nothing to re-roll yet");
+    await type("undo");
+    await type("undo");
+    expect(tracking().humanity).toEqual({ rating: 7, stains: 1 });
   });
 });

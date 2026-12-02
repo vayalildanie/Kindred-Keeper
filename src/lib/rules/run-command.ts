@@ -266,6 +266,24 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
         setTrack(text, cmd.track, counts),
       );
     }
+    case "remorse": {
+      const { rating, stains } = t.humanity;
+      if (stains === 0) return error("No stains: no Remorse check needed");
+      const empty = Math.max(0, 10 - rating - stains);
+      const roll = newRoll(Math.max(1, empty), 0, 0, rng);
+      const passed = summarizeRoll(roll).successes > 0;
+      const after = passed ? rating : Math.max(0, rating - 1);
+      let next = setTracked(text, "humanity.stains", 0);
+      if (after !== rating) next = setTracked(next, "humanity.rating", after);
+      const entry = rollEntry(input, roll, [`Remorse: ${empty} empty Humanity box${empty === 1 ? "" : "es"}`]);
+      return {
+        entry: {
+          ...entry,
+          text: passed ? `Remorse: success. Stains cleared; Humanity stays ${rating}` : `Remorse: failed. Humanity drops to ${after}; stains cleared`,
+        },
+        text: next,
+      };
+    }
     case "stain": {
       const s = Math.min(10 - t.humanity.rating, Math.max(0, t.humanity.stains + cmd.delta));
       return set(input, `Stains ${s}`, setTracked(text, "humanity.stains", s));

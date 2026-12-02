@@ -35,7 +35,7 @@ describe("undo stack", () => {
 
   it("a sheet changed since the step stops undo and clears the stack", () => {
     const r = top([step(1)], now("something else"));
-    expect(r).toEqual({ ok: false, clear: true, message: 'The sheet changed since "cmd 1" (a tap, an import or another character), so undo stops here' });
+    expect(r).toEqual({ ok: false, clear: true, message: 'The sheet changed since "cmd 1" (an import or another character), so undo stops here' });
     expect(top([step(1)], now("after 1", { storageKey: "kk.sheet.b" }))).toMatchObject({ ok: false, clear: true });
   });
 

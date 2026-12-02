@@ -178,3 +178,18 @@ test("commands chained with ; each print a receipt; the last one is open", async
   await expect(list.locator("button.mini-b")).toHaveCount(2);
   await expect(input(page)).toHaveValue("");
 });
+
+test("1.03: a tap after a roll is undone first, then the roll; Remorse changes Humanity", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).fill("3");
+  await input(page).press("Enter");
+  await page.getByRole("button", { name: /^Health box 2: empty/ }).click();
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(page.getByRole("button", { name: /^Health box 2: empty/ })).toBeVisible();
+  await expect(page.locator(".rlist:visible").first().getByRole("status")).toContainText("Undid tap: Health");
+  await input(page).fill("remorse");
+  await input(page).press("Enter");
+  await expect(page.locator(".rlist:visible").first().locator("article.rc")).toContainText(/Remorse: (success|failed)/);
+});

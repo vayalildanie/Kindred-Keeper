@@ -4,7 +4,7 @@
  *   <term> (+|- <term>)* [diff|vs|dc N]   a term is a number or a trait name
  *   (<pool>) with "diff N" and "rouse [n]" (a reminder only) outside the brackets, before or after
  *   rouse [n] · undo · reroll · willpower [d d d] · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
- *   mend [1-3] · mend agg · rest [N] · rest agg · stain [±N] · humanity N · xp +N · help | ? · clear
+ *   mend [1-3] · mend agg · rest [N] · rest agg · stain [±N] · humanity N · remorse · xp +N · help | ? · clear
  *   (a leading "/" is ignored; ";" chains commands, which the roll log splits and runs in turn)
  * Trait names match exactly, by attribute abbreviation (str, dex, int …), or by a unique
  * prefix, ignoring case and spaces; they cover attributes, skills and listed disciplines.
@@ -33,6 +33,8 @@ export type Command =
   | { kind: "damage" | "heal"; track: "health" | "willpower"; type: "superficial" | "aggravated"; amount: number }
   | { kind: "stain"; delta: number }
   | { kind: "humanity"; set: number }
+  /** V5 Remorse check: one normal die per empty Humanity box (at least 1); a success clears the stains, none costs 1 Humanity. */
+  | { kind: "remorse" }
   | { kind: "xp"; delta: number }
   | { kind: "help" }
   | { kind: "clear" }
@@ -73,6 +75,7 @@ export const HELP_LINES: readonly string[] = [
   "heal 1 · heal 1 agg wp      heal Health, or Willpower with wp",
   "stain · stain -1            add or remove a stain",
   "humanity 6                  set Humanity",
+  "remorse                     a die per empty Humanity box: any success clears the stains, none costs 1 Humanity",
   "xp +3                       add earned experience, up to 100 (unlock editing first)",
   "undo · u                    take back the last command (its receipt and changes)",
   "reroll · rr                 roll the last roll again from the start, free (Rouse too)",
@@ -92,7 +95,7 @@ export const ALIASES: Readonly<Record<string, string>> = {
 
 /** Command words, for Tab completion of a single word. */
 export const COMMAND_NAMES: readonly string[] = [
-  "help", "clear", "rouse", "bloodsurge", "mend", "rest", "undo", "reroll", "willpower", "hunger", "feed", "damage", "heal", "stain", "humanity", "xp",
+  "help", "clear", "rouse", "bloodsurge", "mend", "rest", "undo", "reroll", "willpower", "hunger", "feed", "damage", "heal", "stain", "humanity", "remorse", "xp",
 ];
 
 /**
@@ -247,6 +250,8 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
   }
   if ((m = s.match(/^stain(?:\s+([+-]?\d+))?$/))) return { kind: "stain", delta: m[1] ? Number(m[1]) : 1 };
   if ((m = s.match(/^humanity\s+(\d+)$/))) return { kind: "humanity", set: Number(m[1]) };
+  if (s === "remorse") return { kind: "remorse" };
+  if (/^remorse\b/.test(s)) return { kind: "error", message: "remorse takes no number" };
   if ((m = s.match(/^xp\s+\+?(\d+)$/))) {
     const delta = Number(m[1]);
     return delta > MAX_XP ? { kind: "error", message: `At most ${MAX_XP} experience at a time` } : { kind: "xp", delta };

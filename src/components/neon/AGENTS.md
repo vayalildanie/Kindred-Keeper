@@ -10,7 +10,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `neon-shell.tsx` | The frame: header with the clan badge, page rail with the clan logo, the page, the receipts column, the command chips. |
 | `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, Tab) and the dice toast while typing (numbered dice, Hunger and Blood Surge marks, a Rouse reminder). Tapping a trait name on Core adds it to the command line (`addTrait`). |
 | `use-roll-log.ts` | Runs commands for the active character and prints receipts (a line with `;` runs each part in turn); keeps a waiting Blood Surge per character. Keeps the last roll with the character it belongs to, so `willpower` only uses a roll the current character made. |
-| `undo-stack.ts` | The steps behind `undo` and `reroll` (pure, no React). |
+| `undo-stack.ts` | The steps behind `undo` and `reroll` (pure, no React): commands and taps on the sheet (kind `tap`), one history. |
 | `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`. Each die carries `data-face` for the dice symbols. |
 | `receipt-list.tsx`, `use-receipt-focus.ts` | The receipts list: one receipt in focus (shown in full), the rest one-line buttons. Tapping a line focuses it, tapping the open heading dismisses it, and any new command (or `undo`, `clear`) hands focus to the newest. Shared by the side panel and Core's phone block. |
 | `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
@@ -28,8 +28,9 @@ only through its actions.
 - **The lock.** Play values (Hunger, damage, Humanity, stains, Rouse, Feed) always change and save. Build values
   (dots, maximums, experience, clan) change only while unlocked; the store's `build()` enforces it too. A new
   editable value must pick a side.
-- **Undo guard.** `undo` and `reroll` stop if anything else changed the sheet since the command (a tap, an import,
-  another character). Keep that check for any new way to edit.
+- **One undo history.** Taps on the sheet go through the store, which records them (`taps`); the roll log takes
+  them in as undo steps before each command. `undo` and `reroll` still stop if the sheet changed any other way (an
+  import, another character). A new way to edit must either record itself as a tap or keep that check.
 - **React Compiler is on.** Never write `ref.current` during render; never read storage during render.
 - **Breakpoint.** Change 760px in `use-receipts-open.ts` and `neon.css` together; a test checks they match.
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.
