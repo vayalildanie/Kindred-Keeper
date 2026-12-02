@@ -6,7 +6,10 @@ disciplines:
   thin_blood_alchemy:
     dots: 1
     method: Athanor Corporis
-    formulae: [Far Reach]
+    formulae:
+      - name: Far Reach
+        level: 1
+        note: my own words for it
   animalism:
     dots: 0
   auspex:

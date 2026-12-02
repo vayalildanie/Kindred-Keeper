@@ -11,6 +11,7 @@ export type WarningCode =
   | "power-level-high"
   | "too-many-powers"
   | "misplaced-list"
+  | "rite-level-high"
   | "over-budget-advantages"
   | "over-budget-flaws"
   | "thin-blood-mismatch"
@@ -50,15 +51,22 @@ export interface Power {
   note: string | null;
 }
 
+/** A ritual (Blood Sorcery), ceremony (Oblivion) or formula (Thin-blood Alchemy): a name, and a level when given. */
+export interface Rite {
+  name: string;
+  level: number | null;
+  note: string | null;
+}
+
 export interface Discipline {
   key: string;
   label: string;
   dots: number;
   outOfClan: boolean;
   powers: Power[];
-  rituals: string[];
-  ceremonies: string[];
-  formulae: string[];
+  rituals: Rite[];
+  ceremonies: Rite[];
+  formulae: Rite[];
   method: string | null;
 }
 

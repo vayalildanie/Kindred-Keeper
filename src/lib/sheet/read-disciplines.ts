@@ -2,8 +2,8 @@
 import { isMap, isScalar, isSeq, type Pair } from "yaml";
 import { DISCIPLINES, canonicalKey, inClanDisciplines } from "./names";
 import { dotValue, optionalInt } from "./numbers";
-import type { Clan, Discipline, Path, Power } from "./types";
-import { findPair, keyText, pairs, textList, textOf, type Warn } from "./yaml-nodes";
+import type { Clan, Discipline, Path, Power, Rite } from "./types";
+import { findPair, keyText, pairs, textOf, type Warn } from "./yaml-nodes";
 
 /** Which discipline may hold each extra list. */
 const OWN_LIST = { rituals: "blood_sorcery", ceremonies: "oblivion", formulae: "thin_blood_alchemy" } as const;
@@ -66,6 +66,28 @@ export function disciplinesError(pair: Pair | undefined, lineAt: (node: unknown)
   return null;
 }
 
+/**
+ * Rituals, ceremonies or formulae: each a name, or a section with name, level (1 to 5) and note. A single name in
+ * place of a list is one item. A level above the Discipline's dots is a file note.
+ */
+export function readRites(node: unknown, path: Path, dots: number, label: string, warn: Warn): Rite[] {
+  const items = isSeq(node) ? node.items : node === undefined || node === null || (isScalar(node) && node.value === null) ? [] : [node];
+  const out: Rite[] = [];
+  items.forEach((item, i) => {
+    if (isScalar(item)) {
+      const name = textOf(item);
+      if (name !== null) out.push({ name, level: null, note: null });
+      return;
+    }
+    if (!isMap(item)) return;
+    const v = (k: string) => findPair(item, k)?.value;
+    const rite: Rite = { name: textOf(v("name")) ?? "", level: optionalInt(v("level"), 1, 5, [...path, i, "level"], warn), note: textOf(v("note")) };
+    if (rite.level !== null && rite.level > dots) warn("rite-level-high", [...path, i], item, `${rite.name} is level ${rite.level} but ${label} has ${dots} dots`);
+    out.push(rite);
+  });
+  return out;
+}
+
 export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipline[] {
   const out: Discipline[] = [];
   for (const p of pairs(node)) {
@@ -81,11 +103,13 @@ export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipli
       dots: dotValue(long ? field("dots") : p.value, 0, 0, 5, long ? [...path, "dots"] : path, warn),
       outOfClan: isOutOfClan(key, clan),
       powers: [],
-      rituals: textList(field("rituals")),
-      ceremonies: textList(field("ceremonies")),
-      formulae: textList(field("formulae")),
+      rituals: [],
+      ceremonies: [],
+      formulae: [],
       method: textOf(field("method")),
     };
+
+    for (const list of ["rituals", "ceremonies", "formulae"] as const) d[list] = readRites(field(list), [...path, list], d.dots, d.label, warn);
 
     const powersNode = field("powers");
     const powerItems = isSeq(powersNode) ? powersNode.items : powersNode === undefined ? [] : [powersNode];

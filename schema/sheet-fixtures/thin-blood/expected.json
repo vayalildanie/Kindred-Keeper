@@ -63,7 +63,11 @@
       "rituals": [],
       "ceremonies": [],
       "formulae": [
-        "Far Reach"
+        {
+          "name": "Far Reach",
+          "level": 1,
+          "note": "my own words for it"
+        }
       ],
       "method": "Athanor Corporis"
     },

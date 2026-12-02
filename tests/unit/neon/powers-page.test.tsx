@@ -87,6 +87,16 @@ describe("Powers page: Disciplines", () => {
     expect(card(main, "Blood Sorcery")).toHaveTextContent(/Rituals\s*Ward against Ghouls/);
   });
 
+  it("a ritual with a level shows it", async () => {
+    const main = await powers(
+      MARGUERITE.replace(
+        "  blood_sorcery:\n    dots: 0\n    rituals: []\n",
+        "  blood_sorcery:\n    dots: 1\n    rituals:\n      - name: Wake with Evening's Freshness\n        level: 1\n",
+      ),
+    );
+    expect(card(main, "Blood Sorcery")).toHaveTextContent("Wake with Evening's Freshness · level 1");
+  });
+
   it("Blood Potency effects and file notes stay", async () => {
     const main = await powers();
     expect(card(main, "Blood Potency")).toHaveTextContent("Blood surge +2 dice");

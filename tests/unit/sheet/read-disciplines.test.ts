@@ -39,7 +39,7 @@ describe("readSheet: disciplines", () => {
     expect(of(open(disciplinesSection({ dominate: "dots: 1" }), "Caitiff").sheet, "dominate").outOfClan).toBe(false);
     const t = open(disciplinesSection({ thin_blood_alchemy: "dots: 1\nmethod: Athanor Corporis\nformulae: [Far Reach]", auspex: "dots: 1" }), "Thin-blood");
     expect([of(t.sheet, "thin_blood_alchemy").outOfClan, of(t.sheet, "auspex").outOfClan]).toEqual([false, true]);
-    expect(of(t.sheet, "thin_blood_alchemy")).toMatchObject({ method: "Athanor Corporis", formulae: ["Far Reach"] });
+    expect(of(t.sheet, "thin_blood_alchemy")).toMatchObject({ method: "Athanor Corporis", formulae: [{ name: "Far Reach", level: null, note: null }] });
   });
   test("unknown discipline kept as written, no warning, no flag", () => {
     const { sheet, warnings } = open(disciplinesSection({ Vicissitude: "dots: 2" }));
@@ -51,8 +51,8 @@ describe("readSheet: disciplines", () => {
       disciplinesSection({ blood_sorcery: "dots: 1\nrituals: [Ward against Ghouls]", oblivion: "dots: 1\nceremonies: [Gift of False Life]" }),
       "Caitiff",
     );
-    expect(of(sheet, "blood_sorcery").rituals).toEqual(["Ward against Ghouls"]);
-    expect(of(sheet, "oblivion").ceremonies).toEqual(["Gift of False Life"]);
+    expect(of(sheet, "blood_sorcery").rituals).toEqual([{ name: "Ward against Ghouls", level: null, note: null }]);
+    expect(of(sheet, "oblivion").ceremonies).toEqual([{ name: "Gift of False Life", level: null, note: null }]);
     expect(warnings).toEqual([]);
   });
   test("power above dots, too many powers, rituals in the wrong place", () => {
@@ -60,7 +60,7 @@ describe("readSheet: disciplines", () => {
       disciplinesSection({ potence: "dots: 1\npowers:\n  - { name: Prowess, level: 2 }\n  - Lethal Body\nrituals: [Ward]" }),
     );
     expect(warnings.map((w) => w.code).sort()).toEqual(["misplaced-list", "power-level-high", "too-many-powers"]);
-    expect(of(sheet, "potence").rituals).toEqual(["Ward"]);
+    expect(of(sheet, "potence").rituals).toEqual([{ name: "Ward", level: null, note: null }]);
   });
   test("bad dots fall back to 0", () => {
     const { sheet, warnings } = open(disciplinesSection({ potence: "dots: lots" }));
@@ -111,5 +111,27 @@ describe("readSheet: a complete Disciplines section (1.04)", () => {
       .replace("  thin_blood_alchemy:", "  Thin-Blood Alchemy:")
       .replace("  auspex:\n    dots: 0", "  auspex: { dots: 1 }");
     expect(readSheet(sheetText(t)).ok).toBe(true);
+  });
+});
+
+describe("readSheet: levels for rituals, ceremonies and formulae (1.04)", () => {
+  test("rituals carry an optional level and note", () => {
+    const r = open(
+      disciplinesSection({ blood_sorcery: "dots: 2\nrituals:\n  - Ward against Ghouls\n  - name: Wake with Evening's Freshness\n    level: 1\n    note: my words" }),
+      "Tremere",
+    );
+    expect(r.sheet.disciplines.find((d) => d.key === "blood_sorcery")!.rituals).toEqual([
+      { name: "Ward against Ghouls", level: null, note: null },
+      { name: "Wake with Evening's Freshness", level: 1, note: "my words" },
+    ]);
+    expect(r.warnings).toEqual([]);
+  });
+  test("a rite above the dots is a file note", () => {
+    const r = open(disciplinesSection({ blood_sorcery: "dots: 1\nrituals:\n  - name: Big One\n    level: 3" }));
+    expect(r.warnings.map((w) => [w.code, w.message])).toContainEqual(["rite-level-high", "Big One is level 3 but Blood Sorcery has 1 dots"]);
+  });
+  test("a single name instead of a list is still one item", () => {
+    const r = open(disciplinesSection({ oblivion: "dots: 1\nceremonies: Gift of False Life" }), "Hecata");
+    expect(r.sheet.disciplines.find((d) => d.key === "oblivion")!.ceremonies).toEqual([{ name: "Gift of False Life", level: null, note: null }]);
   });
 });

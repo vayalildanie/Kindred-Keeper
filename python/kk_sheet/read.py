@@ -382,6 +382,27 @@ def _power(r: Reader, item: Any, seq: Any, i: int, path: list) -> dict | None:
     return None if name is None else {**blank, "name": name}
 
 
+def _rites(r: Reader, node: Any, path: list, dots: int) -> list[dict]:
+    """Rituals, ceremonies or formulae: a name, or name/level/note (same rules as readRites in the app)."""
+    items = node if isinstance(node, list) else [] if node is None else [node]
+    out: list[dict] = []
+    for i, item in enumerate(items):
+        if isinstance(item, dict):
+            rite = {
+                "name": text(get(item, "name")) or "",
+                "level": r.opt_int(get(item, "level"), 1, 5, path + [i, "level"], at(item, "level")),
+                "note": text(get(item, "note")),
+            }
+            if rite["level"] is not None and rite["level"] > dots:
+                r.warn("rite-level-high", path + [i], Where(node, i) if isinstance(node, list) else NOWHERE, "level above dots")
+            out.append(rite)
+        elif not isinstance(item, list):
+            name = text(item)
+            if name is not None:
+                out.append({"name": name, "level": None, "note": None})
+    return out
+
+
 def _disciplines_error(root: dict) -> dict | None:
     """1.04: all 12 listed, each a section with dots (same rules and messages as disciplinesError in the app)."""
     hit = find(root, "disciplines")
@@ -421,11 +442,13 @@ def _disciplines(r: Reader, m: Any, clan: dict) -> list[dict]:
             "dots": r.dot(field("dots") if long else v, 0, 0, 5, path + ["dots"] if long else path, at(v, "dots") if long else Where(m, raw)),
             "outOfClan": _out_of_clan(key, clan),
             "powers": [],
-            "rituals": text_list(field("rituals")),
-            "ceremonies": text_list(field("ceremonies")),
-            "formulae": text_list(field("formulae")),
+            "rituals": [],
+            "ceremonies": [],
+            "formulae": [],
             "method": text(field("method")),
         }
+        for lst in ("rituals", "ceremonies", "formulae"):
+            d[lst] = _rites(r, field(lst), path + [lst], d["dots"])
         pn = field("powers")
         items = pn if isinstance(pn, list) else [] if pn is None else [pn]
         for i, item in enumerate(items):

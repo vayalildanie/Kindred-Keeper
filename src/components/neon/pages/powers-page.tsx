@@ -1,5 +1,5 @@
 import { DISCIPLINES, RULES, inClanDisciplines } from "@/lib/sheet/names";
-import type { Clan, Discipline, Power } from "@/lib/sheet/types";
+import type { Clan, Discipline, Power, Rite } from "@/lib/sheet/types";
 import { Dots, EDIT_HINT, PageHead, type PageProps } from "../page-parts";
 import { Card, FileNotes, Pips } from "../read-only";
 
@@ -74,7 +74,7 @@ function powerGroups(powers: Power[]): [string, Power[]][] {
 function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan; locked: boolean; onDots(v: number): void }) {
   const status = clanStatus(d, clan);
   const open = d.dots - d.powers.length;
-  const lists: [string, string[]][] = [
+  const lists: [string, Rite[]][] = [
     ["Rituals", d.rituals],
     ["Ceremonies", d.ceremonies],
     ["Formulae", d.formulae],
@@ -107,8 +107,12 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
           <div key={label}>
             <h4 className="sub">{label}</h4>
             <ul className="pw">
-              {items.map((x) => (
-                <li key={x}>{x}</li>
+              {items.map((x, i) => (
+                <li key={i}>
+                  {x.name}
+                  {x.level !== null && ` · level ${x.level}`}
+                  {x.note && <span className="note"> — {x.note}</span>}
+                </li>
               ))}
             </ul>
           </div>
