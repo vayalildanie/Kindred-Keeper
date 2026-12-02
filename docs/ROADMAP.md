@@ -64,9 +64,9 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **Unreleased (branch `feat/powers-stage1`):** Powers stage 1. A Clan Disciplines card (in-clan list and costs;
-  Caitiff, thin-blood and unknown-clan wording), In clan / Out of clan tags, powers grouped by level, dots without a
-  named power, a soft out-of-clan reminder while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots`,
+- **Unreleased (branch `feat/powers-stage1`):** Powers stage 1. A Clan Disciplines card (the in-clan list;
+  Caitiff, thin-blood and unknown-clan wording), powers grouped by level, dots without a
+  named power, a short "Not one of <clan>'s Disciplines" note while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots`,
   re-read before saving; undoable). Nothing is refused because of clan.
 - **1.03 (2026-12-01):**
   - **Remorse** (`remorse`): one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never

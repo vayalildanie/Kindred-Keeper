@@ -26,18 +26,16 @@ const dots = (name: string) => {
 };
 
 describe("Powers page: clan card", () => {
-  it("a known clan lists its Disciplines and the cost of others", async () => {
+  it("a known clan lists its Disciplines, with no costs", async () => {
     const main = await powers();
     const clan = card(main, "Clan Disciplines");
-    expect(clan).toHaveTextContent("In clan: Auspex · Celerity · Presence.");
-    expect(clan).toHaveTextContent(
-      "Any other Discipline is allowed: it costs more experience (new level × 7 instead of × 5) and usually needs a teacher.",
-    );
+    expect(clan).toHaveTextContent("In clan: Auspex · Celerity · Presence. Any other Discipline is allowed.");
+    expect(main).not.toHaveTextContent(/×|experience|teacher/);
   });
 
   it("Caitiff", async () => {
     const main = await powers(withClan("Caitiff"));
-    expect(card(main, "Clan Disciplines")).toHaveTextContent("Caitiff have no in-clan Disciplines. Any can be learned, at new level × 6 experience.");
+    expect(card(main, "Clan Disciplines")).toHaveTextContent("Caitiff have no in-clan Disciplines. Any can be learned.");
     expect(main).not.toHaveTextContent("In clan");
     expect(main).not.toHaveTextContent("Out of clan");
   });
@@ -47,7 +45,7 @@ describe("Powers page: clan card", () => {
     expect(card(main, "Clan Disciplines")).toHaveTextContent(
       "Thin-blood Alchemy is yours. Other Disciplines usually come only through thin-blood Merits or your Storyteller.",
     );
-    expect(card(main, "Presence")).toHaveTextContent("Out of clan");
+    expect(card(main, "Presence")).toHaveTextContent("Not one of the thin-bloods' Disciplines");
   });
 
   it("a clan the app doesn't know", async () => {
@@ -58,10 +56,11 @@ describe("Powers page: clan card", () => {
 });
 
 describe("Powers page: Disciplines", () => {
-  it("tags in clan and out of clan", async () => {
+  it("no In clan / Out of clan badges", async () => {
     const main = await powers();
-    expect(card(main, "Presence")).toHaveTextContent("In clan");
-    expect(card(main, "Obfuscate")).toHaveTextContent("Out of clan");
+    expect(card(main, "Presence")).not.toHaveTextContent("In clan");
+    expect(card(main, "Obfuscate")).not.toHaveTextContent("Out of clan");
+    for (const name of ["Presence", "Auspex", "Celerity", "Obfuscate"]) expect(card(main, name).querySelector(".tag")).toBeNull();
   });
 
   it("groups powers by level; a power without a level goes under Level not given", async () => {
@@ -93,16 +92,14 @@ describe("Powers page: Disciplines", () => {
 describe("Powers page: unlocked and locked", () => {
   it("unlocked: an out-of-clan card reminds softly; in-clan cards don't", async () => {
     const main = await powers();
-    expect(card(main, "Obfuscate")).toHaveTextContent(
-      "Not one of Toreador's Disciplines: allowed, but it costs more experience and usually needs a teacher.",
-    );
+    expect(within(card(main, "Obfuscate")).getByText("Not one of Toreador's Disciplines")).toBeInTheDocument();
     expect(card(main, "Presence")).not.toHaveTextContent("Not one of");
     expect(main).toHaveTextContent("Tap the dots to change a Discipline. Powers and rituals: Export, edit in a text editor, Import.");
   });
 
-  it("unlocked, thin-blood: the reminder speaks of Merits", async () => {
-    const main = await powers(withClan("Thin-blood"));
-    expect(card(main, "Presence")).toHaveTextContent("Thin-bloods usually gain this only through a thin-blood Merit or their Storyteller.");
+  it("unlocked, thin-blood: Alchemy gets no reminder", async () => {
+    const main = await powers(withClan("Thin-blood").replace("  auspex: 1\n", "  auspex: 1\n  thin_blood_alchemy: 1\n"));
+    expect(card(main, "Thin-blood Alchemy")).not.toHaveTextContent("Not one of");
   });
 
   it("unlocked: tapping the dots changes them, and undo takes it back", async () => {

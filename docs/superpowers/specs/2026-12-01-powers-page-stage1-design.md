@@ -61,3 +61,10 @@ and `npm run test:e2e` green. No format change, so the Python reader is untouche
 
 Exact styling of the level groups within the Neon Nocturne look; whether the clan card sits beside or above Blood
 Potency on wide screens (phones: above).
+
+## Changed after review (2026-12-01)
+
+The owner asked to drop the In clan / Out of clan badges, to shorten the unlocked note to "Not one of Toreador's
+Disciplines" ("Not one of the thin-bloods' Disciplines" for thin-bloods), and to leave experience costs off the page:
+costs matter only when Disciplines are chosen from blank (character creation). The clan card now reads "In clan:
+… Any other Discipline is allowed." / "Caitiff have no in-clan Disciplines. Any can be learned."

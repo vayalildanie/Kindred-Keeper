@@ -32,14 +32,10 @@ function clanStatus(d: Discipline, clan: Clan): "in" | "out" | null {
 /** Own-words summary of what the clan means for Disciplines (never a rule the app enforces). */
 function ClanCard({ clan }: { clan: Clan }) {
   let lines: string[];
-  if (clan.kind === "caitiff") lines = ["Caitiff have no in-clan Disciplines. Any can be learned, at new level × 6 experience."];
+  if (clan.kind === "caitiff") lines = ["Caitiff have no in-clan Disciplines. Any can be learned."];
   else if (clan.kind === "thin-blood") lines = ["Thin-blood Alchemy is yours. Other Disciplines usually come only through thin-blood Merits or your Storyteller."];
   else if (clan.kind === "custom") lines = ["Your clan isn't one the app knows, so it can't say which Disciplines are in clan."];
-  else
-    lines = [
-      `In clan: ${inClanDisciplines(clan).map(words).join(" · ")}.`,
-      "Any other Discipline is allowed: it costs more experience (new level × 7 instead of × 5) and usually needs a teacher.",
-    ];
+  else lines = [`In clan: ${inClanDisciplines(clan).map(words).join(" · ")}. Any other Discipline is allowed.`];
   return (
     <Card title="Clan Disciplines" className="s8">
       {lines.map((l) => (
@@ -83,18 +79,15 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
     ["Ceremonies", d.ceremonies],
     ["Formulae", d.formulae],
   ];
-  const tag = status === "in" ? <span className="tag">In clan</span> : status === "out" ? <span className="tag ooc">Out of clan</span> : undefined;
   return (
-    <Card title={d.label} file className="s4" aside={tag}>
+    <Card title={d.label} file className="s4">
       <div className="dn">
         <b className="big">{d.dots}</b>
         {locked ? <Pips value={d.dots} /> : <Dots name={d.label} value={d.dots} disabled={false} onChange={onDots} />}
       </div>
       {!locked && status === "out" && (
         <p className="remind">
-          {clan.kind === "thin-blood"
-            ? "Thin-bloods usually gain this only through a thin-blood Merit or their Storyteller."
-            : `Not one of ${clan.label}'s Disciplines: allowed, but it costs more experience and usually needs a teacher.`}
+          {clan.kind === "thin-blood" ? "Not one of the thin-bloods' Disciplines" : `Not one of ${clan.label}'s Disciplines`}
         </p>
       )}
       {powerGroups(d.powers).map(([label, items]) => (
