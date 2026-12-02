@@ -41,8 +41,14 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 - [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
   staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (unreleased); stage 2
-  adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines. Both
-  extend the splice editor with a check-after-write guard.
+  adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines.
+  Owner decisions (2026-12-02), not yet designed: stage 2 may rebuild the `disciplines:` section (option B) as long
+  as editing is controlled and the file stays clean, keeping same-line comments; ritual, ceremony and formula levels
+  join the format. **Experience: offer, never block.** When a raise is made while unlocked, the app offers
+  "Record N XP spent?" (the V5 cost: new level × 5 in clan, × 7 out, × 6 Caitiff; level × 3 for a ritual, ceremony
+  or extra formula); saying no, or having too little experience, never stops the change. Discipline symbols exist in
+  the Dark Pack zip (`Vampire Symbols/Vampire Discipline Symbols/`, 12 PNG + AI: the 11 Disciplines, Thaumaturgy
+  standing in for Blood Sorcery, and Thin-blood Alchemy); not traced or used yet.
 - [ ] **Spending experience** on the Advance page.
 - [ ] **Willpower and Health:** Impaired penalties; mending aggravated damage (`mend agg`); optional aliases for
   `mend` and `rest`.
