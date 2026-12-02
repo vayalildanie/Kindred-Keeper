@@ -25,6 +25,8 @@ the Dark Pack.
   chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
   1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
   `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
+- Unreleased on `feat/powers-stage1`: Powers stage 1 (clan card, powers by level, out-of-clan reminder, Discipline
+  dots while unlocked). Stages 2 and 3 are in `docs/ROADMAP.md`.
 - 1.03: the Dice Symbols setting (More → Settings); one receipt open (tap to open another); one undo history
   that includes taps (`taps` in `use-active-sheet.ts`, taken in by `use-roll-log.ts`); `mend agg`, `rest agg`,
   `remorse`, `;` to chain commands, a tidied `help`. See `docs/ROADMAP.md` "Done".

@@ -193,3 +193,15 @@ test("1.03: a tap after a roll is undone first, then the roll; Remorse changes H
   await input(page).press("Enter");
   await expect(page.locator(".rlist:visible").first().locator("article.rc")).toContainText(/Remorse: (success|failed)/);
 });
+
+test("Powers: the clan card, and a dots tap that undo takes back", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Powers");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("region", { name: "Clan Disciplines" })).toContainText("In clan: Auspex · Celerity · Presence.");
+  await main.getByRole("button", { name: "Set Presence to 3" }).click();
+  await expect(main.getByRole("group", { name: "Presence: 3 of 5" })).toBeVisible();
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(main.getByRole("group", { name: "Presence: 2 of 5" })).toBeVisible();
+});

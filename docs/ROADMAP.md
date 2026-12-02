@@ -39,7 +39,10 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Later
 
-- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones.
+- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
+  staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (unreleased); stage 2
+  adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines. Both
+  extend the splice editor with a check-after-write guard.
 - [ ] **Spending experience** on the Advance page.
 - [ ] **Willpower and Health:** Impaired penalties; mending aggravated damage (`mend agg`); optional aliases for
   `mend` and `rest`.
@@ -61,6 +64,10 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **Unreleased (branch `feat/powers-stage1`):** Powers stage 1. A Clan Disciplines card (in-clan list and costs;
+  Caitiff, thin-blood and unknown-clan wording), In clan / Out of clan tags, powers grouped by level, dots without a
+  named power, a soft out-of-clan reminder while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots`,
+  re-read before saving; undoable). Nothing is refused because of clan.
 - **1.03 (2026-12-01):**
   - **Remorse** (`remorse`): one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never
     Hunger dice; any success clears the stains and keeps Humanity, none costs 1 Humanity and the stains clear too.

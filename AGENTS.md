@@ -44,6 +44,8 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
     shows a note instead of printing one; a Willpower receipt says which roll it re-rolled ("re-roll of No.0001").
   - **Commands:** `mend agg` (3 Rouse checks heal 1 aggravated Health), `rest agg` (1 aggravated Willpower),
     `remorse` (V5 Remorse check), `;` to run several commands, a tidied `help` list.
+- **Powers stage 1 (unreleased):** a Clan Disciplines card, In clan / Out of clan tags, powers by level, a soft
+  out-of-clan reminder while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`).
 - **Not done yet:** character creation (the next release, 1.04), editing on Powers and Story, spending experience,
   the deferred minor bugs. Full list: `docs/ROADMAP.md`.
 
