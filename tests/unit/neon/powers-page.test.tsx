@@ -199,3 +199,23 @@ describe("Powers page: every Discipline (locked view)", () => {
     expect(await powers()).not.toHaveTextContent(/Locked/);
   });
 });
+
+describe("Powers page: a first dot from a dimmed row (unlocked)", () => {
+  it("an unfolded row has dots; a first dot lights the Discipline; undo puts it back", async () => {
+    const main = await powers();
+    await userEvent.click(within(main).getByRole("button", { name: /^Animalism/ }));
+    await userEvent.click(within(main).getByRole("button", { name: "Set Animalism to 1" }));
+    expect(dots("Animalism")).toBe(1);
+    expect(card(main, "Animalism")).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+    expect(dots("Animalism")).toBe(0);
+    expect(within(main).getByRole("button", { name: /^Animalism/ })).toBeInTheDocument();
+  });
+
+  it("locked: an unfolded row has no dots to tap", async () => {
+    setLocked(true);
+    const main = await powers();
+    await userEvent.click(within(main).getByRole("button", { name: /^Animalism/ }));
+    expect(within(main).queryByRole("button", { name: /^Set Animalism/ })).toBeNull();
+  });
+});

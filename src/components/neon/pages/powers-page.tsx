@@ -154,7 +154,9 @@ function dimOrder(ds: Discipline[], clan: Clan): Discipline[] {
 }
 
 /** A Discipline at 0 dots: one folded row (unlit symbol, name, empty pips); tapping it unfolds what's under it. */
-function DimRow({ d, id, open, onToggle }: { d: Discipline; id: string; open: boolean; onToggle(): void }) {
+/** Unlocked, the unfolded row starts with dots, so a first dot needs no text editor. */
+function DimRow(props: { d: Discipline; id: string; open: boolean; onToggle(): void; locked: boolean; onDots(v: number): void }) {
+  const { d, id, open, onToggle, locked, onDots } = props;
   return (
     <div className={open ? "card drow open" : "card drow"}>
       <button type="button" className="drow-b" aria-expanded={open} aria-controls={id} onClick={onToggle}>
@@ -167,6 +169,7 @@ function DimRow({ d, id, open, onToggle }: { d: Discipline; id: string; open: bo
       </button>
       {open && (
         <div id={id} className="drow-more">
+          {!locked && <Dots name={d.label} value={0} disabled={false} onChange={onDots} />}
           <p className="hint">0 dots, not learned yet.</p>
           <Written d={d} />
         </div>
@@ -216,7 +219,15 @@ export function PowersPage({ active }: PageProps) {
         )}
         {dim.length > 0 && <h3 className="sect">Not learned yet · {dim.length}</h3>}
         {dim.map((d) => (
-          <DimRow key={d.key} d={d} id={`${baseId}-${d.key}`} open={open.has(d.key)} onToggle={() => toggle(d.key)} />
+          <DimRow
+            key={d.key}
+            d={d}
+            id={`${baseId}-${d.key}`}
+            open={open.has(d.key)}
+            onToggle={() => toggle(d.key)}
+            locked={locked}
+            onDots={(v) => active.actions.setDisciplineDots(d.key, v)}
+          />
         ))}
         <FileNotes warnings={warnings} />
       </div>
