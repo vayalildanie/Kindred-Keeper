@@ -57,3 +57,6 @@ __pycache__/
 
 # Paradox-owned art for local development only; never committed or published (docs/DARK-PACK-LEGAL-NOTES.md)
 /assets/dark-pack/
+
+# Superpowers scratch (mockups, plan ledgers)
+.superpowers/
