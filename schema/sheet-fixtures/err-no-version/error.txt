@@ -1,0 +1,2 @@
+line: null
+The file needs a first line saying which version it's for: sheet: 1.04. Start from the template.

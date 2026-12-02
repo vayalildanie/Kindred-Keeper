@@ -1,10 +1,12 @@
 /** The app version shown on More, and the credits (third-party wording kept verbatim). */
+import format from "@/lib/sheet/data/format.json";
 
 /**
- * Shown on More. 1.03: dice symbols, one receipt open at a time (tap to open another), one undo history (taps
+ * Shown on More; the same number the character format uses (`src/lib/sheet/data/format.json`). 1.04: the sheet: line
+ * and a complete Disciplines section. 1.03: dice symbols, one receipt open at a time (tap to open another), one undo history (taps
  * included; Willpower receipts name their roll), `mend agg`, `rest agg`, `remorse`, `;` to chain commands.
  */
-export const APP_VERSION = "1.03";
+export const APP_VERSION: string = format.app;
 
 /* ------------------------------------------------------------------------- */
 /* CREDITS — keep these. Third-party wording below is copied verbatim; do not */

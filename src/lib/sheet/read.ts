@@ -8,6 +8,7 @@ import type { YAMLMap } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
 import { budgets, readAdvantages, readConvictions } from "./read-advantages";
 import { readDisciplines } from "./read-disciplines";
+import { versionError } from "./version";
 import { readTracking } from "./read-tracking";
 import { readTraits } from "./read-traits";
 import type { ReadResult, Sheet, Warning } from "./types";
@@ -66,6 +67,9 @@ export function readSheet(text: string): ReadResult {
 
   const dup = canonicalDuplicate(root, lc);
   if (dup) return { ok: false, error: { message: `"${dup.key}" appears twice (line ${dup.line}); keep one`, line: dup.line } };
+
+  const version = versionError(source);
+  if (version) return { ok: false, error: version };
 
   const required = (key: "name" | "clan") => {
     const pair = findPair(root, key);

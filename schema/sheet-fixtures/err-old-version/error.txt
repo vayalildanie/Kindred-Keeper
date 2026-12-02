@@ -1,0 +1,2 @@
+line: 1
+This file is from an older KindredKeeper and doesn't open any more. Copy your character into the new template.

@@ -11,7 +11,7 @@ CASES = sorted(p.name for p in ROOT.iterdir() if p.is_dir())
 
 
 def test_all_cases_present():
-    assert len(CASES) == 13
+    assert len(CASES) == 16
 
 
 @pytest.mark.parametrize("case", CASES)

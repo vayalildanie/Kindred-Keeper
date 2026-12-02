@@ -9,9 +9,9 @@ const cases = existsSync(ROOT) ? readdirSync(ROOT, { withFileTypes: true }).filt
 const file = (c: string, f: string) => join(ROOT, c, f);
 
 describe("shared YAML fixtures", () => {
-  test("all 13 cases are present", () => expect(cases).toHaveLength(13));
+  test("all 16 cases are present", () => expect(cases).toHaveLength(16));
 
-  test.each(cases)("%s is written in the 1.04 form", (c) => {
+  test.each(cases.filter((c) => !c.endsWith("-version")))("%s is written in the 1.04 form", (c) => {
     const t = readFileSync(file(c, "input.yaml"), "utf8").replace(/^\uFEFF/, "");
     expect(t).toMatch(/^sheet: 1\.04\r?$/m);
     if (existsSync(file(c, "error.txt"))) return;

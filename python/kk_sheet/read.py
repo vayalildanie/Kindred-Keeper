@@ -16,6 +16,44 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 from ruamel.yaml.error import MarkedYAMLError
 
 RULES = json.loads((Path(__file__).resolve().parents[2] / "src" / "lib" / "sheet" / "data" / "rules.json").read_text(encoding="utf-8"))
+FORMAT = json.loads((Path(__file__).resolve().parents[2] / "src" / "lib" / "sheet" / "data" / "format.json").read_text(encoding="utf-8"))
+
+
+def parse_version(raw: str) -> tuple[int, int] | None:
+    """"1.04", "1.4", quoted "1.04" give (1, 4); anything else gives None. Read as text so 1.10 stays 1.10."""
+    m = re.match(r"""^(["']?)(\d+)\.(\d+)\1$""", raw.strip())
+    return (int(m.group(2)), int(m.group(3))) if m else None
+
+
+def version_status(text_: str) -> dict:
+    """The top-level sheet: line and whether this app opens it (same rules as src/lib/sheet/version.ts)."""
+    lines = (text_[1:] if text_.startswith("\ufeff") else text_).split("\n")
+    i = next((n for n, l in enumerate(lines) if l.startswith("sheet:")), None)
+    if i is None:
+        return {"status": "missing", "raw": None, "line": None}
+    raw = re.sub(r"\s#.*$", "", lines[i][len("sheet:"):]).strip()
+    line = i + 1
+    if re.match(r"^kindredkeeper/\d+$", raw, re.I):
+        return {"status": "old", "raw": raw, "line": line}
+    v = parse_version(raw)
+    if v is None:
+        return {"status": "invalid", "raw": raw, "line": line}
+    if v < parse_version(FORMAT["min"]):
+        return {"status": "old", "raw": raw, "line": line}
+    if v > parse_version(FORMAT["app"]):
+        return {"status": "newer", "raw": raw, "line": line}
+    return {"status": "ok", "raw": raw, "line": line}
+
+
+def version_error(text_: str) -> dict | None:
+    st = version_status(text_)
+    if st["status"] == "ok":
+        return None
+    if st["status"] == "old":
+        return {"message": "This file is from an older KindredKeeper and doesn't open any more. Copy your character into the new template.", "line": st["line"]}
+    if st["status"] == "newer":
+        return {"message": f"This file is for KindredKeeper {st['raw']}, newer than this app ({FORMAT['app']}). Reload the app to update, then try again.", "line": st["line"]}
+    return {"message": f"The file needs a first line saying which version it's for: sheet: {FORMAT['app']}. Start from the template.", "line": st["line"]}
 
 ATTRIBUTES = ["strength", "dexterity", "stamina", "charisma", "manipulation", "composure", "intelligence", "wits", "resolve"]
 SKILLS = [
@@ -216,6 +254,9 @@ def read_sheet(source: str) -> dict:
     dup = canonical_duplicate(root)
     if dup is not False:
         return {"ok": False, "error": {"message": "A key appears twice", "line": dup}}
+    version = version_error(source)
+    if version is not None:
+        return {"ok": False, "error": version}
 
     def required(key: str) -> tuple[str | None, int | None]:
         hit = find(root, key)
