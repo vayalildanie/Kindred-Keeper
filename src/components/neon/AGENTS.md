@@ -16,7 +16,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. |
 | `pages/*.tsx` | Core (dots, trackers, Hunger), Powers (clan card, powers by level, Discipline dots while unlocked), Story (clan chooser), Advance, More (characters, import/export, lock, Settings). |
-| `dev-clan-bar.tsx`, `legacy-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old-data notice, shared bits. |
+| `dev-clan-bar.tsx`, `legacy-notice.tsx`, `old-format-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old JSON-data notice, the notice for characters saved before 1.04 (download each, then remove), shared bits. |
 
 ## May import
 

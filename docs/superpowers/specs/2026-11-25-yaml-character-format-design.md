@@ -1,5 +1,8 @@
 # KindredKeeper YAML character format: design
 
+> **Partly replaced (2026-12-02):** the `sheet:` line and the Disciplines section follow
+> `2026-12-02-format-1.04-design.md` now (`sheet: 1.04`, all 12 Disciplines with `dots:`, no short form).
+
 Status: approved by the user, 2026-11-29. Replaces the Progeny JSON contract (`progeny_1.0.2`) as the character format.
 
 ## Intent

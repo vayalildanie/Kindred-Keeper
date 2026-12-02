@@ -24,7 +24,13 @@ The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGEN
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Now: character creation (next release, 1.04)
+## Next: the Powers locked view
+
+Spec `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`: every Discipline shown, lit in the clan colour
+when it has dots and dimmed (folded, at the bottom) when it has none; the Discipline symbols traced into neon; a
+"Locked" chip; "N dots unnamed" at the top right of each card. Built on the 1.04 format.
+
+## Then: character creation (release 1.05)
 
 Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
@@ -43,8 +49,8 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
   staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (unreleased); stage 2
   adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines.
   Owner decisions (2026-12-02), not yet designed: stage 2 may rebuild the `disciplines:` section (option B) as long
-  as editing is controlled and the file stays clean, keeping same-line comments; ritual, ceremony and formula levels
-  join the format. **Experience: offer, never block.** When a raise is made while unlocked, the app offers
+  as editing is controlled and the file stays clean, keeping same-line comments; it builds on the fixed 1.04 shape
+  (all 12 listed, ritual, ceremony and formula levels). **Experience: offer, never block.** When a raise is made while unlocked, the app offers
   "Record N XP spent?" (the V5 cost: new level × 5 in clan, × 7 out, × 6 Caitiff; level × 3 for a ritual, ceremony
   or extra formula); saying no, or having too little experience, never stops the change. Discipline symbols exist in
   the Dark Pack zip (`Vampire Symbols/Vampire Discipline Symbols/`, 12 PNG + AI: the 11 Disciplines, Thaumaturgy
@@ -70,7 +76,12 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **Unreleased (branch `feat/powers-stage1`):** Powers stage 1. A Clan Disciplines card (the in-clan list;
+- **1.04 (unreleased, branch `feat/format-1.04`):** character format 1.04 (spec
+  `docs/superpowers/specs/2026-12-02-format-1.04-design.md`): `sheet: 1.04` on every file, all 12 Disciplines in the
+  long form with `dots:`, refusals that name what to fix (old or newer version, short form, no `dots:`, Disciplines
+  missing), levels for rituals, ceremonies and formulae, a download-then-remove notice for characters saved before
+  1.04, the template and the Dracula sample in the new form, and the Python checker in step. Includes Powers stage 1:
+  A Clan Disciplines card (the in-clan list;
   Caitiff, thin-blood and unknown-clan wording), powers grouped by level, dots without a
   named power, a short "Not one of <clan>'s Disciplines" note while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots`,
   re-read before saving; undoable). Nothing is refused because of clan.

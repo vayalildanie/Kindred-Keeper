@@ -91,6 +91,14 @@ test("a file with a mistake shows the line and changes nothing", async ({ page }
   await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
 });
 
+test("importing an old file shows the older-version message and changes nothing (1.04)", async ({ page }) => {
+  await withMarguerite(page);
+  const old = TEXT.replace("sheet: 1.04", "sheet: kindredkeeper/1");
+  await importFile(page, { name: "old.yaml", mimeType: "text/yaml", buffer: Buffer.from(old) });
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("This file is from an older KindredKeeper");
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+});
+
 test.describe("phone at 360px", () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
@@ -126,7 +134,9 @@ test("deleting a character that is not active removes it from the list (compiled
 
 test("a value in an unexpected shape explains itself instead of failing silently", async ({ page }) => {
   await page.goto("/");
-  await importFile(page, { name: "odd.yaml", mimeType: "text/yaml", buffer: Buffer.from("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n") });
+  // Marguerite's 1.04 text with a new name and a tracking block (no id) holding Hunger in a shape the editor can't change.
+  const odd = TEXT.replace("name: Marguerite Vale", "name: Odd").replace(/^tracking:[\s\S]*$/m, "tracking:\n  hunger: { now: 2 }\n");
+  await importFile(page, { name: "odd.yaml", mimeType: "text/yaml", buffer: Buffer.from(odd) });
   await expect(page.getByRole("banner")).toContainText("Odd");
   await go(page, "Core");
   await page.getByRole("button", { name: "Set Hunger to 3" }).click();

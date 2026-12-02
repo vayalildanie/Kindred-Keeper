@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.03, 2026-12-01)
+## What is done (version 1.04, unreleased)
 
 - **Character format:** YAML reader, comment-preserving editor, import/export, re-import matching by `tracking.id`,
   a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
@@ -44,10 +44,18 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
     shows a note instead of printing one; a Willpower receipt says which roll it re-rolled ("re-roll of No.0001").
   - **Commands:** `mend agg` (3 Rouse checks heal 1 aggravated Health), `rest agg` (1 aggravated Willpower),
     `remorse` (V5 Remorse check), `;` to run several commands, a tidied `help` list.
-- **Powers stage 1 (unreleased):** a Clan Disciplines card, powers by level, a short
-  out-of-clan reminder while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`).
-- **Not done yet:** character creation (the next release, 1.04), editing on Powers and Story, spending experience,
-  the deferred minor bugs. Full list: `docs/ROADMAP.md`.
+- **1.04 (unreleased, branch `feat/format-1.04`):**
+  - **Character format 1.04:** every file starts with `sheet: 1.04` (`src/lib/sheet/version.ts`, versions in
+    `src/lib/sheet/data/format.json`) and lists all 12 Disciplines, each with a `dots:` line. Older or newer
+    versions, the short form `auspex: 1`, a missing `dots:` line and missing Disciplines are refused with a message
+    naming what to fix. Rituals, ceremonies and formulae can carry a level. No backward compatibility: characters
+    saved before 1.04 get a one-time notice to download them, then they're removed.
+  - **Powers stage 1:** a Clan Disciplines card, powers by level, a short out-of-clan reminder while unlocked, and
+    Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`). Until the locked view, only Disciplines
+    with dots get a card.
+- **Not done yet:** the Powers locked view (next; spec `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`),
+  character creation (1.05), editing on Powers and Story, spending experience, the deferred minor bugs. Full list:
+  `docs/ROADMAP.md`.
 
 ## Run it on a new machine
 

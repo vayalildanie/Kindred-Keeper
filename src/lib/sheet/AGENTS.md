@@ -7,8 +7,10 @@ rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in
 
 | File | What it does |
 | --- | --- |
-| `read.ts` | `readSheet(text)`: opens the YAML and returns `{ ok, sheet, warnings }` or `{ ok: false, error }` with a line number. Only broken YAML, duplicate keys, tabs and a missing name or clan stop a file opening; everything else is a warning. |
+| `read.ts` | `readSheet(text)`: opens the YAML and returns `{ ok, sheet, warnings }` or `{ ok: false, error }` with a line number. Broken YAML, duplicate keys, tabs, a missing name or clan, and (1.04) a `sheet:` version it doesn't read or a Disciplines section that doesn't list all 12 with `dots:` stop a file opening; everything else is a warning. |
 | `read-traits.ts`, `read-disciplines.ts`, `read-advantages.ts`, `read-tracking.ts` | One section each: identity, attributes, skills, specialties; disciplines; merits, backgrounds, loresheets, flaws, convictions; the `tracking:` block. |
+| `version.ts`, `data/format.json` | The `sheet:` line (read as text, so 1.10 isn't 1.1): which versions open (`min` to `app`), `isOldFormat` for stored characters. `format.json` also gives `APP_VERSION`. |
+| `blank.ts` | `disciplinesSection()` and `blankSheetText()`: a valid 1.04 text (the starter character, and tests). |
 | `types.ts` | The `Sheet` shape and warning codes. |
 | `names.ts` | Canonical trait, discipline and clan names and spellings. |
 | `numbers.ts`, `yaml-nodes.ts` | Small helpers for reading dots and walking YAML nodes. |

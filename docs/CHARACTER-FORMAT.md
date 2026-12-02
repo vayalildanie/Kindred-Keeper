@@ -103,6 +103,7 @@ A specialty is a narrower focus inside a skill you have dots in. Write one or se
 
 ```yaml
 disciplines:
+  # … every other Discipline, each with dots: 0 …
   auspex:
     dots: 1
   presence:
@@ -116,9 +117,10 @@ disciplines:
 
 Disciplines are a vampire's blood powers, each rated 0 to 5 dots.
 
-- **Short form:** just the dots (`auspex: 1`).
-- **Long form:** `dots` plus a list of the **powers** you chose. A power can be just its name, or a small block with `level`, `pool` (the dice you roll, e.g. `Wits + Obfuscate`), `rouse` (how many Rouse checks it costs), `requires` and a `note`.
-- Blood Sorcery has **rituals**, Oblivion has **ceremonies**, and Thin-blood Alchemy has **formulae** and a **method**, each as a list under that discipline.
+- **Every file lists all 12** (Animalism, Auspex, Blood Sorcery, Celerity, Dominate, Fortitude, Obfuscate, Oblivion, Potence, Presence, Protean, Thin-blood Alchemy), each with a `dots:` line under it. Write `dots: 0` for any you haven't learned. The template already lists them all.
+- Under a Discipline, add the **powers** you chose. A power can be just its name, or a small block with `level`, `pool` (the dice you roll, e.g. `Wits + Obfuscate`), `rouse` (how many Rouse checks it costs), `requires` and a `note`.
+- Blood Sorcery has **rituals**, Oblivion has **ceremonies**, and Thin-blood Alchemy has **formulae** and a **method**, each as a list under that discipline. Each item can be just a name, or a small block with `name`, `level` and `note`.
+- A Discipline your Storyteller made up can go after the 12, written the same way.
 
 ```yaml
 disciplines:
@@ -128,7 +130,17 @@ disciplines:
   thin_blood_alchemy:
     dots: 1
     method: Athanor Corporis
-    formulae: [Far Reach]
+    formulae:
+      - name: Far Reach
+        level: 1
+```
+
+The app won't open a file whose Disciplines section breaks these rules, and it says what to fix:
+
+```text
+auspex: 1                 the old short form: write auspex: with dots: 1 on the line under it
+presence:                 needs a dots: line
+(animalism left out)      "Disciplines missing: Animalism" — list all 12
 ```
 
 A discipline outside your clan's three is never refused. While editing is unlocked, the Powers page notes it ("Not one of Toreador's Disciplines").
@@ -194,6 +206,10 @@ This block holds the values that change during play. Keep it at the bottom; the 
 - **Humanity** (0 to 10, usually 7 to start) is how much of their human self remains; **stains** mark guilt that hasn't settled yet.
 - **Experience** is what they have **earned** and **spent**.
 - The first time the app saves your character it adds an `id:` line here. The app adds this; don't change it. It lets the app recognise the same character when you import an edited copy.
+
+## Which version a file is for
+
+The first line, `sheet: 1.04`, says which KindredKeeper version the file is written for. Leave it as the template has it. A file from before 1.04 (with `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
 
 ## Changing a character later
 
