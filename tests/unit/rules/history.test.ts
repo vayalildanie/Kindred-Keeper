@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { withHistory } from "@/lib/rules/history";
 import { readSheet } from "@/lib/sheet/read";
+import { as104 } from "../sheet/open";
 
-const TEXT = "name: A\nclan: Brujah\n";
+const TEXT = as104("name: A\nclan: Brujah\n");
 const at = (h: number, m: number) => new Date(2026, 10, 29, h, m).getTime();
 
 describe("withHistory (v1.01 export option)", () => {
@@ -20,7 +21,7 @@ describe("withHistory (v1.01 export option)", () => {
   });
 
   it("still opens as the same character, even with a newline in a receipt and no final newline", () => {
-    const out = withHistory("name: A\nclan: Brujah", [{ input: "x", text: "line one\nline two", time: at(9, 0) }], at(9, 1));
+    const out = withHistory(as104("name: A\nclan: Brujah"), [{ input: "x", text: "line one\nline two", time: at(9, 0) }], at(9, 1));
     const r = readSheet(out);
     expect(r.ok && r.sheet.name).toBe("A");
     expect(out).toContain("# 09:00  x  →  line one line two");

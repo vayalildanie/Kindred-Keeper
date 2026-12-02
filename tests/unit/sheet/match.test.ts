@@ -3,6 +3,7 @@ import { ensureId } from "@/lib/sheet/edit";
 import { asNewCopy, matchImport, type StoredRef } from "@/lib/sheet/match";
 import { readSheet } from "@/lib/sheet/read";
 import { isValidId } from "@/lib/sheet/read-tracking";
+import { as104 } from "./open";
 
 const sheetOf = (t: string) => {
   const r = readSheet(t);
@@ -13,23 +14,23 @@ const stored: StoredRef[] = [{ storageKey: "kk.sheet.1", id: "kk-aaaaaa", name: 
 
 describe("matchImport (option B)", () => {
   test("no id: a new character", () => {
-    expect(matchImport(sheetOf("name: Ana\nclan: Brujah\n"), stored)).toEqual({ kind: "new" });
+    expect(matchImport(sheetOf(as104("name: Ana\nclan: Brujah\n")), stored)).toEqual({ kind: "new" });
   });
   test("same id and same name: replace silently", () => {
-    expect(matchImport(sheetOf("name: ' Ana '\nclan: Brujah\ntracking:\n  id: kk-aaaaaa\n"), stored)).toEqual({ kind: "replace", storageKey: "kk.sheet.1" });
+    expect(matchImport(sheetOf(as104("name: ' Ana '\nclan: Brujah\ntracking:\n  id: kk-aaaaaa\n")), stored)).toEqual({ kind: "replace", storageKey: "kk.sheet.1" });
   });
   test("same id, different name: ask", () => {
-    expect(matchImport(sheetOf("name: Anabel\nclan: Brujah\ntracking:\n  id: kk-aaaaaa\n"), stored)).toEqual({
+    expect(matchImport(sheetOf(as104("name: Anabel\nclan: Brujah\ntracking:\n  id: kk-aaaaaa\n")), stored)).toEqual({
       kind: "ask-renamed", storageKey: "kk.sheet.1", oldName: "Ana",
     });
   });
   test("unknown id: a new character that keeps its id", () => {
-    const text = "name: Bo\nclan: Brujah\ntracking:\n  id: kk-bbbbbb\n";
+    const text = as104("name: Bo\nclan: Brujah\ntracking:\n  id: kk-bbbbbb\n");
     expect(matchImport(sheetOf(text), stored)).toEqual({ kind: "new" });
     expect(ensureId(text).id).toBe("kk-bbbbbb");
   });
   test("asNewCopy writes a fresh valid id", () => {
-    const out = asNewCopy("name: Anabel\nclan: Brujah\ntracking:\n  id: kk-aaaaaa   # keep\n");
+    const out = asNewCopy(as104("name: Anabel\nclan: Brujah\ntracking:\n  id: kk-aaaaaa   # keep\n"));
     const id = sheetOf(out).tracking.id;
     expect(id).not.toBe("kk-aaaaaa");
     expect(isValidId(id)).toBe(true);

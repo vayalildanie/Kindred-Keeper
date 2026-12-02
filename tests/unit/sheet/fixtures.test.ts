@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { DISCIPLINES } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 
 const ROOT = join(__dirname, "../../../schema/sheet-fixtures");
@@ -9,6 +10,18 @@ const file = (c: string, f: string) => join(ROOT, c, f);
 
 describe("shared YAML fixtures", () => {
   test("all 13 cases are present", () => expect(cases).toHaveLength(13));
+
+  test.each(cases)("%s is written in the 1.04 form", (c) => {
+    const t = readFileSync(file(c, "input.yaml"), "utf8").replace(/^\uFEFF/, "");
+    expect(t).toMatch(/^sheet: 1\.04\r?$/m);
+    if (existsSync(file(c, "error.txt"))) return;
+    if (c === "odd-spelling") {
+      const r = readSheet(t);
+      expect(r.ok && DISCIPLINES.every((k) => r.sheet.disciplines.some((d) => d.key === k))).toBe(true);
+      return;
+    }
+    for (const k of DISCIPLINES) expect(t, k).toMatch(new RegExp(`^  ${k}:[^\\n]*\\r?\\n    dots: `, "m"));
+  });
 
   test.each(cases)("%s", (c) => {
     const r = readSheet(readFileSync(file(c, "input.yaml"), "utf8"));

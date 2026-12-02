@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerRenamed, exportFile, importText } from "@/lib/storage/import-file";
 import { listSheets, loadText } from "@/lib/storage/sheets";
+import { as104 } from "../sheet/open";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-const withId = (name: string, id = "kk-aaaaaa") => `name: ${name}   # hi\nclan: Brujah\ntracking:\n  id: ${id}\n`;
+const withId = (name: string, id = "kk-aaaaaa") => as104(`name: ${name}   # hi\nclan: Brujah\ntracking:\n  id: ${id}\n`);
 
 describe("importText", () => {
   it("a file that does not open stores nothing and gives the line", () => {
@@ -15,7 +16,7 @@ describe("importText", () => {
   });
 
   it("a new file is stored, with its warnings", () => {
-    const r = importText("name: A\nclan: Brujah\nskills:\n  hacking: 2\n");
+    const r = importText(as104("name: A\nclan: Brujah\nskills:\n  hacking: 2\n"));
     expect(r).toMatchObject({ kind: "stored", replaced: false });
     expect(r.kind === "stored" && r.warnings.map((w) => w.code)).toEqual(["unknown-skill"]);
     expect(listSheets()).toHaveLength(1);

@@ -5,14 +5,14 @@
       "skills",
       "hacking"
     ],
-    "line": 10
+    "line": 11
   },
   {
     "code": "not-a-section",
     "path": [
       "backgrounds"
     ],
-    "line": 13
+    "line": 14
   },
   {
     "code": "bad-id",
@@ -20,6 +20,6 @@
       "tracking",
       "id"
     ],
-    "line": 12
+    "line": 13
   }
 ]

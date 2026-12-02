@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { seedMarguerite } from "./helpers";
+import { as104 } from "../sheet/open";
 
 beforeEach(() => {
   localStorage.clear();
@@ -49,7 +50,7 @@ describe("clan badge", () => {
 
   it("keeps KK for a clan the app doesn't know", () => {
     localStorage.clear();
-    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    seedMarguerite(as104("name: Odd\nclan: Salubri Antitribu\n"));
     render(<NeonShell />);
     const badge = document.querySelector(".logo") as HTMLElement;
     expect(badge).toHaveTextContent("KK");
@@ -82,7 +83,7 @@ describe("rail clan logo", () => {
 
   it("keeps Open all night for a clan the app doesn't know", () => {
     localStorage.clear();
-    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    seedMarguerite(as104("name: Odd\nclan: Salubri Antitribu\n"));
     render(<NeonShell />);
     expect(document.querySelector(".sig")).toHaveTextContent(/open all night/i);
   });
@@ -152,7 +153,7 @@ describe("command bar and dice preview", () => {
 describe("commands on a value in an unexpected shape (final review I2)", () => {
   it("gives an error receipt, not a silent failure", async () => {
     localStorage.clear();
-    seedMarguerite("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n");
+    seedMarguerite(as104("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n"));
     render(<NeonShell />);
     await userEvent.type(input(), "hunger 3{Enter}");
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent(/can't change/i);

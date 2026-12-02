@@ -1,4 +1,4 @@
-sheet: kindredkeeper/1
+sheet: 1.04
 name: Marguerite Vale
 clan: Toreador
 predator_type: Siren
@@ -50,11 +50,32 @@ disciplines:
       - name: Lingering Kiss
         level: 2
         note: my own words for what it does
-  auspex: 1
-  celerity: 1
+  auspex:
+    dots: 1
+  celerity:
+    dots: 1
   obfuscate:
     dots: 1
     powers: [Cloak of Shadows]
+  animalism:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []
 
 merits:
   Beautiful: 2

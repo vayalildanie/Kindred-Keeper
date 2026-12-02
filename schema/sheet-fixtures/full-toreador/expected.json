@@ -130,6 +130,94 @@
       "ceremonies": [],
       "formulae": [],
       "method": null
+    },
+    {
+      "key": "animalism",
+      "label": "Animalism",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "blood_sorcery",
+      "label": "Blood Sorcery",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "dominate",
+      "label": "Dominate",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "fortitude",
+      "label": "Fortitude",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "oblivion",
+      "label": "Oblivion",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "potence",
+      "label": "Potence",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "protean",
+      "label": "Protean",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "thin_blood_alchemy",
+      "label": "Thin-blood Alchemy",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
     }
   ],
   "merits": [

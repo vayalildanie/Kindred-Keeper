@@ -5,7 +5,7 @@
       "attributes",
       "strength"
     ],
-    "line": 4
+    "line": 5
   },
   {
     "code": "bad-number",
@@ -13,7 +13,7 @@
       "attributes",
       "wits"
     ],
-    "line": 7
+    "line": 8
   },
   {
     "code": "out-of-range",
@@ -21,14 +21,14 @@
       "skills",
       "brawl"
     ],
-    "line": 9
+    "line": 10
   },
   {
     "code": "out-of-range",
     "path": [
       "generation"
     ],
-    "line": 12
+    "line": 13
   },
   {
     "code": "bad-number",
@@ -36,6 +36,6 @@
       "merits",
       "Iron Gullet"
     ],
-    "line": 11
+    "line": 12
   }
 ]

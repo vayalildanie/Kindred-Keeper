@@ -64,7 +64,7 @@ describe("Powers page: Disciplines", () => {
   });
 
   it("a Discipline at 0 dots has no card yet", async () => {
-    const main = await powers(MARGUERITE.replace("  auspex: 1\n", "  auspex: 0\n"));
+    const main = await powers(MARGUERITE.replace("  auspex:\n    dots: 1\n", "  auspex:\n    dots: 0\n"));
     expect(within(main).queryByRole("region", { name: "Auspex" })).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("Powers page: Disciplines", () => {
   });
 
   it("blood magic shows under its Discipline", async () => {
-    const main = await powers(MARGUERITE.replace("  auspex: 1\n", "  auspex: 1\n  blood_sorcery:\n    dots: 1\n    rituals: [Ward against Ghouls]\n"));
+    const main = await powers(MARGUERITE.replace("  blood_sorcery:\n    dots: 0\n    rituals: []\n", "  blood_sorcery:\n    dots: 1\n    rituals: [Ward against Ghouls]\n"));
     expect(card(main, "Blood Sorcery")).toHaveTextContent(/Rituals\s*Ward against Ghouls/);
   });
 
@@ -103,7 +103,7 @@ describe("Powers page: unlocked and locked", () => {
   });
 
   it("unlocked, thin-blood: Alchemy gets no reminder", async () => {
-    const main = await powers(withClan("Thin-blood").replace("  auspex: 1\n", "  auspex: 1\n  thin_blood_alchemy: 1\n"));
+    const main = await powers(withClan("Thin-blood").replace("  thin_blood_alchemy:\n    dots: 0\n", "  thin_blood_alchemy:\n    dots: 1\n"));
     expect(card(main, "Thin-blood Alchemy")).not.toHaveTextContent("Not one of");
   });
 

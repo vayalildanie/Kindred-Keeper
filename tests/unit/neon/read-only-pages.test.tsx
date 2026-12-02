@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { loadText, setLocked } from "@/lib/storage/sheets";
 import { seedMarguerite } from "./helpers";
+import { as104 } from "../sheet/open";
 
 const EXTRAS = readFileSync(join(process.cwd(), "schema/sheet-fixtures/extras/input.yaml"), "utf8");
 
@@ -60,7 +61,7 @@ describe("Story clan chooser (v1.01)", () => {
   });
 
   it("keeps a clan the app doesn't know as the selected choice", async () => {
-    seedMarguerite("name: Odd\nclan: Salubri Antitribu\n");
+    seedMarguerite(as104("name: Odd\nclan: Salubri Antitribu\n"));
     const main = await open("Story");
     expect(within(main).getByRole("combobox", { name: "Clan" })).toHaveValue("Salubri Antitribu");
   });

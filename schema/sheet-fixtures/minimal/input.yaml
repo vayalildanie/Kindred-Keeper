@@ -1,2 +1,32 @@
+sheet: 1.04
 name: Ana
 clan: Brujah
+
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []

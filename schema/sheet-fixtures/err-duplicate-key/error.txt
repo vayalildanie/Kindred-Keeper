@@ -1,2 +1,2 @@
-line: 5
-This file isn't valid YAML (line 5): Map keys must be unique
+line: 6
+This file isn't valid YAML (line 6): Map keys must be unique

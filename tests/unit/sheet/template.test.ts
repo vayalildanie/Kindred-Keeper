@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { DISCIPLINES } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
+import { sheetText } from "./open";
 
 const APP = join(__dirname, "../../..");
 const tpl = () => readFileSync(join(APP, "templates/character.yaml"), "utf8");
@@ -27,17 +29,31 @@ describe("template and guide", () => {
   test("template has no id and keeps the recommended order", () => {
     const t = tpl();
     expect(t).not.toMatch(/^\s*#?\s*id:/m);
-    const order = ["name:", "clan:", "attributes:", "skills:", "specialties:", "disciplines:", "merits:", "backgrounds:", "flaws:", "convictions:", "tracking:"];
+    const order = ["sheet:", "name:", "clan:", "attributes:", "skills:", "specialties:", "disciplines:", "merits:", "backgrounds:", "flaws:", "convictions:", "tracking:"];
     const at = order.map((k) => t.search(new RegExp(`^#?\\s*${k}`, "m")));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+  test.each([
+    ["template", "templates/character.yaml"],
+    ["Dracula", "templates/examples/dracula.yaml"],
+  ])("the %s starts with sheet: 1.04 and lists all 12 Disciplines", (_, f) => {
+    const t = readFileSync(join(APP, f), "utf8");
+    expect(t).toMatch(/^sheet: 1\.04(\s|$)/m);
+    for (const k of DISCIPLINES) expect(t, k).toMatch(new RegExp(`^  ${k}:[^\\n]*\\r?\\n    dots: `, "m"));
+  });
+  test("the template lists every Discipline at dots: 0", () => {
+    for (const k of DISCIPLINES) expect(tpl(), k).toMatch(new RegExp(`^  ${k}:\\r?\\n    dots: 0\\r?$`, "m"));
   });
   test("the guide's examples all open", () => {
     const md = readFileSync(join(APP, "docs/CHARACTER-FORMAT.md"), "utf8").replace(/\r\n/g, "\n");
     const blocks = [...md.matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1]);
     expect(blocks.length).toBeGreaterThan(3);
     for (const b of blocks) {
-      const t = /^name:/m.test(b) ? b : "name: X\nclan: Brujah\n" + b;
+      // Guide examples show a few Disciplines; the rest are filled in at 0, as a real file lists them.
+      const missing = DISCIPLINES.filter((k) => /^disciplines:/m.test(b) && !new RegExp(`^  ${k}:`, "m").test(b));
+      const filled = b.replace(/^disciplines:.*\n/m, (h) => h + missing.map((k) => `  ${k}:\n    dots: 0\n`).join(""));
+      const t = /^name:/m.test(b) ? b : sheetText(filled, "Brujah", "X");
       const r = readSheet(t);
       expect(r.ok, b).toBe(true);
     }

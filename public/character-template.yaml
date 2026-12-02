@@ -1,8 +1,10 @@
+sheet: 1.04            # the KindredKeeper version this file is for; leave it as it is
 # KindredKeeper character sheet (Vampire: The Masquerade 5th Edition)
 #
-# Fill in what you know and leave the rest blank. Only the name and the clan
-# are needed to open this file in KindredKeeper; everything else has a sensible
-# default. Lines starting with # are notes for you and are never read.
+# Fill in what you know and leave the rest blank. The sheet: line, the name, the
+# clan and the 12 Disciplines are needed to open this file in KindredKeeper;
+# everything else has a sensible default. Lines starting with # are notes for you
+# and are never read.
 # The order of the sections does not matter. This order is just easy to read.
 # The guide (docs/CHARACTER-FORMAT.md) explains every section.
 
@@ -64,18 +66,47 @@ specialties:
   # performance: [Singing]
 
 # ---- Disciplines: blood powers, 0 to 5 dots ------------------------------------
-# Short form is just the dots. The long form adds the powers you picked, in your
-# own words. Rituals go under blood_sorcery, ceremonies under oblivion, and
-# formulae plus a method under thin_blood_alchemy.
+# Every Discipline stays listed: change dots: to how many you have (0 if none).
+# Under a Discipline, add the powers you picked, in your own words, e.g.
+#     dots: 2
+#     powers:
+#       - Awe
+#       - name: Lingering Kiss
+#         level: 2
+#         note: what it does, in my own words
+# Rituals go under blood_sorcery, ceremonies under oblivion, and formulae plus a
+# method under thin_blood_alchemy. Each can be just a name, or name and level:
+#     rituals:
+#       - name: Ward against Ghouls
+#         level: 1
 disciplines:
-  # auspex: 1
-  # presence:
-  #   dots: 2
-  #   powers:
-  #     - Awe
-  #     - name: Lingering Kiss
-  #       level: 2
-  #       note: what it does, in my own words
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []
 
 # ---- Advantages and flaws: "Name: dots" (1 to 5) ----------------------------
 # Put any detail in brackets in the name, e.g. Contacts (Police). For a note or

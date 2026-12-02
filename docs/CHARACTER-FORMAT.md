@@ -12,14 +12,40 @@ Three rules cover almost every mistake:
 - Put a space after every colon: `strength: 2`, not `strength:2`.
 - Don't put a colon inside a name. Use brackets for detail instead: `Contacts (Police): 2`.
 
-## The only two required lines
+## The required lines
 
 ```yaml
+sheet: 1.04
 name: Marguerite Vale
 clan: Toreador
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
 ```
 
-That is a valid character. Everything else is optional and has a default, so you can grow the sheet one section at a time.
+That is a valid character: the `sheet:` line saying which KindredKeeper version the file is for, a name, a clan, and every Discipline listed (0 dots for any you haven't learned). Everything else is optional and has a default, so you can grow the sheet one section at a time.
 
 **Order does not matter.** You can write the sections in any order, and the app never reorders them. Inside a list (such as powers or convictions) your order is kept for display only.
 
@@ -77,7 +103,8 @@ A specialty is a narrower focus inside a skill you have dots in. Write one or se
 
 ```yaml
 disciplines:
-  auspex: 1
+  auspex:
+    dots: 1
   presence:
     dots: 2
     powers:

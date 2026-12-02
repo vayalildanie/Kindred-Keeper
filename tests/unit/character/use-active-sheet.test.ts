@@ -4,6 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
 import { createSheet, getActiveKey, listSheets, loadText, setActiveKey, setLocked } from "@/lib/storage/sheets";
+import { as104 } from "../sheet/open";
 
 const MARGUERITE = readFileSync(join(process.cwd(), "schema/sheet-fixtures/full-toreador/input.yaml"), "utf8");
 
@@ -91,7 +92,7 @@ describe("useActiveSheet", () => {
 
   it("switchTo another character", () => {
     withMarguerite();
-    const other = createSheet("name: Bo\nclan: Gangrel\n");
+    const other = createSheet(as104("name: Bo\nclan: Gangrel\n"));
     const { result } = renderHook(() => useActiveSheet());
     act(() => {
       loaded(result).actions.switchTo(other);
@@ -170,7 +171,7 @@ describe("useActiveSheet: values in an unexpected shape (final review I2)", () =
 });
 
 function seedOdd() {
-  const key = createSheet("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n");
+  const key = createSheet(as104("name: Odd\nclan: Brujah\ntracking:\n  hunger: { now: 2 }\n"));
   setActiveKey(key);
 }
 
@@ -272,7 +273,7 @@ describe("setDisciplineDots in the store (Powers stage 1)", () => {
   });
 
   it("a shape the editor can't change leaves the text alone and explains", () => {
-    const key = createSheet(MARGUERITE.replace("  auspex: 1", "  auspex: [1]"));
+    const key = createSheet(MARGUERITE.replace("  auspex:\n    dots: 1", "  auspex:\n    dots: [1]"));
     setActiveKey(key);
     const { result } = renderHook(() => useActiveSheet());
     const before = loaded(result).text;

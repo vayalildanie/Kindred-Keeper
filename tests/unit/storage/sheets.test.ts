@@ -13,9 +13,10 @@ import {
   setActiveKey,
   setLocked,
 } from "@/lib/storage/sheets";
+import { as104 } from "../sheet/open";
 
 const quotaError = () => new DOMException("full", "QuotaExceededError");
-const ANA = "# my vampire\nname: Ana\nclan: Brujah\n";
+const ANA = as104("# my vampire\nname: Ana\nclan: Brujah\n");
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -63,7 +64,7 @@ describe("YAML sheet storage", () => {
     expect(saveText(key, loadText(key)!.replace("Ana", "Bo"))).toEqual({ ok: false, reason: "quota" });
     let err: unknown;
     try {
-      createSheet("name: C\nclan: B\n");
+      createSheet(as104("name: C\nclan: B\n"));
     } catch (e) {
       err = e;
     }
@@ -76,7 +77,7 @@ describe("YAML sheet storage", () => {
 
   it("active key: set, get, cleared on remove", () => {
     const a = createSheet(ANA);
-    const b = createSheet("name: Bo\nclan: Gangrel\n");
+    const b = createSheet(as104("name: Bo\nclan: Gangrel\n"));
     setActiveKey(b);
     expect(getActiveKey()).toBe(b);
     removeSheet(b);

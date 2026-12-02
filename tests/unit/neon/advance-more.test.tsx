@@ -8,6 +8,7 @@ import { CREDITS } from "@/config/site";
 import * as download from "@/lib/download";
 import { listSheets, loadText, setLocked } from "@/lib/storage/sheets";
 import { MARGUERITE, seedMarguerite } from "./helpers";
+import { as104 } from "../sheet/open";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -49,7 +50,7 @@ describe("More page", () => {
   it("import of a new file switches to it and lists warnings", async () => {
     seedMarguerite();
     const main = await open("More");
-    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile("name: Bo\nclan: Gangrel\nskills:\n  hacking: 1\n"));
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile(as104("name: Bo\nclan: Gangrel\nskills:\n  hacking: 1\n")));
     expect(await within(main).findByRole("status")).toHaveTextContent("Imported Bo");
     expect(within(main).getByRole("status")).toHaveTextContent("hacking");
     expect(screen.getByRole("banner")).toHaveTextContent("Bo");

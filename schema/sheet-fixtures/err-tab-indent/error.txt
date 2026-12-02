@@ -1,2 +1,2 @@
-line: 4
-This file isn't valid YAML (line 4): Tabs are not allowed as indentation
+line: 5
+This file isn't valid YAML (line 5): Tabs are not allowed as indentation

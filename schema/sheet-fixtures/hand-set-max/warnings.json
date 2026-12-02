@@ -6,7 +6,7 @@
       "humanity",
       "stains"
     ],
-    "line": 7
+    "line": 8
   },
   {
     "code": "xp-overspent",
@@ -15,7 +15,7 @@
       "experience",
       "spent"
     ],
-    "line": 8
+    "line": 9
   },
   {
     "code": "max-differs",
@@ -24,7 +24,7 @@
       "health",
       "max"
     ],
-    "line": 6
+    "line": 7
   },
   {
     "code": "out-of-range",
@@ -33,6 +33,6 @@
       "health",
       "superficial"
     ],
-    "line": 6
+    "line": 7
   }
 ]
