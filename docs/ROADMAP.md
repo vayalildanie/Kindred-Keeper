@@ -28,8 +28,12 @@ The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGEN
 
 Not designed yet. Choosing powers from the owner's books (Core, Players Guide, Blood Sigils) into the unfolded rows
 and the "N dots unnamed" slots, without overwhelming a new player with many unspent dots; amalgams under their main
-Discipline; the "Record N XP spent?" offer (never blocking); option B writes of the `disciplines:` section; the lock
-visible on every page.
+Discipline; option B writes of the `disciplines:` section; the lock visible on every page. Experience is already
+charged by the spending session (below, Done); whether the ritual or formula that comes with a new Blood Sorcery or
+Alchemy dot is free is this design's call. Owner decisions (2026-12-03): the full list of powers for every
+Discipline at levels 1 to 5, plus rituals, Oblivion ceremonies and Thin-blood formulae, bundled for offline use;
+sources only official Renegade V5 books (Corebook, Players Guide, Blood Sigils, Cults of the Blood Gods and the
+like), each entry with its book and page.
 
 ## Then: character creation (release 1.05)
 
@@ -51,12 +55,10 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
   adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines.
   Owner decisions (2026-12-02), not yet designed: stage 2 may rebuild the `disciplines:` section (option B) as long
   as editing is controlled and the file stays clean, keeping same-line comments; it builds on the fixed 1.04 shape
-  (all 12 listed, ritual, ceremony and formula levels). **Experience: offer, never block.** When a raise is made while unlocked, the app offers
-  "Record N XP spent?" (the V5 cost: new level × 5 in clan, × 7 out, × 6 Caitiff; level × 3 for a ritual, ceremony
-  or extra formula); saying no, or having too little experience, never stops the change. Discipline symbols exist in
-  the Dark Pack zip (`Vampire Symbols/Vampire Discipline Symbols/`, 12 PNG + AI: the 11 Disciplines, Thaumaturgy
-  standing in for Blood Sorcery, and Thin-blood Alchemy); not traced or used yet.
-- [ ] **Spending experience** on the Advance page.
+  (all 12 listed, ritual, ceremony and formula levels). Experience is charged by the spending session (Done), never
+  blocking.
+- [ ] **Editors that spending already prices:** specialties, merits, backgrounds and loresheets, rituals, ceremonies
+  and formulae (their costs are in `xp.ts`; they're charged as soon as they can be edited).
 - [ ] **Willpower and Health:** Impaired penalties; mending aggravated damage (`mend agg`); optional aliases for
   `mend` and `rest`.
 - [ ] **Deferred minors:**
@@ -77,6 +79,12 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **Spending experience (unreleased, branch `feat/xp-spending`):** spec
+  `docs/superpowers/specs/2026-12-03-xp-spending-design.md`. A "Spend experience" switch on Advance; while on, every
+  raise on any tab is charged by the V5 table in the same tap (one undo takes back both), lowering refunds, nothing
+  is blocked. Advance lists this session's purchases and the full trait-cost table; a "Spending XP · N left" header
+  chip on every page; Blood Potency − / + on Powers. `templates/examples/dracula-xp-test.yaml` (300 earned, 85 spent)
+  is the test character.
 - **Powers locked view (unreleased, branch `feat/powers-locked-view`):** spec
   `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`. Every Discipline shows: lit cards (dots above 0)
   with the Dark Pack Discipline symbols traced into neon (`public/discipline-art/`), "N dots unnamed" top right;

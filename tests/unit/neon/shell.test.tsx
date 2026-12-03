@@ -549,3 +549,27 @@ describe("roll syntax in the app (v1.02)", () => {
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Rouse check needed: type rouse");
   });
 });
+
+describe("the Spending XP chip", () => {
+  // Marguerite: experience 15 earned / 15 spent, Strength 1.
+  const nav = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }));
+  const header = () => screen.getByRole("banner");
+
+  it("only while spending; on every page; tapping it opens Advance; overspent says over", async () => {
+    render(<NeonShell />);
+    expect(within(header()).queryByRole("button", { name: /^Spending XP/ })).toBeNull();
+
+    await nav("Advance");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Spend experience" }));
+    await nav("Core");
+    expect(within(header()).getByRole("button", { name: "Spending XP · 0 left" })).toBeInTheDocument();
+
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Set Strength to 3" }));
+    expect(within(header()).getByRole("button", { name: "Spending XP · 25 over" })).toBeInTheDocument();
+
+    await nav("Powers");
+    await userEvent.click(within(header()).getByRole("button", { name: /^Spending XP/ }));
+    expect(screen.getByRole("heading", { level: 2, name: "Advance" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Advance" })).toHaveAttribute("aria-current", "page");
+  });
+});

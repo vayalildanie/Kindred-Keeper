@@ -22,6 +22,7 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
 | `run-command.ts` | `runCommand`: rolls, Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
 | `history.ts` | Receipts as YAML comments for "Include roll history" on export. |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
+| `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
 ## Rules as implemented
 
@@ -46,6 +47,9 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
 - `remorse`: one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never Hunger dice; any
   success clears the stains, none costs 1 Humanity (stains clear either way). Refused with no stains. The roll log
   leaves no roll for `willpower` after it.
+- Experience (spending session, `xp.ts`): every level in between is charged (attribute × 5, skill × 3, Discipline
+  × 5 / 6 / 7, Blood Potency × 10); a new specialty 3; a ritual, ceremony or formula level × 3 (none without a
+  level); an advantage 3 per dot. Lowering, powers, flaws, play values, maximums and clan are free.
 - `;` chains commands (`3; rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
   each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
   and a tapped trait the part being typed.

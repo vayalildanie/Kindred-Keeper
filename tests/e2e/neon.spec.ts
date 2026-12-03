@@ -231,3 +231,19 @@ test("Powers locked view: dimmed rows unfold, and the Locked chip shows once edi
   await go(page, "Powers");
   await expect(main.locator(".rob.lock")).toHaveText("Locked");
 });
+
+test("Spend experience: a raise on Core is charged and listed on Advance", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Advance");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "Spend experience" }).click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Spending XP · 0 left" })).toBeVisible();
+  await go(page, "Core");
+  const set2 = main.getByRole("button", { name: "Set Strength to 2" });
+  await set2.scrollIntoViewIfNeeded();
+  await set2.click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Spending XP · 10 over" })).toBeVisible();
+  await go(page, "Advance");
+  await expect(main.getByRole("region", { name: "This session" })).toContainText("Strength 1 → 2 · 10 XP");
+  await expect(main.getByRole("region", { name: "Spent" })).toContainText("25");
+});

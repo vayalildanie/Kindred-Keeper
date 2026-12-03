@@ -33,6 +33,10 @@ the Dark Pack.
   `remorse`, `;` to chain commands, a tidied `help`. See `docs/ROADMAP.md` "Done".
 - Unreleased on `feat/powers-locked-view`: the Powers locked view (every Discipline, neon symbols, folding rows,
   the Locked chip, a first dot from a row while unlocked).
+- Unreleased on `feat/xp-spending`: spending experience. A "Spend experience" switch on Advance; while on, the
+  store's `build()` charges every raise by the V5 table in the same tap (`src/lib/rules/xp.ts`), so one undo takes
+  back both; Advance lists the session and the trait-cost table; a "Spending XP · N left" chip on every page; Blood
+  Potency − / + on Powers. Test character: `templates/examples/dracula-xp-test.yaml`.
 - Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything
   else is under "Later" in `docs/ROADMAP.md`.
 
@@ -42,6 +46,9 @@ the Dark Pack.
 - No `storage` listener: edits in two tabs overwrite each other.
 - Lock rule (1.01): play values never lock; build values go through `build()` in `use-active-sheet.ts`, which
   ignores them while locked. A new editable value must pick one side.
+- Spending: a new build editor is charged with no extra work, as long as its change goes through `build()` and its
+  trait is priced in `priceChanges` (`src/lib/rules/xp.ts`). Specialties, advantages and rites are priced already.
+  The session (`spending` in the store) is never saved; a lock, a character switch or a reload ends it.
 - The last roll and a waiting Blood Surge belong to one character: `willpower` never spends another character's
   Willpower, and a surge never follows you to another character.
 - Every command that changes the sheet or the roll state goes through the undo stack (`undo-stack.ts`); each step

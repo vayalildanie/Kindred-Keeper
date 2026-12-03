@@ -57,8 +57,15 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   `scripts/trace-discipline-art.mjs`; `discipline-symbol.tsx`) and "N dots unnamed" top right; those at 0 are
   dimmed rows under "Not learned yet · N" (clan's own first, then A to Z) that fold like receipts; a "Locked" chip
   while locked; unlocked, an unfolded row takes a first dot.
-- **Not done yet:** the unlocked Powers design (choosing powers from the books, experience offers, option B writes),
-  character creation (1.05), editing on Story, spending experience, the deferred minor bugs. Full list:
+- **Spending experience (unreleased, branch `feat/xp-spending`):** a "Spend experience" switch on Advance (unlocked
+  only; off again after a lock, a change of character or a reload). While it is on, every raise on any tab is charged
+  by the V5 table in the same tap, so one `undo` takes back the dot and its experience: the store's `build()` prices
+  the sheet at the switch against the sheet now (`priceChanges` in `src/lib/rules/xp.ts`) and writes
+  `experience.spent`. Lowering a raise refunds it; nothing is ever blocked. Advance lists this session's purchases
+  and the full trait-cost table; a "Spending XP · N left" chip shows in the header on every page. Blood Potency has
+  − / + on Powers while unlocked (`setBloodPotency` in `edit.ts`).
+- **Not done yet:** the unlocked Powers design (choosing powers from the books, option B writes),
+  character creation (1.05), editing on Story, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

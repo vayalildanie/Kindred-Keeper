@@ -48,6 +48,7 @@ code{font:12px var(--mono);color:var(--text)}
 .meta{font-size:12px}
 .meta [data-clan-name]{color:var(--text);font-weight:600}
 .hm{gap:10px;flex:none}
+.xpchip{margin-left:auto}.xpchip:hover{color:var(--on-accent)}
 .hl{font-weight:600;font-size:11px;letter-spacing:.18em}
 .hm b{font:800 32px/1 var(--sans);color:var(--tube);text-shadow:var(--glow-text)}
 .hp{gap:3px}
@@ -303,6 +304,7 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 .app{display:block}
 .top{position:static;height:auto;gap:12px;padding:14px 16px 4px;background:none;border:0}
 .who{flex:1}
+.top:has(.xpchip){flex-wrap:wrap}.top:has(.xpchip) .who{min-width:60%}.xpchip{order:3;margin:0}
 .nm{font-size:21px}
 .logo{width:34px;height:34px}
 .hl,.pal-h,.pal-f,kbd.slash,.go .gt,.sig,.log,.rtab{display:none}

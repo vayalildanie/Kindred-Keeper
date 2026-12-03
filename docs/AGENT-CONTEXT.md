@@ -78,6 +78,22 @@ Full evidence and confidence labels: `reports/V5 character sheet minimum stats.m
 
 **Clan-dependent rules to enforce:** each clan may take only its 3 in-clan disciplines at creation (plus the one predator dot, which may be out of clan); Caitiff have none and pick any two; Thin-bloods have Blood Potency 0, no in-clan disciplines, use Thin-blood Alchemy (formulae need their own list: name, level, distillation method) and 1-3 Thin-blood Merits matched by Flaws. Clan table is in the report and must be stored as a data file.
 
+**Experience costs (as implemented, `src/lib/rules/xp.ts`):** charged only while Advance's "Spend experience" is
+on, summing every level in between (Strength 3 → 5 = 4×5 + 5×5). Lowering is free (a refund of what this session
+raised); a raise is never blocked.
+
+| Trait | Experience |
+|---|---|
+| Attribute | new level × 5 |
+| Skill (a new skill's first dot costs 3) | new level × 3 |
+| New specialty | 3 |
+| Discipline | new level × 5 in clan (Thin-blood Alchemy for a thin-blood), × 6 Caitiff, × 7 otherwise (also an unknown clan or a Storyteller's own) |
+| Blood Sorcery ritual, Oblivion ceremony, Thin-blood formula | level × 3 (ceremonies aren't in the core table; priced like rituals) |
+| Advantage (merit, background, loresheet) | 3 per dot |
+| Blood Potency | new level × 10 |
+
+Never charged: play values, maximums, clan, experience earned, Discipline powers, flaws.
+
 **Expandable design:** core (above) always on; optional modules switchable per sheet: sire/concept, chronicle/tenets, XP ledger, Resonance, rituals/ceremonies, Alchemy formulae, Loresheets, coterie/haven, combat shortcuts.
 
 ## Legal minimum (details in `DARK-PACK-LEGAL-NOTES.md`)

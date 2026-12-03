@@ -37,6 +37,12 @@ const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
 const FLASH_MS = 900;
 
 /** The Neon Nocturne app: top command bar, page rail, page, receipts column. */
+/** The header chip while spending experience: what's left, or how far over. */
+function spendingChip(x: { earned: number; spent: number }): string {
+  const left = x.earned - x.spent;
+  return left < 0 ? `Spending XP · ${-left} over` : `Spending XP · ${left} left`;
+}
+
 export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
@@ -131,6 +137,18 @@ export function NeonShell() {
             sheet={sheet}
             inputRef={inputRef}
           />
+          {active.spending && (
+            <button
+              type="button"
+              className="chip hot xpchip"
+              onClick={() => {
+                setPage("advance");
+                window.scrollTo?.(0, 0);
+              }}
+            >
+              {spendingChip(sheet.tracking.experience)}
+            </button>
+          )}
           <div className="hm">
             <span className="hl">Hunger</span>
             <b>{hunger}</b>
