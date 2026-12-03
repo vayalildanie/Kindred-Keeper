@@ -1,0 +1,120 @@
+/**
+ * Experience costs (V5): what a change to a sheet buys, priced by comparing the sheet before and after.
+ * Pure: no React, no storage. The store charges `totalCost(priceChanges(start, now))` while spending is on.
+ */
+import { DISCIPLINES, inClanDisciplines } from "@/lib/sheet/names";
+import type { Advantage, Clan, Rite, Sheet } from "@/lib/sheet/types";
+
+/** One thing bought. `cost` is null when it can't be priced (a ritual, ceremony or formula with no level). */
+export interface Purchase {
+  label: string;
+  cost: number | null;
+}
+
+/** The trait-cost table, in the order Advance shows it. */
+export const TRAIT_COSTS: readonly { trait: string; cost: string; note?: string }[] = [
+  { trait: "Increase an attribute", cost: "new level × 5" },
+  { trait: "Increase a skill", cost: "new level × 3", note: "a new skill's first dot costs 3" },
+  { trait: "New specialty", cost: "3" },
+  { trait: "Clan Discipline", cost: "new level × 5" },
+  { trait: "Other Discipline", cost: "new level × 7" },
+  { trait: "Caitiff Discipline", cost: "new level × 6" },
+  { trait: "Blood Sorcery ritual", cost: "ritual level × 3" },
+  { trait: "Oblivion ceremony", cost: "ceremony level × 3", note: "not in the core table; priced like rituals" },
+  { trait: "Thin-blood formula", cost: "formula level × 3" },
+  { trait: "Advantage (merit, background, loresheet)", cost: "3 per dot" },
+  { trait: "Blood Potency", cost: "new level × 10" },
+];
+
+/** Experience per new level of a Discipline: 5 in clan (Alchemy for a thin-blood), 6 for a Caitiff, 7 otherwise. */
+export function disciplineRate(key: string, clan: Clan): 5 | 6 | 7 {
+  if (!DISCIPLINES.includes(key)) return 7;
+  if (clan.kind === "caitiff") return 6;
+  if (clan.kind === "thin-blood") return key === "thin_blood_alchemy" ? 5 : 7;
+  return inClanDisciplines(clan).includes(key) ? 5 : 7;
+}
+
+/** The sum of the non-null costs. */
+export function totalCost(ps: readonly Purchase[]): number {
+  return ps.reduce((sum, p) => sum + (p.cost ?? 0), 0);
+}
+
+const words = (key: string) => key.split("_").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+const fold = (s: string) => s.trim().toLowerCase();
+
+/** Every level from `from + 1` to `to`, each times `rate`; nothing when `to` is not above `from`. */
+function levels(from: number, to: number, rate: number): number {
+  let cost = 0;
+  for (let level = from + 1; level <= to; level++) cost += level * rate;
+  return cost;
+}
+
+function raise(label: string, from: number, to: number, cost: number): Purchase[] {
+  return to > from ? [{ label: `${label} ${from} → ${to}`, cost }] : [];
+}
+
+function rated(before: Record<string, number>, after: Record<string, number>, rate: number): Purchase[] {
+  return Object.entries(after).flatMap(([key, to]) => {
+    const from = before[key] ?? 0;
+    return raise(words(key), from, to, levels(from, to, rate));
+  });
+}
+
+function specialties(before: Sheet, after: Sheet): Purchase[] {
+  return Object.entries(after.specialties).flatMap(([skill, names]) => {
+    const had = new Set((before.specialties[skill] ?? []).map(fold));
+    return names.filter((n) => !had.has(fold(n))).map((n) => ({ label: `Specialty: ${words(skill)} (${n})`, cost: 3 }));
+  });
+}
+
+function disciplines(before: Sheet, after: Sheet): Purchase[] {
+  const had = new Map(before.disciplines.map((d) => [d.key, d.dots]));
+  return after.disciplines.flatMap((d) => {
+    const from = had.get(d.key) ?? 0;
+    return raise(d.label, from, d.dots, levels(from, d.dots, disciplineRate(d.key, after.clan)));
+  });
+}
+
+const RITE_LISTS = [
+  ["rituals", "Ritual"],
+  ["ceremonies", "Ceremony"],
+  ["formulae", "Formula"],
+] as const;
+
+function rites(before: Sheet, after: Sheet): Purchase[] {
+  const had = new Map(before.disciplines.map((d) => [d.key, d]));
+  return after.disciplines.flatMap((d) =>
+    RITE_LISTS.flatMap(([list, kind]) => {
+      const known = new Set((had.get(d.key)?.[list] ?? []).map((r: Rite) => fold(r.name)));
+      return d[list]
+        .filter((r) => !known.has(fold(r.name)))
+        .map((r) => ({ label: `${kind}: ${r.name}`, cost: r.level === null ? null : r.level * 3 }));
+    }),
+  );
+}
+
+function advantages(before: Sheet, after: Sheet): Purchase[] {
+  const had = new Map<string, number>();
+  for (const a of [...before.merits, ...before.backgrounds, ...before.loresheets]) had.set(fold(a.name), (had.get(fold(a.name)) ?? 0) + a.dots);
+  return [...after.merits, ...after.backgrounds, ...after.loresheets].flatMap((a: Advantage) => {
+    const from = had.get(fold(a.name)) ?? 0;
+    return raise(a.name, from, a.dots, (a.dots - from) * 3);
+  });
+}
+
+/**
+ * What going from `before` to `after` buys, in order: attributes, skills, specialties, Disciplines, rites,
+ * Blood Potency, advantages. Lowering, play values, maximums, clan, experience, powers and flaws cost nothing.
+ * Discipline rates use the clan in `after`.
+ */
+export function priceChanges(before: Sheet, after: Sheet): Purchase[] {
+  return [
+    ...rated(before.attributes, after.attributes, 5),
+    ...rated(before.skills, after.skills, 3),
+    ...specialties(before, after),
+    ...disciplines(before, after),
+    ...rites(before, after),
+    ...raise("Blood Potency", before.bloodPotency, after.bloodPotency, levels(before.bloodPotency, after.bloodPotency, 10)),
+    ...advantages(before, after),
+  ];
+}
