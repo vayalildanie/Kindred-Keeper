@@ -1,15 +1,38 @@
+import { TRAIT_COSTS, priceChanges, totalCost, type Purchase } from "@/lib/rules/xp";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
+
+const line = (p: Purchase) => (p.cost === null ? `${p.label} · no level, not charged` : `${p.label} · ${p.cost} XP`);
 
 export function AdvancePage({ active }: PageProps) {
   const x = active.sheet.tracking.experience;
   const left = x.earned - x.spent;
   const pct = x.earned ? Math.min(100, (x.spent / x.earned) * 100) : 0;
   const locked = active.locked;
+  const spending = active.spending;
+  const bought = spending ? priceChanges(spending.start, active.sheet) : [];
   return (
     <>
-      <PageHead title="Advance" sub="Experience earned is yours to change here. Spending it on raises comes later." />
+      <PageHead title="Advance" sub="Turn on Spend experience, then raise traits on any tab. Experience earned is yours to change here." />
       <div className="grid">
+        <Card title="Spending" className="s12">
+          <button
+            type="button"
+            className={`btn${spending ? "" : " ghost"}`}
+            aria-pressed={spending !== null}
+            disabled={locked}
+            onClick={() => active.actions.setSpending(spending === null)}
+          >
+            Spend experience
+          </button>
+          <p className="hint">
+            {locked
+              ? "Unlock editing (More) to spend experience."
+              : spending
+                ? "On: a raise on any tab is charged by the table below. Lowering something raised now gives its experience back."
+                : "Off: changes are free, for fixing the sheet."}
+          </p>
+        </Card>
         <Card
           title="Earned"
           className="neon s5 xp"
@@ -40,8 +63,42 @@ export function AdvancePage({ active }: PageProps) {
             <i style={{ width: `${pct}%` }} />
           </div>
         </Card>
-        <Card title="Raise a stat" className="s12" aside={<span className="tag later">Coming later</span>}>
-          <p className="hint">Spending experience in the app comes later. For now, raise a stat in your file and add the cost to spent.</p>
+        {spending && (
+          <Card title="This session" className="s12">
+            {bought.length === 0 ? (
+              <p className="hint">Nothing bought yet. Raise a trait on Core or Powers.</p>
+            ) : (
+              <>
+                <ul className="lst">
+                  {bought.map((p, i) => (
+                    <li key={`${i}-${p.label}`}>{line(p)}</li>
+                  ))}
+                </ul>
+                <p className="total">{`Total ${totalCost(bought)} XP`}</p>
+              </>
+            )}
+          </Card>
+        )}
+        <Card title="Trait costs" className="s12">
+          <table className="costs">
+            <thead>
+              <tr>
+                <th scope="col">Trait</th>
+                <th scope="col">Experience</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TRAIT_COSTS.map((r) => (
+                <tr key={r.trait}>
+                  <td>
+                    {r.trait}
+                    {r.note && <small>{` ${r.note}`}</small>}
+                  </td>
+                  <td>{r.cost}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Card>
       </div>
     </>

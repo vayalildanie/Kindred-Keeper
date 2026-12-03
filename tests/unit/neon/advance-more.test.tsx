@@ -34,7 +34,87 @@ describe("Advance page", () => {
     const main = await open("Advance");
     expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("-2");
     expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("overspent");
-    expect(within(main).getByRole("region", { name: "Raise a stat" })).toHaveTextContent("Spending experience in the app comes later.");
+  });
+
+  it("the old card is gone", async () => {
+    seedMarguerite();
+    const main = await open("Advance");
+    expect(main).not.toHaveTextContent("Coming later");
+    expect(main).not.toHaveTextContent("Raise a stat");
+    expect(main).toHaveTextContent("Turn on Spend experience, then raise traits on any tab. Experience earned is yours to change here.");
+  });
+});
+
+describe("Advance: spending experience", () => {
+  const nav = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }));
+  const spendButton = () => within(screen.getByRole("main")).getByRole("button", { name: "Spend experience" });
+  /** From Advance with spending on: raise Strength 1 → 3 on Core, come back to Advance. */
+  async function raiseStrengthTo3() {
+    await nav("Core");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Set Strength to 3" }));
+    await nav("Advance");
+    return screen.getByRole("main");
+  }
+
+  it("the switch: unlocked it starts off and turns on", async () => {
+    seedMarguerite();
+    await open("Advance");
+    expect(spendButton()).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(spendButton());
+    expect(spendButton()).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("the switch: locked it is disabled and says to unlock", async () => {
+    seedMarguerite();
+    setLocked(true);
+    const main = await open("Advance");
+    expect(spendButton()).toBeDisabled();
+    expect(main).toHaveTextContent("Unlock editing (More) to spend experience.");
+  });
+
+  it("the session list: empty, then a raise with its cost and the total", async () => {
+    seedMarguerite();
+    const main = await open("Advance");
+    expect(within(main).queryByRole("region", { name: "This session" })).toBeNull();
+    await userEvent.click(spendButton());
+    expect(within(screen.getByRole("main")).getByRole("region", { name: "This session" })).toHaveTextContent("Nothing bought yet. Raise a trait on Core or Powers.");
+    const after = await raiseStrengthTo3();
+    const session = within(after).getByRole("region", { name: "This session" });
+    expect(session).toHaveTextContent("Strength 1 → 3 · 25 XP");
+    expect(session).toHaveTextContent("Total 25 XP");
+  });
+
+  it("the cost table lists all 11 rows, the ceremony with its note", async () => {
+    seedMarguerite();
+    const main = await open("Advance");
+    const table = within(main).getByRole("region", { name: "Trait costs" });
+    expect(within(table).getAllByRole("row").filter((r) => within(r).queryAllByRole("cell").length > 0)).toHaveLength(11);
+    expect(table).toHaveTextContent("Oblivion ceremony");
+    expect(table).toHaveTextContent("not in the core table; priced like rituals");
+    expect(table).toHaveTextContent("new level × 10");
+  });
+
+  it("overspent: the raise still happens and Left says overspent", async () => {
+    const key = seedMarguerite();
+    await open("Advance");
+    await userEvent.click(spendButton());
+    const main = await raiseStrengthTo3();
+    expect(loadText(key)).toContain("strength: 3");
+    expect(loadText(key)).toContain("experience: { earned: 15, spent: 40 }");
+    expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("-25");
+    expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("overspent");
+  });
+
+  it("one undo takes back the dot and its experience together", async () => {
+    const key = seedMarguerite();
+    await open("Advance");
+    await userEvent.click(spendButton());
+    await raiseStrengthTo3();
+    await userEvent.click(screen.getByRole("textbox", { name: "Command line for rolls and commands" }));
+    await userEvent.paste("undo");
+    await userEvent.keyboard("{Enter}");
+    expect(loadText(key)).toContain("strength: 1");
+    expect(loadText(key)).toContain("experience: { earned: 15, spent: 15 }");
   });
 });
 
