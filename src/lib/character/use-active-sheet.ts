@@ -12,6 +12,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { canonicalKey } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet, Warning } from "@/lib/sheet/types";
@@ -63,6 +64,11 @@ export interface SheetActions {
   /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
   applyText(text: string): "saved" | "unsaved" | "refused";
   setLocked(locked: boolean): void;
+  /**
+   * Turns spending experience on or off. On (only while unlocked) it remembers the sheet and `spent` as the start;
+   * every build change after that rewrites `spent` as the start plus the price of start → now, in the same tap.
+   */
+  setSpending(on: boolean): void;
   /** Makes a stored character active; false (and nothing changes) if it cannot be read. */
   switchTo(storageKey: string): boolean;
   /** Re-reads the active character from storage (after import or delete). */
@@ -81,7 +87,14 @@ export interface ActiveSheet {
   editError: string | null;
   /** The latest taps on this character, oldest first (at most TAP_LIMIT). */
   taps: readonly Tap[];
+  /** The spending session (the sheet and `spent` when it began), or null when off. Never saved. */
+  spending: Spending | null;
   actions: SheetActions;
+}
+
+export interface Spending {
+  start: Sheet;
+  startSpent: number;
 }
 
 export const STARTER_TEXT = blankSheetText();
@@ -123,13 +136,13 @@ function loadInitial(): State {
     const p = loadKey(key);
     if (p) {
       setActiveKey(key);
-      return { storageKey: key, ...p, locked, saveState: "saved", editError: null, taps: [] };
+      return { storageKey: key, ...p, locked, saveState: "saved", editError: null, taps: [], spending: null };
     }
   }
   const key = tryCreate(STARTER_TEXT);
   if (key !== null) setActiveKey(key);
   const p = (key !== null && loadKey(key)) || parsed(STARTER_TEXT)!;
-  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null, taps: [] };
+  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null, taps: [], spending: null };
 }
 
 function persist(state: State, text: string): State {
@@ -180,9 +193,21 @@ function createStore(): Store {
     commit({ ...saved, taps, editError: null });
   }
 
-  /** A build value: ignored while locked. */
+  /**
+   * A build value: ignored while locked. While spending, the same edit also writes `spent` as the session's start
+   * plus the price of start → the new sheet, so one tap (and one undo) holds the raise and its cost.
+   */
   function build(change: (text: string, sheet: Sheet) => string, label: (sheet: Sheet) => string) {
-    if (!current().locked) edit(change, label);
+    const { locked, spending } = current();
+    if (locked) return;
+    if (spending === null) return edit(change, label);
+    edit((text, sheet) => {
+      const next = change(text, sheet);
+      const r = readSheet(next);
+      if (!r.ok) return next;
+      const spent = spending.startSpent + totalCost(priceChanges(spending.start, r.sheet));
+      return r.sheet.tracking.experience.spent === spent ? next : setTracked(next, "experience.spent", spent);
+    }, label);
   }
 
   const counts = (name: string, c: { superficial: number; aggravated: number }) => `${name} ${c.superficial} superficial, ${c.aggravated} aggravated`;
@@ -238,13 +263,20 @@ function createStore(): Store {
     },
     setLocked: (locked) => {
       storeLocked(locked);
-      commit({ ...current(), locked });
+      const s = current();
+      commit({ ...s, locked, spending: locked ? null : s.spending });
+    },
+    setSpending: (on) => {
+      const s = current();
+      if (!on) return commit({ ...s, spending: null });
+      if (s.locked || s.spending !== null) return;
+      commit({ ...s, spending: { start: s.sheet, startSpent: s.sheet.tracking.experience.spent } });
     },
     switchTo: (storageKey) => {
       const p = loadKey(storageKey);
       if (p === null) return false;
       setActiveKey(storageKey);
-      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null, taps: [] });
+      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null, taps: [], spending: null });
       return true;
     },
     reload: () => commit(loadInitial()),

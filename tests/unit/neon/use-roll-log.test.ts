@@ -21,6 +21,7 @@ function character(text: string, outcome: () => "saved" | "refused") {
       saveState: "saved",
       editError: null,
       taps: [],
+      spending: null,
       actions: {
         applyText: (next: string) => {
           const o = outcome();

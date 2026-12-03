@@ -328,3 +328,97 @@ describe("setDisciplineDots in the store (Powers stage 1)", () => {
     expect(loaded(result).editError).toMatch(/Can't change/);
   });
 });
+
+describe("spending experience (a session)", () => {
+  // Marguerite: Strength 1, Presence 2, experience 15 earned / 15 spent.
+  const spent = (c: ActiveSheet) => c.sheet.tracking.experience.spent;
+  const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
+
+  it("spending: a raise charges and writes spent in the same tap; undo takes both back", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    expect(loaded(result).spending?.startSpent).toBe(15);
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 2×5 + 3×5 = 25
+    expect(spent(loaded(result))).toBe(40);
+    expect(loaded(result).taps).toHaveLength(1);
+    const tap = loaded(result).taps.at(-1)!;
+    expect(tap.before).toContain("experience: { earned: 15, spent: 15 }");
+    expect(tap.after).toContain("experience: { earned: 15, spent: 40 }");
+    // The roll log's undo puts a tap's `before` text back: one step takes back the dots and the XP.
+    act(() => void loaded(result).actions.applyText(tap.before));
+    expect(loaded(result).sheet.attributes.strength).toBe(1);
+    expect(spent(loaded(result))).toBe(15);
+  });
+
+  it("lowering a raise from this session refunds; lowering below the start is free", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 3));
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 2));
+    expect(spent(loaded(result))).toBe(25);
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 1));
+    expect(spent(loaded(result))).toBe(15);
+    act(() => loaded(result).actions.setDisciplineDots("presence", 1));
+    expect(presence(loaded(result))).toBe(1);
+    expect(spent(loaded(result))).toBe(15);
+    act(() => loaded(result).actions.setDisciplineDots("presence", 2));
+    expect(spent(loaded(result))).toBe(15);
+  });
+
+  it("Blood Potency and Disciplines are charged too", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setBloodPotency(2)); // 20
+    act(() => loaded(result).actions.setDisciplineDots("presence", 3)); // in clan: 15
+    expect(spent(loaded(result))).toBe(15 + 20 + 15);
+  });
+
+  it("switch off: raises are free", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setSpending(false));
+    expect(loaded(result).spending).toBeNull();
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 3));
+    expect(loaded(result).sheet.attributes.strength).toBe(3);
+    expect(spent(loaded(result))).toBe(15);
+  });
+
+  it("locking, switching character or reloading turns spending off; unlocking doesn't resume it", () => {
+    withMarguerite();
+    const other = createSheet(as104("name: Other\nclan: Brujah\n"));
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setLocked(true));
+    expect(loaded(result).spending).toBeNull();
+    act(() => loaded(result).actions.setLocked(false));
+    expect(loaded(result).spending).toBeNull();
+
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => void loaded(result).actions.switchTo(other));
+    expect(loaded(result).spending).toBeNull();
+
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.reload());
+    expect(loaded(result).spending).toBeNull();
+  });
+
+  it("locked: setSpending(true) does nothing", () => {
+    withMarguerite();
+    setLocked(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    expect(loaded(result).spending).toBeNull();
+  });
+
+  it("a session is never saved: a fresh load starts with it off", () => {
+    withMarguerite();
+    const first = renderHook(() => useActiveSheet());
+    act(() => loaded(first.result).actions.setSpending(true));
+    const second = renderHook(() => useActiveSheet());
+    expect(loaded(second.result).spending).toBeNull();
+  });
+});
