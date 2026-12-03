@@ -139,6 +139,7 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
 | `docs/ROADMAP.md` | The one task list: decisions, Now, Next, Later, Done |
 | `docs/AGENT-CONTEXT.md` | Architecture and the V5 rules as implemented |
 | `docs/CHARACTER-FORMAT.md` | The YAML character format, written for newcomers (`templates/examples/dracula.yaml` is a filled-in sample) |
+| `docs/DISCIPLINE-POWERS-CONTEXT.md` | Discipline Powers Context Doc: every power, ritual, ceremony and Thin-blood Alchemy formula under the 12 Disciplines (levels 1 to 5), with cost, a short effect, the book and whether the owner has checked it; the source rules (Renegade books only) and the books left out |
 | `docs/DARK-PACK-LEGAL-NOTES.md` | What the Dark Pack allows, and which files to replace before any monetisation |
 | `docs/superpowers/README.md` | Which design docs and step plans are current |
 

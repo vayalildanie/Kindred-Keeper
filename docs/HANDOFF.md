@@ -37,6 +37,12 @@ the Dark Pack.
   store's `build()` charges every raise by the V5 table in the same tap (`src/lib/rules/xp.ts`), so one undo takes
   back both; Advance lists the session and the trait-cost table; a "Spending XP · N left" chip on every page; Blood
   Potency − / + on Powers. Test character: `templates/examples/dracula-xp-test.yaml`.
+- The power list lives in `docs/DISCIPLINE-POWERS-CONTEXT.md` (Discipline Powers Context Doc): 320 powers, rituals,
+  ceremonies and formulae under the 12 Disciplines, each with level, cost, an own-words effect, its book (no pages,
+  by the owner's choice) and whether the owner has checked it (98 so far). 22 entries from books the owner left out
+  (Tattered Facade, Trails of Ash and Bone, Forbidden Religions, Let the Streets Run Red, and others not in an
+  approved book) are listed at its end. Costs and effects come from fan data and are unchecked. Draw on it for
+  anything that lists or picks powers, and keep it updated.
 - Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything
   else is under "Later" in `docs/ROADMAP.md`.
 
