@@ -259,7 +259,13 @@ function createStore(): Store {
         return "refused";
       }
       edit(() => text);
-      return current().saveState === "saved" ? "saved" : "unsaved";
+      // An undo past the session's start (or a command) can leave a `spent` the session didn't write; restart the
+      // session from this sheet so the next raise is priced from what the file now says, not from a stale start.
+      const s = current();
+      if (s.spending && s.sheet.tracking.experience.spent !== s.spending.startSpent + totalCost(priceChanges(s.spending.start, s.sheet))) {
+        commit({ ...s, spending: { start: s.sheet, startSpent: s.sheet.tracking.experience.spent } });
+      }
+      return s.saveState === "saved" ? "saved" : "unsaved";
     },
     setLocked: (locked) => {
       storeLocked(locked);

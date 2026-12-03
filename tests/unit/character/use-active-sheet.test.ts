@@ -414,6 +414,47 @@ describe("spending experience (a session)", () => {
     expect(loaded(result).spending).toBeNull();
   });
 
+  it("an undo back past the session's start restarts the session there (final review I1)", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 25: spent 40
+    const bought = loaded(result).taps.at(-1)!;
+    act(() => loaded(result).actions.setSpending(false));
+    act(() => loaded(result).actions.setSpending(true)); // start: Strength 3, spent 40
+    act(() => void loaded(result).actions.applyText(bought.before)); // undo: Strength 1, spent 15
+    expect(loaded(result).spending?.start.attributes.strength).toBe(1);
+    expect(loaded(result).spending?.startSpent).toBe(15);
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 2)); // 10
+    expect(spent(loaded(result))).toBe(25);
+    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 4)); // 20
+    expect(spent(loaded(result))).toBe(45);
+  });
+
+  it("an undo of a free correction made before the session never bills it to a later raise (final review I1)", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 1)); // spending off: free
+    const correction = loaded(result).taps.at(-1)!;
+    act(() => loaded(result).actions.setSpending(true)); // start: Dexterity 1, spent 15
+    act(() => void loaded(result).actions.applyText(correction.before)); // undo: Dexterity 3, spent 15
+    expect(loaded(result).spending?.start.attributes.dexterity).toBe(3);
+    act(() => loaded(result).actions.setBloodPotency(2)); // 20
+    expect(spent(loaded(result))).toBe(35);
+  });
+
+  it("an undo inside the session keeps it: what's left is still listed against the same start", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 25: spent 40
+    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 4)); // 20: spent 60
+    act(() => void loaded(result).actions.applyText(loaded(result).taps.at(-1)!.before));
+    expect(spent(loaded(result))).toBe(40);
+    expect(loaded(result).spending?.start.attributes.strength).toBe(1);
+    expect(loaded(result).spending?.startSpent).toBe(15);
+  });
+
   it("a session is never saved: a fresh load starts with it off", () => {
     withMarguerite();
     const first = renderHook(() => useActiveSheet());
