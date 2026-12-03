@@ -1,0 +1,158 @@
+sheet: 1.04
+# KindredKeeper test character: Dracula as an elder with plenty of experience left to spend.
+# Made up for trying the Powers page and, later, spending experience. Import it from More → Import .yaml.
+# It has no id line on purpose, so it imports as a new character next to any other Dracula.
+#
+# What it shows off on Powers:
+#   - in-clan Disciplines (Tzimisce: Animalism, Dominate, Protean) and out-of-clan ones (Fortitude, Presence,
+#     Blood Sorcery), so the "Not one of Tzimisce's Disciplines" note shows while editing is unlocked;
+#   - an amalgam power (Enduring Beasts: Fortitude, needs Animalism 1);
+#   - a ritual with a level, under Blood Sorcery;
+#   - a dot with no power named yet (Animalism 3 lists two powers);
+#   - six Disciplines at 0 dots, in the "Not learned yet" rows.
+# Experience: 300 earned, 85 spent, so 215 left to spend.
+
+# ---- Who they are -----------------------------------------------------------
+name: Dracula (XP test)
+clan: Tzimisce
+predator_type: Siren
+generation: 10
+blood_potency: 3
+sire: Unknown, never spoken of
+concept: Old-world noble who refuses to admit the world moved on
+ambition: Restore his house to the power it once held
+desire: Find out who has been watching his manor
+
+# ---- Attributes: 1 to 5 dots each -------------------------------------------
+attributes:
+  strength: 3
+  dexterity: 3
+  stamina: 3
+  charisma: 4
+  manipulation: 4
+  composure: 3
+  intelligence: 3
+  wits: 3
+  resolve: 4
+
+# ---- Skills: 0 to 5 dots ------------------------------------------------------
+skills:
+  athletics: 2
+  brawl: 2
+  craft: 1
+  drive: 0
+  firearms: 0
+  larceny: 0
+  melee: 3
+  stealth: 2
+  survival: 1
+  animal_ken: 3
+  etiquette: 3
+  insight: 2
+  intimidation: 3
+  leadership: 3
+  performance: 0
+  persuasion: 2
+  streetwise: 0
+  subterfuge: 3
+  academics: 2
+  awareness: 2
+  finance: 1
+  investigation: 1
+  medicine: 1
+  occult: 3
+  politics: 3
+  science: 0
+  technology: 0
+
+# ---- Specialties ---------------------------------------------------------------
+specialties:
+  politics: [Old Nobility]
+  animal_ken: [Wolves]
+  occult: [Blood Magic]
+
+# ---- Disciplines: every one listed, dots 0 when not learned -------------------
+disciplines:
+  animalism:
+    dots: 3
+    powers:
+      - name: Sense the Beast
+        level: 1
+      - name: Feral Whispers
+        level: 2
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 1
+    powers:
+      - name: Corrosive Vitae
+        level: 1
+    rituals:
+      - name: Wake with Evening's Freshness
+        level: 1
+  celerity:
+    dots: 0
+  dominate:
+    dots: 4
+    powers:
+      - name: Cloud Memory
+        level: 1
+      - name: Mesmerize
+        level: 2
+      - name: The Forgetful Mind
+        level: 3
+      - name: Rationalize
+        level: 4
+  fortitude:
+    dots: 2
+    powers:
+      - name: Resilience
+        level: 1
+      - name: Enduring Beasts
+        level: 2
+        requires: Animalism 1
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  presence:
+    dots: 1
+    powers:
+      - Awe
+  protean:
+    dots: 2
+    powers:
+      - name: Eyes of the Beast
+        level: 1
+      - name: Feral Weapons
+        level: 2
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []
+
+# ---- Advantages and flaws ------------------------------------------------------
+merits:
+  Resources: 3
+backgrounds:
+  Haven: 2
+  Retainers: 2
+loresheets: {}
+flaws:
+  Enemy (Van Helsing): 2
+
+# ---- Convictions ----------------------------------------------------------------
+convictions:
+  - conviction: Never break a promise made under his own roof
+    touchstone: Mina, the archivist who keeps his letters
+
+# ---- Play tracking ------------------------------------------------------------------
+# Health max = Stamina 3 + 3 = 6. Willpower max = Composure 3 + Resolve 4 = 7.
+tracking:
+  hunger: 2
+  health:    { max: 6, superficial: 0, aggravated: 0 }
+  willpower: { max: 7, superficial: 1, aggravated: 0 }
+  humanity:  { rating: 5, stains: 0 }
+  experience: { earned: 300, spent: 85 }
