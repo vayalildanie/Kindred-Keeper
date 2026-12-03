@@ -263,6 +263,34 @@ describe("a character saved before 1.04 (Review Focus 5)", () => {
   });
 });
 
+describe("setBloodPotency in the store", () => {
+  it("unlocked: sets it and records a tap named Blood Potency N", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setBloodPotency(3));
+    expect(loaded(result).sheet.bloodPotency).toBe(3);
+    expect(loaded(result).taps.at(-1)?.label).toBe("Blood Potency 3");
+  });
+
+  it("clamps to 0-10", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setBloodPotency(12));
+    expect(loaded(result).sheet.bloodPotency).toBe(10);
+    act(() => loaded(result).actions.setBloodPotency(-1));
+    expect(loaded(result).sheet.bloodPotency).toBe(0);
+  });
+
+  it("locked: nothing changes", () => {
+    withMarguerite();
+    setLocked(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setBloodPotency(3));
+    expect(loaded(result).sheet.bloodPotency).toBe(1);
+    expect(loaded(result).taps).toEqual([]);
+  });
+});
+
 describe("setDisciplineDots in the store (Powers stage 1)", () => {
   const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
 

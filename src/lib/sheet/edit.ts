@@ -247,6 +247,19 @@ export function setClan(text: string, label: string): string {
   return done(s);
 }
 
+/**
+ * Writes top-level `blood_potency:` (added if missing), keeping any comment on the line. Throws when the result
+ * doesn't read back as that value (nothing is saved then).
+ */
+export function setBloodPotency(text: string, value: number): string {
+  const s = load(text);
+  setPath(s, ["blood_potency"], String(value));
+  const out = done(s);
+  const after = readSheet(out);
+  if (!after.ok || after.sheet.bloodPotency !== value) throw new Error("blood_potency can't be edited safely");
+  return out;
+}
+
 export function newId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(3));
   return "kk-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");

@@ -11,7 +11,7 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
-import { setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
 import { canonicalKey } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet, Warning } from "@/lib/sheet/types";
@@ -57,6 +57,8 @@ export interface SheetActions {
   setDisciplineDots(key: string, dots: number): void;
   /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
   setClan(label: string): void;
+  /** Blood Potency, 0 to 10; only while unlocked. */
+  setBloodPotency(value: number): void;
   /** Replaces the text (command results); ignored if it does not open. */
   /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
   applyText(text: string): "saved" | "unsaved" | "refused";
@@ -217,6 +219,7 @@ function createStore(): Store {
       edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating)), (sheet) => `Stains ${sheet.tracking.humanity.stains}`),
     setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999)), (sheet) => `Experience ${sheet.tracking.experience.earned}`),
     setClan: (label) => build((t) => setClan(t, label), (sheet) => `Clan ${sheet.clan.label}`),
+    setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10)), (sheet) => `Blood Potency ${sheet.bloodPotency}`),
     setDisciplineDots: (key, dots) =>
       build(
         (t) => setDisciplineDots(t, key, clamp(dots, 0, 5)),

@@ -124,6 +124,24 @@ describe("Powers page: unlocked and locked", () => {
     expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
   });
 });
+describe("Powers page: Blood Potency", () => {
+  it("unlocked: Raise and Lower on its card; Raise makes it 2", async () => {
+    const main = await powers();
+    const bp = card(main, "Blood Potency");
+    expect(within(bp).getByRole("button", { name: "Lower Blood Potency" })).toBeInTheDocument();
+    await userEvent.click(within(bp).getByRole("button", { name: "Raise Blood Potency" }));
+    expect(card(screen.getByRole("main"), "Blood Potency").querySelector(".huge")).toHaveTextContent(/^2$/);
+  });
+
+  it("locked: no buttons", async () => {
+    setLocked(true);
+    const main = await powers();
+    const bp = card(main, "Blood Potency");
+    expect(within(bp).queryByRole("button", { name: "Raise Blood Potency" })).toBeNull();
+    expect(within(bp).queryByRole("button", { name: "Lower Blood Potency" })).toBeNull();
+  });
+});
+
 describe("Powers page: every Discipline (locked view)", () => {
   // The dimmed rows, by name, top to bottom.
   const rows = (main: HTMLElement) => [...main.querySelectorAll(".drow .dname")].map((e) => e.textContent);

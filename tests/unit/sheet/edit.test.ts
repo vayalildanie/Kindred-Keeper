@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ensureId, newId, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
+import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { as104, sheetText } from "./open";
@@ -126,6 +126,16 @@ describe("setClan (v1.01)", () => {
   test("a two-word clan reads back as that clan", () => {
     const r = readSheet(setClan(as104("name: A\nclan: Toreador\n"), "The Ministry"));
     expect(r.ok && r.sheet.clan.key).toBe("ministry");
+  });
+});
+
+describe("setBloodPotency", () => {
+  test("replaces the value and keeps its comment", () => {
+    expect(setBloodPotency(as104("name: A\nclan: B\nblood_potency: 1   # starts at 1\n"), 2)).toContain("blood_potency: 2   # starts at 1");
+  });
+  test("adds the line when it is missing, and reads back", () => {
+    const r = readSheet(setBloodPotency(as104("name: A\nclan: Brujah\n"), 3));
+    expect(r.ok && r.sheet.bloodPotency).toBe(3);
   });
 });
 

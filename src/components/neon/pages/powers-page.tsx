@@ -199,7 +199,23 @@ export function PowersPage({ active }: PageProps) {
       <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} file locked={locked} />
       <div className="grid">
         <ClanCard clan={sheet.clan} />
-        <Card title="Blood Potency" file className="neon s4 tall">
+        <Card
+          title="Blood Potency"
+          file
+          className="neon s4 tall"
+          aside={
+            !locked && (
+              <div className="step">
+                <button type="button" aria-label="Lower Blood Potency" onClick={() => active.actions.setBloodPotency(sheet.bloodPotency - 1)}>
+                  −
+                </button>
+                <button type="button" aria-label="Raise Blood Potency" onClick={() => active.actions.setBloodPotency(sheet.bloodPotency + 1)}>
+                  +
+                </button>
+              </div>
+            )
+          }
+        >
           <b className="huge" style={{ display: "block", marginTop: 14 }}>
             {sheet.bloodPotency}
           </b>
