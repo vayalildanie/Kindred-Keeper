@@ -224,20 +224,14 @@ describe("More page", () => {
   });
 });
 
-describe("old-format notice (Review Focus 5)", () => {
-  it("offers the old data, keeps it until dismissed, then removes it", async () => {
+describe("no JSON: data from the pre-YAML app is ignored", () => {
+  it("shows no notice and offers no JSON download for old JSON keys", () => {
     seedMarguerite();
     localStorage.setItem("kk.doc.x", '{"name":"Old Ana"}');
     localStorage.setItem("kk.characters", JSON.stringify([{ id: "x", name: "Old Ana" }]));
-    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
     render(<NeonShell />);
-    const notice = screen.getByRole("region", { name: "Characters from the old format" });
-    await userEvent.click(within(notice).getByRole("button", { name: "Download old data" }));
-    expect(spy).toHaveBeenCalledWith("kindredkeeper-old-characters.json", '[{"name":"Old Ana"}]', "application/json");
-    expect(localStorage.getItem("kk.doc.x")).not.toBeNull();
-    await userEvent.click(within(notice).getByRole("button", { name: "Dismiss" }));
-    expect(localStorage.getItem("kk.doc.x")).toBeNull();
     expect(screen.queryByRole("region", { name: "Characters from the old format" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Download old data" })).toBeNull();
   });
 });
 

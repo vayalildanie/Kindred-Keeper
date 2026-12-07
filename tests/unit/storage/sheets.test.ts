@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   StorageError,
-  clearLegacy,
   createSheet,
   getActiveKey,
   getLocked,
-  legacyEntries,
   listSheets,
   oldFormatSheets,
   removeOldFormatSheets,
@@ -118,30 +116,12 @@ describe("YAML sheet storage", () => {
     expect(getLocked()).toBe(true);
   });
 
-  it("finds and clears legacy Progeny data, leaving new keys", () => {
-    localStorage.setItem("kk.characters", JSON.stringify([{ id: "x", name: "Old Ana" }]));
-    localStorage.setItem("kk.doc.x", '{"name":"Old Ana"}');
-    localStorage.setItem("kk.doc.y", "{}");
-    localStorage.setItem("kk.active", "x");
-    localStorage.setItem("kk.rolllog.x", "[]");
-    const key = createSheet(ANA);
-    setLocked(true);
-    expect(legacyEntries()).toEqual([
-      { key: "kk.doc.x", name: "Old Ana", json: '{"name":"Old Ana"}' },
-      { key: "kk.doc.y", name: "Unnamed", json: "{}" },
-    ]);
-    clearLegacy();
-    expect(legacyEntries()).toEqual([]);
-    expect(Object.keys(localStorage).sort()).toEqual(["kk.locked", "kk.sheet.index", key].sort());
-  });
-
   it("without localStorage everything is empty or unavailable", () => {
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new Error("denied");
     });
     expect(listSheets()).toEqual([]);
     expect(getActiveKey()).toBeNull();
-    expect(legacyEntries()).toEqual([]);
     expect(() => createSheet(ANA)).toThrow(StorageError);
   });
 });

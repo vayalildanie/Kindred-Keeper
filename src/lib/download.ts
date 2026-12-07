@@ -1,5 +1,5 @@
 /** Saves text as a file in the browser: Blob + object URL + a temporary `<a download>`. */
-export function downloadText(filename: string, text: string, type = "application/json"): void {
+export function downloadText(filename: string, text: string, type = "text/yaml"): void {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
   a.href = url;

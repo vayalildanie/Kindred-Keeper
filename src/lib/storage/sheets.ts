@@ -2,8 +2,7 @@
  * Browser storage for characters as YAML text (localStorage).
  *
  * Keys: kk.sheet.index (JSON list of { storageKey, id, name }), kk.sheet.<uuid> (the YAML
- * text exactly as written), kk.sheet.active, kk.locked. Legacy keys from the old JSON format (kk.characters,
- * kk.doc.*, kk.active, kk.rolllog.*) are only read for the one-time download notice.
+ * text exactly as written), kk.sheet.active, kk.locked.
  * Safe to import during server rendering: nothing touches `window` at import time.
  */
 import { ensureId } from "@/lib/sheet/edit";
@@ -13,7 +12,6 @@ import { isOldFormat } from "@/lib/sheet/version";
 const INDEX_KEY = "kk.sheet.index";
 const ACTIVE_KEY = "kk.sheet.active";
 const LOCKED_KEY = "kk.locked";
-const LEGACY_INDEX = "kk.characters";
 
 export type StorageFailure = "quota" | "unavailable";
 export type SaveResult = { ok: true } | { ok: false; reason: StorageFailure };
@@ -72,16 +70,6 @@ function remove(key: string): void {
     store()?.removeItem(key);
   } catch {
     // ignore
-  }
-}
-
-function keys(): string[] {
-  const s = store();
-  if (!s) return [];
-  try {
-    return Array.from({ length: s.length }, (_, i) => s.key(i)).filter((k): k is string => k !== null);
-  } catch {
-    return [];
   }
 }
 
@@ -195,34 +183,4 @@ export function getLocked(): boolean {
 
 export function setLocked(locked: boolean): void {
   write(LOCKED_KEY, locked ? "1" : "0");
-}
-
-export interface LegacyEntry {
-  key: string;
-  name: string;
-  json: string;
-}
-
-/** Characters stored by the old JSON version of the app, untouched. */
-export function legacyEntries(): LegacyEntry[] {
-  const names = new Map<string, string>();
-  try {
-    const idx: unknown = JSON.parse(read(LEGACY_INDEX) ?? "[]");
-    if (Array.isArray(idx)) {
-      for (const e of idx) if (e && typeof e.id === "string" && typeof e.name === "string") names.set(e.id, e.name);
-    }
-  } catch {
-    // a corrupt old index only loses the names
-  }
-  return keys()
-    .filter((k) => k.startsWith("kk.doc."))
-    .sort()
-    .map((k) => ({ key: k, name: names.get(k.slice("kk.doc.".length)) || "Unnamed", json: read(k) ?? "" }));
-}
-
-/** Removes every legacy old-format key; new kk.sheet.* keys and kk.locked stay. */
-export function clearLegacy(): void {
-  for (const k of keys()) {
-    if (k.startsWith("kk.doc.") || k.startsWith("kk.rolllog.") || k === LEGACY_INDEX || k === "kk.active") remove(k);
-  }
 }

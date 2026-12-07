@@ -11,7 +11,6 @@ import { addTrait, planPool, quickPools, type PoolPlan } from "@/lib/rules/comma
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DicePreview } from "./dice-preview";
-import { LegacyNotice } from "./legacy-notice";
 import { OldFormatNotice } from "./old-format-notice";
 import { PAGES, ReceiptsToggle, type PageKey, type PageProps } from "./page-parts";
 import { AdvancePage } from "./pages/advance-page";
@@ -36,13 +35,13 @@ const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
 
 const FLASH_MS = 900;
 
-/** The Neon Nocturne app: top command bar, page rail, page, receipts column. */
 /** The header chip while spending experience: what's left, or how far over. */
 function spendingChip(x: { earned: number; spent: number }): string {
   const left = x.earned - x.spent;
   return left < 0 ? `Spending XP · ${-left} over` : `Spending XP · ${left} left`;
 }
 
+/** The Neon Nocturne app: top command bar, page rail, page, receipts column. */
 export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
@@ -195,7 +194,6 @@ export function NeonShell() {
               {active.editError}
             </p>
           )}
-          <LegacyNotice />
           <OldFormatNotice />
           <View
             active={active}
