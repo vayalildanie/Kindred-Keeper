@@ -79,6 +79,8 @@ export function MorePage({ active }: PageProps) {
   function onNew() {
     try {
       actions.switchTo(createSheet(STARTER_TEXT));
+      // A new character starts locked (1.05), like an import.
+      actions.setLocked(true);
       setMessage(null);
     } catch (e) {
       if (!(e instanceof StorageError)) throw e;

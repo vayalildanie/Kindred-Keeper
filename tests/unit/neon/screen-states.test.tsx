@@ -42,6 +42,17 @@ describe("unlocked (1.05)", () => {
   });
 });
 
+describe("a new character (1.05)", () => {
+  it("starts locked, even when the device was last unlocked", async () => {
+    localStorage.setItem("kk.locked", "0");
+    render(<NeonShell />);
+    await nav("More");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "New character" }));
+    expect(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" })).toHaveAttribute("aria-pressed", "true");
+    expect(input()).toBeInTheDocument();
+  });
+});
+
 describe("spending (1.05)", () => {
   it("Story's clan chooser is disabled and says why", async () => {
     localStorage.setItem("kk.locked", "0");
