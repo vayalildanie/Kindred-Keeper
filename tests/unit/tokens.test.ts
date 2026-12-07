@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/lib/clans";
 
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-const root = /:root,\s*\.dark\s*\{([^}]*)\}/.exec(css)![1];
+const root = /:root\s*\{([^}]*)\}/.exec(css)![1];
 const token = (name: string) => new RegExp(String.raw`--${name}:\s*(#[0-9a-f]{6});`, "i").exec(root)?.[1];
 
 describe("Nocturne tokens (R13)", () => {

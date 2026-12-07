@@ -63,7 +63,7 @@ describe("globals.css clan tokens", () => {
   });
 
   it("default tokens are Tremere's", () => {
-    const root = /:root,\s*\.dark\s*\{([^}]*)\}/.exec(css)![1];
+    const root = /:root\s*\{([^}]*)\}/.exec(css)![1];
     expect(root).toContain(`--clan: ${CLAN_ACCENTS.tremere};`);
     expect(root).toContain(`--clan-text: ${CLAN_TEXT.tremere};`);
     expect(root).toContain(`--clan-fg: ${CLAN_FG.tremere};`);

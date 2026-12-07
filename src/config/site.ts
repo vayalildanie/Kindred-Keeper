@@ -28,13 +28,6 @@ export const CREDITS = {
     url: "https://sanguinesheet.app",
     text: "Inspired by sanguinesheet.app by cdarkmoon.",
   },
-  /** Project scaffold, MIT licensed (see LICENSE). */
-  template: {
-    name: "ai-website-cloner-template",
-    author: "JCodesMore",
-    url: "https://github.com/JCodesMore/ai-website-cloner-template",
-    text: "Built from ai-website-cloner-template by JCodesMore (MIT License).",
-  },
   /** Paradox Interactive / Dark Pack notice — verbatim. */
   darkPack: {
     name: "World of Darkness Dark Pack",

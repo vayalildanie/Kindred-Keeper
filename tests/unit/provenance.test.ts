@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, test } from "vitest";
+import { CREDITS } from "@/config/site";
 
 const root = process.cwd();
 const EXEMPT = "src/config/site.ts";
@@ -29,11 +30,17 @@ describe("provenance", () => {
     expect(offenders).toEqual([]);
   });
 
-  test("license keeps both copyright lines", () => {
+  test("the license names only the project's own author", () => {
     const license = readFileSync(join(root, "LICENSE"), "utf8");
-    const a = license.indexOf("Copyright (c) 2025 JCodesMore");
-    const b = license.indexOf("Copyright (c) 2026 Daniel Vayalil");
-    expect(a).toBeGreaterThanOrEqual(0);
-    expect(b).toBeGreaterThan(a);
+    expect(license).toContain("Copyright (c) 2026 Daniel Vayalil");
+    expect(license).not.toContain("JCodesMore");
+  });
+
+  test("nothing from the original scaffold template is left", () => {
+    expect(Object.keys(CREDITS)).not.toContain("template");
+    const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+    for (const leftover of ["--sidebar", "--chart-", "--popover", "--secondary", "--destructive", ".dark", "custom-variant"]) {
+      expect(css, leftover).not.toContain(leftover);
+    }
   });
 });

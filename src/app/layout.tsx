@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className="dark h-full antialiased"
+      className="h-full antialiased"
     >
       <body>
         {children}
