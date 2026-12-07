@@ -50,7 +50,7 @@ describe("one undo history: taps join it", () => {
 
     await type("undo");
     expect(tracking().health.superficial).toBe(1);
-    expect(note()).toHaveTextContent("Undid tap: Health 2 superficial, 0 aggravated");
+    expect(note()).toHaveTextContent("Undid tap: Health superficial 1 → 2");
     await type("undo");
     expect(note()).toHaveTextContent("Undid 3");
     await type("undo");
@@ -62,18 +62,27 @@ describe("one undo history: taps join it", () => {
     expect(tracking().willpower.superficial).toBe(2);
   });
 
-  it("several taps are undone one at a time, newest first", async () => {
+  it("taps on the same value in a row are one receipt, undone together (1.05)", async () => {
     render(<NeonShell />);
     await type("3");
     await userEvent.click(healthBox(2));
     await userEvent.click(healthBox(3));
     expect(tracking().health.superficial).toBe(3);
     await type("undo");
-    expect(tracking().health.superficial).toBe(2);
-    await type("undo");
     expect(tracking().health.superficial).toBe(1);
+    expect(note()).toHaveTextContent("Undid tap: Health superficial 1 → 3");
     await type("undo");
     expect(note()).toHaveTextContent("Undid 3");
+  });
+
+  it("taps on different values are undone one at a time, newest first", async () => {
+    render(<NeonShell />);
+    await userEvent.click(healthBox(2));
+    await type("hunger 4");
+    await type("undo");
+    expect(tracking().hunger).toBe(2);
+    await type("undo");
+    expect(tracking().health.superficial).toBe(1);
   });
 
   it("a tap with no command before it can be undone too", async () => {
@@ -88,7 +97,7 @@ describe("one undo history: taps join it", () => {
     await type("3");
     await userEvent.click(healthBox(2));
     await type("reroll");
-    expect(open()).toHaveTextContent('Nothing to reroll: the last change was a tap (Health 2 superficial, 0 aggravated). Use undo to take it back');
+    expect(open()).toHaveTextContent('Nothing to reroll: the last change was a tap (Health superficial 1 → 2). Use undo to take it back');
     expect(tracking().health.superficial).toBe(2);
   });
 });

@@ -8,6 +8,8 @@ import { seedMarguerite } from "./helpers";
 let key: string;
 beforeEach(() => {
   localStorage.clear();
+  // Before 1.05 the app started unlocked; these tests were written for that. Locked tests say so.
+  localStorage.setItem("kk.locked", "0");
   key = seedMarguerite();
 });
 
@@ -21,7 +23,8 @@ describe("Core page", () => {
     expect(loadText(key)).toContain("  hunger: 4\n");
   });
 
-  it("Rouse and Feed buttons run their commands", async () => {
+  it("Rouse and Feed buttons run their commands (while locked)", async () => {
+    setLocked(true);
     render(<NeonShell />);
     await userEvent.click(within(page()).getByRole("button", { name: "Feed −1" }));
     expect(screen.getByLabelText("Hunger 1 of 5")).toBeInTheDocument();

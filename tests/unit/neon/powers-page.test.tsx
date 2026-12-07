@@ -9,7 +9,11 @@ import { MARGUERITE, seedMarguerite } from "./helpers";
 // Marguerite is Toreador (Auspex, Celerity, Presence in clan): Presence 2 (Awe, Lingering Kiss at level 2), Auspex 1,
 // Celerity 1, Obfuscate 1 (out of clan).
 let key = "";
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  // Before 1.05 the app started unlocked; these tests were written for that. Locked tests say so.
+  localStorage.setItem("kk.locked", "0");
+});
 
 async function powers(text = MARGUERITE) {
   key = seedMarguerite(text);
@@ -17,6 +21,16 @@ async function powers(text = MARGUERITE) {
   await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Powers" }));
   return screen.getByRole("main");
 }
+/** Locks editing from More, runs undo, and comes back to Powers (1.05: commands run only while locked). */
+async function lockAndUndo() {
+  const nav = within(screen.getByRole("navigation", { name: "Pages" }));
+  await userEvent.click(nav.getByRole("button", { name: "More" }));
+  await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
+  await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+  await userEvent.click(nav.getByRole("button", { name: "Powers" }));
+  return screen.getByRole("main");
+}
+
 const card = (main: HTMLElement, name: string) => within(main).getByRole("region", { name });
 const withClan = (clan: string) => MARGUERITE.replace("clan: Toreador", `clan: ${clan}`);
 const dots = (name: string) => {
@@ -106,13 +120,13 @@ describe("Powers page: unlocked and locked", () => {
     expect(card(main, "Thin-blood Alchemy")).not.toHaveTextContent("Not one of");
   });
 
-  it("unlocked: tapping the dots changes them, and undo takes it back", async () => {
+  it("unlocked: tapping the dots changes them; once locked, undo takes the editing back", async () => {
     const main = await powers();
     await userEvent.click(within(card(main, "Presence")).getByRole("button", { name: "Set Presence to 3" }));
     expect(dots("Presence")).toBe(3);
-    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+    await lockAndUndo();
     expect(dots("Presence")).toBe(2);
-    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Undid tap: Presence 3");
+    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Undid editing");
   });
 
   it("locked: no reminder, only the 8 fold buttons, the export hint", async () => {
@@ -225,9 +239,9 @@ describe("Powers page: a first dot from a dimmed row (unlocked)", () => {
     await userEvent.click(within(main).getByRole("button", { name: "Set Animalism to 1" }));
     expect(dots("Animalism")).toBe(1);
     expect(card(main, "Animalism")).toBeInTheDocument();
-    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+    const back = await lockAndUndo();
     expect(dots("Animalism")).toBe(0);
-    expect(within(main).getByRole("button", { name: /^Animalism/ })).toBeInTheDocument();
+    expect(within(back).getByRole("button", { name: /^Animalism/ })).toBeInTheDocument();
   });
 
   it("locked: an unfolded row has no dots to tap", async () => {

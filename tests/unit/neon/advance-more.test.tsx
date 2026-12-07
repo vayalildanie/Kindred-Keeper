@@ -10,7 +10,11 @@ import { listSheets, loadText, setLocked } from "@/lib/storage/sheets";
 import { MARGUERITE, seedMarguerite } from "./helpers";
 import { as104 } from "../sheet/open";
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  // Before 1.05 the app started unlocked; these tests were written for that. Locked tests say so.
+  localStorage.setItem("kk.locked", "0");
+});
 afterEach(() => vi.restoreAllMocks());
 
 async function open(pageName: string) {
@@ -105,11 +109,13 @@ describe("Advance: spending experience", () => {
     expect(within(main).getByRole("region", { name: "Left" })).toHaveTextContent("overspent");
   });
 
-  it("one undo takes back the dot and its experience together", async () => {
+  it("once locked, one undo takes back the whole session: the dot and its experience", async () => {
     const key = seedMarguerite();
     await open("Advance");
     await userEvent.click(spendButton());
     await raiseStrengthTo3();
+    await nav("More");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
     await userEvent.click(screen.getByRole("textbox", { name: "Command line for rolls and commands" }));
     await userEvent.paste("undo");
     await userEvent.keyboard("{Enter}");
@@ -168,14 +174,13 @@ describe("More page", () => {
     expect(listSheets().map((s) => s.name)).toEqual(["Marguerite Vale"]);
   });
 
-  it("locked: experience earned can't change (v1.01)", async () => {
+  it("locked: the + button is off, but the xp command earns experience (1.05)", async () => {
     setLocked(true);
     const key = seedMarguerite();
     const main = await open("Advance");
     expect(within(main).getByRole("button", { name: "Raise experience earned" })).toBeDisabled();
     await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "xp +3{Enter}");
-    expect(loadText(key)).toContain("experience: { earned: 15, spent: 15 }");
-    expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Unlock editing");
+    expect(loadText(key)).toContain("experience: { earned: 18, spent: 15 }");
   });
 
   it("export leaves roll history out unless the box is ticked (v1.01)", async () => {

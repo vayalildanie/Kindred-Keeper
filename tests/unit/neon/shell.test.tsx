@@ -202,7 +202,7 @@ describe("undo and reroll (v1.01)", () => {
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Set Hunger to 1" }));
     await type("undo");
     expect(screen.getByLabelText("Hunger 4 of 5")).toBeInTheDocument();
-    expect(log()).toHaveTextContent("Undid tap: Hunger 1");
+    expect(log()).toHaveTextContent("Undid tap: Hunger 4 → 1");
     await type("undo");
     expect(screen.getByLabelText("Hunger 2 of 5")).toBeInTheDocument();
   });
@@ -360,17 +360,11 @@ describe("undo and reroll: chains and locks (review follow-up)", () => {
     expect(log()).toHaveTextContent("Nothing to re-roll yet");
   });
 
-  it("while locked, undo won't take back an experience change", async () => {
+  it("xp runs while locked and undo takes it back, still locked (1.05)", async () => {
     const key = localStorage.getItem("kk.sheet.active")!;
     render(<NeonShell />);
     await type("xp +3");
     expect(localStorage.getItem(key)).toContain("earned: 18");
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "More" }));
-    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
-    await type("undo");
-    expect(localStorage.getItem(key)).toContain("earned: 18");
-    expect(log()).toHaveTextContent("Unlock editing");
-    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
     await type("undo");
     expect(localStorage.getItem(key)).toContain("earned: 15");
   });
@@ -556,6 +550,7 @@ describe("the Spending XP chip", () => {
   const header = () => screen.getByRole("banner");
 
   it("only while spending; on every page; tapping it opens Advance; overspent says over", async () => {
+    localStorage.setItem("kk.locked", "0");
     render(<NeonShell />);
     expect(within(header()).queryByRole("button", { name: /^Spending XP/ })).toBeNull();
 

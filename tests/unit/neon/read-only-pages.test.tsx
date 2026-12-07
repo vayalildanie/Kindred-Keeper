@@ -10,7 +10,11 @@ import { as104 } from "../sheet/open";
 
 const EXTRAS = readFileSync(join(process.cwd(), "schema/sheet-fixtures/extras/input.yaml"), "utf8");
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  // Before 1.05 the app started unlocked; these tests were written for that. Locked tests say so.
+  localStorage.setItem("kk.locked", "0");
+});
 
 async function open(pageName: string) {
   render(<NeonShell />);

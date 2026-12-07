@@ -17,7 +17,7 @@ function character(text: string, outcome: () => "saved" | "refused") {
       text: t,
       sheet: r.sheet,
       warnings: [],
-      locked: false,
+      locked: true,
       saveState: "saved",
       editError: null,
       spending: null,
