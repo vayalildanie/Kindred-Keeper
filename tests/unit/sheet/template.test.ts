@@ -37,9 +37,9 @@ describe("template and guide", () => {
   test.each([
     ["template", "templates/character.yaml"],
     ["Dracula", "templates/examples/dracula.yaml"],
-  ])("the %s starts with sheet: 1.04 and lists all 12 Disciplines", (_, f) => {
+  ])("the %s starts with sheet: 1.05 and lists all 12 Disciplines", (_, f) => {
     const t = readFileSync(join(APP, f), "utf8");
-    expect(t).toMatch(/^sheet: 1\.04(\s|$)/m);
+    expect(t).toMatch(/^sheet: 1\.05(\s|$)/m);
     for (const k of DISCIPLINES) expect(t, k).toMatch(new RegExp(`^  ${k}:[^\\n]*\\r?\\n    dots: `, "m"));
   });
   test("the template lists every Discipline at dots: 0", () => {

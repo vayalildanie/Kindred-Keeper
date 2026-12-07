@@ -22,5 +22,5 @@ export function disciplinesSection(entries: Record<string, string> = {}): string
 
 /** A blank character that opens with no warnings. */
 export function blankSheetText(name = "New character", clan = "Caitiff"): string {
-  return `sheet: 1.04\nname: ${name}\nclan: ${clan}\n\n${disciplinesSection()}`;
+  return `sheet: 1.05\nname: ${name}\nclan: ${clan}\n\n${disciplinesSection()}`;
 }

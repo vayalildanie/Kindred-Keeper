@@ -71,7 +71,7 @@ describe("YAML sheet storage", () => {
 
   it("marks unreadable stored text", () => {
     const key = createSheet(ANA);
-    localStorage.setItem(key, "sheet: 1.04\nname: [");
+    localStorage.setItem(key, "sheet: 1.05\nname: [");
     expect(listSheets()[0].readable).toBe(false);
   });
 

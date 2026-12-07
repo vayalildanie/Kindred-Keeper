@@ -40,7 +40,7 @@ export function versionStatus(text: string): { status: VersionStatus; raw: strin
   return { status: "ok", raw, line };
 }
 
-/** Saved before 1.04: no `sheet:` line, or an older version. */
+/** Saved by an older format: no `sheet:` line, or a version below `FORMAT_MIN`. */
 export function isOldFormat(text: string): boolean {
   const { status } = versionStatus(text);
   return status === "missing" || status === "old";
@@ -50,6 +50,9 @@ export function isOldFormat(text: string): boolean {
 export function versionError(text: string): { message: string; line: number | null } | null {
   const { status, raw, line } = versionStatus(text);
   if (status === "ok") return null;
+  if (status === "old" && raw !== null && parseVersion(raw) !== null) {
+    return { message: `This file is \`sheet: ${raw}\`; this version of KindredKeeper opens \`sheet: ${FORMAT_APP}\`.`, line };
+  }
   if (status === "old") {
     return { message: "This file is from an older KindredKeeper and doesn't open any more. Copy your character into the new template.", line };
   }

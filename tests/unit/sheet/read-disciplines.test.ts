@@ -88,7 +88,7 @@ describe("readSheet: a complete Disciplines section (1.04)", () => {
     expect(!r.ok && r.error.line).toBe(4);
   });
   test("no disciplines section at all names all 12", () => {
-    const r = readSheet("sheet: 1.04\nname: Ana\nclan: Brujah\n");
+    const r = readSheet("sheet: 1.05\nname: Ana\nclan: Brujah\n");
     expect(!r.ok && r.error.message).toMatch(/^Disciplines missing: Animalism, Auspex, Blood Sorcery, .*Thin-blood Alchemy\. /);
     expect(!r.ok && r.error.line).toBeNull();
   });

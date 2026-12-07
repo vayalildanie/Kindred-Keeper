@@ -50,6 +50,8 @@ def version_error(text_: str) -> dict | None:
     st = version_status(text_)
     if st["status"] == "ok":
         return None
+    if st["status"] == "old" and st["raw"] is not None and parse_version(st["raw"]) is not None:
+        return {"message": f"This file is `sheet: {st['raw']}`; this version of KindredKeeper opens `sheet: {FORMAT['app']}`.", "line": st["line"]}
     if st["status"] == "old":
         return {"message": "This file is from an older KindredKeeper and doesn't open any more. Copy your character into the new template.", "line": st["line"]}
     if st["status"] == "newer":

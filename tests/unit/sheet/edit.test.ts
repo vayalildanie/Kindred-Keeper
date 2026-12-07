@@ -86,9 +86,9 @@ describe("comment-preserving edits", () => {
     expect(setTrait(t, "attributes", "strength", 3)).toBe(as104("name: A\nclan: B\nconcept: |\n  A poet.\nattributes:\n  strength: 3\nmerits:\n  Haven: 1\n"));
   });
   test("final review C1: after a > block scalar before an extra section", () => {
-    const t = `sheet: 1.04\nname: A\nclan: B\ndesire: >\n  Fame\n  and more\nnotes:\n  - x\n${D}`;
+    const t = `sheet: 1.05\nname: A\nclan: B\ndesire: >\n  Fame\n  and more\nnotes:\n  - x\n${D}`;
     const out = setTrait(t, "attributes", "strength", 3);
-    expect(out).toBe(`sheet: 1.04\nname: A\nclan: B\ndesire: >\n  Fame\n  and more\nattributes:\n  strength: 3\nnotes:\n  - x\n${D}`);
+    expect(out).toBe(`sheet: 1.05\nname: A\nclan: B\ndesire: >\n  Fame\n  and more\nattributes:\n  strength: 3\nnotes:\n  - x\n${D}`);
   });
   test("final review C1: a |+ block at the end of the file is not changed", () => {
     const t = as104("name: A\nclan: B\nconcept: |+\n  keep\n\n");

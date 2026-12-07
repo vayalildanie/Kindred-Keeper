@@ -1,4 +1,4 @@
-"""The 1.04 refusals: the Python checker gives the same messages as the app."""
+"""The version refusals (1.04, 1.05): the Python checker gives the same messages as the app."""
 from pathlib import Path
 
 import pytest
@@ -7,7 +7,7 @@ from kk_sheet.read import read_sheet
 
 ROOT = Path(__file__).resolve().parents[2] / "schema" / "sheet-fixtures"
 NEW_ERRORS = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and p.name in {
-    "err-no-version", "err-old-version", "err-newer-version",
+    "err-no-version", "err-old-version", "err-prior-version", "err-newer-version",
     "err-missing-discipline", "err-short-form", "err-no-dots",
 } and (p / "input.yaml").exists())
 

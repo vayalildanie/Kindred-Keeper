@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from "react";
 import { APP_VERSION, CREDITS } from "@/config/site";
+import { FORMAT_APP } from "@/lib/sheet/version";
 import { withBase } from "@/lib/base-path";
 import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
@@ -140,6 +141,7 @@ export function MorePage({ active, log }: PageProps) {
         </Card>
 
         <Card title="Files" className="s5">
+          <p className="hint">Kindred-Keeper {APP_VERSION} · opens character files marked `sheet: {FORMAT_APP}`</p>
           <div className="acts">
             <label className="btn" style={{ display: "inline-flex", alignItems: "center" }}>
               Import .yaml

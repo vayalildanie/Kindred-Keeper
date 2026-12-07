@@ -210,7 +210,8 @@ describe("More page", () => {
     expect(legal.querySelector(".notice")?.textContent).toBe(CREDITS.darkPack.text);
     expect(within(legal).getByRole("img", { name: "Dark Pack logo" })).toHaveAttribute("src", "/dark-pack/dark-pack-logo.webp");
     expect(existsSync(join(process.cwd(), "public/dark-pack/dark-pack-logo.webp"))).toBe(true);
-    expect(main).toHaveTextContent("Kindred-Keeper version 1.04");
+    expect(main).toHaveTextContent("Kindred-Keeper version 1.05");
+    expect(within(main).getByText("Kindred-Keeper 1.05 · opens character files marked `sheet: 1.05`")).toBeInTheDocument();
     expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character.");
   });
 
@@ -243,7 +244,7 @@ describe("characters saved before 1.04", () => {
     localStorage.setItem("kk.sheet.index", JSON.stringify([...index, { storageKey: "kk.sheet.old-1", id: "kk-111111", name: "Old Ana" }]));
     const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
     render(<NeonShell />);
-    const notice = screen.getByRole("region", { name: "Characters from before 1.04" });
+    const notice = screen.getByRole("region", { name: "Characters from before 1.05" });
     expect(notice).toHaveTextContent(
       "1 saved character (Old Ana) uses the old format and no longer opens. Download it, copy it into the new template, then import it.",
     );
@@ -258,7 +259,7 @@ describe("characters saved before 1.04", () => {
     await userEvent.click(within(notice).getByRole("button", { name: "Remove them" }));
     await userEvent.click(within(notice).getByRole("button", { name: "Remove for good" }));
     expect(localStorage.getItem("kk.sheet.old-1")).toBeNull();
-    expect(screen.queryByRole("region", { name: "Characters from before 1.04" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Characters from before 1.05" })).toBeNull();
   });
 });
 

@@ -93,7 +93,7 @@ test("a file with a mistake shows the line and changes nothing", async ({ page }
 
 test("importing an old file shows the older-version message and changes nothing (1.04)", async ({ page }) => {
   await withMarguerite(page);
-  const old = TEXT.replace("sheet: 1.04", "sheet: kindredkeeper/1");
+  const old = TEXT.replace("sheet: 1.05", "sheet: kindredkeeper/1");
   await importFile(page, { name: "old.yaml", mimeType: "text/yaml", buffer: Buffer.from(old) });
   await expect(page.getByRole("main").getByRole("alert")).toContainText("This file is from an older KindredKeeper");
   await expect(page.getByRole("banner")).toContainText("Marguerite Vale");

@@ -4,9 +4,10 @@ import { useId, useState } from "react";
 import { downloadText } from "@/lib/download";
 import { exportFile } from "@/lib/storage/import-file";
 import { oldFormatSheets, removeOldFormatSheets } from "@/lib/storage/sheets";
+import { FORMAT_MIN } from "@/lib/sheet/version";
 
 /**
- * One-time notice for characters saved before 1.04, which no longer open: download each one's text as a .yaml file,
+ * One-time notice for characters saved before the current format, which no longer open: download each one's text as a .yaml file,
  * then remove them from this device.
  */
 export function OldFormatNotice() {
@@ -20,7 +21,7 @@ export function OldFormatNotice() {
   return (
     <section className="card neon" aria-labelledby={id} style={{ marginBottom: 14 }}>
       <h3 className="h" id={id}>
-        Characters from before 1.04
+        Characters from before {FORMAT_MIN}
       </h3>
       <p className="hint">
         {one
