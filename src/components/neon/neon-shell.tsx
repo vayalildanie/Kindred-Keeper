@@ -45,8 +45,8 @@ function spendingChip(x: { earned: number; spent: number }): string {
 export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
-  const focus = useReceiptFocus(log.entries);
-  const receipts = useReceiptsOpen();
+  const receipts = useReceiptsOpen({ spending: active?.spending != null });
+  const focus = useReceiptFocus(log.entries, receipts.hidden);
   const diceSymbols = useDiceSymbols();
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
@@ -88,6 +88,8 @@ export function NeonShell() {
   }
 
   function addToCommand(name: string) {
+    // Unlocked (1.05) there is no command line to add to.
+    if (!active?.locked) return;
     setCommand(addTrait(command, name));
     inputRef.current?.focus({ preventScroll: true });
   }
@@ -135,6 +137,8 @@ export function NeonShell() {
             chips={chips}
             sheet={sheet}
             inputRef={inputRef}
+            locked={active.locked}
+            onLock={() => active.actions.setLocked(true)}
           />
           {active.spending && (
             <button
@@ -205,7 +209,7 @@ export function NeonShell() {
           />
         </main>
 
-        {!receipts.open && (
+        {!receipts.open && !receipts.hidden && (
           <button type="button" className="rtab" onClick={receipts.toggle}>
             <span aria-hidden="true">◂ </span>Show receipts
           </button>
@@ -225,7 +229,7 @@ export function NeonShell() {
               </button>
             )}
           </div>
-          {!receipts.open ? (
+          {receipts.hidden ? null : !receipts.open ? (
             latest && <MiniReceipt e={latest} />
           ) : (
             <>

@@ -27,6 +27,12 @@ async function withMarguerite(page: Page) {
   await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
 }
 
+/** Flips More → Lock editing (1.05: the app opens locked; commands run only while locked). */
+async function toggleLock(page: Page) {
+  await go(page, "More");
+  await page.getByRole("main").getByRole("button", { name: "Lock editing" }).click();
+}
+
 test("an imported character shows with its clan glow and Hunger", async ({ page }) => {
   await withMarguerite(page);
   await expect(page.locator("html")).toHaveAttribute("data-clan", "toreador");
@@ -206,18 +212,23 @@ test("1.03: a tap after a roll is undone first, then the roll; Remorse changes H
 
 test("Powers: the clan card, and a dots tap that undo takes back", async ({ page }) => {
   await withMarguerite(page);
+  await toggleLock(page);
   await go(page, "Powers");
   const main = page.getByRole("main");
   await expect(main.getByRole("region", { name: "Clan Disciplines" })).toContainText("In clan: Auspex · Celerity · Presence.");
   await main.getByRole("button", { name: "Set Presence to 3" }).click();
   await expect(main.getByRole("group", { name: "Presence: 3 of 5" })).toBeVisible();
+  await toggleLock(page);
   await input(page).fill("undo");
   await input(page).press("Enter");
-  await expect(main.getByRole("group", { name: "Presence: 2 of 5" })).toBeVisible();
+  await go(page, "Powers");
+  // Locked, the card shows its dots as a picture, not as buttons.
+  await expect(main.getByRole("region", { name: "Presence" }).getByRole("img", { name: "2 of 5" })).toBeVisible();
 });
 
 test("Powers locked view: dimmed rows unfold, and the Locked chip shows once editing is locked", async ({ page }) => {
   await withMarguerite(page);
+  await toggleLock(page);
   await go(page, "Powers");
   const main = page.getByRole("main");
   await expect(main).toContainText("Not learned yet · 8");
@@ -234,6 +245,7 @@ test("Powers locked view: dimmed rows unfold, and the Locked chip shows once edi
 
 test("Spend experience: a raise on Core is charged and listed on Advance", async ({ page }) => {
   await withMarguerite(page);
+  await toggleLock(page);
   await go(page, "Advance");
   const main = page.getByRole("main");
   await main.getByRole("button", { name: "Spend experience" }).click();

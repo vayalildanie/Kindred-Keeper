@@ -175,7 +175,7 @@ export function CorePage(props: PageProps) {
 
   return (
     <>
-      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : "Live trackers and traits. Tap to change; tap a trait name to add it to the roll."} />
+      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : "Unlocked: tap to change dots, maximums and trackers. Lock to roll."} />
       {/* Phones only (hidden by CSS on wider screens, where the side panel shows the receipts). */}
       <section className={`latest${receipts.open ? "" : " folded"}`} aria-label="Latest receipts">
         <div className="lh">
@@ -183,7 +183,7 @@ export function CorePage(props: PageProps) {
             <ReceiptsToggle {...receipts} />
           </h3>
         </div>
-        {!receipts.open ? (
+        {receipts.hidden ? null : !receipts.open ? (
           latest && <MiniReceipt e={latest} />
         ) : latest || log.notice ? (
           <ReceiptList entries={log.entries} focus={focus} limit={4} notice={log.notice} />

@@ -38,6 +38,7 @@ function Quote({ title, text, className }: { title: string; text: string | null;
 /** Clan chooser (v1.01): writes `clan:` into the file, so it travels with an export. Only while unlocked. */
 function ClanCard({ active }: Pick<PageProps, "active">) {
   const { sheet, locked } = active;
+  const spending = active.spending !== null;
   const custom = sheet.clan.kind === "custom";
   return (
     <Card title="Clan" className="s4">
@@ -45,7 +46,7 @@ function ClanCard({ active }: Pick<PageProps, "active">) {
         <select
           aria-label="Clan"
           value={sheet.clan.label}
-          disabled={locked}
+          disabled={locked || spending}
           onChange={(e) => active.actions.setClan(e.target.value)}
         >
           {custom && <option value={sheet.clan.label}>{sheet.clan.label}</option>}
@@ -56,7 +57,9 @@ function ClanCard({ active }: Pick<PageProps, "active">) {
           ))}
         </select>
       </div>
-      <p className="hint">{locked ? "Unlock editing on More to change the clan." : "Saved into your file; Export keeps it."}</p>
+      <p className="hint">
+        {locked ? "Unlock editing on More to change the clan." : spending ? "Finish spending experience to change the clan." : "Saved into your file; Export keeps it."}
+      </p>
     </Card>
   );
 }

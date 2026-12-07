@@ -184,6 +184,7 @@ describe("More page", () => {
   });
 
   it("export leaves roll history out unless the box is ticked (v1.01)", async () => {
+    setLocked(true);
     const key = seedMarguerite();
     const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
     const main = await open("More");

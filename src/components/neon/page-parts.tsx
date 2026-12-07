@@ -1,3 +1,4 @@
+import type { ReceiptsOpen } from "./use-receipts-open";
 import type { ReactNode } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import type { ReceiptFocus } from "./use-receipt-focus";
@@ -21,7 +22,7 @@ export interface PageProps {
   /** Runs a command as if typed (buttons such as Rouse). */
   runCommand(input: string): void;
   /** Receipts folded or not (shared by the side panel and the block on Core on phones). */
-  receipts: { open: boolean; toggle(): void; show(): void };
+  receipts: ReceiptsOpen;
   /** The one receipt in focus (shared by the side panel and the block on Core on phones). */
   focus: ReceiptFocus;
 }

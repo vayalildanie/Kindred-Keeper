@@ -52,7 +52,17 @@ export function hasSideColumn(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia(SIDE_COLUMN_QUERY).matches;
 }
 
-export function useReceiptsOpen(): { open: boolean; toggle(): void; show(): void } {
+export interface ReceiptsOpen {
+  open: boolean;
+  /** While spending experience (1.05) the receipts are put away: no list, no line, no "Show receipts" tab. */
+  hidden: boolean;
+  toggle(): void;
+  show(): void;
+}
+
+/** While `spending`, reads as folded and hidden without touching the stored choice, which applies again afterwards. */
+export function useReceiptsOpen({ spending }: { spending: boolean } = { spending: false }): ReceiptsOpen {
   const value = useSyncExternalStore(subscribe, snapshot, () => true);
-  return { open: value, toggle: () => setOpen(!value), show: () => !value && setOpen(true) };
+  if (spending) return { open: false, hidden: true, toggle: () => {}, show: () => {} };
+  return { open: value, hidden: false, toggle: () => setOpen(!value), show: () => !value && setOpen(true) };
 }

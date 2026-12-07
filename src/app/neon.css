@@ -57,6 +57,8 @@ code{font:12px var(--mono);color:var(--text)}
 .dock{position:relative;flex:1 1 560px;max-width:640px;margin:0 auto}
 .bar{gap:8px;height:46px;padding:0 6px 0 14px;background:#0a0b0e;border:1.5px solid var(--edge);border-radius:12px;box-shadow:var(--glow)}
 .dock:focus-within .bar{border-color:var(--accent);box-shadow:var(--glow-lg)}
+/* 1.05: unlocked, the command line gives way to a line saying so and a Lock button */
+.unl-t{flex:1;min-width:0;margin:0;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gl{font:700 20px var(--mono);color:var(--text);text-shadow:var(--glow-text)}
 #kk-cmd{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;outline:0;color:var(--ink);font:15px var(--sans)}
 #kk-cmd::placeholder{color:var(--dim)}

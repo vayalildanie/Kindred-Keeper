@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { completeLast } from "@/lib/rules/command";
+import { UNLOCKED } from "./use-roll-log";
 import type { Sheet } from "@/lib/sheet/types";
 
 export interface Chip {
@@ -19,13 +20,35 @@ export interface CommandBarProps {
   chips: Chip[];
   sheet: Sheet;
   inputRef: RefObject<HTMLInputElement | null>;
+  /** Unlocked (1.05): no command line, only a line saying so and a Lock button. */
+  locked: boolean;
+  onLock(): void;
 }
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
 /** The command line: Enter runs, ArrowUp/Down walk history, Tab completes, "/" focuses, Esc blurs. */
-export function CommandBar({ value, onChange, onRun, onChip, history, chips, sheet, inputRef }: CommandBarProps) {
+export function CommandBar(props: CommandBarProps) {
+  if (!props.locked) {
+    return (
+      <div className="dock">
+        <div className="bar unl">
+          <span className="gl" aria-hidden="true">
+            ›
+          </span>
+          <p className="unl-t">{UNLOCKED}</p>
+          <button type="button" className="go ready" onClick={props.onLock}>
+            Lock
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return <CommandLine {...props} />;
+}
+
+function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, inputRef }: CommandBarProps) {
   const [cursor, setCursor] = useState<number | null>(null);
   const draft = useRef("");
 

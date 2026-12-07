@@ -59,7 +59,8 @@ describe("Core page", () => {
     expect(loadText(key)).toContain("  wits: 3\n");
   });
 
-  it("tapping a trait name adds it to the command line", async () => {
+  it("locked: tapping a trait name adds it to the command line", async () => {
+    setLocked(true);
     render(<NeonShell />);
     await userEvent.click(within(page()).getByRole("button", { name: "Stealth" }));
     await userEvent.click(within(page()).getByRole("button", { name: "Dexterity" }));

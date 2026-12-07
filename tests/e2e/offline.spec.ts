@@ -18,7 +18,11 @@ async function workerReady(page: Page): Promise<boolean> {
 
 test("after one visit the app reloads offline with the last saved character (Review Focus 1)", async ({ page, context }, testInfo) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // 1.05 opens locked; these tests tap dots, so they start unlocked.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("kk.locked", "0");
+  });
   await page.reload();
   expect(await workerReady(page), "service worker never became ready").toBe(true);
 
@@ -69,7 +73,11 @@ async function triggerUpdate(page: Page) {
 
 test("an update prompt appears, Reload keeps the character, and the toast clears (Review Focus 2)", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // 1.05 opens locked; these tests tap dots, so they start unlocked.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("kk.locked", "0");
+  });
   await page.reload();
   await press(page.getByRole("button", { name: "Set Strength to 4" }), testInfo);
   await expect(page.getByRole("group", { name: "Strength: 4 of 5" })).toBeVisible();
