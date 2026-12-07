@@ -1,5 +1,6 @@
 /** Shapes for a KindredKeeper YAML character after reading (see docs/CHARACTER-FORMAT.md). */
 import type { Document } from "yaml";
+import type { SavedReceipt } from "./receipts";
 
 export type WarningCode =
   | "bad-number"
@@ -21,7 +22,8 @@ export type WarningCode =
   | "xp-overspent"
   | "predator-thin-blood"
   | "bad-id"
-  | "not-a-section";
+  | "not-a-section"
+  | "bad-receipt";
 
 export type Path = (string | number)[];
 
@@ -128,6 +130,8 @@ export interface Sheet {
   tracking: Tracking;
   extras: { key: string; value: unknown }[];
   budgets: { advantages: Budget; flaws: Budget };
+  /** The character's receipts (format 1.05), newest last. */
+  receipts: SavedReceipt[];
 }
 
 export type ReadResult =

@@ -1,0 +1,10 @@
+[
+  {
+    "code": "bad-receipt",
+    "path": [
+      "receipts",
+      1
+    ],
+    "line": 42
+  }
+]

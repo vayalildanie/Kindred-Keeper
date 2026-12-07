@@ -70,7 +70,7 @@ DISCIPLINES = [
 ]
 KNOWN_SECTIONS = [
     "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
-    "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
+    "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking", "receipts",
 ]
 MAP_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "tracking"]
 FOLDED_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "tracking"]
@@ -295,6 +295,7 @@ def read_sheet(source: str) -> dict:
     sheet["convictions"] = _convictions(r, root)
     sheet["budgets"] = _budgets(r, sheet)
     sheet["tracking"] = _tracking(r, get(root, "tracking"), sheet["attributes"])
+    sheet["receipts"] = _receipts(r, root)
     for k, v in root.items():
         if canonical_key(k) not in KNOWN_SECTIONS:
             extras.append({"key": str(k), "value": plain(v)})
@@ -575,3 +576,94 @@ def _tracking(r: Reader, m: Any, attrs: dict) -> dict:
         "experience": {"earned": earned, "spent": spent},
         "id": ident,
     }
+
+
+RECEIPT_LIMIT = 30
+
+
+def _is_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _die(v: Any) -> dict | None:
+    if _is_int(v):
+        return {"value": v, "hunger": False} if 1 <= v <= 10 else None
+    if not isinstance(v, str):
+        return None
+    m = re.fullmatch(r"(h?)(s?)(\d+)", v)
+    if not m or not 1 <= int(m[3]) <= 10:
+        return None
+    d = {"value": int(m[3]), "hunger": m[1] == "h"}
+    if m[2]:
+        d["surge"] = True
+    return d
+
+
+def _receipt(v: Any) -> dict | None:
+    """One receipt as the app's SavedReceipt (camelCase keys), or None when it can't be read."""
+    if not isinstance(v, dict):
+        return None
+    out: dict = {}
+    for k in ("no", "time", "kind", "input", "result"):
+        x = v.get(k)
+        if k == "no" and not (_is_int(x) and x >= 1):
+            return None
+        if k != "no" and not isinstance(x, str):
+            return None
+        out[k] = x
+    if "changes" in v:
+        c = v["changes"]
+        if not isinstance(c, dict):
+            return None
+        for pair in c.values():
+            if not (isinstance(pair, list) and len(pair) == 2 and all(_is_int(x) or isinstance(x, str) for x in pair)):
+                return None
+        out["changes"] = {str(k): list(p) for k, p in c.items()}
+    if "roll" in v:
+        roll = v["roll"]
+        if not (isinstance(roll, dict) and _is_int(roll.get("difficulty")) and isinstance(roll.get("rerolled"), bool) and isinstance(roll.get("dice"), list)):
+            return None
+        dice = [_die(d) for d in roll["dice"]]
+        if any(d is None for d in dice):
+            return None
+        out["roll"] = {"dice": dice, "difficulty": roll["difficulty"], "rerolled": roll["rerolled"]}
+    if "parts" in v:
+        if not (isinstance(v["parts"], list) and all(isinstance(x, str) for x in v["parts"])):
+            return None
+        out["parts"] = v["parts"]
+    if "rouse" in v:
+        ro = v["rouse"]
+        if not (isinstance(ro, dict) and isinstance(ro.get("dice"), list) and all(_is_int(x) for x in ro["dice"]) and _is_int(ro.get("hunger_before")) and _is_int(ro.get("hunger_after"))):
+            return None
+        out["rouse"] = {"dice": ro["dice"], "hungerBefore": ro["hunger_before"], "hungerAfter": ro["hunger_after"]}
+    if "surge" in v:
+        if not (_is_int(v["surge"]) and v["surge"] >= 0):
+            return None
+        out["surge"] = v["surge"]
+    if "reroll_of" in v:
+        if not _is_int(v["reroll_of"]):
+            return None
+        out["rerollOf"] = v["reroll_of"]
+    if "open" in v:
+        if v["open"] is not True:
+            return None
+        out["open"] = True
+    return out
+
+
+def _receipts(r: Reader, root: dict) -> list[dict]:
+    hit = find(root, "receipts")
+    if hit is None or hit[1] is None:
+        return []
+    node = hit[1]
+    if not isinstance(node, list):
+        r.warn("bad-receipt", ["receipts"], Where(root, hit[0]), "receipts should be a list written by the app; ignored")
+        return []
+    out: list[dict] = []
+    for i, item in enumerate(node):
+        one = _receipt(plain(item))
+        if one is None:
+            r.warn("bad-receipt", ["receipts", i], Where(node, i), "A receipt the app can't read was left out")
+        else:
+            out.append(one)
+    return out[-RECEIPT_LIMIT:]

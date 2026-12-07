@@ -1,0 +1,56 @@
+sheet: 1.05
+name: Ana
+clan: Brujah
+
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []
+
+receipts:  # written by KindredKeeper; newest last, 30 at most
+  - no: 3
+    time: "2026-12-07T21:15"
+    kind: "roll"
+    input: "(dex + stealth) diff 2"
+    result: "Success: 2 successes vs 2"
+    roll: { difficulty: 2, rerolled: false, dice: [7, "s3", "h10"] }
+    parts: ["Dexterity 1", "Stealth 0"]
+  - no: 4
+    time: "2026-12-07T21:16"
+    kind: "rouse"
+    input: "rouse"
+    result: "Rouse 4: fail. Hunger 1 → 2"
+    changes: { "hunger": [1, 2] }
+    rouse: { dice: [4], hunger_before: 1, hunger_after: 2 }
+  - no: 5
+    time: "2026-12-07T21:40"
+    kind: "spend"
+    input: "spending session"
+    result: "Clan Gangrel → Brujah"
+    changes: { "clan": ["Gangrel", "Brujah"], "skills.stealth": [0, 1] }
+    surge: 0
+    reroll_of: 3

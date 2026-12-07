@@ -11,6 +11,7 @@ import { disciplinesError, readDisciplines } from "./read-disciplines";
 import { versionError } from "./version";
 import { readTracking } from "./read-tracking";
 import { readTraits } from "./read-traits";
+import { readReceipts } from "./receipts";
 import type { ReadResult, Sheet, Warning } from "./types";
 import { findPair, keyText, lineOf, makeWarn, pairs, plain, textOf } from "./yaml-nodes";
 
@@ -19,7 +20,7 @@ const BOM = "﻿";
 /** Known top-level sections in template order (the editor inserts new sections in this order). */
 export const KNOWN_SECTIONS: readonly string[] = [
   "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
-  "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking",
+  "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking", "receipts",
 ];
 
 /** Sections that hold `name: value` lines. */
@@ -119,6 +120,7 @@ export function readSheet(text: string): ReadResult {
     },
     extras: [],
     budgets: { advantages: { used: 0, limit: 7 }, flaws: { used: 0, limit: 2 } },
+    receipts: [],
   };
   Object.assign(sheet, readTraits(root, sheet, warn));
   const section = (key: string) => findPair(root, key)?.value;
@@ -135,6 +137,7 @@ export function readSheet(text: string): ReadResult {
   sheet.convictions = readConvictions(section("convictions"), warn);
   sheet.budgets = budgets(sheet, warn);
   sheet.tracking = readTracking(section("tracking"), sheet.attributes, warn);
+  sheet.receipts = readReceipts(section("receipts"), warn);
   for (const p of root.items) {
     if (!KNOWN_SECTIONS.includes(canonicalKey(keyText(p)))) sheet.extras.push({ key: keyText(p), value: plain(p.value) });
   }

@@ -1,0 +1,301 @@
+{
+  "name": "Ana",
+  "clan": {
+    "label": "Brujah",
+    "key": "brujah",
+    "kind": "clan"
+  },
+  "predatorType": null,
+  "generation": null,
+  "bloodPotency": 1,
+  "sire": null,
+  "concept": null,
+  "ambition": null,
+  "desire": null,
+  "attributes": {
+    "strength": 1,
+    "dexterity": 1,
+    "stamina": 1,
+    "charisma": 1,
+    "manipulation": 1,
+    "composure": 1,
+    "intelligence": 1,
+    "wits": 1,
+    "resolve": 1
+  },
+  "skills": {
+    "athletics": 0,
+    "brawl": 0,
+    "craft": 0,
+    "drive": 0,
+    "firearms": 0,
+    "larceny": 0,
+    "melee": 0,
+    "stealth": 0,
+    "survival": 0,
+    "animal_ken": 0,
+    "etiquette": 0,
+    "insight": 0,
+    "intimidation": 0,
+    "leadership": 0,
+    "performance": 0,
+    "persuasion": 0,
+    "streetwise": 0,
+    "subterfuge": 0,
+    "academics": 0,
+    "awareness": 0,
+    "finance": 0,
+    "investigation": 0,
+    "medicine": 0,
+    "occult": 0,
+    "politics": 0,
+    "science": 0,
+    "technology": 0
+  },
+  "specialties": {},
+  "disciplines": [
+    {
+      "key": "animalism",
+      "label": "Animalism",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "auspex",
+      "label": "Auspex",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "blood_sorcery",
+      "label": "Blood Sorcery",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "celerity",
+      "label": "Celerity",
+      "dots": 0,
+      "outOfClan": false,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "dominate",
+      "label": "Dominate",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "fortitude",
+      "label": "Fortitude",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "obfuscate",
+      "label": "Obfuscate",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "oblivion",
+      "label": "Oblivion",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "potence",
+      "label": "Potence",
+      "dots": 0,
+      "outOfClan": false,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "presence",
+      "label": "Presence",
+      "dots": 0,
+      "outOfClan": false,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "protean",
+      "label": "Protean",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "thin_blood_alchemy",
+      "label": "Thin-blood Alchemy",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    }
+  ],
+  "merits": [],
+  "backgrounds": [],
+  "loresheets": [],
+  "flaws": [],
+  "convictions": [],
+  "tracking": {
+    "hunger": 1,
+    "health": {
+      "max": 4,
+      "superficial": 0,
+      "aggravated": 0,
+      "formula": 4
+    },
+    "willpower": {
+      "max": 2,
+      "superficial": 0,
+      "aggravated": 0,
+      "formula": 2
+    },
+    "humanity": {
+      "rating": 7,
+      "stains": 0
+    },
+    "experience": {
+      "earned": 0,
+      "spent": 0
+    },
+    "id": null
+  },
+  "extras": [],
+  "budgets": {
+    "advantages": {
+      "used": 0,
+      "limit": 7
+    },
+    "flaws": {
+      "used": 0,
+      "limit": 2
+    }
+  },
+  "receipts": [
+    {
+      "no": 3,
+      "time": "2026-12-07T21:15",
+      "kind": "roll",
+      "input": "(dex + stealth) diff 2",
+      "result": "Success: 2 successes vs 2",
+      "roll": {
+        "dice": [
+          {
+            "value": 7,
+            "hunger": false
+          },
+          {
+            "value": 3,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 10,
+            "hunger": true
+          }
+        ],
+        "difficulty": 2,
+        "rerolled": false
+      },
+      "parts": [
+        "Dexterity 1",
+        "Stealth 0"
+      ]
+    },
+    {
+      "no": 4,
+      "time": "2026-12-07T21:16",
+      "kind": "rouse",
+      "input": "rouse",
+      "result": "Rouse 4: fail. Hunger 1 → 2",
+      "changes": {
+        "hunger": [
+          1,
+          2
+        ]
+      },
+      "rouse": {
+        "dice": [
+          4
+        ],
+        "hungerBefore": 1,
+        "hungerAfter": 2
+      }
+    },
+    {
+      "no": 5,
+      "time": "2026-12-07T21:40",
+      "kind": "spend",
+      "input": "spending session",
+      "result": "Clan Gangrel → Brujah",
+      "changes": {
+        "clan": [
+          "Gangrel",
+          "Brujah"
+        ],
+        "skills.stealth": [
+          0,
+          1
+        ]
+      },
+      "surge": 0,
+      "rerollOf": 3
+    }
+  ]
+}
