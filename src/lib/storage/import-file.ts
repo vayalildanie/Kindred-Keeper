@@ -4,6 +4,7 @@
  */
 import { asNewCopy, matchImport } from "@/lib/sheet/match";
 import { readSheet } from "@/lib/sheet/read";
+import { closeOpenReceipts, withoutReceipts } from "@/lib/sheet/receipts";
 import type { Warning } from "@/lib/sheet/types";
 import { StorageError, createSheet, listSheets, saveText, type StorageFailure } from "./sheets";
 
@@ -32,9 +33,11 @@ function storeOver(storageKey: string, text: string, warnings: Warning[]): Impor
   return { kind: "stored", storageKey, replaced: true, warnings };
 }
 
-export function importText(text: string): ImportResult {
-  const r = readSheet(text);
+/** Stores an imported file. A receipt left open in it (an editing stretch, a spending session) is closed (1.05). */
+export function importText(file: string): ImportResult {
+  const r = readSheet(file);
   if (!r.ok) return { kind: "error", message: r.error.message, line: r.error.line };
+  const text = closeOpenReceipts(file);
   const decision = matchImport(r.sheet, listSheets());
   if (decision.kind === "new") return storeNew(text, r.warnings);
   if (decision.kind === "replace") return storeOver(decision.storageKey, text, r.warnings);
@@ -47,8 +50,13 @@ export function answerRenamed(pending: PendingRename, answer: "renamed" | "new")
   return storeNew(asNewCopy(pending.text), pending.warnings);
 }
 
-/** The download for a character: its stored text unchanged, named after the character. */
-export function exportFile(text: string, name: string): { filename: string; text: string } {
+/**
+ * The download for a character, named after it: its stored text with any open receipt closed, and with no receipts
+ * section when the Include Receipts setting is off (1.05).
+ */
+export function exportFile(stored: string, name: string, opts: { includeReceipts: boolean }): { filename: string; text: string } {
+  const closed = closeOpenReceipts(stored);
+  const text = opts.includeReceipts ? closed : withoutReceipts(closed);
   const slug = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")

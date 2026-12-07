@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerRenamed, exportFile, importText } from "@/lib/storage/import-file";
 import { listSheets, loadText } from "@/lib/storage/sheets";
+import { readSheet } from "@/lib/sheet/read";
+import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
 import { as104 } from "../sheet/open";
 
 beforeEach(() => localStorage.clear());
@@ -62,11 +64,48 @@ describe("importText", () => {
   });
 });
 
+const ON = { includeReceipts: true };
+const tap: SavedReceipt = { no: 1, time: "2026-12-07T20:00:00Z", kind: "tap", input: "Hunger 1 → 2", result: "Hunger 1 → 2", changes: { hunger: [1, 2] } };
+const edit: SavedReceipt = { no: 2, time: "2026-12-07T20:01:00Z", kind: "edit", input: "editing", result: "Strength 1 → 2", changes: { "attributes.strength": [1, 2] }, open: true };
+const withReceipts = (name = "Ana") => writeReceipts(withId(name), [tap, edit]);
+const receiptsIn = (text: string) => {
+  const r = readSheet(text);
+  if (!r.ok) throw new Error(r.error.message);
+  return r.sheet.receipts;
+};
+
 describe("exportFile", () => {
   it("names the file after the character and keeps the text", () => {
     const text = withId("Marguerite Vale");
-    expect(exportFile(text, "Marguerite Vale")).toEqual({ filename: "marguerite-vale.yaml", text });
-    expect(exportFile(text, "  ").filename).toBe("character.yaml");
-    expect(exportFile(text, "Zoë & Co.").filename).toBe("zo-co.yaml");
+    expect(exportFile(text, "Marguerite Vale", ON)).toEqual({ filename: "marguerite-vale.yaml", text });
+    expect(exportFile(text, "  ", ON).filename).toBe("character.yaml");
+    expect(exportFile(text, "Zoë & Co.", ON).filename).toBe("zo-co.yaml");
+  });
+
+  it("closes an open receipt and keeps the rest (1.05)", () => {
+    const out = receiptsIn(exportFile(withReceipts(), "Ana", ON).text);
+    expect(out.map((r) => r.no)).toEqual([1, 2]);
+    expect(out.some((r) => r.open)).toBe(false);
+  });
+
+  it("without receipts there is no receipts section (1.05)", () => {
+    expect(exportFile(withReceipts(), "Ana", { includeReceipts: false }).text).not.toMatch(/^receipts:/m);
+  });
+});
+
+describe("importText and receipts (1.05)", () => {
+  it("closes open receipts in what it stores", () => {
+    const r = importText(withReceipts());
+    if (r.kind !== "stored") throw new Error(r.kind);
+    expect(receiptsIn(loadText(r.storageKey)!).map((x) => [x.no, x.open])).toEqual([[1, undefined], [2, undefined]]);
+  });
+
+  it("a renamed import closes them too", () => {
+    importText(withId("Ana"));
+    const r = importText(withReceipts("Bea"));
+    if (r.kind !== "ask-renamed") throw new Error(r.kind);
+    const done = answerRenamed(r, "renamed");
+    if (done.kind !== "stored") throw new Error(done.kind);
+    expect(receiptsIn(loadText(done.storageKey)!).some((x) => x.open)).toBe(false);
   });
 });

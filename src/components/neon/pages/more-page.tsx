@@ -6,12 +6,12 @@ import { FORMAT_APP } from "@/lib/sheet/version";
 import { withBase } from "@/lib/base-path";
 import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
-import { withHistory } from "@/lib/rules/history";
 import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/storage/import-file";
 import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useDiceSymbols } from "../use-dice-symbols";
+import { useIncludeReceipts } from "../use-include-receipts";
 
 type Message = { kind: "error"; text: string } | { kind: "ok"; text: string; notes: string[] };
 
@@ -30,13 +30,15 @@ function Ask({ question, children }: { question: string; children: React.ReactNo
   );
 }
 
-export function MorePage({ active, log }: PageProps) {
+export function MorePage({ active }: PageProps) {
   const [sheets, setSheets] = useState(listSheets);
-  const [withRolls, setWithRolls] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<PendingRename | null>(null);
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
   const diceSymbols = useDiceSymbols();
+  const includeReceipts = useIncludeReceipts();
+  // No files in or out while spending experience (1.05): the session is one receipt, closed by switching it off.
+  const spending = active.spending !== null;
   // Kept in state and re-read on every change: a plain listSheets() call in render
   // would be cached by the React Compiler and miss deletions.
   const refresh = () => setSheets(listSheets());
@@ -55,6 +57,8 @@ export function MorePage({ active, log }: PageProps) {
     setPending(null);
     if (r.storageKey === active.storageKey) actions.reload();
     else actions.switchTo(r.storageKey);
+    // An imported character starts locked (1.05).
+    actions.setLocked(true);
     const now = listSheets().find((s) => s.storageKey === r.storageKey)?.name ?? "";
     setMessage({ kind: "ok", text: `${r.replaced ? "Replaced" : "Imported"} ${now}`, notes: r.warnings.map((w) => w.message) });
     refresh();
@@ -68,7 +72,7 @@ export function MorePage({ active, log }: PageProps) {
   }
 
   function onExport() {
-    const f = exportFile(withRolls ? withHistory(active.text, log.entries) : active.text, sheet.name);
+    const f = exportFile(active.text, sheet.name, { includeReceipts: includeReceipts.on });
     downloadText(f.filename, f.text, "text/yaml");
   }
 
@@ -113,7 +117,7 @@ export function MorePage({ active, log }: PageProps) {
                     <b>{s.name || "Unnamed"}</b>
                     <span>{!s.readable ? "Can't be read" : current ? "Playing now" : "Open this character"}</span>
                   </button>
-                  <button type="button" className="btn ghost" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}>
+                  <button type="button" className="btn ghost" aria-label={`Delete ${s.name}`} disabled={spending} onClick={() => setDeleting(s)}>
                     ✕
                   </button>
                 </li>
@@ -143,19 +147,16 @@ export function MorePage({ active, log }: PageProps) {
         <Card title="Files" className="s5">
           <p className="hint">Kindred-Keeper {APP_VERSION} · opens character files marked `sheet: {FORMAT_APP}`</p>
           <div className="acts">
-            <label className="btn" style={{ display: "inline-flex", alignItems: "center" }}>
+            <label className="btn" aria-disabled={spending || undefined} style={{ display: "inline-flex", alignItems: "center", opacity: spending ? 0.5 : undefined }}>
               Import .yaml
-              <input type="file" accept=".yaml,.yml,text/yaml" className="sr" onChange={onImport} />
+              <input type="file" accept=".yaml,.yml,text/yaml" className="sr" disabled={spending} onChange={onImport} />
             </label>
-            <button type="button" className="btn ghost" onClick={onExport}>
+            <button type="button" className="btn ghost" disabled={spending} onClick={onExport}>
               Export .yaml
             </button>
           </div>
-          <label className="hint" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
-            <input type="checkbox" checked={withRolls} onChange={(e) => setWithRolls(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--accent)" }} />
-            Include roll history
-          </label>
-          <p className="hint">Your character always exports with every change saved. Roll history is added only if ticked, as comments at the end of the file. Re-importing a file with the same id replaces that character.</p>
+          {spending && <p className="hint">Finish spending experience first.</p>}
+          <p className="hint">Your character always exports with every change saved, and with its receipts unless Include Receipts is off under Settings. Re-importing a file with the same id replaces that character, and opens it locked.</p>
           {message?.kind === "error" && (
             <p className="hint" role="alert" style={{ color: "var(--text)" }}>
               {message.text}
@@ -212,6 +213,17 @@ export function MorePage({ active, log }: PageProps) {
             {diceSymbols.on
               ? "On: receipts show the dice symbols. Normal dice are black with white symbols; Hunger dice are off-white with red ones. A blank face is a failure."
               : "Off: receipts show each die as its number."}
+          </p>
+          <button type="button" role="switch" aria-checked={includeReceipts.on} className="sw" onClick={includeReceipts.toggle}>
+            <span className="sw-track" aria-hidden="true">
+              <span className="sw-knob" />
+            </span>
+            Include Receipts
+          </button>
+          <p className="hint">
+            {includeReceipts.on
+              ? "On: Export keeps this character's last 30 receipts in the file, so undo still works after an import."
+              : "Off: Export leaves the receipts out of the file. They stay here."}
           </p>
         </Card>
 

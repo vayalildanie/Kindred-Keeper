@@ -35,7 +35,7 @@ export function OldFormatNotice() {
             type="button"
             className="btn"
             onClick={() => {
-              const f = exportFile(e.text, e.name);
+              const f = exportFile(e.text, e.name, { includeReceipts: true });
               downloadText(f.filename, f.text, "text/yaml");
             }}
           >

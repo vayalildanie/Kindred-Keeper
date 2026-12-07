@@ -183,22 +183,61 @@ describe("More page", () => {
     expect(loadText(key)).toContain("experience: { earned: 18, spent: 15 }");
   });
 
-  it("export leaves roll history out unless the box is ticked (v1.01)", async () => {
+  it("export carries the receipts; the Include Receipts setting, on by default, leaves them out when off (1.05)", async () => {
     setLocked(true);
     const key = seedMarguerite();
     const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
     const main = await open("More");
+    expect(within(main).queryByRole("checkbox", { name: "Include roll history" })).toBeNull();
     await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "6{Enter}");
-    const box = within(main).getByRole("checkbox", { name: "Include roll history" });
-    expect(box).not.toBeChecked();
+    const setting = within(main).getByRole("switch", { name: "Include Receipts" });
+    expect(setting).toHaveAttribute("aria-checked", "true");
     await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
     expect(spy).toHaveBeenLastCalledWith("marguerite-vale.yaml", loadText(key), "text/yaml");
-    await userEvent.click(box);
+    expect(loadText(key)).toMatch(/^receipts:/m);
+    await userEvent.click(setting);
+    expect(localStorage.getItem("kk.includeReceipts")).toBe("0");
     await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
-    const text = spy.mock.lastCall![1];
-    expect(text.startsWith(loadText(key)!)).toBe(true);
-    expect(text).toMatch(/^# --- Roll history/m);
-    expect(text).toMatch(/# \d\d:\d\d  6  →/);
+    expect(spy.mock.lastCall![1]).not.toMatch(/^receipts:/m);
+  });
+
+  it("an import locks the app (1.05)", async () => {
+    seedMarguerite();
+    const main = await open("More");
+    expect(within(main).getByRole("button", { name: "Lock editing" })).toHaveAttribute("aria-pressed", "false");
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile(MARGUERITE.replace("Marguerite Vale", "Other One").replace(/id: kk-\w+/, "id: kk-zzzzzz")));
+    expect(await within(main).findByRole("status")).toHaveTextContent("Imported Other One");
+    expect(within(main).getByRole("button", { name: "Lock editing" })).toHaveAttribute("aria-pressed", "true");
+    expect(localStorage.getItem("kk.locked")).toBe("1");
+  });
+
+  it("while spending, Import, Export and Delete are off, and say why (1.05)", async () => {
+    seedMarguerite();
+    await open("Advance");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Spend experience" }));
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "More" }));
+    const main = screen.getByRole("main");
+    expect(within(main).getByLabelText("Import .yaml")).toBeDisabled();
+    expect(within(main).getByRole("button", { name: "Export .yaml" })).toBeDisabled();
+    expect(within(main).getByRole("button", { name: "Delete Marguerite Vale" })).toBeDisabled();
+    expect(main).toHaveTextContent("Finish spending experience first.");
+  });
+
+  it("export and re-import keep the receipts, and undo works on the imported character (1.05)", async () => {
+    setLocked(true);
+    const key = seedMarguerite();
+    const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
+    const main = await open("More");
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "dmg 1{Enter}");
+    await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));
+    const exported = spy.mock.lastCall![1];
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+    const healed = loadText(key);
+    await userEvent.upload(within(main).getByLabelText("Import .yaml"), yamlFile(exported));
+    expect(await within(main).findByRole("status")).toHaveTextContent("Replaced Marguerite Vale");
+    expect(loadText(key)).toBe(exported);
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "undo{Enter}");
+    expect(loadText(key)).toBe(healed);
   });
 
   it("the lock toggle locks editing", async () => {
@@ -218,7 +257,7 @@ describe("More page", () => {
     expect(existsSync(join(process.cwd(), "public/dark-pack/dark-pack-logo.webp"))).toBe(true);
     expect(main).toHaveTextContent("Kindred-Keeper version 1.05");
     expect(within(main).getByText("Kindred-Keeper 1.05 · opens character files marked `sheet: 1.05`")).toBeInTheDocument();
-    expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character.");
+    expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character, and opens it locked.");
   });
 
   it("offers the template, identical to templates/character.yaml", async () => {
