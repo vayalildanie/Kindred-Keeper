@@ -17,7 +17,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. |
 | `pages/*.tsx` | Core (dots, trackers, Hunger), Powers (clan card; lit cards for Disciplines with dots, folding "Not learned yet" rows for the rest, the Locked chip; dots and Blood Potency − / + while unlocked), Story (clan chooser), Advance (the "Spend experience" switch, this session's purchases, the trait-cost table), More (characters, import/export, lock, Settings). |
 | `discipline-symbol.tsx` | A Discipline's Dark Pack symbol (`public/discipline-art/`, `src/lib/discipline-art.ts`) as a mask: lit in the clan colour with a glow, or unlit grey; a plain diamond for a Storyteller's own. |
-| `dev-clan-bar.tsx`, `legacy-notice.tsx`, `old-format-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the old JSON-data notice, the notice for characters saved before 1.04 (download each, then remove), shared bits. |
+| `dev-clan-bar.tsx`, `old-format-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the notice for characters saved before 1.04 (download each as YAML, then remove, asking first), shared bits. The notice stays until 2.0: saved characters are test data until then (`docs/ROADMAP.md`, Decisions). |
 
 ## May import
 
@@ -27,7 +27,7 @@ only through its actions.
 ## Rules that bite
 
 - **The lock.** Play values (Hunger, damage, Humanity, stains, Rouse, Feed) always change and save. Build values
-  (dots, maximums, experience, clan) change only while unlocked; the store's `build()` enforces it too. A new
+  (dots, maximums, experience, Blood Potency, clan) change only while unlocked; the store's `build()` enforces it too. A new
   editable value must pick a side.
 - **Spending.** While "Spend experience" is on, `build()` also rewrites `experience.spent` in the same edit (one tap,
   one undo). A new build editor is charged for free if its change goes through `build()` and `priceChanges` prices it.

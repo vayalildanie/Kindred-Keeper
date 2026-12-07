@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-03 (1.04 live since 2026-12-02). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -14,7 +14,9 @@ The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGEN
 | PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
 | Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
 | Hosting | **GitHub Pages**: static export built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes on `main`. Players' data stays in their own browsers. |
-| Releases | Named "Kindred-Keeper version X" in commits and `APP_VERSION` (`src/config/site.ts`, shown on More). |
+| Releases | Named "Kindred-Keeper version X" in commits and `APP_VERSION` (set by `app` in `src/lib/sheet/data/format.json`, exported from `src/config/site.ts`, shown on More). |
+| Saved characters before 2.0 | **Test data.** The app is a proof of concept until version 2.0: a format change may remove characters saved by an older version, after a notice that offers a download (owner, 2026-12-03). Keep that notice; don't build migrations for old saved characters. Keeping characters across updates is a 2.0 goal. |
+| Import and export | **YAML only.** JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored). |
 
 ## Test method (every change)
 
@@ -24,16 +26,31 @@ The one task list. Updated 2026-12-01 (1.03). Architecture and rules: `docs/AGEN
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Next: the unlocked Powers design
+## Next: version 1.05 (spending as a mode, then the unlocked Powers design)
 
-Not designed yet. Choosing powers from the owner's books (Core, Players Guide, Blood Sigils) into the unfolded rows
-and the "N dots unnamed" slots, without overwhelming a new player with many unspent dots; amalgams under their main
-Discipline; option B writes of the `disciplines:` section; the lock visible on every page. Experience is already
-charged by the spending session (below, Done); whether the ritual or formula that comes with a new Blood Sorcery or
-Alchemy dot is free is this design's call. Owner decisions (2026-12-03): the full list of powers for every
-Discipline at levels 1 to 5, plus rituals, Oblivion ceremonies and Thin-blood formulae, bundled for offline use;
-sources only official Renegade V5 books (Corebook, Players Guide, Blood Sigils, Cults of the Blood Gods and the
-like), each entry with its book and page.
+Working spec: `docs/superpowers/specs/2026-12-03-v1.05-design.md`.
+
+Not designed yet. Choosing powers from the power list into the unfolded rows and the "N dots unnamed" slots,
+without overwhelming a new player with many unspent dots; amalgams under their main Discipline; option B writes of
+the `disciplines:` section; the lock visible on every page. Experience is already charged by the spending session
+(below, Done); whether the ritual or formula that comes with a new Blood Sorcery or Alchemy dot is free is this
+design's call. Owner decisions (2026-12-03): the full list of powers for every Discipline at levels 1 to 5, plus
+rituals, Oblivion ceremonies and Thin-blood formulae, bundled for offline use; powers only from official Renegade V5
+books (the Corebook, Players Guide, Blood Sigils, Cults of the Blood Gods, Sabbat: The Black Hand, Book of Nod
+Apocrypha; some books are left out for now). An entry **needs no book or page**: the Source column is optional
+information. The list is `data/powers/powers.yaml` (rules: `docs/DISCIPLINE-POWERS-CONTEXT.md`), a working draft
+the owner is polishing first.
+
+Before designing:
+- [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
+  2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
+  marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
+  Antebrachia Ignium and Douse the Fear).
+- [ ] **1.05 part A, decided 2026-12-03:** while spending, the clan can't change, commands are blocked and the
+  receipts are dismissed on every tab (this settles the clan-change pricing question). Spec:
+  `docs/superpowers/specs/2026-12-03-v1.05-design.md`; open there: does `undo` stay allowed?
+- [ ] When the app first shows a power's `effect` or `notes` (the wiki's wording, used as written; owner,
+  2026-12-06), add the CC BY-SA credit to the More page (`docs/DARK-PACK-LEGAL-NOTES.md`, "Power list").
 
 ## Then: character creation (release 1.05)
 
@@ -51,7 +68,7 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 ## Later
 
 - [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
-  staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (unreleased); stage 2
+  staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (1.04); stage 2
   adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines.
   Owner decisions (2026-12-02), not yet designed: stage 2 may rebuild the `disciplines:` section (option B) as long
   as editing is controlled and the file stays clean, keeping same-line comments; it builds on the fixed 1.04 shape
@@ -59,12 +76,12 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
   blocking.
 - [ ] **Editors that spending already prices:** specialties, merits, backgrounds and loresheets, rituals, ceremonies
   and formulae (their costs are in `xp.ts`; they're charged as soon as they can be edited).
-- [ ] **Willpower and Health:** Impaired penalties; mending aggravated damage (`mend agg`); optional aliases for
-  `mend` and `rest`.
+- [ ] **Left from 1.03, Willpower and Health:** Impaired dice penalties (today Core only shows an "Impaired" tag and
+  `willpower` refuses when Impaired; no roll loses dice); optional aliases for `mend` and `rest`. (`mend agg` and
+  `rest agg` shipped in 1.03.)
 - [ ] **Deferred minors:**
   - two browser tabs editing the same character overwrite each other (no `storage` listener);
   - the inline confirmations don't take keyboard focus;
-  - Dismiss on the old-data notice deletes without asking; its download can be invalid JSON;
   - undo history lives only for the visit (memory only);
   - only one last roll is kept: A rolls, switch to B, B rolls, back to A, and `willpower` says "Nothing to re-roll
     yet" (it never charges the wrong character);
@@ -72,33 +89,37 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
     reminder (the original receipt keeps it);
   - editor: `setPath` throws on YAML aliases and keyless flow values; a name given as an alias gets a misleading
     error; Python and TypeScript differ on rare inputs.
+- [ ] **Version 2.0, the finished app:** keep saved characters across updates (move them to the new format instead
+  of download-then-remove); then retire the old-format notice.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
 - [ ] **Optional:** a custom domain (drops the `/Kindred-Keeper` path).
 - [ ] **Before any monetisation:** replace the Paradox material listed in `docs/DARK-PACK-LEGAL-NOTES.md`
-  (`public/clan-art/`, `public/dark-pack/`).
+  (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`).
 
 ## Done
 
-- **Spending experience (unreleased, branch `feat/xp-spending`):** spec
-  `docs/superpowers/specs/2026-12-03-xp-spending-design.md`. A "Spend experience" switch on Advance; while on, every
-  raise on any tab is charged by the V5 table in the same tap (one undo takes back both), lowering refunds, nothing
-  is blocked. Advance lists this session's purchases and the full trait-cost table; a "Spending XP · N left" header
-  chip on every page; Blood Potency − / + on Powers. `templates/examples/dracula-xp-test.yaml` (300 earned, 85 spent)
-  is the test character.
-- **Powers locked view (unreleased, branch `feat/powers-locked-view`):** spec
-  `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`. Every Discipline shows: lit cards (dots above 0)
-  with the Dark Pack Discipline symbols traced into neon (`public/discipline-art/`), "N dots unnamed" top right;
-  dimmed, folding "Not learned yet · N" rows (clan's own first, then A to Z); a "Locked" chip; unlocked, a first dot
-  from an unfolded row.
-- **1.04 (unreleased, branch `feat/format-1.04`):** character format 1.04 (spec
-  `docs/superpowers/specs/2026-12-02-format-1.04-design.md`): `sheet: 1.04` on every file, all 12 Disciplines in the
-  long form with `dots:`, refusals that name what to fix (old or newer version, short form, no `dots:`, Disciplines
-  missing), levels for rituals, ceremonies and formulae, a download-then-remove notice for characters saved before
-  1.04, the template and the Dracula sample in the new form, and the Python checker in step. Includes Powers stage 1:
-  A Clan Disciplines card (the in-clan list;
-  Caitiff, thin-blood and unknown-clan wording), powers grouped by level, dots without a
-  named power, a short "Not one of <clan>'s Disciplines" note while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots`,
-  re-read before saving; undoable). Nothing is refused because of clan.
+- **1.04 (2026-12-02, live), mostly the Powers tab:**
+  - **Character format 1.04** (spec `docs/superpowers/specs/2026-12-02-format-1.04-design.md`): `sheet: 1.04` on
+    every file, all 12 Disciplines in the long form with `dots:`, refusals that name what to fix (old or newer
+    version, short form, no `dots:`, Disciplines missing), levels for rituals, ceremonies and formulae, a
+    download-then-remove notice for characters saved before 1.04 (removal asks first), the template and the Dracula
+    sample in the new form, and the Python checker in step.
+  - **Powers stage 1** (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): a Clan Disciplines
+    card (the in-clan list; Caitiff, thin-blood and unknown-clan wording), powers grouped by level, dots without a
+    named power, a short "Not one of <clan>'s Disciplines" note while unlocked, and Discipline dots by tapping the
+    pips (`setDisciplineDots`, re-read before saving; undoable). Nothing is refused because of clan.
+  - **Powers locked view** (spec `docs/superpowers/specs/2026-12-02-powers-locked-view-design.md`): every
+    Discipline shows: lit cards (dots above 0) with the Dark Pack Discipline symbols traced into neon
+    (`public/discipline-art/`, precached for offline), "N dots unnamed" top right; dimmed, folding "Not learned yet ·
+    N" rows (clan's own first, then A to Z); a "Locked" chip; unlocked, a first dot from an unfolded row.
+  - **Spending experience** (spec `docs/superpowers/specs/2026-12-03-xp-spending-design.md`): a "Spend experience"
+    switch on Advance; while on, every raise on any tab is charged by the V5 table in the same tap (one undo takes
+    back both), lowering refunds, nothing is blocked, an undo past the session's start restarts it. Advance lists
+    this session's purchases and the full trait-cost table; a "Spending XP · N left" header chip on every page; Blood
+    Potency − / + on Powers (`setBloodPotency`). `templates/examples/dracula-xp-test.yaml` (300 earned, 85 spent) is
+    the test character.
+  - **Discipline Powers Context Doc** (`docs/DISCIPLINE-POWERS-CONTEXT.md`, 2026-12-03): 320 powers, rituals,
+    ceremonies and formulae under the 12 Disciplines, 98 checked by the owner; not used by the app yet.
 - **1.03 (2026-12-01):**
   - **Remorse** (`remorse`): one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never
     Hunger dice; any success clears the stains and keeps Humanity, none costs 1 Humanity and the stains clear too.

@@ -211,6 +211,8 @@ This block holds the values that change during play. Keep it at the bottom; the 
 
 The first line, `sheet: 1.04`, says which KindredKeeper version the file is written for. Leave it as the template has it. A file from before 1.04 (with `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
 
+Until KindredKeeper 2.0 the app is still being built, and a new format can mean characters saved in your browser by an older version are removed after the app offers you a download. Keep your `.yaml` files: they are your copy of the character.
+
 ## Changing a character later
 
 KindredKeeper has no text editor of its own. To change something the app's buttons don't cover:

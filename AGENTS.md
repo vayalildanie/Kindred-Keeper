@@ -15,10 +15,15 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.04, unreleased)
+## What is done (version 1.04, live since 2026-12-02)
 
-- **Character format:** YAML reader, comment-preserving editor, import/export, re-import matching by `tracking.id`,
-  a template and a newcomer guide. A Python reader gives the same results on shared fixtures.
+Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
+characters saved by an older version (the app offers a download first, then removes them). Keeping characters
+safely across updates is a 2.0 goal; until then, don't add migrations for old saved characters.
+
+- **Character format:** YAML reader, comment-preserving editor, import and export as YAML, re-import matching by
+  `tracking.id`, a template and a newcomer guide. A Python reader gives the same results on shared fixtures. JSON is
+  gone: no JSON import, export or notice (the pre-YAML notice was removed on 2026-12-03).
 - **App:** five pages (Core, Powers, Story, Advance, More); command line with a dice preview that marks Hunger dice
   before you roll; numbered roll receipts (messy criticals, bestial failures, Willpower re-rolls, Rouse checks);
   `undo` (take back the last command), `reroll` (undo the last roll, Rouse checks too, and run it again, free),
@@ -26,10 +31,11 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
   `mend` (heal superficial Health with blood) and `rest` (recover Willpower); aliases `r`, `rr`, `u`, `wp`, `bs`;
   rolls as a bare pool or `(pool)` with `diff N` and a Rouse reminder outside; numbered dice in preview and receipts;
   receipts that fold from their heading (on wide screens the whole side column folds away and comes back when a
-  command runs; on phones the fold stays); several characters in browser storage; an old-data notice.
+  command runs; on phones the fold stays); several characters in browser storage.
 - **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
   stains, Rouse, Feed) always change and save at once, like an auto-save. Build values (dots, maximums,
-  experience, the clan chooser on Story) change only while unlocked. Export can add the roll history as comments.
+  experience, Blood Potency, the clan chooser on Story) change only while unlocked. Export can add the roll history
+  as comments.
 - **PWA:** manifest, icons, hand-written service worker (offline after one visit), "Update available" prompt.
 - **Clan art:** the header badge shows the clan symbol and the page rail shows the clan's name lettering, both lit
   in the clan colour. Every logo is sized so its letters are the same height.
@@ -44,28 +50,34 @@ The look is **Neon Nocturne**: dark, with the character's clan colour glowing th
     shows a note instead of printing one; a Willpower receipt says which roll it re-rolled ("re-roll of No.0001").
   - **Commands:** `mend agg` (3 Rouse checks heal 1 aggravated Health), `rest agg` (1 aggravated Willpower),
     `remorse` (V5 Remorse check), `;` to run several commands, a tidied `help` list.
-- **1.04 (unreleased, branch `feat/format-1.04`):**
+- **1.04 (2026-12-02), mostly the Powers tab:**
   - **Character format 1.04:** every file starts with `sheet: 1.04` (`src/lib/sheet/version.ts`, versions in
-    `src/lib/sheet/data/format.json`) and lists all 12 Disciplines, each with a `dots:` line. Older or newer
-    versions, the short form `auspex: 1`, a missing `dots:` line and missing Disciplines are refused with a message
-    naming what to fix. Rituals, ceremonies and formulae can carry a level. No backward compatibility: characters
-    saved before 1.04 get a one-time notice to download them, then they're removed.
-  - **Powers stage 1:** a Clan Disciplines card, powers by level, a short out-of-clan reminder while unlocked, and
-    Discipline dots by tapping the pips (`setDisciplineDots` in `edit.ts`).
-- **Powers locked view (unreleased, branch `feat/powers-locked-view`):** every Discipline shows. Those with dots are
-  lit cards with their Dark Pack symbol glowing in the clan colour (`public/discipline-art/`, traced by
-  `scripts/trace-discipline-art.mjs`; `discipline-symbol.tsx`) and "N dots unnamed" top right; those at 0 are
-  dimmed rows under "Not learned yet · N" (clan's own first, then A to Z) that fold like receipts; a "Locked" chip
-  while locked; unlocked, an unfolded row takes a first dot.
-- **Spending experience (unreleased, branch `feat/xp-spending`):** a "Spend experience" switch on Advance (unlocked
-  only; off again after a lock, a change of character or a reload). While it is on, every raise on any tab is charged
-  by the V5 table in the same tap, so one `undo` takes back the dot and its experience: the store's `build()` prices
-  the sheet at the switch against the sheet now (`priceChanges` in `src/lib/rules/xp.ts`) and writes
-  `experience.spent`. Lowering a raise refunds it; nothing is ever blocked. Advance lists this session's purchases
-  and the full trait-cost table; a "Spending XP · N left" chip shows in the header on every page. Blood Potency has
-  − / + on Powers while unlocked (`setBloodPotency` in `edit.ts`).
-- **Not done yet:** the unlocked Powers design (choosing powers from the books, option B writes),
-  character creation (1.05), editing on Story, the deferred minor bugs. Full list:
+    `src/lib/sheet/data/format.json`, which also gives `APP_VERSION`) and lists all 12 Disciplines, each with a
+    `dots:` line. Older or newer versions, the short form `auspex: 1`, a missing `dots:` line and missing Disciplines
+    are refused with a message naming what to fix. Rituals, ceremonies and formulae can carry a level. Characters
+    saved before 1.04 get a notice: download each, then remove them (removal asks first).
+  - **Powers stage 1:** a Clan Disciplines card (Caitiff, thin-blood and unknown-clan wording), powers grouped by
+    level, a short out-of-clan note while unlocked, and Discipline dots by tapping the pips (`setDisciplineDots` in
+    `edit.ts`, which re-reads its result and refuses anything but that one change). Nothing is refused because of
+    clan.
+  - **Powers locked view:** every Discipline shows. Those with dots are lit cards with their Dark Pack symbol
+    glowing in the clan colour (`public/discipline-art/`, traced by `scripts/trace-discipline-art.mjs`;
+    `discipline-symbol.tsx`, precached for offline use) and "N dots unnamed" top right; those at 0 are dimmed rows
+    under "Not learned yet · N" (clan's own first, then A to Z) that fold like receipts; a "Locked" chip while
+    locked; unlocked, an unfolded row takes a first dot.
+  - **Spending experience:** a "Spend experience" switch on Advance (unlocked only; off again after a lock, a
+    change of character or a reload). While it is on, every raise on any tab is charged by the V5 table in the same
+    tap, so one `undo` takes back the dot and its experience: the store's `build()` prices the sheet at the switch
+    against the sheet now (`priceChanges` in `src/lib/rules/xp.ts`) and writes `experience.spent`. Lowering a raise
+    refunds it; nothing is ever blocked; an undo past the start of the session restarts it. Advance lists this
+    session's purchases and the full trait-cost table; a "Spending XP · N left" chip shows in the header on every
+    page. Blood Potency has − / + on Powers while unlocked (`setBloodPotency` in `edit.ts`). Test character:
+    `templates/examples/dracula-xp-test.yaml`.
+  - **Power list** (`data/powers/powers.yaml`, rules in `docs/DISCIPLINE-POWERS-CONTEXT.md`): every power, ritual,
+    ceremony and formula the Powers tab will offer, from the Paradox VTM wiki (CC BY-SA 3.0, credited; not MIT).
+    Not used by the app yet; the owner is polishing it.
+- **Not done yet:** the unlocked Powers design (choosing powers from the list, option B writes of `disciplines:`),
+  character creation (1.05), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine
@@ -121,7 +133,8 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
   reads during render: keep such values in `useState` and refresh them explicitly.
 - **Never rewrite the user's file wholesale.** Edits go through `src/lib/sheet/edit.ts`; a value the editor can't
   change surfaces as `editError`, never a silent failure.
-- **Dark Pack licence:** own-words text only; the notice is `CREDITS.darkPack.text`, verbatim. `public/clan-art/`
+- **Dark Pack licence:** own-words text only, except the power list's credited CC BY-SA wiki text in
+  `data/powers/` (see `docs/DARK-PACK-LEGAL-NOTES.md`, "Power list"); the notice is `CREDITS.darkPack.text`, verbatim. `public/clan-art/`
   is traced from Paradox's official asset pack: fine for free, non-commercial use, not MIT, and the first thing to
   replace if the project is ever monetised (full list in `docs/DARK-PACK-LEGAL-NOTES.md`). The source PNGs live in
   the git-ignored `assets/dark-pack/` (see its README); re-run `node scripts/trace-clan-art.mjs` after changing them.
@@ -139,7 +152,7 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
 | `docs/ROADMAP.md` | The one task list: decisions, Now, Next, Later, Done |
 | `docs/AGENT-CONTEXT.md` | Architecture and the V5 rules as implemented |
 | `docs/CHARACTER-FORMAT.md` | The YAML character format, written for newcomers (`templates/examples/dracula.yaml` is a filled-in sample) |
-| `docs/DISCIPLINE-POWERS-CONTEXT.md` | Discipline Powers Context Doc: every power, ritual, ceremony and Thin-blood Alchemy formula under the 12 Disciplines (levels 1 to 5), with cost, a short effect, the book and whether the owner has checked it; the source rules (Renegade books only) and the books left out |
+| `docs/DISCIPLINE-POWERS-CONTEXT.md` | Discipline Powers Context Doc: the rules and notes for the power list in `data/powers/powers.yaml` (every power, ritual, ceremony and Thin-blood Alchemy formula under the 12 Disciplines, levels 1 to 5, from the Paradox VTM wiki, all 17 of its columns): approved books, what each field means, totals, naming variants and how to update the list. The effect and notes are the wiki's wording (CC BY-SA 3.0), which the app may show as written with credit. A working draft the owner is polishing; the unlocked Powers design will build on it |
 | `docs/DARK-PACK-LEGAL-NOTES.md` | What the Dark Pack allows, and which files to replace before any monetisation |
 | `docs/superpowers/README.md` | Which design docs and step plans are current |
 

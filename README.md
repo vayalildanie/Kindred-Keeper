@@ -6,13 +6,17 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
-**Version 1.03.** Just added: a Settings card on More with **dice symbols** (the Dark Pack symbols on your dice
-instead of numbers); tap any earlier receipt to open it; **one undo history**, so taps on the sheet can be undone
-too and you can walk back to an earlier roll and try its Willpower re-roll again (the receipt names the roll it
-re-rolled); `remorse` for Remorse checks; `mend agg` and `rest agg` for aggravated damage; and `;` to run several
-commands at once (`3; rouse; dmg 1`). Type `help` in the app for every command. Since 1.02: `willpower` (`wp`),
-`bloodsurge` (`bs`), `mend` and `rest`, bracketed rolls with a Rouse reminder, short commands `r`, `rr`, `u`.
-Next: character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Version 1.04.** The Powers tab grew up: every Discipline shows, the ones you have glowing with their Dark Pack
+symbol in your clan colour and the rest folded under "Not learned yet"; unlock to set dots by tapping them. Advance
+has a **Spend experience** switch: while it's on, every dot you raise on any page is charged at the V5 cost, and one
+`undo` takes back the dot and the experience together. Character files now start with `sheet: 1.04` and list all 12
+Disciplines (copy `templates/character.yaml`). From 1.03: dice symbols, one undo history for taps and commands,
+`remorse`, `mend agg`, `rest agg` and `;` to chain commands. Type `help` in the app for every command.
+Next: choosing powers on the Powers tab, then character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+**Still in development:** until version 2.0, treat characters saved in the app as test data. An update that changes
+the file format may remove characters saved by an older version (the app offers a download first). Your `.yaml`
+files are your copy; import and export are YAML only.
 
 ## Layout
 
@@ -23,7 +27,9 @@ Next: character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | `src/lib/storage/`, `src/lib/character/` | Browser storage, import/export, and the one hook the screens use |
 | `src/components/neon/` | The Neon Nocturne screens, command bar, receipts and undo stack |
 | `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Character template and the guide for writing one |
-| `templates/examples/dracula.yaml` | A filled-in sample character to compare with the template |
+| `templates/examples/dracula.yaml` | A filled-in sample character to compare with the template (`dracula-xp-test.yaml`: one with experience to spend) |
+| `docs/DISCIPLINE-POWERS-CONTEXT.md` | Rules and notes for the power list |
+| `data/powers/` | The power list: Discipline powers, rituals, ceremonies and formulae for the Powers tab (CC BY-SA 3.0) |
 | `schema/sheet-fixtures/` | Shared YAML test cases (read by TypeScript and Python) |
 | `tests/unit/`, `tests/e2e/` | Vitest + Testing Library; Playwright (desktop, phone, phone-webkit) |
 | `python/` | Python checker for the YAML fixtures (test tool only) |
@@ -46,10 +52,13 @@ Requires Node 24+ (and Python 3.12+ for the checker).
 
 The original code and docs are MIT, see [`LICENSE`](LICENSE).
 
-**Not covered by MIT:** the clan symbols and lettering in [`public/clan-art/`](public/clan-art/) are traced from
-Paradox Interactive's official World of Darkness asset pack (and the Dark Pack logo in
-[`public/dark-pack/`](public/dark-pack/) comes from that pack unaltered) and are used under the Dark Pack Agreement, for free,
-non-commercial use only. Clan and other game names are Paradox's trademarks, used under the same licence.
+**Not covered by MIT:** the clan symbols and lettering in [`public/clan-art/`](public/clan-art/), the dice symbols in
+[`public/dice-art/`](public/dice-art/) and the Discipline symbols in [`public/discipline-art/`](public/discipline-art/) are
+traced from Paradox Interactive's official World of Darkness asset pack (and the Dark Pack logo in
+[`public/dark-pack/`](public/dark-pack/) comes from that pack unaltered); they are used under the Dark Pack Agreement, for
+free, non-commercial use only. Clan and other game names are Paradox's trademarks, used under the same licence.
+The power list in [`data/powers/`](data/powers/) is adapted from the [Paradox VTM wiki](https://vtm.paradoxwikis.com/Disciplines)
+and shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see its README).
 See [`docs/DARK-PACK-LEGAL-NOTES.md`](docs/DARK-PACK-LEGAL-NOTES.md).
 
 Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with

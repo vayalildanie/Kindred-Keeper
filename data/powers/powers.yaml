@@ -1,0 +1,3656 @@
+# KindredKeeper power list: every Discipline power, Blood Sorcery ritual, Oblivion ceremony and Thin-blood
+# Alchemy formula, by Discipline, then type, then level.
+
+# Source: the Paradox VTM wiki, https://vtm.paradoxwikis.com/Disciplines (read 2026-12-03).
+# Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ (this file only; see README.md here).
+# Changes from the wiki: page numbers dropped, dots written as numbers, a few typos corrected, empty cells left out.
+# Rules and notes for this list: docs/DISCIPLINE-POWERS-CONTEXT.md.
+
+# Fields (left out when empty): name, level (1-5), effect, cost (activation, not experience), amalgam,
+# prerequisite, origin, resonance, duration, dice_pool, opposing_pool, notes, source (books, never pages),
+# errata: true (wiki's Errata tag), owner_checked: true, approved_book: false (only in books not approved yet;
+# don't offer these in the app).
+
+animalism:
+  powers:
+    - name: Bond Famulus
+      level: 1
+      effect: Create an enhanced animal companion.
+      cost: Feed the animal a Rouse Check of the vampire's blood on three different nights, if this is purchased at character
+        creation it is considered already done and the player may select an animal to be the famulus.
+      duration: Only death releases the famulus.
+      dice_pool: Charisma + Animal Ken
+      notes: Vampires may only have one famulus but you can make animal ghouls without this.
+      source: [ Corebook ]
+    - name: Sense the Beast
+      level: 1
+      effect: Sense hostility and supernatural traits.
+      cost: Free
+      duration: Passive
+      dice_pool: Resolve + Animalism
+      opposing_pool: Composure + Subterfuge
+      notes: This power can also be used actively.
+      source: [ Corebook ]
+    - name: Animal Messenger
+      level: 2
+      effect: Use a Famulus to send a message to someone.
+      cost: One Rouse Check per night
+      amalgam: Auspex 1
+      duration: One or more nights based on how long it takes to search
+      notes: The Famulus must test Resolve + Streetwise/Survival if target's location is unknown against a diff 2 or
+        Intelligence + Streetwise/Survival if the target is actively hiding.
+      source: [ Players Guide ]
+    - name: Feral Whispers
+      level: 2
+      effect: Two-way communication with animals or summoning.
+      cost: One Rouse Check per type of animal
+      duration: One scene
+      dice_pool: Manipulation/Charisma + Animalism
+      notes: The cost is free if used on their Famulus.
+      source: [ Corebook ]
+    - name: Atavism
+      level: 2
+      effect: Revert animals to their base and primal instincts.
+      cost: One Rouse Check
+      duration: Number of rounds equal to margin +1 or entire scene if it's a Critical win
+      dice_pool: Composure + Animalism
+      notes: The target must be able to sense the user for this power to work.
+      source: [ Winter's Teeth ]
+      owner_checked: true
+      approved_book: false
+    - name: Leash the Beast
+      level: 2
+      effect: Channel their Blood to prevent the Beast from awakening.
+      cost: One or Two Rouse Checks
+      amalgam: Fortitude 1
+      notes: This can also be used to turn one die's failure into a success with Frenzy tests.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Tracing the Blood
+      level: 2
+      effect: Understand how others Rouse the Blood detecting Blood Surges, Blush of Life, or Disciplines.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Resolve + Animalism
+      notes: Must be in sensory range. Margin determines amount of info obtained. Normal win gives general direction, crit
+        gives precise target.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Messenger's Command
+      level: 3
+      effect: Use Compel or Mesmerize through a Famulus.
+      amalgam: Dominate 1
+      prerequisite: Animal Messenger and Compel or Mesmerize
+      duration: See Animal Messenger
+      dice_pool: See Compel or Mesmerize
+      opposing_pool: See Compel or Mesmerize
+      notes: Dominate rating cannot exceed the Animalism rating.
+      source: [ Players Guide ]
+    - name: Animal Succulence
+      level: 3
+      effect: Slake additional hunger from animals and counts Blood Potency as 2 levels lower in regards to slaking penalties.
+      cost: Free
+      duration: Passive
+      notes: This will never let the character slake to 0.
+      source: [ Corebook ]
+    - name: Plague of Beasts
+      level: 3
+      effect: Mark an individual as a target of animal attention.
+      cost: One Rouse Check
+      duration: One Night
+      dice_pool: Manipulation + Animalism
+      opposing_pool: Composure + Animal Ken
+      notes: The target takes the margin of the win as a penalty against Skill pools except Physical, this also makes them
+        easier to track down.
+      source: [ Players Guide ]
+    - name: Quell the Beast
+      level: 3
+      effect: Force a vampire's beast to slumber or make a mortal lethargic.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Charisma + Animalism
+      opposing_pool: Stamina + Resolve
+      notes: Against Vampires this lasts several turns equal to test margin +1.
+      source: [ Corebook ]
+    - name: Scent of Prey
+      level: 3
+      effect: Track a mortal down who has witnessed a masquerade breach.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Resolve + Animalism
+      notes: It lasts one night if Critical Win.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Unliving Hive
+      level: 3
+      effect: Extends Animalism influence to swarms of insects.
+      amalgam: Obfuscate 2
+      duration: Passive
+      notes: Swarms are treated as single creatures.
+      source: [ Corebook ]
+    - name: Augury
+      level: 3
+      effect: Force a swarm to form an answer to a question.
+      cost: One Rouse Check
+      amalgam: Auspex 1
+      duration: A few minutes
+      dice_pool: Manipulation + Animalism
+      notes: Animalism tests increase in Difficulty by 1 for rest of the session.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Awaken the Parasite
+      level: 3
+      effect: Awaken bugs within the body of a victim.
+      cost: One Rouse Check
+      duration: One Scene
+      dice_pool: Resolve + Animalism
+      opposing_pool: Composure + Resolve or Stamina + Wits (If mortal)
+      notes: Vampires can use this power on themselves to instill fear or disgust, they suffer a two-dice penalty for the
+        duration of this scene.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Subsume the Spirit
+      level: 4
+      effect: Possess the body of an animal.
+      cost: One Rouse Check
+      duration: One scene / Indefinitely
+      dice_pool: Manipulation + Animalism
+      notes: The cost is free if used on their Famulus.
+      source: [ Corebook ]
+    - name: Sway the Flock
+      level: 4
+      effect: Influence animals within an area to behave a certain way.
+      cost: One or more Rouse Checks
+      duration: One night
+      dice_pool: Composure + Animalism
+      notes: The amount of successes determine how influenced the animals are, the Discipline's range can be increased per
+        Rouse Check.
+      source: [ Players Guide ]
+    - name: Animal Dominion
+      level: 5
+      effect: Command flocks or packs of animals.
+      cost: Two Rouse Checks
+      duration: One scene or when the directive is fulfilled
+      dice_pool: Charisma + Animalism
+      notes: This power does not summon animals, instead utilizing those already present.
+      source: [ Corebook ]
+    - name: Coax the Bestial Temper
+      level: 5
+      effect: Either increase or decrease the Difficulty to resist Frenzy for vampires nearby.
+      cost: One Rouse Check
+      duration: As long as the user keeps humming
+      dice_pool: Manipulation + Animalism
+      notes: Each success of margin increases or decreases the difficulty
+      source: [ Players Guide ]
+    - name: Drawing Out the Beast
+      level: 5
+      effect: Transfer their terror or fury frenzy to a nearby victim.
+      cost: One Rouse Check
+      duration: Frenzy Duration
+      dice_pool: Wits + Animalism
+      opposing_pool: Composure + Resolve
+      notes: This power cannot transfer Hunger Frenzy.
+      source: [ Corebook ]
+    - name: Spirit Walk
+      level: 5
+      effect: Extends Subsume the Spirit to transfer the vampire's consciousness from one animal to another without retreating
+        to their own body.
+      prerequisite: Subsume the Spirit
+      duration: Indefinite
+      notes: The duration is as though a critical success was rolled.
+      source: [ Gehenna War ]
+      approved_book: false
+auspex:
+  powers:
+    - name: Heightened Senses
+      level: 1
+      effect: Enhance vampiric senses and add Auspex rating to all perception rolls.
+      cost: Free
+      duration: Until Deactivated
+      dice_pool: Wits + Resolve
+      notes: Having the power activated for long periods might require the use of Willpower.
+      source: [ Corebook ]
+    - name: Sense the Unseen
+      level: 1
+      effect: Sense supernatural activity.
+      cost: Free
+      duration: Passive
+      dice_pool: Wits/Resolve + Auspex
+      notes: If the target is using Obfuscate they oppose using Wits + Obfuscate vs the user's Wits + Auspex, normal searches
+        use Resolve.
+      source: [ Corebook ]
+    - name: Panacea
+      level: 2
+      effect: Heals Willpower and calms nerves.
+      cost: One Rouse Check
+      amalgam: Fortitude 1
+      dice_pool: Composure + Auspex
+      notes: If the user uses this on more than one subject on the same night, the cost increases to spend Willpower equal to
+        half the number of successes in the margin per additional target.
+      source: [ Companion, Players Guide ]
+      errata: true
+    - name: Premonition
+      level: 2
+      effect: Visions of the future.
+      cost: Free / One Rouse Check
+      duration: Passive
+      dice_pool: Resolve + Auspex
+      notes: The Storyteller may activate this power passively with no cost, when used actively the user must make a Rouse
+        Check and roll Resolve + Auspex.
+      source: [ Corebook ]
+    - name: Reveal Temperament
+      level: 2
+      effect: Smell the Resonance of a target and/or if Dyscrasia is present.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Intelligence + Auspex
+      opposing_pool: Composure + Subterfuge
+      notes: When used on Kindred this reveals information about their last feed.
+      source: [ Players Guide ]
+    - name: Unerring Pursuit
+      level: 2
+      effect: Tracking a victim.
+      cost: One Rouse Check
+      amalgam: Dominate 1
+      duration: One night plus one for each success
+      dice_pool: Resolve + Auspex
+      notes: The victim can roll Wits + Awareness to catch a glimpse of the user once under its effects.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Fatal Flaw
+      level: 3
+      effect: Find the weakness of a target
+      cost: One Rouse Check
+      amalgam: Oblivion 1
+      duration: One scene
+      dice_pool: Intelligence + Auspex
+      opposing_pool: Composure/Stamina + Subterfuge
+      notes: It can be defended against with Composure for mental weaknesses or with Stamina for physical.
+      source: [ Players Guide ]
+    - name: Scry the Soul
+      level: 3
+      effect: Perceives information about the target.
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Intelligence + Auspex
+      opposing_pool: Composure + Subterfuge
+      notes: This can either be used on a single target or a crowd.
+      source: [ Corebook ]
+    - name: Share the Senses
+      level: 3
+      effect: Tapping into other's senses.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Resolve + Auspex
+      notes: Sense the Unseen can allow the user to be noticed by the victim.
+      source: [ Corebook ]
+    - name: Haruspex
+      level: 3
+      effect: Use the recent dead to reroll dice before night's end.
+      cost: One Rouse Check
+      amalgam: Oblivion 1
+      duration: One night
+      dice_pool: Resolve + Auspex
+      notes: Requires a mortal body who died within the scene.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Read the Room
+      level: 3
+      effect: Mentally pose a question and receive the general sentiment of a crowd.
+      cost: One Rouse Check
+      duration: Instantaneous or one scene on crit.
+      dice_pool: Intelligence + Auspex
+      notes: ST discretion on if a question is too complex. Difficult lessens with more people present.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Reveal the Invisible Leash
+      level: 3
+      effect: With physical contact, detect who a target considers themselves politically subordinate to.
+      cost: One Rouse Check
+      duration: As long as vampire tocuhes target.
+      dice_pool: Intelligence + Auspex
+      opposing_pool: Composure + Resolve
+      notes: Most immediate superiors are detected first, margin may give more superiors.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Vermin Vision
+      level: 3
+      effect: Share the senses with animals.
+      cost: One Rouse Check
+      amalgam: Animalism 2
+      duration: One scene
+      dice_pool: Resolve + Animalism
+      notes: This power works through groups of animals.
+      source: [ Fall of London ]
+      errata: true
+      approved_book: false
+    - name: Spirit's Touch
+      level: 4
+      effect: Gathering emotional residue from an object or location
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Intelligence + Auspex
+      notes: What information they gleam works from the most recent backward.
+      source: [ Corebook ]
+    - name: Heart Laid Bare
+      level: 4
+      effect: Know target's deepest fear or desire
+      cost: One Rouse Check
+      dice_pool: Intelligence + Auspex
+      opposing_pool: Composure + Subterfuge
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Clairvoyance
+      level: 5
+      effect: Information gathering from surroundings
+      cost: One Rouse Check
+      duration: Few minutes up to one night
+      dice_pool: Intelligence + Auspex
+      notes: This power can be used to monitor events in progress.
+      source: [ Corebook ]
+    - name: Possession
+      level: 5
+      effect: Possess a mortal body
+      cost: Two Rouse Checks
+      amalgam: Dominate 3
+      duration: Until ended
+      dice_pool: Resolve + Auspex
+      opposing_pool: Resolve + Intelligence
+      notes: This power does not give the ability to read the target's mind, use their skills or impersonate them.
+      source: [ Corebook ]
+    - name: Telepathy
+      level: 5
+      effect: Read minds and project thoughts
+      cost: One Rouse (one Willpower on non-consenting vampires)
+      duration: One minute per rouse or full scene on consenting subject
+      dice_pool: Resolve + Auspex
+      opposing_pool: Wits + Subterfuge
+      notes: The user doesn't need to roll to project their thoughts onto others.
+      source: [ Corebook ]
+    - name: Unburdening the Bestial Soul
+      level: 5
+      effect: Stain removal or protection from Stains
+      cost: Two Rouse checks, 1 Stain
+      amalgam: Dominate 3
+      prerequisite: Panacea
+      duration: One session
+      dice_pool: Composure + Auspex
+      notes: This power only works on vampires with a lower Humanity rating.
+      source: [ Companion, Players Guide ]
+      errata: true
+blood_sorcery:
+  powers:
+    - name: Corrosive Vitae
+      level: 1
+      effect: Turn vitae corrosive.
+      cost: One or more Rouse Check
+      notes: Does not work against unliving flesh, such as other vampires.
+      source: [ Corebook ]
+    - name: Shape the Sanguine Sacrament
+      level: 1
+      effect: Shape blood into a shape or image.
+      cost: Free
+      duration: One Scene unless deactivated
+      dice_pool: Manipulation + Blood Sorcery
+      notes: If the user uses their vitae, it costs one Rouse Check.
+      source: [ Winter's Teeth, Book of Nod Apocrypha, Tattered Façade ]
+      errata: true
+      owner_checked: true
+    - name: A Taste for Blood
+      level: 1
+      effect: Discover traits of another through their blood.
+      cost: Free
+      dice_pool: Resolve + Blood Sorcery
+      source: [ Corebook ]
+    - name: Koldunic Sorcery
+      level: 1
+      effect: Attune with and sense through an element, e.g. Water
+      cost: One Rouse Check and Aggravated Health Damage
+      prerequisite: Tzimisce
+      duration: One Scene, Can be renewed
+      dice_pool: Resolve + Blood Sorcery
+      opposing_pool: Wits or Resolve + Obfuscate
+      notes: Can be taken multiple times to attune to other elements
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Extinguish Vitae
+      level: 2
+      effect: In use, this increases another Kindred's Hunger.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      opposing_pool: Stamina + Composure
+      notes: The victim can determine who used this power against them if they can see them and win an Intelligence + Occult
+        vs Wits + Subterfuge roll.
+      source: [ Corebook ]
+    - name: Scour Secrets
+      level: 2
+      effect: Pore through a large amount of content within minutes.
+      cost: One Rouse Check
+      duration: One night or till the information is found or there's a dead-end
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This power does not allow the user to parse things written in a language they cannot understand.
+      source: [ Players Guide, Book of Nod Apocrypha ]
+      errata: true
+    - name: Blood's Curse
+      level: 2
+      effect: Temporary increase another vampire's Bane Severity.
+      cost: One Rouse Check
+      duration: Until dawn
+      dice_pool: Intelligence + Blood Sorcery
+      opposing_pool: Stamina + Occult / Fortitude
+      notes: If the target is a ghoul, thinblood, or Caitiff they get a clan bane.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Vinculum Magnum
+      level: 2
+      effect: Raises the limit of Blood Bounds held over other Kindred.
+      cost: Free
+      duration: Passive
+      notes: Tremere and Duskborn cannot benefit from this.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Blood of Potency
+      level: 3
+      effect: Increase Blood Potency temporarily.
+      cost: One Rouse Check
+      duration: One Scene or Night
+      dice_pool: Resolve + Blood Sorcery
+      notes: This power can allow a Kindred to bypass the Blood Potency limit set by their generation.
+      source: [ Corebook ]
+    - name: Scorpion's Touch
+      level: 3
+      effect: Change own vitae into paralyzing poison.
+      cost: One or more Rouse Check
+      duration: One Scene
+      dice_pool: Strength + Blood Sorcery
+      opposing_pool: Stamina + Occult/Fortitude
+      notes: A mortal who takes any damage from this will go unconscious.
+      source: [ Corebook ]
+    - name: Transitive Bond
+      level: 3
+      effect: Extend the properties of Blood Bonding in vitae.
+      cost: One Rouse Check
+      notes: This power was developed originally by the Tremere to combat their bane to only resurface within the Sabbat.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Ripples of the Heart
+      level: 3
+      effect: Manipulate the blood or Blood of others.
+      cost: One Rouse Check
+      notes: This power can inflict Compulsions on others who feed from the infected or alter the Resonance of a mortal.
+      source: [ Blood Stained Love ]
+      owner_checked: true
+      approved_book: false
+    - name: Theft of Vitae
+      level: 4
+      effect: Manipulate blood from a victim through the air to feed.
+      cost: One Rouse Check
+      duration: One feeding
+      dice_pool: Wits + Blood Sorcery
+      opposing_pool: Wits + Occult
+      notes: When in use the victim is under the same influence as a standard Kiss.
+      source: [ Corebook ]
+    - name: Blood Aegis
+      level: 4
+      effect: Form a protective Blood barrier.
+      cost: One or more Rouse Checks
+      duration: One scene or until damage is spent
+      notes: For each Rouse Check, the user can reduce the damage taken by five points.
+      source: [ Players Guide ]
+    - name: Fulminating Vitae
+      level: 4
+      effect: Bomb made from jar of vitae.
+      cost: Two Rouse Checks
+      duration: Until dawn
+      dice_pool: Stamina + Blood Sorcery
+      opposing_pool: Wits + Athletics
+      notes: Deals Aggravated to Kindred, Superficial to Mortals
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Marionette
+      level: 4
+      effect: Control the blood within a body, either living or dead
+      cost: One Rouse Checks
+      prerequisite: Shape the Sanguine Sacrament
+      duration: One turn per point of margin
+      dice_pool: Manipulation + Blood Sorcery
+      opposing_pool: Stamina + Occult or Fortitude
+      notes: Dead bodies test against difficulty 2.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Baal's Caress
+      level: 5
+      effect: Change the user's own Vitae into an aggressive and lethal poison.
+      cost: One or more Rouse Checks
+      duration: One Scene
+      dice_pool: Strength + Blood Sorcery
+      opposing_pool: Stamina + Occult/Fortitude
+      notes: If a mortal takes one point of damage they die instantly.
+      source: [ Corebook ]
+    - name: Cauldron of Blood
+      level: 5
+      effect: Boil the victim's blood in their body.
+      cost: One Rouse Check, Stains
+      duration: One turn
+      dice_pool: Resolve + Blood Sorcery
+      opposing_pool: Composure + Occult/Fortitude
+      notes: If a mortal takes one point of damage they die screaming.
+      source: [ Corebook ]
+    - name: Reclamation of Vitae
+      level: 5
+      effect: Reclaim the Blood given to create ghouls over distance.
+      cost: One or more Stains
+      notes: Those outside of the Sabbat take stains upon use.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+  rituals:
+    - name: Astromancy
+      level: 1
+      effect: Learn information such as Skills, Desires and Convictions about someone
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: If you know the correct Birth or Embrace date, you can add 1 die to the Ritual pool. This does not stack if you
+        know both.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Beelzebeatit
+      level: 1
+      effect: Animals avoid the area.
+      cost: One Rouse Check
+      origin: Sabbat
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Nothing prevents directed or controlled creatures from entering.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Bind the Accusing Tongue
+      level: 1
+      effect: Prevent someone from communicating something negative about the caster
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Victim can break free by rolling Composure + Resolve.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Blood Apocrypha
+      level: 1
+      effect: Embed messages into Blood or vessels.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The first person receives the message if they are the intended recipient or if they have A Taste For Blood.
+      source: [ Book of Nod Apocrypha ]
+    - name: Blood Walk
+      level: 1
+      effect: Learn characters generation, name, and sire.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Requires one Rouse Check from the subject to be performed.
+      source: [ Corebook ]
+    - name: Clinging of the Insect
+      level: 1
+      effect: Cling to walls like an insect.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The user must cling with both their hands and feet.
+      source: [ Corebook ]
+    - name: Coax the Garden
+      level: 1
+      effect: Use plant life to defend.
+      cost: One Rouse Check
+      origin: Bahari
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The plants will target anyone who isn't the caster.
+      source: [ Cults of the Blood Gods ]
+    - name: Craft Bloodstone
+      level: 1
+      effect: Craft a tracking stone.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: A caster may have up to as many stones as they have Resolve.
+      source: [ Corebook ]
+    - name: Douse the Fear
+      level: 1
+      effect: Remove their fear of fire temporarily.
+      cost: One Rouse Check
+      origin: Church of Caine
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The power wears off once the scene ends.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Seal the Brand
+      level: 1
+      effect: Make a tattoo permanent on a vampire
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The process inflicts 1 Superficial damage
+      source: [ Players Guide ]
+    - name: Wake with Evening's Freshness
+      level: 1
+      effect: Awakens the caster at any signs of danger during day sleep.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Do not make the Ritual roll until true danger appears.
+      source: [ Corebook ]
+    - name: Ward Against Ghouls
+      level: 1
+      effect: Protect themselves against Ghouls.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Blood Missive
+      level: 1
+      effect: Send messages through blood.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The first person to taste the blood, receives it as if it was intended for them or they possess A Taste for
+        Blood.
+      source: [ Live from the Succubus Club ]
+      approved_book: false
+    - name: Blood to Water
+      level: 1
+      effect: Turn blood into water.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Removes all traces of blood.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Bloody Message
+      level: 1
+      effect: Make a message appear to a specific type of person then disappear once read.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Make the Ritual Roll when enchanting the surface.
+      source: [ Let the Streets Run Red ]
+      approved_book: false
+    - name: Enrich the Blood
+      level: 1
+      effect: Make a mortal more nourishing.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This does not work on Kindred vitae.
+      source: [ Forbidden Religions ]
+      approved_book: false
+    - name: Herd Ward (Minor)
+      level: 1
+      effect: Ward a single kine of a herd to prevent unauthorized feeding.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Make the Ritual Roll when someone else feeds off the herd.
+      source: [ Let the Streets Run Red ]
+      approved_book: false
+    - name: Letter Ward
+      level: 1
+      effect: Place a ward on a letter
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Make the Ritual Roll if anyone other than the intended recipient opens it.
+      source: [ Let the Streets Run Red ]
+      approved_book: false
+    - name: Preservation
+      level: 1
+      effect: Preserve an item from the passage of time.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Only preserves the item from age, ambient elements, and minor accidents. Intentional damage still effects the
+        item.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Revealing the Crimson Trail
+      level: 1
+      effect: Reveal traces of spilled blood.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Very old traces require a Resolve + Awareness test.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Rite of Introduction
+      level: 1
+      effect: Magically broadcast an introduction and identification to any caster of the Foundation of the Chantry Ritual in
+        the same city.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Caster can withhold but not alter elements of their broadcast.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Sanguine Tidings
+      level: 1
+      effect: Make a message appear on a mirror when a type of person comes nearby.
+      dice_pool: Intelligence + Blood Sorcery
+      notes: It disappears from the mirror once it's been read once.
+      source: [ Live from the Succubus Club ]
+      approved_book: false
+    - name: Shared Memory
+      level: 1
+      effect: Observe another's Memoriam.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Participants observe the events and can offer advice but cannot directly influence the events.
+      source: [ In Memoriam ]
+      approved_book: false
+    - name: As Fog on Water
+      level: 2
+      effect: Walk on water silently.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This can be ended early or kept to allow them to walk on water for the rest of the night.
+      source: [ Players Guide ]
+    - name: Calix Secretus
+      level: 2
+      effect: Store vitae for a later use.
+      cost: One Rouse Check plus additional to be stored
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Two Rouse Checks stored will slake one Hunger.
+      source: [ Players Guide ]
+    - name: Communicate with Kindred Sire
+      level: 2
+      effect: Creates a long-distance telepathic link between Sire and Childe
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Major disturbance on either side breaks the connection.
+      source: [ Corebook ]
+    - name: Craftmaster
+      level: 2
+      effect: Temporarily gain dots and speciality in certain skills (Academics, Craft, Performance or Science)
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Dots replace any skill that caster already has but gain an extra die if they already have the speciality. On a
+        total failure, caster takes Aggravated Damage.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Depths of Nightmare
+      level: 2
+      effect: Curse someone with nightmares that cause Willpower Damage, which can't be healed during the Ritual's duration.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: On a total failure, the victim has pleasant dreams and is pointed towards the caster.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Elemental Grasp
+      level: 2
+      effect: Command your chosen element to interfere with a target
+      cost: One Rouse Check
+      origin: Koldunic Sorcery
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Target takes Superficial Health Damage and must make an appropriate roll to continue. Caster gains one die to
+        their Ritual pool if the element is already active, like water during a flood.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Eyes of Babel
+      level: 2
+      effect: By consuming the eyes and tongue of another, they gain the ability to read and speak any language known by the
+        victim.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This Ritual may incur Stains.
+      source: [ Corebook ]
+    - name: Illuminate Trail of Prey
+      level: 2
+      effect: Allows the caster to follow the trail of a specific person.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The victim's face must be known by the caster.
+      source: [ Corebook ]
+    - name: Le Sang de l'Amour
+      level: 2
+      effect: Create a connection between two people, providing they desire each other at the time the Ritual is cast
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Both participants can use Resolve + Awareness to get an estimation of where the other is. On a total failure of
+        the initial Ritual, this roll disorients them and their Composure is temporarily reduced by one.
+      source: [ Blood Sigils, Blood Stained Love ]
+      owner_checked: true
+    - name: Soporific Touch
+      level: 2
+      effect: Convert a dose of vitae to weaken their victim against mundane manipulations or mind-altering Disciplines.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The Ritual Roll is made after the victim makes contact and is contested against with Stamina + Resolve.
+      source: [ Camarilla, Players Guide ]
+      errata: true
+    - name: Silentia Mortis
+      level: 2
+      effect: Replicates Silence of Death (Obfuscate 1), which creates a radius of silence
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: If intended for someone other than the caster, they will also have to make their own Rouse Check.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Tiamat Glistens
+      level: 2
+      effect: Attune yourself to a place of power, like a Furcus
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Caster gains bonuses to Rituals they cast. Only one caster can be attuned to a place of power. If someone else
+        performs the Ritual, the original caster loses their bonus immediately.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Truth of Blood
+      level: 2
+      effect: The caster can discern truth from lies.
+      cost: One Rouse Check
+      dice_pool: Resolve + Blood Sorcery
+      notes: The target rolls Composure+Occult to resist. This Ritual cannot get past memory wiping Disciplines.
+      source: [ Corebook ]
+    - name: Viscera Garden
+      level: 2
+      effect: Grow Blood-addicted plants that can consume corpses
+      cost: One Rouse Check, additional Rouse Check of blood per month
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Can be eaten by Kindred, they do not slake hunger but they stay down. Mortals who ingest a plant are more
+        susceptible to Disciplines.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Ward against Spirits
+      level: 2
+      effect: Protect themselves against spirits.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Warding Circle against Ghouls
+      level: 2
+      effect: Protect themselves against Ghouls.
+      cost: Three Rouse Checks
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Calling the Aura's Remnants
+      level: 2
+      effect: Speak with the residual aura of someone who has died.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The aura only has memories up to the time of death.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Enhance Dyscrasia
+      level: 2
+      effect: Allow multiple Kindred to feed from one Dyscrasia without destroying it.
+      cost: One Rouse Check
+      origin: Penny Dining Club
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Usually, they will use Enrich the Blood first.
+      source: [ Forbidden Religions ]
+      approved_book: false
+    - name: Shroud of Silence
+      level: 2
+      effect: Prevent sounds from escaping a room.
+      cost: One Rouse Check
+      origin: The Shepherds of Ur-Shulgi
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Requires vitae from a Kindred who possesses Obfuscate
+      source: [ Forbidden Religions ]
+      approved_book: false
+    - name: Stolen Memory
+      level: 2
+      effect: Access sire's memories.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Can access memories of grandsire or beyond with Difficulty increase of 2 per generation past their sire.
+      source: [ In Memoriam ]
+      approved_book: false
+    - name: Unseen Underground
+      level: 2
+      effect: Become invisible underground.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Immediately ends if they go above ground, or they take hostile actions, otherwise it only lasts for one hour.
+      source: [ Fall of London ]
+      errata: true
+      approved_book: false
+    - name: Web of Hunger
+      level: 2
+      effect: Avoid the pull of the Beckoning.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Without the dagger, this ritual would be 4th level. With the dagger it can be treated as level 2.
+      source: [ Fall of London ]
+      errata: true
+      approved_book: false
+    - name: Blood Sigil
+      level: 3
+      effect: Create a tattoo on a Kindred which also contains a message
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Can read the message with a Resolve + Occult roll or by Sense the Unseen (Auspex 1). Caster can remove the Blood
+        Sigil by spending Willpower and touching the tattoo.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Communal Vigor
+      level: 3
+      effect: A Pack Priest shares their Blood Potency with their pack.
+      cost: One Rouse Check
+      origin: Sabbat
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The Priest gains three bonus dice on Dominate and Presence tests against packmates.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Dagon's Call
+      level: 3
+      effect: The caster can rupture the blood vessels of a victim from afar.
+      cost: One Rouse Check
+      dice_pool: Resolve + Blood Sorcery
+      notes: The caster can use this up to two additional times, each costing an additional Rouse Check. The opposing roll is
+        Stamina + Resolve.
+      source: [ Corebook ]
+    - name: Deflection of Wooden Doom
+      level: 3
+      effect: This ritual protects them from being staked.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Do not roll the Ritual Roll until staked.
+      source: [ Corebook ]
+    - name: Elemental Shelter
+      level: 3
+      effect: Meld with your chosen element, similar to Earth Meld (Protean 3)
+      cost: One Rouse Check
+      origin: Koldunic Sorcery
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Fire Kolduns must resist terror frenzy before casting this ritual. Koldun's form can be seen with a Wits +
+        Awareness roll or by Sense the Unseen (Auspex 1). If bonded element is removed, such as the fire going out, the
+        Koldun enters torpor.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Essence of Air
+      level: 3
+      effect: Allows for flight.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The Camarilla frowns upon this Ritual due to its Masquerade dangers.
+      source: [ Corebook ]
+    - name: Fire in the Blood
+      level: 3
+      effect: Create anguish of fire in one's blood to incapacitate
+      cost: One Rouse Check
+      origin: Church of Caine
+      dice_pool: Intelligence + Blood Sorcery
+      notes: A victim can only be affected by this Ritual once per night.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Firewalker
+      level: 3
+      effect: Allow themselves and their comrades to become resistant to fire.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This ritual can be performed on others, but the fingertip removal must all come from the caster.
+      source: [ Corebook ]
+    - name: Galvanic Ruination
+      level: 3
+      effect: Short out electronics and wiring nearby.
+      cost: One Rouse Check
+      origin: Sabbat
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Generally, it only affects the range of a warehouse or three-story building, but can be extended by adding 1
+        Difficulty per additional building.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Nepenthe
+      level: 3
+      effect: Create a draught that can remove Stains, but prolonged use of it can make those Stains permanent
+      cost: One Rouse check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Using Nepenthe two sessions in a row causes one Stain to become permanent. This is cumulative, e.g. four sessions
+        gives two permanent Stains.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: One with the Blade
+      level: 3
+      effect: Claim ownership of a weapon and protect it from damage.
+      cost: One or more Rouse Checks, enough to submerge the weapon.
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Only one weapon can hold this ritual at a time.
+      source: [ Camarilla, Players Guide ]
+    - name: Seeing with the Sky's Eyes
+      level: 3
+      effect: Observe a target from above
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Player can ask one question about location and surrounding per success roll. Critical Wins give 3 extra questions
+        and can gain information about Ambitions, Desires, Convictions and Humanity.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Seeking Tiamat
+      level: 3
+      effect: Find veins of the Earth
+      cost: One Rouse Check and Aggravated Health damage
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Critical wins discover the closest vein and points towards 2 Furcae on that vein
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Soul of the Homunculus
+      level: 3
+      effect: Create a Homunculus, a shrivelled, smaller and weaker version of the caster, who must obey your every command
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Immune to the sun but cannot be Embraced, made into a ghoul or have a Blood Bond. Vampires slake no Hunger if
+        they drink from it.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Stone of the True Form
+      level: 3
+      effect: Dispel illusions and creatures altered via Disciplines and Rituals
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Must throw the stone with Dexterity + Athletics. The target resists the Ritual with Resolve + Occult. On a win,
+        illusions are dispelled, shapeshifters are painfully returned to their original form and beings made through
+        Disciplines, like a Vozhd, are separated to their original components.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Trespass
+      level: 3
+      effect: Allows the caster to easily sneak around a building, such as by flowing through crevices that blood can fit
+        through
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Unlike Incorporeal Passage, the caster can be attacked providing they are able to notice the caster.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Viral Haruspex
+      level: 3
+      effect: Gather information from everyone in an area suffering from a certain disease
+      cost: One Rouse Check
+      origin: Plague Oracles
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Caster must drink from someone with the disease within 24 hours before casting this Ritual.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Ward against Lupines
+      level: 3
+      effect: Protects themselves against Werewolves.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Warding Circle against Spirits
+      level: 3
+      effect: Protect themselves against spirits.
+      cost: Three Rouse Checks
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Bladed Hands
+      level: 3
+      effect: Sharpens the user's hands into a weapon.
+      cost: Two Rouse Checks
+      origin: Milwaukee
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Treated as a light piercing Brawl weapon with a +2 modifier.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Bloodless Feast
+      level: 3
+      effect: Purify blood, creating a clear blood-like substance.
+      cost: One Rouse Check, possible Stains
+      origin: The Bloodless Pilgrims
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Those who consume the clear vitae enough are weaker to diablerie.
+      source: [ Forbidden Religions ]
+      approved_book: false
+    - name: Eyes of the Past
+      level: 3
+      effect: See what happened at their current location in the past.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: It only holds events within the last five years.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Gentle Mind
+      level: 3
+      effect: Protect the mind of a target against Frenzy.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The caster must share blood with another and cannot cast it upon themselves.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Grim Chrysalis
+      level: 3
+      effect: Create a cocoon out of hardened vitae that heals damage taken.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The cocoon itself is hard and protects the user from outside damage to some extent.
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Haunted House
+      level: 3
+      effect: Make a haven appear as if it's haunted.
+      cost: Three Rouse Checks
+      origin: Milwaukee
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The effects last for 10 years.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Herd Ward (Major)
+      level: 3
+      effect: Ward a herd against unauthorized feeding by warding the door to protect multiple people within.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Make the Ritual Roll when someone else feeds off the herd.
+      source: [ Let the Streets Run Red ]
+      approved_book: false
+    - name: Illusion of Peaceful Death
+      level: 3
+      effect: Make a corpse appear as if it'd died a natural death.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The body must have at least half of the body's blood to succeed.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Illusion of Perfection
+      level: 3
+      effect: Become a nondescript person to blend into crowds.
+      cost: One Rouse Check
+      origin: Milwaukee
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Similar to the ability Mask of a Thousand Faces.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Sanguine Watcher
+      level: 3
+      effect: Create a small rat out of vitae.
+      cost: One Rouse Check
+      origin: Milwaukee
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The caster can send the rat to go where they instruct to observe or steal, but the instructions must be very
+        explicit.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Sleep of Judas
+      level: 3
+      effect: Incapacitate a vampire by drugging them.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Make the Ritual Roll when the target is drugged.
+      source: [ Let the Streets Run Red ]
+      approved_book: false
+    - name: The Unseen Change
+      level: 3
+      effect: Lupines entering the area are forced into Wolf Form.
+      cost: Three Rouse Checks
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: If they do not succeed on the Ritual Roll against a contested Willpower test, they enter in Lupus Form.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Compel the Inanimate
+      level: 4
+      effect: Give a simple command to an inanimate object which it follows a few minutes later
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The caster must remain in the same general area as the object. Sense the Unseen (Auspex 1) can detect the caster
+        with a Wits + Auspex vs. caster's Composure + Blood Sorcery roll.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Defense of the Sacred Haven
+      level: 4
+      effect: Protect a haven with mystical darkness from the sun.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The Ritual roll is made once the sun rises.
+      source: [ Corebook ]
+    - name: Egregore Consultation
+      level: 4
+      effect: By hosting an illness, the caster is able to enhance Skills by access the experiences of everyone with that
+        illness in the area
+      cost: One Rouse Check
+      origin: Plague Oracles
+      dice_pool: Intelligence + Blood Sorcery
+      notes: If a Skill is very common in an area, like Finance in New York, the caster can get extra die to their roll, at a
+        maximum of two.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Eyes of the Nighthawk
+      level: 4
+      effect: Take control of a carnivorous bird and act through them.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The user can use most non-physical Disciplines through the bird.
+      source: [ Corebook ]
+    - name: Feast of Ashes
+      level: 4
+      effect: Stop another Kindred from drinking blood for one night.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The ritual roll is made against the victim's Resolve + Willpower. The victim can eat the ashes to slake hunger
+        but only down to 3.
+      source: [ Players Guide ]
+    - name: Guided Memory
+      level: 4
+      effect: With the Blood of another vampire, experience their memories guided by them.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This can be used to unlock Discipline powers, Merits and other gifts.
+      source: [ Players Guide ]
+    - name: Incorporeal Passage
+      level: 4
+      effect: The caster's form becomes ghost-like.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: They may only interact through speech and sight.
+      source: [ Corebook ]
+    - name: Invisible Chains of Binding
+      level: 4
+      effect: Confine a victim to a single spot
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The victim is unable to move from that spot for one hour per success in the margin unless the chain is destroyed
+        or removed.
+      source: [ Players Guide ]
+    - name: Land's Sustenance
+      level: 4
+      effect: Feed from a place of power, turning it into a place of suffering where injuries become more severe.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Lasts until end of the Story before needing to be renewed. Once per Session, they can automatically pass a number
+        of Rouse Checks equal to their margin on the Ritual roll.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Riding the Earth's Vein
+      level: 4
+      effect: Travel from one furcus to another random one.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The caster has no control over where they end up. This Ritual is one way and only activates where it was first
+        cast
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Ward against Cainites
+      level: 4
+      effect: Protects themselves against Kindred.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards. A vampire examining this ward may read the name of the caster with an Intelligence
+        + Auspex vs Intelligence + Blood Sorcery roll.
+      source: [ Corebook ]
+    - name: Warding Circle against Lupines
+      level: 4
+      effect: Protects themselves against Werewolves.
+      cost: Three Rouse Checks
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Balm of Bathory
+      level: 4
+      effect: Make a balm from the blood of a young mortal to make the user appear younger
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The balm gives the user a temporary Stunning (4) Merit. However, each subsequent use takes double the amount of
+        mortal blood as the last batch.
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Innocence of the Child's Heart
+      level: 4
+      effect: Put up a blockade against Scry the Soul to hide diablerie and other vampiric traits.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: There's no record of Nicolai sharing this ritual with his fellow Tremere and is only learned by capturing his
+        notes or by ST discretion.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Innocence's Veil
+      level: 4
+      effect: Temporarily make traces of Diablerie undetectable.
+      notes: Cannot be detected by A Taste for Blood or Scry The Soul
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Protean Curse
+      level: 4
+      effect: Transform a target into a bat similar to Metamorphosis.
+      cost: Two Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: This cannot be used on the caster.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Rending the Sweet Earth
+      level: 4
+      effect: Pull a vampire from the earth who is using Earth Meld.
+      cost: One Rouse Check
+      origin: Chicago
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The ritual automatically awakens the other vampire unless they are in torpor or the Ritual Roll is a Critical
+        Win.
+      source: [ Chicago Folios ]
+      approved_book: false
+    - name: Seek the Gathered Vitae
+      level: 4
+      effect: Discovered gatherings of Kindred with a collective Blood Potency of 13 or higher.
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Ghouls count as 1/4th and Duskborn count as 1/2.
+      source: [ Live from the Succubus Club ]
+      approved_book: false
+    - name: Antebrachia Ignium
+      level: 5
+      effect: Set their arms on fire
+      cost: One Rouse Check
+      origin: Church of Caine
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The user is only resistant to fire on their arms.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Dominion
+      level: 5
+      effect: Stop the use of Animalism, Auspex, Dominate, and Presence within a building.
+      cost: One Rouse Check or more
+      dice_pool: Intelligence + Blood Sorcery
+      notes: The area of effect is determined by the amount of Rouse Checks.
+      source: [ Players Guide ]
+    - name: Eden's Bounty
+      level: 5
+      effect: Drain blood from nearby creatures
+      cost: One Rouse Check, possible Stains
+      origin: Bahari
+      dice_pool: Intelligence + Blood Sorcery
+      notes: For the remainder of the chapter, mortals suffer 1 die penalty to Physical rolls and take 1 Aggravated health
+        damage.
+      source: [ Cults of the Blood Gods ]
+    - name: Elemental Attack
+      level: 5
+      effect: The Koldun commands their chosen element to attack a foe. This can be a Chain Ritual
+      cost: One Rouse Check
+      origin: Koldunic Sorcery
+      dice_pool: Intelligence + Blood Sorcery
+      notes: If their element is already active, like Air during a storm, they get an extra die to their Ritual pool. If
+        Chained with Elemental Grasp and Tiamat Glistens, the Ritual becomes a natural disaster, e.g. Tornado, Magma
+        Flow or Tsunami
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Escape to True Sanctuary
+      level: 5
+      effect: Create a one-way portal.
+      cost: In total this ritual requires twelve Rouse Checks.
+      dice_pool: Intelligence + Blood Sorcery
+      notes: A caster may only have one set of these circles active at a time.
+      source: [ Corebook ]
+    - name: Fisher King
+      level: 5
+      effect: Makes the caster one with their land, giving them access to it's secrets. This can be a Chain Ritual
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Can make a Wits + Streetwise or Survival roll to ask questions about the land. The caster can ask one extra
+        question per session. This Ritual lasts until the end of the story. If Chained with Land's Sustenance and Compel
+        the Inanimate, the casters gain complete control over the land and the casters can heal a total of 5 Aggravated
+        damage each night
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Heart of Stone
+      level: 5
+      effect: Turns their heart to stone preventing staking. The Caster also suffers from emotional detachment, taking
+        penalties to Remorse or active Social-related rolls.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: They are unable to use Presence during this ritual's use but gain a bonus when resisting its use on them.
+      source: [ Corebook ]
+    - name: Shaft of Belated Dissolution
+      level: 5
+      effect: A stake that will seek out another vampire's heart and will cause final death if it finds it.
+      cost: Two Rouse Checks
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Even if an attack with this stake fails to hit the heart, if it hits, a splinter will break and move towards the
+        heart to eradicate the victim.
+      source: [ Corebook ]
+    - name: Simulacrum Gate
+      level: 5
+      effect: Create a gate to teleport multiple vampires.
+      cost: One Rouse Check, possible Stains
+      origin: Sabbat
+      dice_pool: Intelligence + Blood Sorcery
+      notes: There is only one of these known to exist currently.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Warding Circle against Cainites
+      level: 5
+      effect: Protects themselves against Kindred.
+      cost: Three Rouse Checks
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Uses standard rules for Wards.
+      source: [ Corebook ]
+    - name: Atrocity's Release
+      level: 5
+      effect: Reverses the effects of Diablerie
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Can be resisted with a Resolve + Blood Sorcery test.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Foundation of the Chantry
+      level: 5
+      effect: Make a point of Foundation, so the caster and designees can retrieve broadcasts from Rite of Introduction and
+        send response back.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery
+      notes: Foundation is linked to a Vein of the Earth. Designees must be present to also receive messages. Responses may
+        withhold, but not alter information.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Reawakened Vigor
+      level: 5
+      effect: Regain Blood Potency faster after extended torpor.
+      notes: Inflicts aggravated damage to anyone other than the caster.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Transferring the Soul
+      level: 5
+      effect: Take over a body from diablerie.
+      cost: One Rouse Check
+      dice_pool: Intelligence + Blood Sorcery and Intelligence + Oblivion
+      notes: This ritual requires another Kindred who knows Oblivion 5. It is possible to be done by one Kindred who possess
+        level 5 in both powers.
+      source: [ Fall of London ]
+      approved_book: false
+celerity:
+  powers:
+    - name: Cat's Grace
+      level: 1
+      effect: Automatically pass balance tests.
+      cost: Free
+      duration: Passive
+      notes: Does not work on objects that cannot support their weight.
+      source: [ Corebook ]
+    - name: Rapid Reflexes
+      level: 1
+      effect: Faster reactions and minor actions.
+      cost: Free
+      duration: Passive
+      notes: This power also prevents them from taking a penalty when they have no cover during a firefight.
+      source: [ Corebook ]
+    - name: Fluent Swiftness
+      level: 1
+      effect: Reroll Blood Surge on a Dexterity or Celerity test.
+      cost: Free
+      duration: Once
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Fleetness
+      level: 2
+      effect: Add Celerity rating for non-combat Dexterity test or defending.
+      cost: One Rouse Check
+      duration: One scene
+      notes: This may be used once per turn when defending with associated pools.
+      source: [ Corebook ]
+    - name: Rush Job
+      level: 2
+      effect: Perform a Skill-related task that would take a long time in mere seconds.
+      cost: One Rouse Check
+      duration: One scene
+      notes: This power does not speed up attacks or defenses.
+      source: [ Players Guide ]
+    - name: Blink
+      level: 3
+      effect: Closes the distance as if teleporting.
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Dexterity + Athletics
+      notes: The user moves in a straight line and may need to make checks against difficult terrain.
+      source: [ Corebook ]
+    - name: Traversal
+      level: 3
+      effect: Move fast enough to move up vertical surfaces or liquid surfaces.
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Dexterity + Athletics
+      notes: The Storyteller should inform the user beforehand if the target is too far away
+      source: [ Corebook ]
+    - name: Weaving
+      level: 3
+      effect: Remove the penalty from dodging multiple ranged opponents.
+      cost: One Rouse Check
+      prerequisite: Rapid Reflexes
+      duration: One scene
+      notes: The user can all add their Celerity rating to ranged dodging attempts.
+      source: [ Players Guide ]
+    - name: A Thousand Cuts
+      level: 3
+      effect: Add Celerity to Brawl/Melee to automatically impair Mortals and make Kindred a Masquerade Violation
+      cost: One Rouse Check
+      duration: One action
+      notes: Only usable with Claws or Edged Weaponry.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Blurred Momentum
+      level: 4
+      effect: Attacks against the user with fewer successes than their Celerity rating miss.
+      cost: One Rouse Check per turn
+      duration: Until the user lets it lapse
+      notes: This works against powers that do not allow defense tests.
+      source: [ Players Guide ]
+    - name: Draught of Elegance
+      level: 4
+      effect: Turn their vitae into a Celerity boost for others
+      cost: One Rouse Check
+      duration: One Night; for drinkers until the vampire's next feeding or Hunger 5
+      notes: Each drinker must take one Rouse Checks worth.
+      source: [ Corebook ]
+    - name: Unerring Aim
+      level: 4
+      effect: The world slows down to a crawl
+      cost: One Rouse Check
+      amalgam: Auspex 2
+      duration: A single attack
+      notes: Those with Celerity 5 may nullify this power with a Rouse Check and defend.
+      source: [ Corebook ]
+    - name: Unseen Strike
+      level: 4
+      effect: Disappear then reappear to surprise attack an enemy.
+      cost: Two Rouse Checks
+      amalgam: Obfuscate 4
+      prerequisite: Blink
+      duration: One turn
+      dice_pool: Dexterity + Celerity
+      opposing_pool: Wits + Awareness
+      notes: If the test is won, the attack is treated as a surprise attack. Else it follows the same attack/movement rules as
+        Blink.
+      source: [ Players Guide ]
+    - name: Faster than Light
+      level: 4
+      effect: While using Blink, make an additional Rouse Check to pass through areas of sunlight or fire without damage or
+        their effect.
+      cost: One Rouse Check
+      prerequisite: Blink
+      duration: One Action
+      notes: This does not negate other impacts from daylight or fire, such as Frenzy Checks, awakening rolls, or dice pools.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Lightning Strike
+      level: 5
+      effect: Attack with lightning speed
+      cost: One Rouse Check
+      duration: A single attack
+      notes: Those with Celerity 5 may nullify this power with a Rouse Check and defend.
+      source: [ Corebook ]
+    - name: Split Second
+      level: 5
+      effect: Alter the events given by Storyteller in a current scene within reason
+      cost: One Rouse Check
+      duration: One action, as determined by ST
+      notes: The action should be reasonable and accomplished within a few seconds in real-time.
+      source: [ Corebook ]
+dominate:
+  powers:
+    - name: Cloud Memory
+      level: 1
+      effect: Make someone forget the current moment.
+      cost: Free
+      duration: Indefinitely
+      dice_pool: Charisma + Dominate
+      opposing_pool: Wits + Resolve
+      notes: No rolls are needed when the target is an unprepared mortal.
+      source: [ Corebook ]
+    - name: Compel
+      level: 1
+      effect: Issue a single command.
+      cost: Free
+      duration: No more than one scene
+      dice_pool: Charisma + Dominate
+      opposing_pool: Intelligence + Resolve
+      notes: No rolls are needed when the target is an unprepared mortal. However, mortals who have been Dominated in this
+        scene already or this goes against their nature may roll to resist.
+      source: [ Corebook ]
+    - name: Slavish Devotion
+      level: 1
+      effect: Those already underneath Dominate find it easier to resist other kindred's Dominate.
+      cost: Free
+      amalgam: Fortitude 1
+      duration: Passive
+      notes: Attempts by a third party take a dice penalty equal to the other vampire's Fortitude rating.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Mesmerize
+      level: 2
+      effect: Issue complex commands.
+      cost: One Rouse Check
+      duration: Until command is carried out or the scene ends
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Intelligence + Resolve
+      notes: No rolls are needed when the target is an unprepared mortal. However, if this goes against their nature they may
+        roll to resist.
+      source: [ Corebook ]
+    - name: Dementation
+      level: 2
+      effect: Drive others insane.
+      cost: One Rouse Check per target per Scene
+      amalgam: Obfuscate 2
+      duration: One scene
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Composure + Intelligence
+      notes: To use this power, the user must have had a conversation with them.
+      source: [ Corebook ]
+    - name: Domitor's Favor
+      level: 2
+      effect: Make defiance while under a Blood Bond more difficult.
+      cost: One Rouse Check
+      duration: One month
+      notes: Total fail on defiance rolls means the bond does not weaken that month.
+      source: [ Companion, Players Guide ]
+    - name: The Stolen Voice
+      level: 2
+      effect: Remove a target's ability to express. Unable to speak, write or gesture.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Composure + Dominate
+      opposing_pool: Resolve + Performance
+      notes: No need to test to activate against mortals.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Forgetful Mind
+      level: 3
+      effect: Rewrite someone's memory.
+      cost: One Rouse Check
+      duration: Indefinitely
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Intelligence + Resolve
+      notes: Each point of margin on the test allows one additional memory to be altered.
+      source: [ Corebook ]
+    - name: Submerged Directive
+      level: 3
+      effect: Implant Dominate orders as suggestions for victims.
+      cost: Free
+      prerequisite: Mesmerize
+      duration: Passive
+      notes: These orders never expire until completed and targets can only have one at a time.
+      source: [ Corebook ]
+    - name: Chain of Command
+      level: 3
+      effect: Deliver a Mesmerize command, then invoke this power to allow the target to follow more complex commands with
+        awareness and gains a bonus to convince others to help in fulfilling their directive.
+      cost: One Rouse Check
+      prerequisite: Mesmerize
+      duration: Until the command is carried out or the scene ends
+      notes: Still pay a Rouse and roll for Mesmerize. This power doesn't let the dominated target supernaturally compel
+        others, but allows them to better convince others to aid them.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Ancestral Dominion
+      level: 4
+      effect: Urge a descendant to act even if against their own opinion.
+      cost: One Rouse Check
+      amalgam: Blood Sorcery 2
+      prerequisite: Mesmerize
+      duration: Until the command is carried out or the scene ends
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Resolve + Occult
+      notes: For each generation separating them, the target gains an additional die to resist.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Implant Suggestion
+      level: 4
+      effect: Change another's personality or opinion temporarily.
+      cost: One Rouse Check
+      amalgam: Presence 1
+      duration: One scene
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Composure + Resolve
+      notes: No test required for unprepared mortals unless it's a change that opposes their core beliefs.
+      source: [ Players Guide ]
+    - name: Rationalize
+      level: 4
+      effect: Convince victims of Dominate it was their idea the entire time.
+      cost: Free
+      duration: Indefinitely
+      notes: If pressed on their actions the victim can make a test and if successful they question their actions.
+      source: [ Corebook ]
+    - name: Tabula Rasa
+      level: 4
+      effect: Erase the victim's memory to the point they don't know who they are.
+      cost: Two Rouse Checks
+      duration: Permanent
+      dice_pool: Resolve + Dominate
+      opposing_pool: Composure + Resolve
+      notes: Following this power's use is generally a string of lies and Path Indoctrination.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Mass Manipulation
+      level: 5
+      effect: Extend effects of Dominate to multiple targets.
+      cost: One Rouse Check in addition to power it's added to
+      duration: As per power amplified
+      notes: The victims need to see the eyes of the user. The user makes the roll against the strongest of the group.
+      source: [ Corebook ]
+    - name: Terminal Decree
+      level: 5
+      effect: Bolster effects of Dominate to be able to circumvent victims' self-preservation.
+      cost: Free but will give Stains
+      duration: Passive
+      notes: Terminal commands are always resisted instead of auto failing.
+      source: [ Corebook ]
+    - name: Lethe's Call
+      level: 5
+      effect: Erase weeks' worth of memory.
+      cost: One Rouse Check
+      prerequisite: Cloud Memory or Forgetful Mind
+      duration: Indefinitely
+      dice_pool: Manipulation + Dominate
+      opposing_pool: Intelligence + Resolve
+      notes: Unprepared mortals cannot test to resist the power. With a verbal command only memories surrounding the spoken
+        subject will be erased.
+      source: [ Gehenna War ]
+      approved_book: false
+fortitude:
+  powers:
+    - name: Resilience
+      level: 1
+      effect: Add their Fortitude rating to the health track.
+      cost: Free
+      duration: Passive
+      source: [ Corebook ]
+    - name: Unswayable Mind
+      level: 1
+      effect: Add Fortitude rating to rolls to resist methods to sway the character's mind against their will including
+        supernatural.
+      cost: Free
+      duration: Passive
+      source: [ Corebook ]
+    - name: Fluent Endurance
+      level: 1
+      effect: Reroll the Blood Surge rouse check on a Stamina or Fortitude test.
+      cost: Free
+      duration: Once
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Earth's Perseverance
+      level: 2
+      effect: Become impossible to move from that spot
+      cost: One Rouse Check
+      duration: One scene or until let go by user
+      notes: While they cannot be moved, they can still be harmed and so can the floor beneath them.
+      source: [ Players Guide ]
+    - name: Enduring Beasts
+      level: 2
+      effect: Share the vampire's toughness with animals.
+      cost: One Rouse Check
+      amalgam: Animalism 1
+      duration: One scene
+      dice_pool: Stamina + Animalism
+      notes: If used on their Famulus, it is free and automatic without a roll required.
+      source: [ Corebook ]
+    - name: Invigorating Vitae
+      level: 2
+      effect: Heal mortals faster with the Blood.
+      cost: None other than the Rouse Checks to give Blood
+      amalgam: Auspex 1
+      duration: Passive
+      notes: The risk of ghouling or blood bonding remains present.
+      source: [ Players Guide ]
+    - name: Toughness
+      level: 2
+      effect: Subtract the Fortitude rating from all superficial damage taken before halving, it cannot be rounded down below
+        one.
+      cost: One Rouse Check
+      duration: One scene
+      notes: This occurs before halving the damage but cannot reduce it below one.
+      source: [ Corebook ]
+    - name: Obdurate
+      level: 2
+      effect: Maintain footing when hit with a massive force.
+      cost: One Rouse Check
+      amalgam: Potence 2
+      duration: One scene
+      dice_pool: Wits + Survival
+      notes: Any superficial damage from falling or being hit is reduced by the Fortitude score, before being halved.
+      source: [ Winter's Teeth ]
+      owner_checked: true
+      approved_book: false
+    - name: Self-Assurance
+      level: 2
+      effect: Take superficial Willpower damage reduced by their level of Fortitude when in Social Combat.
+      cost: One Rouse Check
+      prerequisite: Unswayable Mind
+      duration: One scene, or until depleted, or until end of social combat
+      notes: If the damage is Aggravated Willpower damage, they can use the remaining benefit of the power to negate that
+        damage, but it cannot be renewed in the same scene after this.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Defy Bane
+      level: 3
+      effect: Convert Aggravated Damage to Superficial Damage.
+      cost: One Rouse Check
+      duration: One scene or until expired
+      dice_pool: Wits + Survival
+      notes: They may not heal the superficial damage for the rest of the scene.
+      source: [ Corebook ]
+    - name: Fortify the Inner Façade
+      level: 3
+      effect: Increasing the Difficulty of mental powers to read or pierce the mind by half of the Fortitude Rating.
+      cost: Free
+      duration: One scene
+      notes: If the rules allow them to resist, they add their Fortitude rating to their pool instead.
+      source: [ Corebook ]
+    - name: Valeren
+      level: 3
+      effect: Mend an injured vampire.
+      cost: One Rouse Check
+      amalgam: Auspex 1
+      dice_pool: Intelligence + Fortitude
+      notes: A subject can be affected by the power only once a night.
+      source: [ Companion, Players Guide ]
+    - name: Calloused Soul
+      level: 3
+      effect: Pre-emptively gain stains to prevent/reduce further stain gains.
+      cost: Two stains
+      duration: One night
+      notes: A vampire actually gains three stains doing this, but one can be mitigated by a Conviction.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Seal the Beast's Maw
+      level: 3
+      effect: A vampire can ignore the effects of hunger, but reduce their dice pools as a result.
+      cost: Two Rouse Checks
+      duration: One scene
+      notes: If a dice pool reduces to 0, a Fury Frenzy test is made.
+      source: [ Forbidden Religions ]
+      owner_checked: true
+      approved_book: false
+    - name: Draught of Endurance
+      level: 4
+      effect: Turn their vitae into a Fortitude boost for others.
+      cost: One Rouse Check + Drinkers
+      duration: One night
+      notes: Each drinker must take one Rouse Checks worth.
+      source: [ Corebook ]
+    - name: Gorgon's Scales
+      level: 4
+      effect: Resonances give the Kindred different bonuses.
+      cost: One Rouse Check
+      duration: One scene or until the Resonance is lost
+      notes: Choleric frees vampires from being staked, Melancholy reduces fire damage, Phlegmatic strengthens against Auspex
+        and, Sanguine reduces damage from sunlight.
+      source: [ Players Guide ]
+    - name: Shatter
+      level: 4
+      effect: The opponent takes the damage which Toughness subtracts.
+      cost: One Rouse Check
+      prerequisite: Toughness
+      duration: One scene or until hit
+      notes: Weapons will break if their modifier is met in damage received.
+      source: [ Cults of the Blood Gods ]
+    - name: Flesh of Marble
+      level: 5
+      effect: Ignore the first source of physical damage each turn unless sunlight.
+      cost: Two Rouse Checks
+      duration: One scene
+      notes: A critical win on an attack bypasses this power.
+      source: [ Corebook ]
+    - name: Prowess from Pain
+      level: 5
+      effect: No longer suffers penalty from Health damage and can increase one Attribute per level of damage on their tracker.
+      cost: One Rouse Check
+      duration: One scene
+      notes: The Attributes may not exceed their Blood Surge value + 6.
+      source: [ Corebook ]
+    - name: Meat Shields
+      level: 5
+      effect: Increase Fortitude by a number equal to half the weak mortals present. (Rounded down)
+      cost: One Rouse Check
+      duration: One scene, or when the caster leaves targets
+      notes: Maximum of 5 dots.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+obfuscate:
+  powers:
+    - name: Cloak of Shadows
+      level: 1
+      effect: As long as the user stands still they blend into their surroundings.
+      cost: Free
+      duration: One scene
+      notes: Follows the general rules for Obfuscate.
+      source: [ Corebook ]
+    - name: Silence of Death
+      level: 1
+      effect: Nullifies the sounds a user makes.
+      cost: Free
+      duration: One scene
+      notes: This power does not eliminate powers made outside of the user's personal space.
+      source: [ Corebook ]
+    - name: Ensconce
+      level: 1
+      effect: Make others ignore small objects that are held on the vampire's body.
+      cost: Free
+      duration: One scene
+      notes: Sense Unseen can pierce this power.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Mask of Ages
+      level: 1
+      effect: Appear as an older or younger version of themselves.
+      cost: One Rouse Check
+      duration: Until sunrise or ended by user
+      notes: Storytellers may limit the amount of bonus dice dependent on the number of decades between their projected and
+        real age.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Chimerstry
+      level: 2
+      effect: Create brief but realistic hallucinations.
+      cost: One Rouse Check
+      amalgam: Presence 1
+      duration: One turn
+      dice_pool: Manipulation + Obfuscate
+      opposing_pool: Composure + Wits
+      notes: This can be used in combat but can only affect targets once per conflict.
+      source: [ Companion, Players Guide ]
+      errata: true
+    - name: Unseen Passage
+      level: 2
+      effect: The user can now move while remaining hidden.
+      cost: One Rouse Check
+      duration: One scene or until detection
+      notes: This power will fail if the user is being actively watched when activated.
+      source: [ Corebook ]
+    - name: Cache
+      level: 2
+      effect: Hide objects that are not held by the vampire.
+      cost: One Rouse Check
+      prerequisite: Ensconce
+      duration: One scene or until dawn
+      notes: This can be extended for the duration of the night with an extra rouse check.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Doubletalk
+      level: 2
+      effect: Say one thing but convey something else in secret.
+      cost: One Rouse Check
+      amalgam: Auspex 1
+      duration: One utterance
+      dice_pool: Composure + Obfuscate
+      opposing_pool: Wits + Auspex
+      notes: Others present can contest.
+      source: [ Blood Stained Love ]
+      owner_checked: true
+      approved_book: false
+    - name: Ghost's Passing
+      level: 2
+      effect: The user can bestow Obfuscate onto an animal's tracks.
+      cost: One Rouse Check
+      amalgam: Animalism 1
+      duration: One session
+      notes: Sense the Unseen can discern signs as per general Obfuscate rules
+      source: [ Forbidden Religions ]
+      owner_checked: true
+      approved_book: false
+    - name: Ventriloquism
+      level: 2
+      effect: Throw their voice so only the intended recipient can hear it.
+      cost: One Rouse Check
+      amalgam: Auspex 2
+      duration: One scene
+      dice_pool: Wits + Obfuscate
+      opposing_pool: Resolve + Composure
+      notes: Can be used on anyone in line of sight.
+      source: [ Fall of London ]
+      errata: true
+      owner_checked: true
+      approved_book: false
+    - name: Fata Morgana
+      level: 3
+      effect: Elaborate hallucinations.
+      cost: One Rouse Check
+      amalgam: Presence 2
+      duration: One scene, unless let to lapse
+      dice_pool: Manipulation + Obfuscate
+      notes: If the hallucination can trigger Frenzy, give the test at 1 diff lower than the real thing.
+      source: [ Companion, Players Guide ]
+      errata: true
+    - name: Ghost in the Machine
+      level: 3
+      effect: Allows the effects of Obfuscate to be transmitted through technology when viewed on a live screen.
+      cost: Free
+      duration: As power used
+      notes: If viewed later the image seems blurred, making identification harder.
+      source: [ Corebook ]
+    - name: Mask of a Thousand Faces
+      level: 3
+      effect: Make themselves appear as a mundane face rather than disappear allowing interaction and communication.
+      cost: One Rouse Check
+      duration: One scene
+      notes: This power allows them to interact and speak to others around them.
+      source: [ Corebook ]
+    - name: Mask of Isolation
+      level: 3
+      effect: Force Mask of a Thousand Faces onto a victim.
+      cost: One Rouse Check
+      amalgam: Dominate 1
+      prerequisite: Mask of a Thousand Faces
+      duration: One night plus one additional night per margin of success
+      dice_pool: Manipulation + Obfuscate
+      opposing_pool: Charisma + Insight
+      notes: Should the user be made aware of the power being used on them the effects end.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Mental Maze
+      level: 3
+      effect: Remove all sense of direction and location from a victim in a location.
+      cost: One or Three Rouse Checks
+      amalgam: Dominate 1
+      duration: One night
+      dice_pool: Charisma + Obfuscate
+      opposing_pool: Wits + Resolve
+      notes: Eye contact is required to active the power.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Mind Masque
+      level: 3
+      effect: Hide and replace emotions and thoughts against those who wish to read them through supernatural means.
+      cost: One Rouse Check
+      amalgam: Dominate 2
+      duration: One scene
+      dice_pool: Intelligence + Obfuscate
+      notes: The difficulty to mask their emotion depends on how complicated they want the ruse to be.
+      source: [ Players Guide ]
+    - name: Guise of the Departed
+      level: 3
+      effect: Copy appearance and mannerism of a recently dead mortal.
+      cost: One Rouse Check
+      amalgam: Oblivion 1
+      duration: Until Dawn
+      dice_pool: Wits + Obfuscate
+      notes: Sense the Unseen (Auspex 1) can pierce the mask
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Conceal
+      level: 4
+      effect: Cloak an inanimate object.
+      cost: One Rouse Check
+      amalgam: Auspex 3
+      duration: One night plus one additional night per margin of success
+      dice_pool: Intelligence + Obfuscate
+      notes: This power cannot affect anything larger than a two-story house or anything moving on it's own.
+      source: [ Corebook ]
+    - name: Vanish
+      level: 4
+      effect: Activate Cloak of Shadows or Unseen Passage while being observed.
+      cost: As per power augmented
+      prerequisite: Cloak of Shadows
+      duration: As per power augmented
+      dice_pool: Wits + Obfuscate
+      opposing_pool: Wits + Awareness
+      notes: This power makes the memory of mortals foggy and indistinct, but it will not affect the memories of vampires.
+      source: [ Corebook ]
+    - name: Seclusion
+      level: 4
+      effect: Target is unable to see or hear from any other being, living or unliving.
+      cost: One Rouse check
+      amalgam: Dominate 1
+      duration: Margin number of scenes or nights, or until broken
+      dice_pool: Manipulation + Obfuscate
+      opposing_pool: Resolve + Awareness
+      notes: Physical harm done unto target causes an additional Discipline test for target to resist effect.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Cloak the Gathering
+      level: 5
+      effect: Shelter companions under Obfuscate.
+      cost: One Rouse Check in additional to the cost of the power extended
+      duration: As per power extended
+      notes: This power extends to a number of people equal to the user's Wits, plus additional Rouse Checks.
+      source: [ Corebook ]
+    - name: Impostor's Guise
+      level: 5
+      effect: Appear as someone else.
+      cost: One Rouse Check
+      prerequisite: Mask of a Thousand Faces
+      duration: One scene
+      dice_pool: Wits + Obfuscate
+      opposing_pool: Manipulation + Performance
+      notes: The face they wish to copy must be studied for at least five minutes from multiple angles.
+      source: [ Corebook ]
+oblivion:
+  powers:
+    - name: Ashes to Ashes
+      level: 1
+      effect: Destroy a corpse by dissolving it.
+      cost: One Rouse Check
+      duration: Variable
+      dice_pool: Stamina + Oblivion
+      opposing_pool: Stamina + Medicine/Fortitude
+      notes: If the body is not animated it will dissolve throughout three turns with no test needed.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Binding Fetter
+      level: 1
+      effect: Allow users to be able to identify a fetter by use of their senses.
+      cost: Free
+      duration: One scene
+      dice_pool: Wits + Oblivion
+      notes: During its use the user receives a -2 penalty to all Awareness, Wits, and Resolve rolls.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Oblivion Sight
+      level: 1
+      effect: See in darkness clearly and see ghosts present.
+      cost: Free
+      duration: One scene
+      notes: While in use there is a two-dice penalty to social interactions with mortals.
+      source: [ Chicago by Night, Players Guide ]
+      errata: true
+    - name: Shadow Cloak
+      level: 1
+      effect: +2 bonus to stealth rolls and intimidation against mortals.
+      cost: Free
+      duration: Passive
+      source: [ Chicago by Night, Players Guide, Fall of London ]
+    - name: Arms of Ahriman
+      level: 2
+      effect: Conjures shadow appendages that the user can control but the user is unable to do anything else.
+      cost: One Rouse Check
+      amalgam: Potence 2
+      duration: One scene or until ended or destroyed
+      dice_pool: Wits + Oblivion
+      notes: Arms do not have a health tracker and do not require Composure + Resolve to escape.
+      source: [ Chicago by Night, Players Guide ]
+      errata: true
+    - name: Fatal Prediction
+      level: 2
+      effect: Increase the chances of a mortal being harmed by exterior forces.
+      cost: One Rouse Check
+      amalgam: Auspex 2
+      duration: 24 hours
+      dice_pool: Resolve + Oblivion
+      opposing_pool: Wits + Occult
+      notes: For every success over margin the victim takes 1 Aggravated damage throughout the duration. The vampire cannot
+        interact with the victim directly or indirectly.
+      source: [ Players Guide ]
+    - name: Fatal Precognition
+      level: 2
+      effect: Vision of a non-vampires death.
+      cost: One Rouse Check
+      amalgam: Auspex 2
+      duration: Until fulfilled, avoided or the story ends
+      dice_pool: Resolve + Oblivion
+      notes: The vampire must be able to see or hear the target during the power's use.
+      source: [ Cults of the Blood Gods ]
+    - name: Shadow Cast
+      level: 2
+      effect: Conjure shadows from the user's body.
+      cost: One Rouse Check
+      duration: One scene
+      notes: The shadow can be extended up to twice the user's Oblivion rating in yards/meters. Those standing in the shadow
+        take more Willpower damage from social conflict
+      source: [ Chicago by Night, Players Guide ]
+    - name: Where the Veil Thins
+      level: 2
+      effect: Determine the density of the Shroud in their area.
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Intelligence + Oblivion
+      notes: The book lists a chart stating the possible different densities and causes, as well as their effects.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Aura of Decay
+      level: 3
+      effect: Harnessing their connection to Oblivion can make plants wilt, animals and humans sick, and food spoil.
+      cost: One Rouse Check
+      duration: One scene
+      dice_pool: Stamina + Oblivion
+      opposing_pool: Stamina + Medicine/Fortitude
+      notes: All social rolls the vampire makes when this power is active takes a two dice penalty. Any contaminated food
+        eaten gives two Superficial Damage.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Passion Feast
+      level: 3
+      effect: Allows a vampire to slake Hunger on the passion of wraiths.
+      cost: Free
+      amalgam: Fortitude 2
+      duration: Passive
+      dice_pool: Resolve + Oblivion
+      opposing_pool: Resolve + Composure
+      notes: The hunger consumed does not return the following night.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Shadow Perspective
+      level: 3
+      effect: Projects their senses into a shadow within line of sight.
+      cost: One Rouse Check
+      duration: Up to one scene
+      notes: The use of this power is undetectable in the shadow other than by supernatural means such as Sense the Unseen.
+      source: [ Chicago by Night, Players Guide ]
+    - name: Shadow Servant
+      level: 3
+      effect: Use a shadow to spy on or scare others.
+      cost: One Rouse Check
+      amalgam: Auspex 1
+      duration: One scene
+      notes: The servant has no mind of its own and cannot endure bright lights able to be destroyed by them.
+      source: [ Players Guide ]
+    - name: Touch of Oblivion
+      level: 3
+      effect: Withers a body part on touch.
+      cost: One Rouse Check
+      duration: One turn
+      notes: Inflicting such damage may warrant Stains up to Storyteller discretion. The user must grip the target.
+      source: [ Chicago by Night, Players Guide ]
+      errata: true
+    - name: Necrotic Plague
+      level: 4
+      effect: Manifest illness in victims.
+      cost: One Rouse Check
+      duration: One turn to activate, variable length of the condition
+      dice_pool: Intelligence + Oblivion
+      opposing_pool: Stamina + Medicine/Fortitude
+      notes: This illness cannot be treated in a medical setting as it's supernaturally inflicted, instead only healed by
+        drinking vitae. There is no outcome on Total Failures.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Stygian Shroud
+      level: 4
+      effect: Darkness spews out of a nearby shadow and covers the area.
+      cost: One Rouse Check
+      duration: One scene
+      notes: The shadow can be extended up to twice the user's Oblivion rating in yards/meters.
+      source: [ Chicago by Night, Players Guide ]
+    - name: Umbrous Clutch
+      level: 4
+      effect: Using the victim's shadow they create a portal, dropping them into the user's arms.
+      cost: One Rouse Check, One Stain
+      duration: Instant
+      dice_pool: Wits + Oblivion
+      opposing_pool: Dexterity + Wits
+      notes: An unprepared mortal will be terrified while a vampire must test for fury or fear Frenzy test at a Difficulty 4.
+      source: [ "Sabbat: The Black Hand" ]
+    - name: Profane the Sanctified
+      level: 4
+      effect: Stun opponents with True Faith and negate its effects, or corrode holy symbols.
+      cost: One Rouse Check
+      prerequisite: Aura of Decay or Touch of Oblivion
+      duration: One Turn on opponents, permanent on Holy symbols
+      dice_pool: Resolve + Oblivion
+      opposing_pool: Willpower Test
+      notes: Can be used repeatedly without any additional rouse checks, but does not continue to stun after the first turn.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Shadow Step
+      level: 5
+      effect: The user can step into one shadow and appear in another within their sight.
+      cost: One Rouse Check
+      duration: One turn
+      notes: A willing person may be taken through the Shadow Step but should the user stain, so does the passenger.
+      source: [ Chicago by Night, Players Guide ]
+    - name: Skuld Fulfilled
+      level: 5
+      effect: Reintroduce illnesses someone has recovered from.
+      cost: Two Rouse Checks
+      duration: Variable, depending on if the condition is treatable
+      dice_pool: Stamina + Oblivion
+      opposing_pool: Stamina + Stamina/Fortitude
+      notes: If the victim is a ghoul their immunity to aging is removed and eliminates any vitae in their system.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Tenebrous Avatar
+      level: 5
+      effect: Changes their body into a shadow able to move over any surface or through small spaces.
+      cost: Two Rouse Checks
+      duration: One scene or until ended
+      notes: The user takes no damage except sunlight and fire while in this form.
+      source: [ Chicago by Night, Players Guide ]
+    - name: Withering Spirit
+      level: 5
+      effect: Erode a victim's spirit till they are a husk.
+      cost: Two Rouse Checks, Stains
+      duration: One turn
+      dice_pool: Resolve + Oblivion
+      opposing_pool: Resolve + Occult/Fortitude
+      notes: If the target is Impaired, they will not return as a wraith.
+      source: [ Cults of the Blood Gods ]
+    - name: The Darkness Within
+      level: 5
+      effect: Summon a dark entity from a victim whose only goal is to destroy its host
+      cost: Two Rouse Checks
+      duration: One Scene, or until the entity or its host is destroyed
+      dice_pool: Manipulation + Oblivion
+      opposing_pool: Composure + Resolve
+      notes: The Entity has the same skills and disciplines as its host and takes damage like a vampire.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+  ceremonies:
+    - name: Gift of False Life
+      level: 1
+      effect: Raise either a single corpse or a group to perform simple single or repetitive tasks.
+      cost: One Rouse Check
+      prerequisite: Ashes to Ashes
+      dice_pool: Resolve + Oblivion
+      notes: Corpses are mindless creatures and do not defend themselves from attacks, decaying as normal for the duration of
+        the ceremony.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Summon Spirit
+      level: 1
+      effect: Summon a spirit from the Underworld.
+      cost: One Rouse Check
+      prerequisite: Binding Fetter
+      dice_pool: Resolve + Oblivion
+      notes: The wraith will disappear at the end of the scene unless a ceremony is used to keep them there such as Compel
+        Spirit.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Traveler's Call
+      level: 1
+      effect: Summon another Shalimite.
+      cost: One Rouse Check
+      prerequisite: Oblivion Sight
+      dice_pool: Resolve + Oblivion
+      notes: The victim can choose to ignore it, taking -2 to all pools in relation to concentration for one scene. This
+        ceremony is connected to the Cult of Shalim.
+      source: [ Cults of the Blood Gods ]
+    - name: Knowing Stone
+      level: 1
+      effect: Identify the locations and existences of specific ghosts.
+      cost: One Rouse Check
+      prerequisite: Ashes to Ashes, Binding Fetter
+      dice_pool: Resolve + Oblivion
+      notes: They must know the ghost's name.
+      source: [ Fall of London ]
+      errata: true
+      approved_book: false
+    - name: Ashen Relic
+      level: 2
+      effect: Preservation of a Kindred's body.
+      cost: One Rouse Check
+      prerequisite: Ashes to Ashes or Oblivion's Sight
+      dice_pool: Resolve + Oblivion
+      notes: Three successes in the margin preserves more.
+      source: [ Book of Nod Apocrypha ]
+    - name: Awaken the Homuncular Servant
+      level: 2
+      effect: Create spies and stalkers out of body parts or small animals.
+      cost: One Rouse Check
+      prerequisite: Where the Shroud Thins
+      dice_pool: Resolve + Oblivion
+      notes: The servant can scale or hop walls and hide, but it cannot speak. It is only able to telepathically communicate
+        single images to its creator.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Blinding the Alloy Eye
+      level: 2
+      effect: Cameras cannot perceive the user clearly.
+      cost: One Rouse Check
+      prerequisite: Shadow Cast
+      dice_pool: Resolve + Oblivion
+      notes: Do not make the ritual roll until the effect is active. This ceremony is connected to the Sabbat.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Compel Spirit
+      level: 2
+      effect: Bend a wraith to a vampire's will.
+      cost: One Rouse Check
+      prerequisite: Where the Shroud Thins
+      dice_pool: Resolve + Oblivion
+      notes: The ritual roll is made against the wraith's Resolve + Composure or Willpower.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Maw of Ahriman
+      level: 2
+      effect: Open a portal to the Abyss, usually within their mouth.
+      cost: One Rouse Check
+      dice_pool: Resolve + Oblivion
+      notes: The user cannot speak till it is either cancelled or the next sunrise.
+      source: [ Blood Stained Love ]
+      approved_book: false
+    - name: Harrowhaunt
+      level: 3
+      effect: Keep unwanted visitors from their haven.
+      cost: One Rouse Check, possible Stains
+      prerequisite: Aura of Decay
+      dice_pool: Resolve + Oblivion
+      notes: Vampires are able to enter making a fear Frenzy check each turn while inside. This ceremony is connected to the
+        Sabbat.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Host Spirit
+      level: 3
+      effect: Allows the user to open their body to a ghost for possession.
+      cost: One Rouse Check
+      prerequisite: Aura of Decay
+      dice_pool: Resolve + Oblivion
+      notes: Alongside the bonus of +2 to Physical Attribute rolls and +2 health, the wraiths Skills can be substituted for
+        the vampire's own at Storyteller discretion.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Name of the Father
+      level: 3
+      effect: Strike a victim's mind with the empty void of Oblivion, leaving them paralyzed.
+      cost: One Rouse Check
+      prerequisite: Shadow Perspective
+      dice_pool: Resolve + Oblivion
+      notes: The victim can spend willpower equal to the number of turns they would remain paralyzed to free themselves. This
+        ceremony is connected to the Cult of Shalim.
+      source: [ Cults of the Blood Gods ]
+    - name: Shambling Hordes
+      level: 3
+      effect: Raise a group of aggressive walking dead.
+      cost: One Rouse Check, possible Stains
+      prerequisite: Aura of Decay
+      dice_pool: Resolve + Oblivion
+      notes: If left without commands, they attack anyone around them other than their master.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Wisdom of the Dead
+      level: 3
+      effect: Gain information from a corpse skull or head.
+      cost: One Rouse Check
+      prerequisite: Where the Shroud Thins or Oblivion's Sight
+      dice_pool: Resolve + Oblivion
+      notes: Add two dice to their dice pool if they are still carrying the skull/head for the rest of the night.
+      source: [ Book of Nod Apocrypha ]
+    - name: Create Corpse Suit
+      level: 3
+      effect: Sew a garment made out of mortal flesh that warns the wearer of subtle signs of danger
+      cost: One Rouse Check
+      prerequisite: Shadow Perspective or Touch of Oblivion
+      dice_pool: Resolve + Oblivion
+      notes: The garment is semi-sentient and needs to be persuaded with a test. While worn, the wearer gains a Folkoric Bane
+        and Folkloric Block of the Storyteller's Choice
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Create Flesh Golem
+      level: 3
+      effect: Build a flesh golem from parts of a corpse
+      cost: One Rouse Check
+      prerequisite: Aura of Decay or Necrotic Plague
+      dice_pool: Resolve + Oblivion
+      notes: Can be assembled manually or with the help of Fleshcrafting
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Fortezza Sindonica
+      level: 3
+      effect: Create a barrier that harms wraiths.
+      cost: Three Rouse Checks
+      prerequisite: Where the Shroud Thins
+      dice_pool: Resolve + Oblivion
+      notes: Do not make the Ritual Roll until a wraith attempts to pass. This ceremony is connected to the Hecata.
+      source: [ Trails of Ash and Bone ]
+      approved_book: false
+    - name: Knit the Veil
+      level: 3
+      effect: Turn a shroud impenetrable.
+      cost: One Rouse Check
+      prerequisite: Where the Shroud Thins
+      dice_pool: Resolve + Oblivion
+      notes: When not disturbed this effect does not change for as many nights as the user's Oblivion rating.
+      source: [ Trails of Ash and Bone ]
+      approved_book: false
+    - name: Misfortune's Hand
+      level: 3
+      effect: Use the power of entropy to call ruin on an enemy's Backgrounds
+      cost: One Rouse Check
+      prerequisite: Shadow Servant or Touch of Oblivion
+      dice_pool: Resolve + Oblivion
+      notes: A target can only be affect by one casting of this Ceremony at a time.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Shallow Slumber
+      level: 3
+      effect: Reduces time spent in torpor.
+      cost: One Rouse Check
+      prerequisite: Passion Feast or Touch of Oblivion
+      dice_pool: Resolve + Oblivion
+      notes: Can be used on self on others even when not in torpor.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Befoul Vessel
+      level: 4
+      effect: Turn a mortal's blood into poison for other vampires.
+      cost: One Rouse Check
+      prerequisite: Necrotic Plague
+      dice_pool: Resolve + Oblivion
+      notes: This power leaves no trace other than the mortal dying the next night with the smell of mildew and sweat. This
+        ceremony is connected to the Sabbat.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Bind the Spirit
+      level: 4
+      effect: Bind a wraith to a specific location or person.
+      cost: One Rouse Check, possible Stains
+      prerequisite: Necrotic Plague
+      dice_pool: Resolve + Oblivion
+      notes: Bound wraiths have the same powers as spectres.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Split the Veil
+      level: 4
+      effect: Create a tear into a shroud to allow wraiths to enter.
+      cost: One Rouse Check, possible Stains
+      prerequisite: Necrotic Plague
+      dice_pool: Resolve + Oblivion
+      notes: This Ceremony reduces the density of the veil and can reduce it to absent, allowing wraiths to come through. The
+        veil increased to frayed after the session ends, stopping any more wraiths.
+      source: [ Cults of the Blood Gods, Players Guide ]
+      errata: true
+    - name: Bind to Mortal Form
+      level: 4
+      effect: Extend the life of a mortal without ghouling them.
+      cost: One Rouse Check
+      prerequisite: Necrotic Plague or Skuld Fulfilled
+      dice_pool: Resolve + Oblivion
+      notes: The ceremony does not keep the mortal young, and continues to age both physically and mentally, albeit past their
+        natural lifespan.
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Death Rattle
+      level: 4
+      effect: Inflict the sensory experience of a wraith's death onto a target.
+      cost: One Rouse Check
+      prerequisite: Fatal Precognition
+      dice_pool: Resolve + Oblivion
+      notes: The victim contests the ritual roll with Composure + Resolve.
+      source: [ Trails of Ash and Bone ]
+      approved_book: false
+    - name: Ex Nihilo
+      level: 5
+      effect: Enter the Shadowlands
+      cost: Three Rouse Checks and one Willpower point
+      prerequisite: Withering Spirit
+      dice_pool: Resolve + Oblivion
+      notes: The Shadowlands have several rules that do not exist in the world of the living.
+      source: [ Cults of the Blood Gods ]
+    - name: Lazarene Blessing
+      level: 5
+      effect: Bring a fresh corpse back to life
+      cost: One Rouse Check, possible Stains
+      prerequisite: Skuld Fulfilled
+      dice_pool: Resolve + Oblivion
+      notes: This lasts until the body dies again or the wraith is exorcised from the host.
+      source: [ Cults of the Blood Gods, Players Guide ]
+    - name: Pit of Contemplation
+      level: 5
+      effect: Cast an enemy into Oblivion itself.
+      cost: One Rouse Check, possible Stains
+      prerequisite: Tenebrous Avatar
+      dice_pool: Resolve + Oblivion
+      notes: Mortals sucked in are instantly killed. This ceremony is connected to the Cult of Shalim.
+      source: [ Cults of the Blood Gods ]
+    - name: Gift of True Life
+      level: 5
+      effect: Extend a mortal's life by shortening the life of another
+      cost: One Rouse Check
+      prerequisite: Necrotic Plague or Passion Feast
+      dice_pool: Resolve + Oblivion
+      notes: The receiving mortal ages half as quickly until the extra lifespan granted has been spent, after which, they
+        begin to age normally.
+      source: [ Tattered Façade ]
+      approved_book: false
+potence:
+  powers:
+    - name: Lethal Body
+      level: 1
+      effect: Unarmed attacks do Aggravated Health damage to mortals when used and ignore one level of armor per Potence
+        rating of user.
+      cost: Free
+      duration: Passive
+      source: [ Corebook ]
+    - name: Soaring Leap
+      level: 1
+      effect: Leap higher and further than usual.
+      cost: Free
+      duration: Passive
+      notes: They can move as many meters as three times their Potence rating.
+      source: [ Corebook ]
+    - name: Fluent Strength
+      level: 1
+      effect: Reroll Blood Surge rouse checks on Strength or Potence rolls.
+      cost: Free
+      duration: Once
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Prowess
+      level: 2
+      effect: Add Potence rating to their unarmed damage and to feats of Strength, add half their Potence rating (Rounded up)
+        to Melee damage.
+      cost: One Rouse Check
+      duration: One scene
+      source: [ Corebook ]
+    - name: Relentless Grasp
+      level: 2
+      effect: Gain supernatural grip strength.
+      cost: One Rouse Check
+      duration: One scene
+      notes: Does not benefit the initial grapple test.
+      source: [ Players Guide ]
+    - name: Brutal Feed
+      level: 3
+      effect: Turn feeding into a violent and messy affair that only lasts seconds to Slake the user's Hunger.
+      cost: Free
+      duration: One feeding
+      notes: Against vampires the number of feeding actions is halved (rounded down).
+      source: [ Corebook ]
+    - name: Spark of Rage
+      level: 3
+      effect: The user can add their Potence rating to rile or incite a person or crowd to violent actions.
+      cost: One Rouse Check
+      amalgam: Presence 3
+      duration: One scene
+      notes: Against vampires, the user will roll Manipulation + Potence vs Intelligence + Composure.
+      source: [ Corebook ]
+    - name: Uncanny Grip
+      level: 3
+      effect: Strengthens their grip on most surfaces, allowing them to climb or hang unsupported.
+      cost: One Rouse Check
+      duration: One scene
+      notes: The use of this power leaves obvious traces from the damage caused.
+      source: [ Corebook ]
+    - name: Wrecker
+      level: 3
+      effect: Double Potence rating when used for feats of strength
+      cost: Free
+      prerequisite: Prowess
+      duration: Refer Prowess
+      notes: It cannot be used against living targets.
+      source: [ Players Guide ]
+    - name: Exuberance
+      level: 3
+      effect: Treat Potence rating as two levels higher when using Potence powers.
+      cost: Free
+      duration: Passive
+      notes: This can take the relative discipline above the limit of 5. But when a critical or failure is rolled, take
+        Aggravated Damage.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Draught of Might
+      level: 4
+      effect: Turn their vitae into a Potence boost for others.
+      cost: One Rouse Check
+      duration: One night
+      notes: Each drinker must take one Rouse Checks worth.
+      source: [ Corebook ]
+    - name: Crash Down
+      level: 4
+      effect: Deal damage to a small area when using Soaring Leap.
+      cost: One Rouse Check
+      prerequisite: Soaring Leap
+      dice_pool: Strength + Potence
+      opposing_pool: Dexterity + Athletics
+      notes: If opponents total fail or take 3 or more levels of damage they are knocked down.
+      source: [ Players Guide ]
+    - name: Earth Shock
+      level: 5
+      effect: Create a shockwave to throw opponents prone.
+      cost: Two Rouse Checks
+      duration: One use
+      notes: This can only be used once per scene.
+      source: [ Corebook ]
+    - name: Fist of Caine
+      level: 5
+      effect: Inflict Aggravated Health damage to mortals and supernatural creatures alike.
+      cost: One Rouse Check
+      duration: One scene
+      source: [ Corebook ]
+    - name: Subtle Hammer
+      level: 5
+      effect: Project the vampire's power in a specific body part.
+      cost: Free
+      duration: Passive
+      notes: You cannot make another attack in the same move, but body parts that have limited movement receive a four-dice
+        bonus or more.
+      source: [ Players Guide ]
+presence:
+  powers:
+    - name: Awe
+      level: 1
+      effect: Add Presence rating to any Skill roll involving Persuasion, Performance, or Charisma related rolls as per ST
+        discretion.
+      cost: Free
+      duration: One scene or until ended by the user
+      notes: Once the power wears off the victim reverts to their original opinions.
+      source: [ Corebook ]
+    - name: Daunt
+      level: 1
+      effect: Add Presence rating to any intimidation rolls.
+      cost: Free
+      duration: One scene or until ended by the user
+      notes: Awe and Daunt cannot be used at the same time.
+      source: [ Corebook ]
+    - name: Eyes of the Serpent
+      level: 1
+      effect: Immobilize a victim by making eye contact.
+      cost: Free
+      amalgam: Protean 1
+      duration: Until eye contact is broken or the scene ends
+      dice_pool: Charisma + Presence
+      opposing_pool: Wits + Composure
+      notes: A vampire victim can break this by spending Willpower any turn after the first.
+      source: [ Anarch, Players Guide ]
+    - name: Lingering Kiss
+      level: 2
+      effect: Usable during feedings, the victim gains a bonus to Social attribute for one night.
+      cost: Free
+      duration: Number of nights equal to the user's Presence rating
+      notes: A withdrawal follows where the victim takes a penalty equal to the original bonus when not actively working
+        towards the next fix. It cannot be used on those under a Blood Bond. Unbondable cannot take this discipline
+        power.
+      source: [ Corebook, Companion ]
+      errata: true
+    - name: Melpominee
+      level: 2
+      effect: Use Presence without seeing the target, only having them within earshot.
+      cost: Free
+      dice_pool: Charisma + Presence
+      notes: This works with Awe, Daunt, Dread Gaze, Entrance, and Majesty.
+      source: [ Players Guide ]
+    - name: Predator's Lure
+      level: 2
+      effect: Use Presence to instill intense curiosity in a target and compel them to approach the user.
+      cost: One Rouse Check
+      duration: One scene, or until target is within 10 feet/3 meters
+      dice_pool: Charisma + Leadership
+      opposing_pool: Composure + Resolve
+      notes: Automatically works on mortals. Target will not risk danger or immediately drop everything. Cannot be used in a
+        fight.
+      source: [ Courts of the Damned ]
+      approved_book: false
+    - name: Dread Gaze
+      level: 3
+      effect: Instill fear into a target to make them flee.
+      cost: One Rouse Check
+      duration: One turn
+      dice_pool: Charisma + Presence
+      opposing_pool: Composure + Resolve
+      notes: A critical win against a vampire victim means the victim makes a terror Frenzy at difficulty 3.
+      source: [ Corebook ]
+    - name: Entrancement
+      level: 3
+      effect: Influence someone into a star-struck or beguiled state of mind where they do their best to keep the user happy.
+        Adding their Presence rating in dice to any social rolls against the victim.
+      cost: One Rouse Check
+      duration: One hour plus one per point of margin
+      dice_pool: Charisma + Presence
+      opposing_pool: Composure + Wits
+      notes: If the request is harmful to the victim or their loved ones, or opposes their tenets the test must be made again
+        or Entrancement fails.
+      source: [ Corebook ]
+    - name: Thrown Voice
+      level: 3
+      effect: Throw their voice from any point within sight and leave the voice there.
+      cost: One Rouse Check
+      amalgam: Auspex 1
+      duration: One scene
+      notes: A roll is only needed if being used in combination with Irresistible Voice, Melpominee or similar powers.
+      source: [ Players Guide ]
+    - name: True Love's Face
+      level: 3
+      effect: The victim will perceive the user as a mortal they have strong emotional ties with, be it hatred or love.
+      cost: One Rouse Check
+      amalgam: Obfuscate 3
+      duration: One scene
+      dice_pool: Manipulation + Presence
+      opposing_pool: Composure + Wits
+      notes: Can net stains for the victim if the perceived target is their touchstone.
+      source: [ Cults of the Blood Gods ]
+    - name: Clear the Field
+      level: 3
+      effect: Clear a space in a calm and orderly manner.
+      cost: One Rouse Check
+      amalgam: Dominate 3
+      dice_pool: Composure + Presence
+      opposing_pool: Wits + Composure
+      notes: They can exempt a number of people equal to their Composure.
+      source: [ Fall of London ]
+      errata: true
+      approved_book: false
+    - name: Invigorating Display
+      level: 3
+      effect: After interacting with a crowd, a vampire can inhale the energy of the crowd to experience a unique Resonance.
+      cost: One Rouse Check
+      prerequisite: Awe
+      duration: One scene
+      dice_pool: Composure + Presence
+      notes: The Resonance is usually intense, but can be also acute on a critical win as determined by the Storyteller.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Passion Leech
+      level: 3
+      effect: Leech the passion from a mortal target, gaining the benefits of Humanity 10 temporarily.
+      cost: One Rouse Check
+      amalgam: Auspex 2
+      duration: Until Sunset for the vampire, 3 nights for the victim.
+      dice_pool: Composure + Auspex
+      notes: The benefit can be gained only once per night.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Irresistible Voice
+      level: 4
+      effect: The user's voice alone is enough to use Dominate on a target.
+      cost: No additional cost
+      amalgam: Dominate 1
+      duration: Passive
+      notes: Does not work through technology.
+      source: [ Corebook ]
+    - name: Suffuse the Edifice
+      level: 4
+      effect: Extend Presence onto a building.
+      duration: As power transmitted
+      dice_pool: As power transmitted
+      opposing_pool: As power transmitted
+      notes: If the vampire is present they become the focus instead of the building.
+      source: [ Players Guide ]
+    - name: Summon
+      level: 4
+      effect: Call someone to them who has had certain Presence powers used on them or tasted the user's vitae.
+      cost: One Rouse Check
+      duration: One night
+      dice_pool: Manipulation + Presence
+      opposing_pool: Composure + Intelligence
+      notes: The victim will not physically or financially harm themselves to reach the user.
+      source: [ Corebook ]
+    - name: Inflame Desire
+      level: 4
+      effect: Boost a victim's current desire, seeking only to satisfy it
+      cost: One Rouse Check
+      amalgam: Obfuscate 1
+      duration: One scene
+      dice_pool: Manipulation + Presence
+      opposing_pool: Composure + Resolve
+      notes: Inflicts the Need Compulsion on the victim
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Magnum Opus
+      level: 4
+      effect: Infusing Presence into artwork.
+      cost: One or more Rouse Checks
+      amalgam: Auspex 3
+      dice_pool: Charisma/Manipulation + Craft
+      notes: Audiences must roll Composure + Resolve to resist its effects.
+      source: [ Winter's Teeth ]
+      approved_book: false
+    - name: Wingman
+      level: 4
+      effect: Extend Presence onto another character to use.
+      cost: One Rouse Check plus additional powers
+      duration: As power used.
+      notes: The same Presence power used by both does not double the bonus.
+      source: [ Blood Stained Love ]
+      owner_checked: true
+      approved_book: false
+    - name: Majesty
+      level: 5
+      effect: Everyone who looks at the user is dumbstruck unable to act in any way other than self-preservation.
+      cost: Two Rouse Checks
+      duration: One scene
+      dice_pool: Charisma + Presence
+      opposing_pool: Composure + Resolve
+      notes: A win on the contested roll allows one turn plus one per margin of freedom.
+      source: [ Corebook ]
+    - name: Star Magnetism
+      level: 5
+      effect: Allows the use of presence through live-feed technology, does not work on recorded content.
+      cost: One additional Rouse Check
+      duration: As power used
+      notes: If using Entrancement the user must speak the targets name clearly.
+      source: [ Corebook ]
+protean:
+  powers:
+    - name: Eyes of the Beast
+      level: 1
+      effect: Allows the user to see in total darkness.
+      cost: Free
+      duration: As long as desired
+      notes: +2 bonus dice to intimidation against mortals when active.
+      source: [ Corebook ]
+    - name: Weight of the Feather
+      level: 1
+      effect: The user can make themselves almost weightless.
+      cost: Free
+      duration: As long as desired
+      dice_pool: Wits + Survival
+      notes: Wits + Survival is only used when activated as a reaction.
+      source: [ Corebook ]
+    - name: Squirm
+      level: 1
+      effect: Turn flesh and bones rubbery, allowing the user to squeeze and fit through tight spaces
+      cost: Free or One Rouse Check
+      duration: As long as desired
+      notes: If a rouse check is spent, the user can fit into even impossibly tight spaces about two inches in diameter.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+    - name: Feral Weapons
+      level: 2
+      effect: Elongate the user's nails into claws, gaining a +2 modifier to damage or elongate their fangs and not suffer a
+        called shot penalty.
+      cost: One Rouse Check
+      duration: One scene
+      notes: Superficial damage inflicted by the user is not halved while active.
+      source: [ Corebook ]
+    - name: Vicissitude
+      level: 2
+      effect: Sculpt the flesh of bodies allowing changes to their own bodies.
+      cost: One Rouse Check
+      amalgam: Dominate 2
+      duration: Permanent
+      dice_pool: Resolve + Protean
+      notes: Each success on the roll allows a single change to be made.
+      source: [ Companion, Players Guide ]
+    - name: Serpent's Kiss
+      level: 2
+      effect: When biting someone, inject their own vitae into them.
+      cost: One Rouse Check
+      duration: One scene
+      notes: This can also be used to transport powers like Scorpion's Touch.
+      source: [ Blood Stained Love ]
+      owner_checked: true
+      approved_book: false
+    - name: The False Sip
+      level: 2
+      effect: Prevent any blood or Blood from entering their system.
+      cost: One Rouse Check
+      amalgam: Fortitude 1
+      duration: One scene or more
+      notes: They must vomit it back up within the scene or extend to an additional scene by making another Rouse Check.
+      source: [ Blood Stained Love ]
+      owner_checked: true
+      approved_book: false
+    - name: Earth Meld
+      level: 3
+      effect: Sink into the earth and become one with the soil.
+      cost: One Rouse Check
+      duration: One day or more, or until disturbed
+      notes: This power only works on natural surfaces and not artificial such as concrete.
+      source: [ Corebook ]
+    - name: Fleshcrafting
+      level: 3
+      effect: Extends the mastery over the flesh to be used on others.
+      cost: One Rouse Check
+      amalgam: Dominate 2
+      prerequisite: Vicissitude
+      duration: Permanent
+      dice_pool: Resolve + Protean
+      opposing_pool: Stamina + Resolve
+      notes: An unwilling subject may resist with the margin of the user's role counting as the number of changes able to be
+        made.
+      source: [ Companion, Players Guide ]
+    - name: Shapechange
+      level: 3
+      effect: Change into an animal with a similar body mass.
+      cost: One Rouse Check
+      duration: One scene unless voluntarily ended
+      notes: Users gain the Physical Attributes and other traits of the animal they've changed into.
+      source: [ Corebook ]
+    - name: Visceral Absorption
+      level: 3
+      effect: Draw in the remains of blood and body to the vampire to clean a scene.
+      cost: One Rouse Check
+      amalgam: Blood Sorcery 2
+      duration: One turn per body
+      dice_pool: Strength + Protean
+      notes: Hunger can be reduced by one per body, up to the level of their Blood Sorcery rating but cannot reduce to 0.
+      source: [ "Sabbat: The Black Hand" ]
+    - name: Masque of Death
+      level: 3
+      effect: Take on the appearance of a corpse, and while unable to move or communicate, they take any damage only if it
+        deals Aggravated damage.
+      cost: One Rouse Check
+      amalgam: Oblivion 2
+      duration: Until ended by user, or user wakes from Torpor, or until sunrise
+      notes: Disciplines can be used at ST discretion.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Horrid Form
+      level: 4
+      effect: Take on a monstrous shape.
+      cost: One Rouse Check
+      amalgam: Dominate 2
+      prerequisite: Vicissitude
+      duration: One scene unless voluntarily ended
+      notes: Grants several changes equal to the user's Protean rating. Any critical scores are counted as messy criticals and
+        Frenzy checks are made with +2 Difficulty.
+      source: [ Companion, Players Guide ]
+    - name: Metamorphosis
+      level: 4
+      effect: Extends shape change by granting it an additional form. The size of their new form isn't restricted by the
+        vampire's mass.
+      cost: One Rouse Check
+      prerequisite: Shapechange
+      duration: One scene unless voluntarily ended
+      notes: Same rules as Shapechange.
+      source: [ Corebook ]
+    - name: The Heart of Darkness
+      level: 5
+      effect: Allows a vampire to remove their own heart and store it outside of their body.
+      cost: Free
+      amalgam: Fortitude 2
+      duration: Permanent or until the heart is destroyed or returned to the host's body
+      notes: If the heart is dealt aggravated damage equal to or greater than the user's health tracker, they fall into
+        torpor. It can only be destroyed through fire or sunlight.
+      source: [ Cults of the Blood Gods ]
+    - name: Mist Form
+      level: 5
+      effect: Turn into a cloud of mist.
+      cost: One to three Rouse Checks
+      duration: One scene unless voluntarily ended
+      notes: This power takes three turns to use and may be sped up with additional Rouse Checks on a one-for-one trade.
+      source: [ Corebook ]
+    - name: One with the Land
+      level: 5
+      effect: Sink into the earth of their Domain.
+      cost: Two Rouse Checks
+      amalgam: Animalism 2
+      prerequisite: Earth Meld
+      duration: One day or more, or until physically disturbed
+      notes: Same system as Earth Meld however they are not limited by the material.
+      source: [ Companion, Players Guide ]
+    - name: The Unfettered Heart
+      level: 5
+      effect: The heart of the vampire can move freely within the chest, making staking more difficult.
+      cost: Free
+      duration: Passive
+      notes: Only upon a critical win does the stake penetrate when in melee combat.
+      source: [ Corebook ]
+    - name: Blood Form
+      level: 5
+      effect: Turn into an amorphous mass of blood.
+      cost: One Rouse Check
+      amalgam: Blood Sorcery 2
+      duration: One scene, or until the effect is voluntarily ended.
+      notes: Can be consumed, creating blood bonds as normal.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Face of the Victim
+      level: 5
+      effect: Assume the shape of someone they last fed from
+      cost: One Rouse Check
+      prerequisite: Vicissitude
+      duration: Until Hunger 5 or using the power again
+      notes: Must be activated in the same scene where they've slaked at least 1 Hunger from either a mortal of Kindred.
+      source: [ Live from the Succubus Club ]
+      owner_checked: true
+      approved_book: false
+    - name: Master of Forms
+      level: 5
+      effect: Allows the vampire to take on any animal shape, rather than just one.
+      cost: None, but rouse for Shapechange as normal.
+      prerequisite: Shapechange
+      duration: As Shapechange or Metamorphosis
+      notes: All other limitations of Shapechange and Metamorphosis apply.
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Swarm
+      level: 5
+      effect: Allows the user to shapechange into a swarm of insects, reptiles, or other vermin
+      cost: Two Rouse Checks
+      prerequisite: Shapechange
+      duration: One scene, or until ended voluntarily
+      notes: As a swarm, the user can attack a number of individuals equal to their Blood Potency per turn.
+      source: [ Tattered Façade ]
+      owner_checked: true
+      approved_book: false
+thin_blood_alchemy:
+  formulae:
+    - name: Body Paint
+      level: 1
+      effect: Create tattoos with personal touches beyond regular tattoos
+      cost: One Rouse Check
+      resonance: Choleric
+      duration: Permanent, unless erased by skin coloured Body Paint
+      dice_pool: Dexterity + Craft
+      notes: After a week, the roll to alter the tattoo is Stamina + Resolve
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Checkout Time
+      level: 1
+      effect: Enter a deep torpor where there is no difference between you or a corpse
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: A number of nights written during creation. This cannot exceed 9 nights
+      notes: Coming out of this Torpor does not require a Rouse Check. In this state, they have no aura, require no rouse
+        checks and take no damage from sunlight or other banes
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Elevate
+      level: 1
+      effect: Get high regardless of Humanity or Blush of Life. Temporarily enhances Dexterity if well made
+      cost: One Rouse Check
+      resonance: Sanguine
+      duration: One Scene
+      dice_pool: Stamina + Alchemy
+      notes: Badly made Elevate still feels great but degrades Dexterity
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Far Reach
+      level: 1
+      effect: Push, pull, hold or grab objects or people with their mind.
+      cost: One Rouse Check
+      resonance: Choleric
+      duration: One turn unless held
+      dice_pool: Resolve + Alchemy
+      opposing_pool: Strength + Athletics
+      notes: Keeping something held in the air requires a check each turn of Resolve + Alchemy Difficulty 3.
+      source: [ Corebook ]
+    - name: Food Stain
+      level: 1
+      effect: Mark someone so anyone who drinks from them becomes obvious to the alchemist when they encounter them
+      cost: One Rouse Check
+      resonance: Melancholic
+      duration: Persists until consumed or applied
+      notes: If the alchemist has Auspex 2, they become aware as soon as the feeding occurs
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Haze
+      level: 1
+      effect: Create a mist that follows the user, making it harder to shoot them or identify them.
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: One Scene or until ended voluntarily
+      notes: This can be extended to encompass up to five people with an additional Rouse Check.
+      source: [ Corebook ]
+    - name: Mercurian Tongue
+      level: 1
+      effect: Speak other languages than their own.
+      cost: One Rouse Check
+      duration: One night or till they feed from someone with the same native language as themselves.
+      notes: The alchemist can spend Willpower and feed from another person to swap the language the alchemist currently
+        knows.
+      source: [ Players Guide ]
+    - name: Plug-In
+      level: 1
+      effect: Produce low-level electrical current from their body.
+      cost: One Rouse Check
+      resonance: Sanguine
+      duration: One scene if lighting one room, till half battery if charging a device.
+      dice_pool: Resolve + Alchemy
+      notes: It powers through touch and will stop if the connection is lost.
+      source: [ Players Guide ]
+    - name: Portable Shade
+      level: 1
+      effect: Withstand the effects of Sunlight and walk in the sun.
+      cost: One Rouse Check
+      origin: Sabbat
+      resonance: Sanguine
+      duration: Hours active are equal to the Stamina + Alchemy test or the next sunset, whichever is first
+      dice_pool: Stamina + Alchemy
+      notes: This formula was developed by the Path of the Sun Thin-bloods.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Speak From the Heart
+      level: 1
+      effect: Place a message into someone's blood. The next vampire to drink from them gets the message
+      cost: One Rouse Check
+      resonance: Melancholic
+      duration: Messages take 1 minute. Lasts until death or blood is drunk
+      notes: Different drinks used in the creation affect the message
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Gaoler's Bane
+      level: 1
+      effect: Receive a 2-dice bonus when freeing themselves from physical restraints or grapples.
+      cost: One Rouse Check
+      resonance: Sanguine
+      duration: One Scene or until ended voluntarily
+      source: [ Winter's Teeth ]
+      approved_book: false
+    - name: Advanced Torpor
+      level: 2
+      effect: Immediately cause Torpor
+      cost: One Rouse Check
+      resonance: Choleric, Phlegmatic
+      duration: Until target awakens from Torpor
+      notes: Always heal as a vampire, regardless of flaws. Unlike regular torpor, the vampire always has a Rouse Check
+        re-roll
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Blacklight Surprise
+      level: 2
+      effect: Makes UV light damage vampires
+      cost: One Rouse Check
+      resonance: Sanguine, Choleric
+      duration: At least one hour. Light source breaking ends the effect
+      notes: Kindred who already take damage from UV light, take an extra point
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Blue State
+      level: 2
+      effect: Forces a target to contemplate obsessively over an ally's failure
+      cost: One Rouse Check
+      resonance: Melancholic, Phlegmatic
+      duration: The Stain remains until the people involved, at least, have an uncomfortable talk
+      notes: Kindred gain stains if an ally violates their convictions. Mortals just hold a grudge
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Envelop
+      level: 2
+      effect: Create a mist that clings to a victim.
+      cost: One Rouse Check
+      resonance: Melancholic, Phlegmatic
+      duration: One scene or until ended voluntarily
+      dice_pool: Wits + Alchemy
+      opposing_pool: Stamina + Survival
+      notes: This can only be employed on single targets one at a time.
+      source: [ Corebook ]
+    - name: Friends List
+      level: 2
+      effect: See connections between Kindred and mortals
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: One scene
+      dice_pool: Intelligence + Alchemy
+      notes: Stronger connections require fewer and fewer successes.
+      source: [ Players Guide ]
+    - name: Counterfeit Discipline
+      level: 2
+      effect: Counterfeit a one-dot Discipline
+      cost: The same as the power channeled
+      duration: The same as the power channeled
+      dice_pool: The same as the power channeled
+      opposing_pool: The same as the power channeled
+      notes: The same as the power channeled
+      source: [ Corebook ]
+    - name: Blood of Mandagloire
+      level: 2
+      effect: Infect the blood of a herd to cause those who feed from it to fall into a dreamless sleep.
+      cost: One Rouse Check
+      origin: Second Inquisition
+      resonance: Melancholic
+      duration: Remains active in the herd's blood for three nights
+      notes: Thin-bloods develop this formula within the Second Inquisition.
+      source: [ Second Inquisition ]
+      approved_book: false
+    - name: Mirror of Trust
+      level: 2
+      effect: Gain 3 extra dice to persuade or intimidate someone into being honest.
+      cost: One Rouse Check
+      origin: Second Inquisition
+      resonance: Sanguine
+      duration: One Hour
+      notes: Thin-bloods develop this formula within the Second Inquisition.
+      source: [ Second Inquisition ]
+      approved_book: false
+    - name: Red's Flaming Hot Sauce
+      level: 2
+      effect: Create a supernatural molotov cocktail
+      resonance: Choleric
+      duration: Until used, the fire lasts one scene or longer based on the surroundings
+      notes: Fire spreading from it can be extinguished, but the supernatural source cannot.
+      source: [ Winter's Teeth ]
+      approved_book: false
+    - name: Whiff-Its
+      level: 2
+      effect: Smell and track the Kindred with the highest Blood Potency
+      cost: One Rouse Check
+      resonance: Phlegmatic or Sanguine
+      duration: Until Dawn
+      dice_pool: Resolve + Awareness
+      notes: If multiple Kindred have the same BP, a test allows the user to distinguish between them
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Chemically-Induced Flashback
+      level: 3
+      effect: Imbue and experience a Memorium of another vampire.
+      cost: One Rouse Check in addition to the use of Ashe
+      origin: Ashfinders
+      notes: Must use the Fixatio method. The Thin-bloods develop this formula within the Ashfinders. Concoct Ashe is a
+        pre-requisite.
+      source: [ Cults of the Blood Gods ]
+    - name: Concoct Ashe
+      level: 3
+      effect: Create Ashe from the remains of a vampire.
+      cost: Free
+      origin: Ashfinders
+      dice_pool: Intelligence + Alchemy
+      notes: Must use the Fixatio method. The Thin-bloods develop this formula within the Ashfinders.
+      source: [ Cults of the Blood Gods ]
+    - name: Diamond Skin
+      level: 3
+      effect: Reduces physical damage to the alchemist, turning Aggravated to Superficial
+      cost: One Rouse Check
+      resonance: Melancholic
+      duration: Until margin of Distillation roll is used up
+      notes: Does not affect fire, acid, sunlight or sorcery
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Defractionate
+      level: 3
+      effect: Turn preserved blood into something palatable by any kindred.
+      cost: Free
+      resonance: Melancholic, Sanguine
+      notes: Each Distillation style has a unique method of tapping for this elixir.
+      source: [ Corebook ]
+    - name: Fireskin
+      level: 3
+      effect: Superheat your body
+      cost: One Rouse Check
+      duration: One Scene
+      notes: They gain +1 additional fire damage with strikes with their body. They are immune to fire but cold hurts more
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Hospital Chains
+      level: 3
+      effect: Prevent someone from healing
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: 2 days per point of margin
+      dice_pool: Distillation roll vs Stamina
+      notes: Critical wins last 2 days per success
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Mandagloire
+      level: 3
+      effect: Emit a gas that causes rigid paralysis in mortals and supernatural creatures.
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: Three turns
+      dice_pool: Stamina + Alchemy
+      opposing_pool: Stamina + Resolve
+      notes: For Fixatio alchemists this can be slipped into a drink or burned.
+      source: [ Players Guide ]
+    - name: Martian Purity
+      level: 3
+      effect: Expel blood-borne illnesses through ignited gases
+      cost: One Rouse Check
+      resonance: Choleric
+      duration: Two rounds
+      notes: Deals 2 Aggravated Health damage
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Mask Off
+      level: 3
+      effect: Creates an explosion of gas that causes no damage but negates the Blush of Life
+      cost: One Rouse Check
+      resonance: Choleric, Melancholic
+      duration: One scene
+      opposing_pool: Stamina + Resolve
+      notes: Those affected cannot use Blush of Life for rest of the night. The opposing pool is rolled against the
+        Distillation pool
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: On-Demand Sunburn
+      level: 3
+      effect: Become a sun battery and harm vampires they touch.
+      cost: One Rouse Check
+      origin: Sabbat
+      resonance: Choleric
+      duration: Until unleashed or next sunset, whichever is first
+      notes: This formula was developed by the Path of the Sun Thin-bloods.
+      source: [ "Sabbat: The Black Hand" ]
+      owner_checked: true
+    - name: Profane Hieros Gamos
+      level: 3
+      effect: Change their form into their ideal human shape.
+      cost: One Rouse Check or One point of Aggravated Damage for mortals
+      resonance: Melancholic, Phlegmatic
+      duration: Permanent.
+      dice_pool: Stamina + Resolve
+      notes: This cannot spare the Nosferatu from their bane.
+      source: [ Corebook ]
+      errata: true
+    - name: Rumor
+      level: 3
+      effect: Make a statement and convince one person to agree.
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: One scene
+      dice_pool: Manipulation + Alchemy
+      opposing_pool: Wits + Awareness
+      notes: It lingers till something contradicts the target's agreement.
+      source: [ Players Guide ]
+    - name: Tank
+      level: 3
+      effect: Strengthen their resistance to damage
+      cost: One Rouse Check
+      resonance: Choleric
+      duration: Until they take damage or the scene ends
+      notes: The first damage they take is reduced by five.
+      source: [ Players Guide ]
+    - name: TLC
+      level: 3
+      effect: Enhances the blood of animals so it slakes the same as mortal blood
+      cost: One Rouse Check
+      resonance: Animal, Choleric
+      duration: Permanent
+      notes: Killing an animal cannot slake Hunger to zero
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Troll the Pious
+      level: 3
+      effect: Cause negatives effects to the religious
+      cost: One Rouse Check
+      resonance: Melancholic
+      duration: Changes based on what it is smeared on
+      notes: Gives one-dice penalty to most dice pools. Those with True Faith take a two-dice penalty instead and suffer
+        hallucinations
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Counterfeit Discipline
+      level: 3
+      effect: Counterfeit a two-dot Discipline
+      cost: The same as the power channeled
+      duration: The same as the power channeled
+      dice_pool: The same as the power channeled
+      opposing_pool: The same as the power channeled
+      notes: The same as the power channeled
+      source: [ Corebook ]
+    - name: Bleed Out
+      level: 3
+      effect: Liquefy a victim's internal organs into blood enough to feed an entire coterie of Thin-bloods
+      cost: One Rouse Check
+      resonance: Melancholic
+      notes: Only thin-bloods can feed from the liquefied corpse. Drinkers gain at least 1 Stain.
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Fang-Stinger
+      level: 3
+      effect: Introduce blood into a mortal that causes no harm to them but harms vampire's that feed from them.
+      cost: One Rouse Check
+      origin: Second Inquisition
+      resonance: Choleric
+      duration: One day
+      dice_pool: Resolve + Alchemy
+      opposing_pool: Stamina + Resolve
+      notes: Thin-bloods develop this formula within the Second Inquisition.
+      source: [ Second Inquisition ]
+      approved_book: false
+    - name: Freezer Fluid
+      level: 3
+      effect: Freeze a vampire's body.
+      cost: One Rouse Check
+      origin: Second Inquisition
+      resonance: Melancholic, Phlegmatic
+      duration: One scene
+      dice_pool: Resolve + Alchemy
+      opposing_pool: Stamina + Resolve
+      notes: Thin-bloods develop this formula within the Second Inquisition.
+      source: [ Second Inquisition ]
+      approved_book: false
+    - name: Saraimu
+      level: 3
+      effect: Create a sentient blob of slime that acts as a familiar
+      cost: One Rouse Check
+      duration: 1 - 3 weeks
+      dice_pool: Resolve + Alchemy
+      notes: Can only be created using Fixatio.
+      source: [ Tattered Façade ]
+      approved_book: false
+    - name: Stay the Falling Sand
+      level: 3
+      effect: Slow time
+      cost: One Rouse Check
+      resonance: Melancholic
+      duration: One round or more if maintained, expires after one use
+      dice_pool: Resolve + Alchemy
+      notes: Cannot be used on living creatures or kindred.
+      source: [ Winter's Teeth ]
+      approved_book: false
+    - name: Airborne Momentum
+      level: 4
+      effect: Achieve flight
+      cost: One Rouse Check
+      resonance: Choleric, Sanguine
+      duration: One scene
+      dice_pool: Strength + Alchemy
+      opposing_pool: Strength + Athletics (if resisted)
+      notes: Can move at running speed and carrying a human-sized mass slows to walking speed. This can only be used by the
+        alchemist.
+      source: [ Corebook ]
+    - name: Copycat
+      level: 4
+      effect: Turn into an approximate copy of someone
+      cost: One Rouse Check
+      resonance: Choleric, Phlegmatic
+      duration: Twenty minutes, possibly up to a scene
+      opposing_pool: Intelligence + Awareness
+      notes: Those who know the person whose appearance is borrowed can recognise the difference by rolling the Opposing pool
+        against the Distillation roll
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Discipline Channeling
+      level: 4
+      effect: Imbue Ashe with Disciplines
+      cost: The same as the power channeled
+      origin: Ashfinders
+      notes: Must use the Fixatio method. The Thin-bloods develop this formula within the Ashfinders. Concoct Ashe is a
+        prerequisite.
+      source: [ Cults of the Blood Gods ]
+    - name: Half-Living Conductor
+      level: 4
+      effect: Be immune to, and redirect electrical currents
+      cost: One Rouse Check
+      resonance: Choleric, Sanguine
+      duration: One scene, or voluntarily ended
+      dice_pool: Stamina + Alchemy
+      notes: Using electricity to attack requires Dexterity + Alchemy. Deals 2 damage, Aggravated to mortals, Superficial to
+        vampires
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Red State
+      level: 4
+      effect: Erases memories of someone's misdeeds
+      cost: One Rouse Check
+      resonance: Sanguine, Phlegmatic
+      duration: Permanent, until target imbibes a choleric Dyscrasia
+      notes: Being told of the crime makes no sense to the target
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Short Circuit
+      level: 4
+      effect: Overload the batteries in electronics or electrical equipment.
+      cost: One Rouse Check
+      resonance: Melancholic
+      notes: This allows for alchemists to touch either the object itself or metal connected and short it out.
+      source: [ Players Guide ]
+    - name: Toxic Personality
+      level: 4
+      effect: Secrete caustic bile from their pores and orifices.
+      cost: One Rouse Check
+      resonance: Choleric
+      duration: One scene
+      dice_pool: Strength/Dexterity + Alchemy
+      opposing_pool: Dexterity + Alchemy
+      notes: The alchemist may touch this without being harmed. It can either be used as a physical attack or by making
+        another Rouse Check, spit as a ranged attack.
+      source: [ Players Guide ]
+    - name: Vitae MSG
+      level: 4
+      effect: Make it hard for vampires to resist feeding off someone.
+      cost: One Rouse Check
+      resonance: Sanguine
+      duration: Once applied to someone, it lasts until dawn, if they survive
+      notes: Ventrue feeding off someone appointed with this require 1 less Willpower if they aren't in their preferred
+        category.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Counterfeit Discipline
+      level: 4
+      effect: Counterfeit a three-dot Discipline
+      cost: The same as the power channeled
+      duration: The same as the power channeled
+      dice_pool: The same as the power channeled
+      opposing_pool: The same as the power channeled
+      notes: Requires a drop of vitae from a vampire of a matching clan or who possesses the Discipline.
+      source: [ Corebook ]
+    - name: Hollow Leg
+      level: 4
+      effect: Poison another Kindred so that they are unable to slake hunger.
+      cost: Free
+      resonance: Non-Resonant Human Blood
+      duration: One night or until the victim suffers a hunger Frenzy
+      dice_pool: Intelligence + Alchemy
+      opposing_pool: Stamina + Composure
+      notes: The victim must be tricked, coerced or forced into drinking this.
+      source: [ Winter's Teeth ]
+      approved_book: false
+    - name: Juice Box
+      level: 4
+      effect: Alters a Formula to be used by any vampire
+      cost: One Rouse Check
+      resonance: As target Formula
+      duration: As target Formula
+      dice_pool: As target Formula
+      opposing_pool: As target Formula
+      notes: Requires Methuselah Blood
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Awaken the Sleeper
+      level: 5
+      effect: Awaken a vampire from torpor
+      cost: One Rouse Check
+      resonance: Choleric or Sanguine
+      notes: Each Distillation style has a unique method of tapping for this elixir.
+      source: [ Corebook ]
+    - name: Flowering Amaranth
+      level: 5
+      effect: Share diablerie with other thin-bloods.
+      cost: One Rouse Check made by each participant
+      duration: Used for the Diablerie
+      dice_pool: Resolve + Alchemy
+      opposing_pool: Willpower + Blood Potency
+      notes: Upon a win they gain a Discipline as if a full-blooded though they cannot level it, they do no gain generation
+        and still lose 1 Humanity. They also gain the black-veined aura of Diablerie.
+      source: [ Players Guide ]
+    - name: Moment of Clarity
+      level: 5
+      effect: Harness the power of the Beast to support them.
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: One scene
+      notes: Add four dice to Mental Skill pools, Discipline Skill pools, and to Mental resistance checks when Disciplines are
+        used on them. Immune to Messy Criticals and Frenzy.
+      source: [ Players Guide ]
+    - name: Saturn's Flux
+      level: 5
+      effect: Break Blood-bonds
+      cost: One Rouse Check
+      resonance: Phlegmatic
+      duration: Effect kicks in one day after ingestion
+      notes: Removing the Blood-bond is painful but Mortals take no damage. Kindred have to take Aggravated damage to expel.
+      source: [ Blood Sigils ]
+      owner_checked: true
+    - name: Counterfeit Discipline
+      level: 5
+      effect: Counterfeit a four-dot Discipline
+      cost: The same as the power channeled
+      duration: The same as the power channeled
+      dice_pool: The same as the power channeled
+      opposing_pool: The same as the power channeled
+      notes: Requires a drop of vitae from a vampire of a matching clan or who possesses the Discipline.
+      source: [ Corebook ]
+    - name: Beast Mode
+      level: 5
+      effect: Gain the use of 1 Level 5 Potence, Celerity or Fortitude power
+      cost: One Rouse Check
+      resonance: Choleric or Sanguine
+      duration: One Scene
+      notes: The alchemist must succeed on a Willpower test to avoid Frenzy when consuming this
+      source: [ Gehenna War ]
+      approved_book: false
+    - name: Da Bomb
+      level: 5
+      effect: Turn a mortal into a walking time bomb
+      cost: One Rouse Check
+      resonance: Sanguine
+      duration: One week, or until activated
+      notes: Only works when imbibed into mortals.
+      source: [ Tattered Façade ]
+      approved_book: false

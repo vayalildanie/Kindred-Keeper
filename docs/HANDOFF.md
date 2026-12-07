@@ -1,8 +1,10 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-01 (version 1.03). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
+Updated 2026-12-03 (version 1.04). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
-reference and real character files; neither belongs here.
+reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
+moved from `Documents/kindredKeeper/Kindred-Keeper/` to `Documents/Kindred-Keeper/`; the old workspace (with
+`reports/` and `my_site/`) stayed at `Documents/kindredKeeper/`. No tracked file depends on the old path.
 
 ## Product
 A PWA character keeper for Vampire: The Masquerade 5th Edition. Each character is a hand-editable YAML file;
@@ -16,40 +18,46 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.03** (`APP_VERSION` in `src/config/site.ts`, shown on More), 2026-12-01.
+- Version **1.04** (`app` in `src/lib/sheet/data/format.json`, exported as `APP_VERSION` from `src/config/site.ts`,
+  shown on More), live since 2026-12-02. Everything is on `main`; the feature branches are merged and gone.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- `npm run check` green: 689 unit tests, lint, types, build. Playwright 55 pass, 5 skipped (desktop, Pixel 7,
-  iPhone 14). Python checker 14 pass. CI: `.github/workflows/ci.yml` runs all of it on push and pull request.
-- Done: YAML format and editor, five Neon pages, command line with dice preview, receipts, import/export, PWA,
-  glowing clan badge and rail logo, dev-only "Preview clan" bar. 1.01: lock keeps play values live, Story clan
-  chooser, `undo` and `reroll` commands, optional roll history on export, folding receipts, official Dark Pack logo.
-  1.02: `willpower` (alias `wp`) is the V5 Willpower re-roll; `bloodsurge` (`bs`) adds dice to the next roll; `mend` and `rest` recover damage; bracketed rolls with `diff N` and a Rouse reminder; aliases `r`, `rr`, `u`; undo stack in
-  `src/components/neon/undo-stack.ts`; folder guides (`AGENTS.md`) in `lib/sheet`, `lib/rules`, `components/neon`.
-- Unreleased on `feat/format-1.04` (cut from `feat/powers-stage1`): release 1.04. Character format 1.04 (`sheet: 1.04`,
-  all 12 Disciplines with `dots:`, refusals, leveled rituals; old saved characters get a download-then-remove
-  notice) plus Powers stage 1 (clan card, powers by level, out-of-clan reminder, Discipline dots while unlocked).
-- 1.03: the Dice Symbols setting (More → Settings); one receipt open (tap to open another); one undo history
-  that includes taps (`taps` in `use-active-sheet.ts`, taken in by `use-roll-log.ts`); `mend agg`, `rest agg`,
-  `remorse`, `;` to chain commands, a tidied `help`. See `docs/ROADMAP.md` "Done".
-- Unreleased on `feat/powers-locked-view`: the Powers locked view (every Discipline, neon symbols, folding rows,
-  the Locked chip, a first dot from a row while unlocked).
-- Unreleased on `feat/xp-spending`: spending experience. A "Spend experience" switch on Advance; while on, the
-  store's `build()` charges every raise by the V5 table in the same tap (`src/lib/rules/xp.ts`), so one undo takes
-  back both; Advance lists the session and the trait-cost table; a "Spending XP · N left" chip on every page; Blood
-  Potency − / + on Powers. Test character: `templates/examples/dracula-xp-test.yaml`.
-- The power list lives in `docs/DISCIPLINE-POWERS-CONTEXT.md` (Discipline Powers Context Doc): 320 powers, rituals,
-  ceremonies and formulae under the 12 Disciplines, each with level, cost, an own-words effect, its book (no pages,
-  by the owner's choice) and whether the owner has checked it (98 so far). 22 entries from books the owner left out
-  (Tattered Facade, Trails of Ash and Bone, Forbidden Religions, Let the Streets Run Red, and others not in an
-  approved book) are listed at its end. Costs and effects come from fan data and are unchecked. Draw on it for
-  anything that lists or picks powers, and keep it updated.
-- Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything
-  else is under "Later" in `docs/ROADMAP.md`.
+- Checked 2026-12-03 after the move: `npm run check` green (894 unit tests in 49 files, lint 0 errors, types, build);
+  Playwright 79 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit)
+  across desktop, Pixel 7 and iPhone 14. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
+- **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
+  older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
+  Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).
+- Done before 1.04: YAML format and editor, five Neon pages, command line with dice preview, receipts,
+  import/export, PWA, clan badge and rail logo, dev-only "Preview clan" bar (1.0); the lock, `undo`, `reroll`,
+  folding receipts (1.01); `willpower`, `bloodsurge`, `mend`, `rest`, bracketed rolls, aliases (1.02); dice symbols,
+  one receipt open, one undo history including taps, `mend agg`, `rest agg`, `remorse`, `;` chaining (1.03).
+- **1.04, mostly the Powers tab:** character format 1.04 (`sheet: 1.04`, all 12 Disciplines with `dots:`, refusals
+  that name the fix, leveled rituals, ceremonies and formulae, download-then-remove notice for older saves); Powers
+  stage 1 (clan card, powers by level, out-of-clan note, Discipline dots while unlocked); the Powers locked view
+  (every Discipline, neon Dark Pack symbols, folding "Not learned yet" rows, the Locked chip, a first dot from a row);
+  spending experience (Advance's switch; the store's `build()` charges every raise by `priceChanges` in
+  `src/lib/rules/xp.ts`, so one undo takes back both; the session's purchases and cost table; the "Spending XP · N
+  left" chip; Blood Potency − / + on Powers). Test character: `templates/examples/dracula-xp-test.yaml`.
+- **The power list** is `data/powers/powers.yaml` (CC BY-SA 3.0, its own README; rules and notes in
+  `docs/DISCIPLINE-POWERS-CONTEXT.md`): rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML 2026-12-06: 293 powers, rituals, ceremonies and formulae from approved books (119 more marked `approved_book: false`),
+  each entry with all 17 of the wiki's columns (effect, activation cost, amalgam, prerequisite, origin, resonance,
+  duration, dice pool, opposing pool, notes, the book without page, Errata) plus the owner's check (97). The Effect and
+  Additional Notes are the wiki's wording (CC BY-SA 3.0); the app may show them as written, with credit; costs and pools are unchecked
+  against the books. The owner is polishing it before the
+  Powers design uses it; draw on it for anything that lists or picks powers, and keep it updated.
+- **Left from 1.03:** Impaired dice penalties (Core shows the tag; no roll loses dice yet) and optional aliases for
+  `mend` and `rest`. Everything else from 1.03 shipped.
+- **1.05 is being specified** in `docs/superpowers/specs/2026-12-03-v1.05-design.md`. Decided: while spending, the
+  clan is frozen, commands are blocked and the receipts are dismissed on every tab (which settles the old
+  clan-change pricing question). Open: whether `undo` stays allowed while spending.
+- Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec
+  `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later".
 
 ## Carry-forward notes
 - React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
 - Editor refusals (a value in an unexpected shape) surface as `editError`; keep that path, don't swallow throws.
 - No `storage` listener: edits in two tabs overwrite each other.
+- Lint shows 4 warnings, all in `docs/mockups/src/engine.js` (the old design mock-ups); no errors.
 - Lock rule (1.01): play values never lock; build values go through `build()` in `use-active-sheet.ts`, which
   ignores them while locked. A new editable value must pick one side.
 - Spending: a new build editor is charged with no extra work, as long as its change goes through `build()` and its
@@ -70,6 +78,7 @@ the Dark Pack.
 Fine today (free, personal, non-commercial). Before any sale, ads, paid tier or paid hosting, replace:
 - `public/clan-art/` — 32 SVGs traced from Paradox's official asset pack (not MIT; see its README).
 - `public/dice-art/` — 4 dice-symbol SVGs traced from the same pack (not MIT; see its README).
+- `public/discipline-art/` — 12 Discipline-symbol SVGs traced from the same pack (not MIT; see its README).
 - The Dark Pack notice and logo — `src/config/site.ts`, `public/dark-pack/` (official logo), More page, `README.md`.
 - Game names (clans, disciplines, merits, flaws) — `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`,
   `templates/character.yaml`, `docs/CHARACTER-FORMAT.md`.
@@ -91,16 +100,17 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.03 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.04 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
-> Goal for this session: <pick from ROADMAP "Now" or "Later", e.g. the character-creation guide on Core,
-> editing disciplines and merits on the Powers page, or spending experience on Advance>.
+> Goal for this session: <pick from ROADMAP "Next", "Then" or "Later", e.g. the unlocked Powers design (choosing
+> powers from `docs/DISCIPLINE-POWERS-CONTEXT.md`), the character-creation guide on Core, or Impaired penalties>.
+> Saved characters are test data until 2.0: don't add migrations for old saves.
 > Rules: work test-first; change the user's YAML only through `src/lib/sheet/edit.ts` so comments and layout
-> survive; keep to the Dark Pack (own-words text only, the notice verbatim from `CREDITS.darkPack.text`, no
+> survive; keep to the Dark Pack (own-words text, except the credited CC BY-SA wiki text in `data/powers/`; the notice verbatim from `CREDITS.darkPack.text`, no
 > rulebook prose, no art from wikis or other apps). `public/clan-art/` is Paradox art traced from their official
 > pack: fine for this free project, but flag it, and the other items in `docs/DARK-PACK-LEGAL-NOTES.md`, before
 > any monetisation (that includes the official Dark Pack logo in `public/dark-pack/`). Keep the lock rule:
 > play values (Hunger, damage, Humanity, stains) always editable, build values only while unlocked. Name the next
-> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.04"). Commit only when I ask and never
+> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.05"). Commit only when I ask and never
 > push without my go-ahead, since a push to `main` publishes the site.
