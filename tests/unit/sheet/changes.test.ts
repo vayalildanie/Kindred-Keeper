@@ -1,0 +1,91 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { describeChanges, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { setClan, setDisciplineDots, setTrack, setTrait, setTracked } from "@/lib/sheet/edit";
+import { readSheet } from "@/lib/sheet/read";
+import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
+
+const BASE = readFileSync(join(process.cwd(), "tests/e2e/fixtures/marguerite.yaml"), "utf8").replace(/\r\n/g, "\n");
+const sheetOf = (t: string) => {
+  const r = readSheet(t);
+  if (!r.ok) throw new Error(r.error.message);
+  return r.sheet;
+};
+const receipt = (no: number, kind: string, changes?: SavedReceipt["changes"]): SavedReceipt => ({
+  no, time: "2026-12-07T21:00", kind, input: kind, result: kind, ...(changes ? { changes } : {}),
+});
+
+describe("diffSheets", () => {
+  it("lists only what changed", () => {
+    expect(diffSheets(sheetOf(BASE), sheetOf(setTrait(BASE, "skills", "stealth", 3)))).toEqual({ "skills.stealth": [2, 3] });
+  });
+  it("covers tracks, Disciplines and the clan", () => {
+    let t = setTrack(BASE, "health", { superficial: 2, aggravated: 1 });
+    t = setDisciplineDots(t, "dominate", 2);
+    t = setClan(t, "Brujah");
+    expect(diffSheets(sheetOf(BASE), sheetOf(t))).toEqual({
+      "health.superficial": [1, 2],
+      "health.aggravated": [0, 1],
+      "disciplines.dominate.dots": [0, 2],
+      clan: ["Toreador", "Brujah"],
+    });
+  });
+});
+
+describe("mergeChanges", () => {
+  it("keeps the first before and the last after", () => expect(mergeChanges({ hunger: [2, 3] }, { hunger: [3, 4] })).toEqual({ hunger: [2, 4] }));
+  it("drops a value back where it began", () => expect(mergeChanges({ hunger: [2, 3], clan: ["A", "B"] }, { hunger: [3, 2] })).toEqual({ clan: ["A", "B"] }));
+});
+
+describe("describeChanges", () => {
+  it("names each change in words", () =>
+    expect(describeChanges({ "skills.stealth": [1, 2], clan: ["Brujah", "Toreador"], "skills.animal_ken": [0, 1], "health.superficial": [0, 1] })).toBe(
+      "Stealth 1 → 2, Clan Brujah → Toreador, Animal Ken 0 → 1, Health superficial 0 → 1",
+    ));
+});
+
+describe("undoLast", () => {
+  it("sets every change back and removes the receipt, in one text", () => {
+    const t = writeReceipts(setTracked(BASE, "hunger", 3), [receipt(1, "rouse", { hunger: [2, 3] })]);
+    const r = undoLast(t);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(sheetOf(r.text).tracking.hunger).toBe(2);
+    expect(sheetOf(r.text).receipts).toEqual([]);
+    expect(r.undone.no).toBe(1);
+    expect(r.text).toBe(BASE);
+  });
+
+  it("refuses and names a value changed since", () => {
+    const t = writeReceipts(setTrait(BASE, "skills", "stealth", 3), [receipt(1, "edit", { "skills.stealth": [1, 2] })]);
+    expect(undoLast(t)).toEqual({ ok: false, message: "Stealth is 3 now, not 2, so `undo` stops here" });
+  });
+
+  it("undoes a clan change, a text value (Review Focus 5)", () => {
+    const t = writeReceipts(setClan(BASE, "Brujah"), [receipt(1, "edit", { clan: ["Toreador", "Brujah"] })]);
+    const r = undoLast(t);
+    expect(r.ok && sheetOf(r.text).clan.label).toBe("Toreador");
+  });
+
+  it("undoes Health and a Discipline together", () => {
+    const after = setDisciplineDots(setTrack(BASE, "health", { superficial: 3, aggravated: 0 }), "presence", 3);
+    const t = writeReceipts(after, [receipt(1, "spend", { "health.superficial": [1, 3], "disciplines.presence.dots": [2, 3] })]);
+    const r = undoLast(t);
+    expect(r.ok && sheetOf(r.text).tracking.health.superficial).toBe(1);
+    expect(r.ok && sheetOf(r.text).disciplines.find((d) => d.key === "presence")?.dots).toBe(2);
+  });
+
+  it("takes only the newest receipt", () => {
+    const t = writeReceipts(BASE, [receipt(1, "roll"), receipt(2, "roll")]);
+    const r = undoLast(t);
+    expect(r.ok && sheetOf(r.text).receipts.map((x) => x.no)).toEqual([1]);
+  });
+
+  it("a receipt without changes is simply removed", () => {
+    const r = undoLast(writeReceipts(BASE, [receipt(1, "roll")]));
+    expect(r.ok && r.text).toBe(BASE);
+  });
+
+  it("nothing to undo", () => expect(undoLast(BASE)).toEqual({ ok: false, message: "Nothing to undo" }));
+});
