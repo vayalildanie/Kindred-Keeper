@@ -177,8 +177,9 @@ export function setActiveKey(storageKey: string): void {
   write(ACTIVE_KEY, storageKey);
 }
 
+/** Locked unless the device chose "0" (1.05: the app starts locked). */
 export function getLocked(): boolean {
-  return read(LOCKED_KEY) === "1";
+  return read(LOCKED_KEY) !== "0";
 }
 
 export function setLocked(locked: boolean): void {

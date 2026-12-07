@@ -55,24 +55,6 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
     return { ...entry, id, time: Date.now() };
   }
 
-  /** Taps on the sheet since the last command become undo steps, oldest first, so undo takes them back one by one. */
-  function takeTaps(a: ActiveSheet) {
-    for (const t of a.taps) {
-      if (t.seq <= tapSeen.current) continue;
-      tapSeen.current = t.seq;
-      steps.current = push(steps.current, {
-        input: t.label,
-        entryId: 0,
-        storageKey: a.storageKey,
-        before: t.before,
-        after: t.after,
-        lastRollBefore: rollFor(a),
-        surgeBefore: surgeFor(a),
-        kind: "tap",
-      });
-    }
-  }
-
   /** A roll's receipt: a Willpower re-roll names the roll it re-rolled; any other roll is remembered by its receipt. */
   function rollReceipt(entry: RunResult["entry"], kind: Command["kind"], rolledFrom: Roll | null): TimedEntry {
     const rerollOf = kind === "willpower" && rolledFrom ? rollIds.current.get(rolledFrom) : undefined;
@@ -152,7 +134,6 @@ export function useRollLog(active: ActiveSheet | null): RollLog {
       return note;
     };
     const done = (entry: TimedEntry | null) => ({ entry, text: after });
-    takeTaps(active);
     const cmd = parseCommand(input, active.sheet);
     if (cmd === null) return done(null);
     const show = (entry: TimedEntry, drop?: number) => {

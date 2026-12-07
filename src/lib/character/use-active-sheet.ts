@@ -8,14 +8,21 @@
  * Lock (v1.01): play values (Hunger, Health and Willpower damage, Humanity, stains) always
  * change and save at once, like an auto-save. Build values (dots, maximums, experience,
  * clan) change only while unlocked; their actions do nothing while locked.
+ *
+ * Receipts (1.05): every change is recorded in the file's `receipts:` in the same edit. Locked, a tap is a `tap`
+ * receipt (taps on the same values in a row merge). Unlocked, changes gather in one open receipt, `edit` or (while
+ * spending) `spend`, closed by a lock, the spending switch or another character. Loading a character whose newest
+ * receipt is open resumes it.
  */
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
-import { canonicalKey } from "@/lib/sheet/names";
+import { describeChanges, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
 import { readSheet } from "@/lib/sheet/read";
+import { closeOpenReceipts, writeReceipts, type Changes, type SavedReceipt } from "@/lib/sheet/receipts";
 import type { Sheet, Warning } from "@/lib/sheet/types";
+import { nextNo, stamp } from "@/lib/rules/receipt-entry";
 import {
   StorageError,
   createSheet,
@@ -29,22 +36,6 @@ import {
 } from "@/lib/storage/sheets";
 
 export type SaveState = "saved" | "unsaved";
-
-/**
- * One tap on the sheet (any action but `applyText`) that changed the text. The roll log turns these into undo steps,
- * so a tap between commands joins the undo history instead of ending it. Loading a character starts the list afresh.
- */
-export interface Tap {
-  /** Increases with every tap, across characters, so the roll log can tell which taps it has already taken. */
-  seq: number;
-  /** What the tap set, for the undo note: "Hunger 4", "Health 2 superficial, 1 aggravated". */
-  label: string;
-  before: string;
-  after: string;
-}
-
-/** Taps kept: as many as the undo history holds. */
-export const TAP_LIMIT = 30;
 
 export interface SheetActions {
   setTrait(group: "attributes" | "skills", key: string, value: number): void;
@@ -85,9 +76,7 @@ export interface ActiveSheet {
   saveState: SaveState;
   /** Why the last tap changed nothing (a value written in a shape the editor can't change), else null. */
   editError: string | null;
-  /** The latest taps on this character, oldest first (at most TAP_LIMIT). */
-  taps: readonly Tap[];
-  /** The spending session (the sheet and `spent` when it began), or null when off. Never saved. */
+  /** The spending session (the sheet and `spent` when it began), or null when off. Its receipt is open in the file. */
   spending: Spending | null;
   actions: SheetActions;
 }
@@ -129,20 +118,42 @@ function loadKey(storageKey: string): Pick<State, "text" | "sheet" | "warnings">
   return text === null ? null : parsed(text);
 }
 
+/** The newest receipt, if it is still open (an editing stretch or spending session not yet closed). */
+const openReceipt = (sheet: Sheet): SavedReceipt | null => {
+  const last = sheet.receipts[sheet.receipts.length - 1];
+  return last?.open ? last : null;
+};
+
+/** The sheet as it was before the open spend receipt: its changes undone (read only, never saved). */
+function spendingFrom(p: Pick<State, "text" | "sheet">): Spending | null {
+  const open = openReceipt(p.sheet);
+  if (open?.kind !== "spend") return null;
+  const back = undoLast(p.text);
+  const r = back.ok ? readSheet(back.text) : null;
+  const start = r?.ok ? r.sheet : p.sheet;
+  return { start, startSpent: start.tracking.experience.spent };
+}
+
+/** A loaded character's state: an open receipt resumes its stretch or session, unlocked. */
+function opened(storageKey: string | null, p: Pick<State, "text" | "sheet" | "warnings">, saveState: SaveState): State {
+  const resume = openReceipt(p.sheet) !== null;
+  if (resume) storeLocked(false);
+  return { storageKey, ...p, locked: resume ? false : getLocked(), saveState, editError: null, spending: spendingFrom(p) };
+}
+
 function loadInitial(): State {
-  const locked = getLocked();
   const candidates = [getActiveKey(), ...listSheets().map((s) => s.storageKey)].filter((k): k is string => k !== null);
   for (const key of candidates) {
     const p = loadKey(key);
     if (p) {
       setActiveKey(key);
-      return { storageKey: key, ...p, locked, saveState: "saved", editError: null, taps: [], spending: null };
+      return opened(key, p, "saved");
     }
   }
   const key = tryCreate(STARTER_TEXT);
   if (key !== null) setActiveKey(key);
   const p = (key !== null && loadKey(key)) || parsed(STARTER_TEXT)!;
-  return { storageKey: key, ...p, locked, saveState: key === null ? "unsaved" : "saved", editError: null, taps: [], spending: null };
+  return opened(key, p, key === null ? "unsaved" : "saved");
 }
 
 function persist(state: State, text: string): State {
@@ -156,6 +167,47 @@ function persist(state: State, text: string): State {
   }
   const result = saveText(state.storageKey, text);
   return { ...state, ...p, saveState: result.ok ? "saved" : "unsaved" };
+}
+
+/** A spending session's result line: what was bought and what it cost. */
+function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
+  const bought = priceChanges(spending.start, now);
+  if (bought.length === 0) return `Spending session, nothing bought: ${describeChanges(changes)}`;
+  const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
+  return `${items}. ${totalCost(bought)} spent`;
+}
+
+/**
+ * `next` with this change recorded in its receipts: a tap while locked (merged into the newest tap on the same
+ * values), else the open `edit` or `spend` receipt, created on the first change. A change that ends back where its
+ * receipt began removes that receipt.
+ */
+function recorded(s: State, next: string): string {
+  const r = readSheet(next);
+  if (!r.ok) return next;
+  const changes = diffSheets(s.sheet, r.sheet);
+  if (Object.keys(changes).length === 0) return next;
+  const list = [...r.sheet.receipts];
+  const last = list[list.length - 1];
+  const same = (a: Changes, b: Changes) => Object.keys(a).sort().join() === Object.keys(b).sort().join();
+  let target: SavedReceipt;
+  if (s.locked) {
+    target = last?.kind === "tap" && !last.open && last.changes && same(last.changes, changes)
+      ? list.pop()!
+      : { no: nextNo(list), time: stamp(new Date()), kind: "tap", input: "", result: "" };
+  } else {
+    const kind = s.spending ? "spend" : "edit";
+    target = last?.open && last.kind === kind
+      ? list.pop()!
+      : { no: nextNo(list), time: stamp(new Date()), kind, input: kind === "spend" ? "spending session" : "editing", result: "", open: true };
+  }
+  const merged = mergeChanges(target.changes ?? {}, changes);
+  if (Object.keys(merged).length > 0) {
+    const words = describeChanges(merged);
+    const result = target.kind === "tap" ? `Tap: ${words}` : target.kind === "spend" ? spendResult(s.spending!, r.sheet, merged) : `Edited while unlocked: ${words}`;
+    list.push({ ...target, changes: merged, result, ...(target.kind === "tap" ? { input: words } : {}) });
+  }
+  return writeReceipts(next, list);
 }
 
 interface Store {
@@ -175,114 +227,97 @@ function createStore(): Store {
     for (const l of listeners) l();
   }
 
-  let seq = 0;
-
-  /** Changes the text. With `label` (a tap) a change that took is added to `taps`, named from the new sheet. */
-  function edit(change: (text: string, sheet: Sheet) => string, label?: (sheet: Sheet) => string) {
+  /** Changes the text and records the change as a receipt, in the same edit. */
+  function edit(change: (text: string, sheet: Sheet) => string) {
     const s = current();
     let next: string;
     try {
-      next = change(s.text, s.sheet);
+      next = recorded(s, change(s.text, s.sheet));
     } catch (e) {
       commit({ ...s, editError: editErrorMessage(e) });
       return;
     }
-    const saved = persist(s, next);
-    const tapped = label !== undefined && saved.text !== s.text;
-    const taps = tapped ? [...s.taps.slice(-(TAP_LIMIT - 1)), { seq: ++seq, label: label(saved.sheet), before: s.text, after: saved.text }] : s.taps;
-    commit({ ...saved, taps, editError: null });
+    commit({ ...persist(s, next), editError: null });
+  }
+
+  /** Writes the active character with any open receipt closed (a lock, the spending switch, another character). */
+  function closeOpen(): State {
+    const s = current();
+    const closed = closeOpenReceipts(s.text);
+    return closed === s.text ? s : persist(s, closed);
   }
 
   /**
    * A build value: ignored while locked. While spending, the same edit also writes `spent` as the session's start
-   * plus the price of start → the new sheet, so one tap (and one undo) holds the raise and its cost.
+   * plus the price of start → the new sheet, so one change (and one receipt) holds the raise and its cost.
    */
-  function build(change: (text: string, sheet: Sheet) => string, label: (sheet: Sheet) => string) {
+  function build(change: (text: string, sheet: Sheet) => string) {
     const { locked, spending } = current();
     if (locked) return;
-    if (spending === null) return edit(change, label);
+    if (spending === null) return edit(change);
     edit((text, sheet) => {
       const next = change(text, sheet);
       const r = readSheet(next);
       if (!r.ok) return next;
       const spent = spending.startSpent + totalCost(priceChanges(spending.start, r.sheet));
       return r.sheet.tracking.experience.spent === spent ? next : setTracked(next, "experience.spent", spent);
-    }, label);
+    });
   }
 
-  const counts = (name: string, c: { superficial: number; aggravated: number }) => `${name} ${c.superficial} superficial, ${c.aggravated} aggravated`;
-  const trackName = (track: TrackName) => (track === "health" ? "Health" : "Willpower");
-  const words = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
-
   const actions: SheetActions = {
-    setTrait: (group, key, value) =>
-      build(
-        (t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5)),
-        (sheet) => `${words(key)} ${(sheet[group] as Record<string, number>)[key]}`,
-      ),
-    setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5)), (sheet) => `Hunger ${sheet.tracking.hunger}`),
+    setTrait: (group, key, value) => build((t) => setTrait(t, group, key, clamp(value, group === "attributes" ? 1 : 0, 5))),
+    setHunger: (value) => edit((t) => setTracked(t, "hunger", clamp(value, 0, 5))),
     setTrack: (track, c) =>
-      edit(
-        (t, sheet) => {
-          const max = sheet.tracking[track].max;
-          const aggravated = clamp(c.aggravated, 0, max);
-          return setTrack(t, track, { aggravated, superficial: clamp(c.superficial, 0, max - aggravated) });
-        },
-        (sheet) => counts(trackName(track), sheet.tracking[track]),
-      ),
-    setTrackMax: (track, max) => build((t) => setTrackMax(t, track, clamp(max, 1, 30)), (sheet) => `${trackName(track)} max ${sheet.tracking[track].max}`),
+      edit((t, sheet) => {
+        const max = sheet.tracking[track].max;
+        const aggravated = clamp(c.aggravated, 0, max);
+        return setTrack(t, track, { aggravated, superficial: clamp(c.superficial, 0, max - aggravated) });
+      }),
+    setTrackMax: (track, max) => build((t) => setTrackMax(t, track, clamp(max, 1, 30))),
     setHumanity: (rating) =>
-      edit(
-        (t, sheet) => {
-          const r = clamp(rating, 0, 10);
-          const next = setTracked(t, "humanity.rating", r);
-          return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
-        },
-        (sheet) => `Humanity ${sheet.tracking.humanity.rating}`,
-      ),
-    setStains: (stains) =>
-      edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating)), (sheet) => `Stains ${sheet.tracking.humanity.stains}`),
-    setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999)), (sheet) => `Experience ${sheet.tracking.experience.earned}`),
-    setClan: (label) => build((t) => setClan(t, label), (sheet) => `Clan ${sheet.clan.label}`),
-    setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10)), (sheet) => `Blood Potency ${sheet.bloodPotency}`),
-    setDisciplineDots: (key, dots) =>
-      build(
-        (t) => setDisciplineDots(t, key, clamp(dots, 0, 5)),
-        (sheet) => {
-          const d = sheet.disciplines.find((x) => x.key === canonicalKey(key));
-          return d ? `${d.label} ${d.dots}` : `${words(canonicalKey(key))} ${clamp(dots, 0, 5)}`;
-        },
-      ),
+      edit((t, sheet) => {
+        const r = clamp(rating, 0, 10);
+        const next = setTracked(t, "humanity.rating", r);
+        return sheet.tracking.humanity.stains > 10 - r ? setTracked(next, "humanity.stains", 10 - r) : next;
+      }),
+    setStains: (stains) => edit((t, sheet) => setTracked(t, "humanity.stains", clamp(stains, 0, 10 - sheet.tracking.humanity.rating))),
+    setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
+    setClan: (label) => {
+      if (current().spending !== null) return;
+      build((t) => setClan(t, label));
+    },
+    setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10))),
+    setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });
         return "refused";
       }
-      edit(() => text);
-      // An undo past the session's start (or a command) can leave a `spent` the session didn't write; restart the
-      // session from this sheet so the next raise is priced from what the file now says, not from a stale start.
-      const s = current();
-      if (s.spending && s.sheet.tracking.experience.spent !== s.spending.startSpent + totalCost(priceChanges(s.spending.start, s.sheet))) {
-        commit({ ...s, spending: { start: s.sheet, startSpent: s.sheet.tracking.experience.spent } });
-      }
+      const s = persist(current(), text);
+      commit({ ...s, editError: null });
       return s.saveState === "saved" ? "saved" : "unsaved";
     },
     setLocked: (locked) => {
       storeLocked(locked);
-      const s = current();
+      const s = locked ? closeOpen() : current();
       commit({ ...s, locked, spending: locked ? null : s.spending });
     },
     setSpending: (on) => {
       const s = current();
-      if (!on) return commit({ ...s, spending: null });
+      if (!on) {
+        if (s.spending === null) return;
+        return commit({ ...closeOpen(), spending: null });
+      }
       if (s.locked || s.spending !== null) return;
-      commit({ ...s, spending: { start: s.sheet, startSpent: s.sheet.tracking.experience.spent } });
+      const closed = closeOpen();
+      commit({ ...closed, spending: { start: closed.sheet, startSpent: closed.sheet.tracking.experience.spent } });
     },
     switchTo: (storageKey) => {
       const p = loadKey(storageKey);
       if (p === null) return false;
+      if (current().storageKey !== storageKey) closeOpen();
       setActiveKey(storageKey);
-      commit({ ...current(), storageKey, ...p, saveState: "saved", editError: null, taps: [], spending: null });
+      commit(opened(storageKey, loadKey(storageKey) ?? p, "saved"));
       return true;
     },
     reload: () => commit(loadInitial()),

@@ -13,11 +13,14 @@ function loaded(result: { current: ActiveSheet | null }): ActiveSheet {
   return result.current as ActiveSheet;
 }
 
-function withMarguerite() {
+function withMarguerite(locked = false) {
   const key = createSheet(MARGUERITE);
   setActiveKey(key);
+  setLocked(locked);
   return key;
 }
+
+const receipts = (c: ActiveSheet) => c.sheet.receipts;
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -41,12 +44,13 @@ describe("useActiveSheet", () => {
     expect(c.warnings.map((w) => w.code)).toEqual(["out-of-clan"]);
   });
 
-  it("setHunger edits only that value in the stored text", () => {
-    const key = withMarguerite();
+  it("setHunger edits only that value in the stored text, and adds its receipt at the end", () => {
+    const key = withMarguerite(true);
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setHunger(3));
     expect(loaded(result).sheet.tracking.hunger).toBe(3);
-    expect(loadText(key)).toBe(MARGUERITE.replace("  hunger: 2", "  hunger: 3"));
+    expect(loadText(key)!.startsWith(MARGUERITE.replace("  hunger: 2", "  hunger: 3"))).toBe(true);
+    expect(receipts(loaded(result))).toHaveLength(1);
   });
 
   it("hunger is clamped to 0-5", () => {
@@ -149,6 +153,13 @@ describe("useActiveSheet", () => {
     expect(c.sheet.name).toBe("New character");
   });
 
+  it("starts locked when nothing is stored", () => {
+    const key = createSheet(MARGUERITE);
+    setActiveKey(key);
+    expect(localStorage.getItem("kk.locked")).toBeNull();
+    expect(loaded(renderHook(() => useActiveSheet()).result).locked).toBe(true);
+  });
+
   it("lock persists", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
@@ -201,47 +212,93 @@ describe("lock in the store (v1.01): build values ignored, play values saved", (
   });
 });
 
-describe("tap journal (one undo history)", () => {
-  it("records each tap that changes the text, with a label and the text before and after", () => {
-    withMarguerite();
-    const { result } = renderHook(() => useActiveSheet());
-    const before = loaded(result).text;
-    act(() => loaded(result).actions.setHunger(4));
-    act(() => loaded(result).actions.setTrack("health", { superficial: 2, aggravated: 1 }));
-    const taps = loaded(result).taps;
-    expect(taps.map((t) => t.label)).toEqual(["Hunger 4", "Health 2 superficial, 1 aggravated"]);
-    expect(taps[0].before).toBe(before);
-    expect(taps[1].before).toBe(taps[0].after);
-    expect(taps[1].after).toBe(loaded(result).text);
-    expect(taps[1].seq).toBeGreaterThan(taps[0].seq);
-  });
-
-  it("a tap that changes nothing, and a command's applyText, are not taps", () => {
-    withMarguerite();
-    const { result } = renderHook(() => useActiveSheet());
-    const hunger = loaded(result).sheet.tracking.hunger;
-    act(() => loaded(result).actions.setHunger(hunger));
-    act(() => void loaded(result).actions.applyText(loaded(result).text.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5")));
-    expect(loaded(result).taps).toEqual([]);
-  });
-
-  it("loading (import reload, switching character) starts the journal afresh", () => {
-    withMarguerite();
-    const other = createSheet(MARGUERITE);
+describe("receipts for taps while locked", () => {
+  it("a Hunger tap is a receipt naming the change", () => {
+    withMarguerite(true);
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setHunger(4));
-    act(() => loaded(result).actions.reload());
-    expect(loaded(result).taps).toEqual([]);
+    expect(receipts(loaded(result))).toMatchObject([{ no: 1, kind: "tap", result: "Tap: Hunger 2 → 4", changes: { hunger: [2, 4] } }]);
+    expect(receipts(loaded(result))[0].open).toBeUndefined();
+  });
+
+  it("taps on the same value in a row merge into one receipt", () => {
+    withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setHunger(3));
-    act(() => void loaded(result).actions.switchTo(other));
-    expect(loaded(result).taps).toEqual([]);
+    act(() => loaded(result).actions.setHunger(4));
+    act(() => loaded(result).actions.setHunger(5));
+    expect(receipts(loaded(result))).toMatchObject([{ kind: "tap", changes: { hunger: [2, 5] } }]);
+    act(() => loaded(result).actions.setStains(2));
+    expect(receipts(loaded(result))).toHaveLength(2);
   });
 
-  it("keeps the last 30 taps", () => {
+  it("a tap back where it began leaves no receipt; a tap that changes nothing adds none", () => {
+    withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setHunger(3));
+    act(() => loaded(result).actions.setHunger(2));
+    act(() => loaded(result).actions.setHunger(2));
+    expect(receipts(loaded(result))).toEqual([]);
+  });
+
+  it("a command's applyText adds no receipt of its own", () => {
+    withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => void loaded(result).actions.applyText(loaded(result).text.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5")));
+    expect(receipts(loaded(result))).toEqual([]);
+  });
+});
+
+describe("an editing stretch (unlocked, spending off)", () => {
+  it("edits gather in one open receipt; locking closes it", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
-    for (let i = 0; i < 35; i++) act(() => loaded(result).actions.setHunger(i % 2 ? 1 : 4));
-    expect(loaded(result).taps).toHaveLength(30);
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 3));
+    act(() => loaded(result).actions.setClan("Brujah"));
+    expect(receipts(loaded(result))).toMatchObject([{ kind: "edit", open: true, changes: { "skills.stealth": [2, 3], clan: ["Toreador", "Brujah"] } }]);
+    act(() => loaded(result).actions.setLocked(true));
+    const [r] = receipts(loaded(result));
+    expect(r.open).toBeUndefined();
+    expect(r.result).toBe("Edited while unlocked: Stealth 2 → 3, Clan Toreador → Brujah");
+  });
+
+  it("a Hunger tap while unlocked joins the open receipt", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 3));
+    act(() => loaded(result).actions.setHunger(4));
+    expect(receipts(loaded(result))).toHaveLength(1);
+    expect(receipts(loaded(result))[0].changes).toEqual({ "skills.stealth": [2, 3], hunger: [2, 4] });
+  });
+
+  it("a raise then lowered back leaves no receipt", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 3));
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 2));
+    expect(receipts(loaded(result))).toEqual([]);
+  });
+
+  it("switching character closes the stretch on the character being left (Review Focus 4)", () => {
+    const first = withMarguerite();
+    const other = createSheet(as104("name: Bo\nclan: Gangrel\n"));
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 3));
+    act(() => void loaded(result).actions.switchTo(other));
+    expect(receipts(loaded(result))).toEqual([]);
+    expect(loadText(first)).toMatch(/Edited while unlocked: Stealth 2 → 3/);
+    expect(loadText(first)).not.toMatch(/open: true/);
+  });
+
+  it("a reload with an open edit receipt resumes it, unlocked", () => {
+    withMarguerite();
+    const first = renderHook(() => useActiveSheet());
+    act(() => loaded(first.result).actions.setTrait("skills", "stealth", 3));
+    localStorage.setItem("kk.locked", "1");
+    const second = renderHook(() => useActiveSheet());
+    expect(loaded(second.result).locked).toBe(false);
+    act(() => loaded(second.result).actions.setTrait("skills", "brawl", 1));
+    expect(receipts(loaded(second.result))).toHaveLength(1);
   });
 });
 
@@ -264,12 +321,11 @@ describe("a character saved before 1.04 (Review Focus 5)", () => {
 });
 
 describe("setBloodPotency in the store", () => {
-  it("unlocked: sets it and records a tap named Blood Potency N", () => {
+  it("unlocked: sets it", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setBloodPotency(3));
     expect(loaded(result).sheet.bloodPotency).toBe(3);
-    expect(loaded(result).taps.at(-1)?.label).toBe("Blood Potency 3");
   });
 
   it("clamps to 0-10", () => {
@@ -282,24 +338,22 @@ describe("setBloodPotency in the store", () => {
   });
 
   it("locked: nothing changes", () => {
-    withMarguerite();
-    setLocked(true);
+    withMarguerite(true);
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setBloodPotency(3));
     expect(loaded(result).sheet.bloodPotency).toBe(1);
-    expect(loaded(result).taps).toEqual([]);
+    expect(receipts(loaded(result))).toEqual([]);
   });
 });
 
 describe("setDisciplineDots in the store (Powers stage 1)", () => {
   const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
 
-  it("sets the dots and records a tap named after the Discipline", () => {
+  it("sets the dots", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setDisciplineDots("presence", 3));
     expect(presence(loaded(result))).toBe(3);
-    expect(loaded(result).taps.at(-1)?.label).toBe("Presence 3");
   });
 
   it("clamps to 0-5", () => {
@@ -310,17 +364,17 @@ describe("setDisciplineDots in the store (Powers stage 1)", () => {
   });
 
   it("does nothing while locked", () => {
-    withMarguerite();
-    setLocked(true);
+    withMarguerite(true);
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setDisciplineDots("presence", 3));
     expect(presence(loaded(result))).toBe(2);
-    expect(loaded(result).taps).toEqual([]);
+    expect(receipts(loaded(result))).toEqual([]);
   });
 
   it("a shape the editor can't change leaves the text alone and explains", () => {
     const key = createSheet(MARGUERITE.replace("  auspex:\n    dots: 1", "  auspex:\n    dots: [1]"));
     setActiveKey(key);
+    setLocked(false);
     const { result } = renderHook(() => useActiveSheet());
     const before = loaded(result).text;
     act(() => loaded(result).actions.setDisciplineDots("auspex", 2));
@@ -334,21 +388,31 @@ describe("spending experience (a session)", () => {
   const spent = (c: ActiveSheet) => c.sheet.tracking.experience.spent;
   const presence = (c: ActiveSheet) => c.sheet.disciplines.find((d) => d.key === "presence")!.dots;
 
-  it("spending: a raise charges and writes spent in the same tap; undo takes both back", () => {
+  it("each raise charges and updates one open spend receipt; switching off closes it with the price", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setSpending(true));
     expect(loaded(result).spending?.startSpent).toBe(15);
     act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 2×5 + 3×5 = 25
-    expect(spent(loaded(result))).toBe(40);
-    expect(loaded(result).taps).toHaveLength(1);
-    const tap = loaded(result).taps.at(-1)!;
-    expect(tap.before).toContain("experience: { earned: 15, spent: 15 }");
-    expect(tap.after).toContain("experience: { earned: 15, spent: 40 }");
-    // The roll log's undo puts a tap's `before` text back: one step takes back the dots and the XP.
-    act(() => void loaded(result).actions.applyText(tap.before));
-    expect(loaded(result).sheet.attributes.strength).toBe(1);
-    expect(spent(loaded(result))).toBe(15);
+    act(() => loaded(result).actions.setDisciplineDots("presence", 3)); // in clan: 15
+    expect(spent(loaded(result))).toBe(55);
+    expect(receipts(loaded(result))).toMatchObject([
+      { kind: "spend", open: true, input: "spending session", changes: { "attributes.strength": [1, 3], "experience.spent": [15, 55], "disciplines.presence.dots": [2, 3] } },
+    ]);
+    act(() => loaded(result).actions.setSpending(false));
+    const [r] = receipts(loaded(result));
+    expect(r.open).toBeUndefined();
+    expect(r.result).toBe("Strength 1 → 3 (25 XP), Presence 2 → 3 (15 XP). 40 spent");
+  });
+
+  it("switching spending on closes the open edit receipt first", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setTrait("skills", "stealth", 3));
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setTrait("attributes", "strength", 2));
+    expect(receipts(loaded(result)).map((r) => [r.kind, r.open ?? false])).toEqual([["edit", false], ["spend", true]]);
+    expect(loaded(result).spending?.start.skills.stealth).toBe(3);
   });
 
   it("lowering a raise from this session refunds; lowering below the start is free", () => {
@@ -365,6 +429,7 @@ describe("spending experience (a session)", () => {
     expect(spent(loaded(result))).toBe(15);
     act(() => loaded(result).actions.setDisciplineDots("presence", 2));
     expect(spent(loaded(result))).toBe(15);
+    expect(receipts(loaded(result))).toEqual([]);
   });
 
   it("Blood Potency and Disciplines are charged too", () => {
@@ -387,7 +452,18 @@ describe("spending experience (a session)", () => {
     expect(spent(loaded(result))).toBe(15);
   });
 
-  it("locking, switching character or reloading turns spending off; unlocking doesn't resume it", () => {
+  it("setClan is ignored while spending and works after", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setClan("Brujah"));
+    expect(loaded(result).sheet.clan.key).toBe("toreador");
+    act(() => loaded(result).actions.setSpending(false));
+    act(() => loaded(result).actions.setClan("Brujah"));
+    expect(loaded(result).sheet.clan.key).toBe("brujah");
+  });
+
+  it("locking or switching character ends spending; unlocking doesn't resume it", () => {
     withMarguerite();
     const other = createSheet(as104("name: Other\nclan: Brujah\n"));
     const { result } = renderHook(() => useActiveSheet());
@@ -400,66 +476,35 @@ describe("spending experience (a session)", () => {
     act(() => loaded(result).actions.setSpending(true));
     act(() => void loaded(result).actions.switchTo(other));
     expect(loaded(result).spending).toBeNull();
-
-    act(() => loaded(result).actions.setSpending(true));
-    act(() => loaded(result).actions.reload());
-    expect(loaded(result).spending).toBeNull();
   });
 
   it("locked: setSpending(true) does nothing", () => {
-    withMarguerite();
-    setLocked(true);
+    withMarguerite(true);
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setSpending(true));
     expect(loaded(result).spending).toBeNull();
   });
 
-  it("an undo back past the session's start restarts the session there (final review I1)", () => {
-    withMarguerite();
-    const { result } = renderHook(() => useActiveSheet());
-    act(() => loaded(result).actions.setSpending(true));
-    act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 25: spent 40
-    const bought = loaded(result).taps.at(-1)!;
-    act(() => loaded(result).actions.setSpending(false));
-    act(() => loaded(result).actions.setSpending(true)); // start: Strength 3, spent 40
-    act(() => void loaded(result).actions.applyText(bought.before)); // undo: Strength 1, spent 15
-    expect(loaded(result).spending?.start.attributes.strength).toBe(1);
-    expect(loaded(result).spending?.startSpent).toBe(15);
-    act(() => loaded(result).actions.setTrait("attributes", "strength", 2)); // 10
-    expect(spent(loaded(result))).toBe(25);
-    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 4)); // 20
-    expect(spent(loaded(result))).toBe(45);
-  });
-
-  it("an undo of a free correction made before the session never bills it to a later raise (final review I1)", () => {
-    withMarguerite();
-    const { result } = renderHook(() => useActiveSheet());
-    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 1)); // spending off: free
-    const correction = loaded(result).taps.at(-1)!;
-    act(() => loaded(result).actions.setSpending(true)); // start: Dexterity 1, spent 15
-    act(() => void loaded(result).actions.applyText(correction.before)); // undo: Dexterity 3, spent 15
-    expect(loaded(result).spending?.start.attributes.dexterity).toBe(3);
-    act(() => loaded(result).actions.setBloodPotency(2)); // 20
-    expect(spent(loaded(result))).toBe(35);
-  });
-
-  it("an undo inside the session keeps it: what's left is still listed against the same start", () => {
-    withMarguerite();
-    const { result } = renderHook(() => useActiveSheet());
-    act(() => loaded(result).actions.setSpending(true));
-    act(() => loaded(result).actions.setTrait("attributes", "strength", 3)); // 25: spent 40
-    act(() => loaded(result).actions.setTrait("attributes", "dexterity", 4)); // 20: spent 60
-    act(() => void loaded(result).actions.applyText(loaded(result).taps.at(-1)!.before));
-    expect(spent(loaded(result))).toBe(40);
-    expect(loaded(result).spending?.start.attributes.strength).toBe(1);
-    expect(loaded(result).spending?.startSpent).toBe(15);
-  });
-
-  it("a session is never saved: a fresh load starts with it off", () => {
+  it("a reload with an open spend receipt resumes spending with the same start", () => {
     withMarguerite();
     const first = renderHook(() => useActiveSheet());
     act(() => loaded(first.result).actions.setSpending(true));
+    act(() => loaded(first.result).actions.setTrait("attributes", "strength", 3)); // 25
     const second = renderHook(() => useActiveSheet());
-    expect(loaded(second.result).spending).toBeNull();
+    const c = loaded(second.result);
+    expect(c.locked).toBe(false);
+    expect(c.spending?.start.attributes.strength).toBe(1);
+    expect(c.spending?.startSpent).toBe(15);
+    act(() => loaded(second.result).actions.setTrait("attributes", "dexterity", 4)); // 20
+    expect(spent(loaded(second.result))).toBe(60);
+    expect(receipts(loaded(second.result))).toHaveLength(1);
+  });
+
+  it("starting a session with nothing bought leaves no receipt", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setSpending(false));
+    expect(receipts(loaded(result))).toEqual([]);
   });
 });

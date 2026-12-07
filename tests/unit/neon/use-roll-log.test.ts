@@ -20,7 +20,6 @@ function character(text: string, outcome: () => "saved" | "refused") {
       locked: false,
       saveState: "saved",
       editError: null,
-      taps: [],
       spending: null,
       actions: {
         applyText: (next: string) => {

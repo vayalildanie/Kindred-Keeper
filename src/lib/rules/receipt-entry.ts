@@ -7,7 +7,8 @@ import { summarizeRoll, type Roll } from "./dice";
 import type { LogEntry } from "./run-command";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const stamp = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/** A receipt's time: local "YYYY-MM-DDTHH:MM". */
+export const stamp = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** A local "YYYY-MM-DDTHH:MM" back to milliseconds (0 when it can't be read). */
 function timeOf(s: string): number {
