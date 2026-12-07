@@ -16,7 +16,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-02 | `specs/2026-12-02-format-1.04-design.md` (replaces the 2026-11-25 header and Disciplines parts) | `plans/2026-12-02-format-1.04.md` | Done (1.04, live) |
 | 2026-12-02 | `specs/2026-12-02-powers-locked-view-design.md` | `plans/2026-12-03-powers-locked-view.md` | Done (1.04, live) |
 | 2026-12-03 | `specs/2026-12-03-xp-spending-design.md` | `plans/2026-12-03-xp-spending.md` | Done (1.04, live) |
-| 2026-12-03 | `specs/2026-12-03-v1.05-design.md` (1.05 working doc: spending as a mode, buying powers, creation) | not written yet | Draft; part A decided in part |
+| 2026-12-03 | `specs/2026-12-03-v1.05-design.md` (1.05 working doc: part A play, editing and spending states with receipts in the file; B buying powers; C creation) | `plans/2026-12-07-v1.05-part-a.md` (part A) | Part A built 2026-12-07 on branch `v1.05-part-a`, not released; parts B and C draft |
 | 2026-11-30 | `specs/2026-11-30-character-creation-design.md` | not written yet | Draft, 1.05 |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;

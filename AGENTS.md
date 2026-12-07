@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.04, live since 2026-12-02)
+## What is done (version 1.04 live since 2026-12-02; 1.05 part A built on branch `v1.05-part-a`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -34,8 +34,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   command runs; on phones the fold stays); several characters in browser storage.
 - **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
   stains, Rouse, Feed) always change and save at once, like an auto-save. Build values (dots, maximums,
-  experience, Blood Potency, the clan chooser on Story) change only while unlocked. Export can add the roll history
-  as comments.
+  experience, Blood Potency, the clan chooser on Story) change only while unlocked. (1.05 changes this; see below.)
 - **PWA:** manifest, icons, hand-written service worker (offline after one visit), "Update available" prompt.
 - **Clan art:** the header badge shows the clan symbol and the page rail shows the clan's name lettering, both lit
   in the clan colour. Every logo is sized so its letters are the same height.
@@ -45,9 +44,9 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Dice symbols:** More → Settings → "Toggle Dice Symbols" shows the Dark Pack dice symbols on receipt dice
     (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`).
   - **Receipts:** one is open at a time; tap another to open it, tap its heading to fold it.
-  - **One undo history:** taps on the sheet join the undo history (the store's `taps` journal, taken in by the roll
-    log before each command), so `undo` walks back through taps and commands alike; undo removes the receipt and
-    shows a note instead of printing one; a Willpower receipt says which roll it re-rolled ("re-roll of No.0001").
+  - **One undo history:** taps on the sheet join the undo history, so `undo` walks back through taps and commands
+    alike; undo removes the receipt and shows a note instead of printing one; a Willpower receipt says which roll it
+    re-rolled ("re-roll of No.0001"). (1.05 keeps this history in the character file.)
   - **Commands:** `mend agg` (3 Rouse checks heal 1 aggravated Health), `rest agg` (1 aggravated Willpower),
     `remorse` (V5 Remorse check), `;` to run several commands, a tidied `help` list.
 - **1.04 (2026-12-02), mostly the Powers tab:**
@@ -76,6 +75,20 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Power list** (`data/powers/powers.yaml`, rules in `docs/DISCIPLINE-POWERS-CONTEXT.md`): every power, ritual,
     ceremony and formula the Powers tab will offer, from the Paradox VTM wiki (CC BY-SA 3.0, credited; not MIT).
     Not used by the app yet; the owner is polishing it.
+- **1.05 part A (2026-12-07, branch `v1.05-part-a`, not released):**
+  - **Character format 1.05:** `sheet: 1.05`; a 1.04 file is refused with a message naming both versions. More shows
+    the app version and the format it opens.
+  - **Receipts in the file:** a `receipts:` section the app writes (`src/lib/sheet/receipts.ts`; newest last, 30 at
+    most), each receipt with its `changes` (before and after, `src/lib/sheet/changes.ts`). Rolls, taps, editing
+    stretches and spending sessions are receipts, so `undo`, `reroll`, `willpower` and a waiting Blood Surge work
+    across a reload, an export and an import. `undo` stops, naming the value, when something changed it since.
+  - **Three states:** locked (play; the app opens locked, and an import locks it): commands run, a tap is a receipt
+    (taps on the same values in a row merge). Unlocked (editing): no command line, a "Lock" line instead; one open
+    `edit` receipt per stretch, closed by a lock. Spending: one open `spend` receipt, priced by the V5 table; the
+    receipts are put away on every page, the clan is fixed, and Import, Export and Delete are off. A reload in the
+    middle of a stretch or session resumes it, unlocked.
+  - **Include Receipts** (More → Settings, on by default): Export keeps the receipts; off, it leaves them out. The
+    "Include roll history" comments are gone.
 - **Not done yet:** the unlocked Powers design (choosing powers from the list, option B writes of `disciplines:`),
   character creation (1.05), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.

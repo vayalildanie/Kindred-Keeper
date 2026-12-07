@@ -1,6 +1,7 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-03 (version 1.04). Repo: github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
+Updated 2026-12-07 (1.04 live; 1.05 part A built on branch `v1.05-part-a`, not merged or released). Repo:
+github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
 moved from `Documents/kindredKeeper/Kindred-Keeper/` to `Documents/Kindred-Keeper/`; the old workspace (with
@@ -24,6 +25,7 @@ the Dark Pack.
 - Checked 2026-12-03 after the move: `npm run check` green (894 unit tests in 49 files, lint 0 errors, types, build);
   Playwright 79 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit)
   across desktop, Pixel 7 and iPhone 14. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
+  On branch `v1.05-part-a` (2026-12-07): 956 unit tests in 53 files, Playwright 94 pass and 5 skipped, Python 30.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
   older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
   Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).
@@ -47,9 +49,14 @@ the Dark Pack.
   Powers design uses it; draw on it for anything that lists or picks powers, and keep it updated.
 - **Left from 1.03:** Impaired dice penalties (Core shows the tag; no roll loses dice yet) and optional aliases for
   `mend` and `rest`. Everything else from 1.03 shipped.
-- **1.05 is being specified** in `docs/superpowers/specs/2026-12-03-v1.05-design.md`. Decided: while spending, the
-  clan is frozen, commands are blocked and the receipts are dismissed on every tab (which settles the old
-  clan-change pricing question). Open: whether `undo` stays allowed while spending.
+- **1.05 part A is built** (branch `v1.05-part-a`; spec `docs/superpowers/specs/2026-12-03-v1.05-design.md` part A,
+  plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`): character format 1.05 (`sheet: 1.05`; 1.04 files are
+  refused); receipts saved in the character file (`receipts:`, 30 at most, each with its `changes`), so `undo`,
+  `reroll`, `willpower` and a waiting Blood Surge work across a reload, an export and an import; three states:
+  locked (play; the only state where commands run, and the one the app opens in), unlocked (editing: one `edit`
+  receipt per stretch, a "Lock" line in place of the command line) and spending (one `spend` receipt; receipts put
+  away, clan fixed, no import, export or delete); Include Receipts on More → Settings. Parts B and C of the spec
+  (the unlocked Powers design, character creation) are still to come.
 - Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later".
 
@@ -62,16 +69,19 @@ the Dark Pack.
   ignores them while locked. A new editable value must pick one side.
 - Spending: a new build editor is charged with no extra work, as long as its change goes through `build()` and its
   trait is priced in `priceChanges` (`src/lib/rules/xp.ts`). Specialties, advantages and rites are priced already.
-  The session (`spending` in the store) is never saved; a lock, a character switch or a reload ends it.
-- The last roll and a waiting Blood Surge belong to one character: `willpower` never spends another character's
-  Willpower, and a surge never follows you to another character.
-- Every command that changes the sheet or the roll state goes through the undo stack (`undo-stack.ts`); each step
-  records the text, last roll and waiting surge before it. New commands need tests for undo, reroll, lock and a
-  character switch.
+  Since 1.05 the session is an open `spend` receipt in the file; a lock, the switch or a character switch closes
+  it, and a reload resumes it (unlocked).
+- Since 1.05 the last roll and a waiting Blood Surge are read from the character's own receipts, so they always
+  belong to that character.
+- Every command that changes the sheet writes its receipt, with `changes` from `diffSheets`
+  (`src/lib/sheet/changes.ts`), in the same text as the change (`use-roll-log.ts`). Every change made in the store
+  is recorded by `recorded()` in `use-active-sheet.ts` (a tap, or the open edit or spend receipt). New commands and
+  new editors need tests for undo, reroll, lock and a character switch.
 - Side sessions must work on their own branch or worktree: on 2026-11-30 a side session committed onto the branch
   the main session had checked out, right after a squash.
-- `undo`/`reroll` compare the sheet text with what the command left behind and stop if anything else changed it;
-  keep that guard if you add new ways to edit.
+- `undo` (`undoLast` in `src/lib/sheet/changes.ts`) checks that every value in the newest receipt's `changes` still
+  reads its "after" value, and stops with a message naming the first one that doesn't; keep that guard if you add
+  new ways to edit.
 - Visual screenshot baselines are Windows-only; other systems need `--update-snapshots` once.
 
 ## Paradox material that would break the Dark Pack if monetised

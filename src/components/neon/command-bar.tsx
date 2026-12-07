@@ -38,7 +38,7 @@ export function CommandBar(props: CommandBarProps) {
             ›
           </span>
           <p className="unl-t">{UNLOCKED}</p>
-          <button type="button" className="go ready" onClick={props.onLock}>
+          <button type="button" className="go ready lockb" onClick={props.onLock}>
             Lock
           </button>
         </div>

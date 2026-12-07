@@ -7,15 +7,17 @@ rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in
 
 | File | What it does |
 | --- | --- |
-| `read.ts` | `readSheet(text)`: opens the YAML and returns `{ ok, sheet, warnings }` or `{ ok: false, error }` with a line number. Broken YAML, duplicate keys, tabs, a missing name or clan, and (1.04) a `sheet:` version it doesn't read or a Disciplines section that doesn't list all 12 with `dots:` stop a file opening; everything else is a warning. |
+| `read.ts` | `readSheet(text)`: opens the YAML and returns `{ ok, sheet, warnings }` or `{ ok: false, error }` with a line number. Broken YAML, duplicate keys, tabs, a missing name or clan, and (1.04) a `sheet:` version it doesn't read (1.05 opens only `sheet: 1.05`) or a Disciplines section that doesn't list all 12 with `dots:` stop a file opening; everything else is a warning. |
 | `read-traits.ts`, `read-disciplines.ts`, `read-advantages.ts`, `read-tracking.ts` | One section each: identity, attributes, skills, specialties; disciplines; merits, backgrounds, loresheets, flaws, convictions; the `tracking:` block. |
 | `version.ts`, `data/format.json` | The `sheet:` line (read as text, so 1.10 isn't 1.1): which versions open (`min` to `app`), `isOldFormat` for stored characters. `format.json` also gives `APP_VERSION`. |
-| `blank.ts` | `disciplinesSection()` and `blankSheetText()`: a valid 1.04 text (the starter character, and tests). |
+| `blank.ts` | `disciplinesSection()` and `blankSheetText()`: a valid text in the current format (the starter character, and tests). |
 | `types.ts` | The `Sheet` shape and warning codes. |
 | `names.ts` | Canonical trait, discipline and clan names and spellings. |
 | `numbers.ts`, `yaml-nodes.ts` | Small helpers for reading dots and walking YAML nodes. |
 | `edit.ts` | Comment-preserving edits: `setTracked`, `setTrack`, `setTrackMax`, `setTrait`, `setClan`, `setDisciplineDots` (re-reads its result and refuses anything but that one change), `setBloodPotency` (1.04, Powers − / +), `ensureId`, `writeId`. Each splices the new value into the original text. |
 | `match.ts` | Re-import matching by `tracking.id` (new, replace, or ask about a rename). |
+| `receipts.ts` | 1.05: the `receipts:` section the app writes. `readReceipts` (a broken receipt is a `bad-receipt` warning, never a refusal), `writeReceipts(text, list)` (replaces only that section, keeps the BOM and line endings; an empty list removes it), `RECEIPT_LIMIT` (30), `closeOpenReceipts`, `withoutReceipts`. The one section the app rewrites whole; it is the app's, not the user's. |
+| `changes.ts` | 1.05: `diffSheets` (what changed, as `path: [before, after]`), `mergeChanges`, `describeChanges` ("Stealth 1 → 2"), and `undoLast(text)`: checks every value in the newest receipt still reads its "after", sets each back, drops the receipt; otherwise names the value that changed since. |
 
 ## May import
 
@@ -24,7 +26,8 @@ folder, never the other way round.
 
 ## Rules that bite
 
-- **Never re-serialise the document.** Edits splice text, so the user's comments, order and spacing survive byte for
+- **Never re-serialise the document.** (The `receipts:` section is the one exception: the app owns it and rewrites it
+  whole, in place.) Edits splice text, so the user's comments, order and spacing survive byte for
   byte. A value written in a shape the editor can't change throws; callers show that as `editError`.
 - **Fixtures are the contract.** `schema/sheet-fixtures/<case>/` holds an input file and the expected output. The
   Python reader in `python/kk_sheet/` reads the same fixtures; change both readers together. Regenerate outputs with

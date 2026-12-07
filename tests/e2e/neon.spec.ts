@@ -259,3 +259,85 @@ test("Spend experience: a raise on Core is charged and listed on Advance", async
   await expect(main.getByRole("region", { name: "This session" })).toContainText("Strength 1 → 2 · 10 XP");
   await expect(main.getByRole("region", { name: "Spent" })).toContainText("25");
 });
+
+// 1.05 part A: receipts live in the character file; commands run only while locked.
+const receiptList = (page: Page) => page.locator(".rlist:visible").first();
+
+test("1.05: a roll survives a reload and undo still works", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).fill("3");
+  await input(page).press("Enter");
+  await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
+  await page.reload();
+  await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "Undid 3" }).first()).toBeVisible();
+});
+
+test("1.05: spend experience, lock, see the session receipt, undo it", async ({ page }) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Advance");
+  await page.getByRole("main").getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Core");
+  const set2 = page.getByRole("main").getByRole("button", { name: "Set Strength to 2" });
+  await set2.scrollIntoViewIfNeeded();
+  await set2.click();
+  await toggleLock(page);
+  await go(page, "Core");
+  await expect(receiptList(page).locator("article.rc")).toContainText("Strength 1 → 2");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(page.getByRole("main").getByRole("group", { name: "Strength: 1 of 5" })).toBeVisible();
+});
+
+test("1.05: export with receipts and re-import keeps them, and undo works after", async ({ page }) => {
+  await withMarguerite(page);
+  await input(page).fill("3");
+  await input(page).press("Enter");
+  await go(page, "More");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export .yaml" }).click()]);
+  const exported = readFileSync(await download.path(), "utf8");
+  expect(exported).toMatch(/^receipts:/m);
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await page.getByLabel("Import .yaml").setInputFiles({ name: "m.yaml", mimeType: "text/yaml", buffer: Buffer.from(exported) });
+  await expect(page.getByRole("status").filter({ hasText: "Replaced Marguerite Vale" })).toBeVisible();
+  await go(page, "Core");
+  await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "Undid 3" }).first()).toBeVisible();
+});
+
+test("1.05: no receipts on any page while spending; back after", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).fill("3");
+  await input(page).press("Enter");
+  await expect(receiptList(page).locator("article.rc")).toBeVisible();
+  await toggleLock(page);
+  await go(page, "Advance");
+  const spend = page.getByRole("main").getByRole("button", { name: "Spend experience" });
+  await spend.click();
+  await go(page, "Core");
+  await expect(page.locator(".rc:visible, .mini-b:visible")).toHaveCount(0);
+  await go(page, "Advance");
+  await spend.click();
+  await go(page, "Core");
+  await expect(receiptList(page).locator("article.rc")).toBeVisible();
+});
+
+test("1.05: unlocked shows the Lock line; Lock brings the command line back", async ({ page }) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  const banner = page.getByRole("banner");
+  await expect(banner).toContainText("Unlocked for editing. Lock to roll.");
+  await expect(input(page)).toHaveCount(0);
+  // By keyboard: on phones the "Update available" toast can sit over the dock and take a tap.
+  await banner.getByRole("button", { name: "Lock", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(input(page)).toBeVisible();
+});

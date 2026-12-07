@@ -199,7 +199,7 @@ tracking:
   experience: { earned: 15, spent: 15 }
 ```
 
-This block holds the values that change during play. Keep it at the bottom; the app updates it as you tap.
+This block holds the values that change during play. Keep it near the end (only the app's receipts come after it); the app updates it as you tap.
 
 - **Hunger** (0 to 5) is how badly they need blood; it starts at 1.
 - **Health** and **Willpower** each have a maximum and two kinds of damage: **superficial** (light) and **aggravated** (serious). Health max is Stamina + 3 and Willpower max is Composure + Resolve; leave `max` out to use that. If something raises it, write your own number and the app keeps it (with a small note that the formula says otherwise).
@@ -207,9 +207,32 @@ This block holds the values that change during play. Keep it at the bottom; the 
 - **Experience** is what they have **earned** and **spent**.
 - The first time the app saves your character it adds an `id:` line here. The app adds this; don't change it. It lets the app recognise the same character when you import an edited copy.
 
+## Receipts
+
+```yaml
+receipts:  # written by KindredKeeper; newest last, 30 at most
+  - no: 1
+    time: "2026-12-07T21:15"
+    kind: "roll"
+    input: "(dex + stealth) diff 2"
+    result: "Success: 2 successes vs 2"
+    roll: { difficulty: 2, rerolled: false, dice: [7, 3, "h10"] }
+  - no: 2
+    time: "2026-12-07T21:16"
+    kind: "rouse"
+    input: "rouse"
+    result: "Rouse 4: fail. Hunger 1 → 2"
+    changes: { "hunger": [1, 2] }
+    rouse: { dice: [4], hunger_before: 1, hunger_after: 2 }
+```
+
+The app keeps its receipts here: your rolls, your taps, each stretch of editing and each session of spending experience, with what each one changed (`changes`: the value before and after). That is how `undo` still works after you reload the page, or export the character and import it somewhere else. Only the newest 30 are kept.
+
+You don't write this section, and you don't need to read it. Leave it at the end of the file. If you delete it, the character still opens; you only lose the receipts. If a receipt is damaged, the app tells you and skips it. To export a character without its receipts, turn off **Include Receipts** under More → Settings.
+
 ## Which version a file is for
 
-The first line, `sheet: 1.05`, says which KindredKeeper version the file is written for. Leave it as the template has it. A file from before 1.04 (with `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
+The first line, `sheet: 1.05`, says which KindredKeeper version the file is written for. Leave it as the template has it. A file written for an older version (`sheet: 1.04` or older, `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: the app says which version the file is for, and you copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
 
 Until KindredKeeper 2.0 the app is still being built, and a new format can mean characters saved in your browser by an older version are removed after the app offers you a download. Keep your `.yaml` files: they are your copy of the character.
 

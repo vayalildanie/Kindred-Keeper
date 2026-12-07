@@ -10,7 +10,8 @@ typed text ──parseCommand──▶ Command ──runCommand──▶ { entry
               (command.ts)                (run-command.ts, uses dice.ts and lib/sheet/edit.ts)
 ```
 
-The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new text and keeps the undo stack.
+The roll log in `src/components/neon/use-roll-log.ts` calls these and saves the new text together with the
+command's receipt (1.05: receipts live in the character file; `undo` is `undoLast` in `src/lib/sheet/changes.ts`).
 
 ## Files
 
@@ -20,7 +21,7 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
 | `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
 | `run-command.ts` | `runCommand`: rolls, Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
-| `history.ts` | Receipts as YAML comments for "Include roll history" on export. |
+| `receipt-entry.ts` | 1.05: between a saved receipt and one on screen. `toReceipt` (a command's result plus its `changes` → a `SavedReceipt`), `toEntry` (back to a screen receipt), `lastRollFrom` and `waitingSurge` (the last roll and a waiting Blood Surge, read from the receipts), `nextNo`, `stamp`. |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
 | `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
@@ -36,8 +37,8 @@ The roll log in `src/components/neon/use-roll-log.ts` calls these, saves the new
 - `reroll` is free: it undoes the last roll and runs the same command again (in the roll log, not here).
 - Rouse check: 1–5 raises Hunger; at Hunger 5 it warns of frenzy instead.
 - `bloodsurge`: one Rouse die, then surge dice by Blood Potency (BP 0 +1, 1–2 +2, 3–4 +3, 5–6 +4, 7–8 +5, 9–10 +6)
-  wait for the character's next dice-pool roll; one at a time. The roll log keeps what waits and restores it on
-  `undo` and `reroll`.
+  wait for the character's next dice-pool roll; one at a time. Since 1.05 what waits is read from the receipts
+  (the newest roll or `bloodsurge` decides), so `undo` and `reroll` restore it with the file.
 - `mend [1-3]`: one Rouse die per mend, each healing superficial Health by Blood Potency (BP 0–1 1, 2–3 2, 4–7 3,
   8–9 4, 10 5); stops once no superficial damage is left; aggravated untouched.
 - `rest [N]`: recovers superficial Willpower by the higher of Composure or Resolve (or N), up to the damage there is.

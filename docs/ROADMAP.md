@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-03 (1.04 live since 2026-12-02). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-07 (1.04 live since 2026-12-02; 1.05 part A built on branch `v1.05-part-a`, not released). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -10,7 +10,7 @@ The one task list. Updated 2026-12-03 (1.04 live since 2026-12-02). Architecture
 | Where the product lives | Its own repo, github.com/vayalildanie/Kindred-Keeper (this folder is the root), split out on 2026-11-29 with its full history. The old private workspace repo keeps the inspiration reference and real character files; neither ever enters this repo. |
 | Character format | **YAML**, one file per character, written by hand or from `templates/character.yaml`. Spec: `docs/superpowers/specs/2026-11-25-yaml-character-format-design.md`. |
 | Look | **Neon Nocturne** (mock-up `docs/mockups/e4-neon.html`): command line with dice preview, numbered roll receipts, clan colour with glow. Plain CSS in `src/app/neon.css` plus Tailwind v4; no component library. |
-| Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. |
+| Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. Since 1.05 the receipts (rolls, taps, editing stretches, spending sessions; 30 at most) live in that text too, in a `receipts:` section the app writes. |
 | PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
 | Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
 | Hosting | **GitHub Pages**: static export built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes on `main`. Players' data stays in their own browsers. |
@@ -46,9 +46,7 @@ Before designing:
   2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
   marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
   Antebrachia Ignium and Douse the Fear).
-- [ ] **1.05 part A, decided 2026-12-03:** while spending, the clan can't change, commands are blocked and the
-  receipts are dismissed on every tab (this settles the clan-change pricing question). Spec:
-  `docs/superpowers/specs/2026-12-03-v1.05-design.md`; open there: does `undo` stay allowed?
+- [x] **1.05 part A** (built 2026-12-07, plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`): see Done.
 - [ ] When the app first shows a power's `effect` or `notes` (the wiki's wording, used as written; owner,
   2026-12-06), add the CC BY-SA credit to the More page (`docs/DARK-PACK-LEGAL-NOTES.md`, "Power list").
 
@@ -62,8 +60,8 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 - [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
   is the filled-in comparison.
 - [ ] `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
-- [ ] Tapping a trait name on Core already adds it to the roll, locked or unlocked (`addTrait` in `command.ts`, which
-  also puts it inside brackets). Confirm with the owner whether locked taps on the dots should do anything more.
+- [ ] Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
+  also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
 
 ## Later
 
@@ -82,9 +80,6 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 - [ ] **Deferred minors:**
   - two browser tabs editing the same character overwrite each other (no `storage` listener);
   - the inline confirmations don't take keyboard focus;
-  - undo history lives only for the visit (memory only);
-  - only one last roll is kept: A rolls, switch to B, B rolls, back to A, and `willpower` says "Nothing to re-roll
-    yet" (it never charges the wrong character);
   - `(dex) diff 2rouse` names "diff" in its error; a Willpower re-roll receipt doesn't repeat a roll's Rouse
     reminder (the original receipt keeps it);
   - editor: `setPath` throws on YAML aliases and keyless flow values; a name given as an alias gets a misleading
@@ -98,6 +93,22 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **1.05 part A (2026-12-07, on branch `v1.05-part-a`, not released):** spec
+  `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part A), plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`.
+  - **Character format 1.05:** `sheet: 1.05` on every file; a 1.04 file is refused with a message naming both
+    versions. More shows the app version and the format it opens.
+  - **Receipts in the file:** a `receipts:` section (newest last, 30 at most) that the app writes; each receipt keeps
+    what it changed (`changes`, before and after). Rolls, taps, editing stretches and spending sessions are all
+    receipts, so they outlast a reload, an export and an import. `undo` takes back the newest receipt from the file,
+    and stops with a message when a value has changed since; `reroll`, `willpower` and a waiting Blood Surge also
+    come from the file.
+  - **Three states:** locked (play: commands run, taps are receipts, taps on the same values in a row merge),
+    unlocked (editing: no command line, a "Lock" line instead; one open `edit` receipt per stretch, closed by a lock),
+    spending (one open `spend` receipt priced by the V5 table, receipts put away on every page, the clan fixed, no
+    import, export or delete). The app opens locked; an imported character starts locked; a reload mid-stretch
+    resumes it, unlocked.
+  - **Include Receipts** (More → Settings, on by default) keeps the receipts in an export. The old "Include roll
+    history" comments are gone.
 - **1.04 (2026-12-02, live), mostly the Powers tab:**
   - **Character format 1.04** (spec `docs/superpowers/specs/2026-12-02-format-1.04-design.md`): `sheet: 1.04` on
     every file, all 12 Disciplines in the long form with `dots:`, refusals that name what to fix (old or newer
@@ -118,8 +129,9 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
     this session's purchases and the full trait-cost table; a "Spending XP · N left" header chip on every page; Blood
     Potency − / + on Powers (`setBloodPotency`). `templates/examples/dracula-xp-test.yaml` (300 earned, 85 spent) is
     the test character.
-  - **Discipline Powers Context Doc** (`docs/DISCIPLINE-POWERS-CONTEXT.md`, 2026-12-03): 320 powers, rituals,
-    ceremonies and formulae under the 12 Disciplines, 98 checked by the owner; not used by the app yet.
+  - **Discipline Powers Context Doc** (`docs/DISCIPLINE-POWERS-CONTEXT.md`, 2026-12-03; the list moved to
+    `data/powers/powers.yaml` on 2026-12-06): every power, ritual, ceremony and formula under the 12 Disciplines;
+    counts are in Next above. Not used by the app yet.
 - **1.03 (2026-12-01):**
   - **Remorse** (`remorse`): one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never
     Hunger dice; any success clears the stains and keeps Humanity, none costs 1 Humanity and the stains clear too.
@@ -127,7 +139,8 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
   - **One undo history:** taps on the sheet (Hunger, Health, Willpower, Humanity, stains, dots) are recorded by the
     store and become undo steps before the next command, so a tap no longer ends the history. Undo removes the
     undone receipt and shows a note ("Undid 4", "Undid tap: Hunger 3") instead of printing a receipt. A Willpower
-    receipt names its roll ("re-roll of No.0001"). Loading or switching character still starts afresh.
+    receipt names its roll ("re-roll of No.0001"). Loading or switching character still starts afresh. (1.05 moved
+    this history into the character file; see 1.05 part A.)
   - `mend agg`, `rest agg` and `;` chaining: spec `docs/superpowers/specs/2026-12-01-mend-rest-agg-chaining-design.md`.
     `mend agg` (3 Rouse checks heal 1 aggravated Health) and `rest agg` (1 aggravated Willpower), neither taking a
     number; `;` chains commands, each part with its own receipt and undo step. The `help` list was tidied.
