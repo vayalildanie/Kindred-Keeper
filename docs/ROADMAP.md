@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-07 (1.04 live since 2026-12-02; 1.05 part A built on branch `v1.05-part-a`, not released). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-07 (1.05 part A live since 2026-12-07). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -93,7 +93,7 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **1.05 part A (2026-12-07, on branch `v1.05-part-a`, not released):** spec
+- **1.05 part A (live since 2026-12-07):** spec
   `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part A), plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`.
   - **Character format 1.05:** `sheet: 1.05` on every file; a 1.04 file is refused with a message naming both
     versions. More shows the app version and the format it opens.

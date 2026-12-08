@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (version 1.04 live since 2026-12-02; 1.05 part A built on branch `v1.05-part-a`)
+## What is done (1.04 live since 2026-12-02; 1.05 part A live since 2026-12-07)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -75,7 +75,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Power list** (`data/powers/powers.yaml`, rules in `docs/DISCIPLINE-POWERS-CONTEXT.md`): every power, ritual,
     ceremony and formula the Powers tab will offer, from the Paradox VTM wiki (CC BY-SA 3.0, credited; not MIT).
     Not used by the app yet; the owner is polishing it.
-- **1.05 part A (2026-12-07, branch `v1.05-part-a`, not released):**
+- **1.05 part A (live since 2026-12-07):**
   - **Character format 1.05:** `sheet: 1.05`; a 1.04 file is refused with a message naming both versions. More shows
     the app version and the format it opens.
   - **Receipts in the file:** a `receipts:` section the app writes (`src/lib/sheet/receipts.ts`; newest last, 30 at

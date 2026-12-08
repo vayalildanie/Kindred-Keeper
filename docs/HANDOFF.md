@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-07 (1.04 live; 1.05 part A built on branch `v1.05-part-a`, not merged or released). Repo:
+Updated 2026-12-07 (1.05 part A live since 2026-12-07). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
