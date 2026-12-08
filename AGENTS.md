@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.04 live since 2026-12-02; 1.05 part A live since 2026-12-07)
+## What is done (1.05 live since 2026-12-08: part A 2026-12-07, part B 2026-12-08)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -89,7 +89,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     middle of a stretch or session resumes it, unlocked.
   - **Include Receipts** (More → Settings, on by default): Export keeps the receipts; off, it leaves them out. The
     "Include roll history" comments are gone.
-- **1.05 part B (built 2026-12-08 on branch `v1.05-part-b`, not released):** buying powers.
+- **1.05 part B (live since 2026-12-08):** buying powers.
   - **The power list in the app:** `src/lib/powers/` reads `data/powers/powers.yaml`, bundled as a generated
     `data.ts` (`npm run gen:powers`); amalgams and prerequisites are parsed (`prerequisite.ts`) and checked against
     the sheet (`qualify.ts`). Its credit shows on More.
@@ -103,7 +103,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Experience:** as many new rites as dots gained are free; extra rites cost level × 3.
   - **Lock reminder:** locking, or ending a spending session, lists every power missing its amalgam or
     prerequisite, with "Keep editing" and "Lock anyway".
-- **Not done yet:** character creation (1.05), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **Not done yet:** character creation (1.06), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

@@ -1,2 +1,3 @@
+* text=auto eol=lf
 schema/** -text
 schema/sheet-fixtures/** -text

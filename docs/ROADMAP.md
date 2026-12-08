@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-08 (1.05 part A live since 2026-12-07; part B built on a branch). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-08 (1.05 parts A and B live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -26,36 +26,17 @@ The one task list. Updated 2026-12-08 (1.05 part A live since 2026-12-07; part B
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Next: version 1.05 (spending as a mode, then the unlocked Powers design)
+## Next: version 1.06 (character creation)
 
-Working spec: `docs/superpowers/specs/2026-12-03-v1.05-design.md`.
+Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (moved from 1.05 part C; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills).
 
-Not designed yet. Choosing powers from the power list into the unfolded rows and the "N dots unnamed" slots,
-without overwhelming a new player with many unspent dots; amalgams under their main Discipline; option B writes of
-the `disciplines:` section; the lock visible on every page. Experience is already charged by the spending session
-(below, Done); whether the ritual or formula that comes with a new Blood Sorcery or Alchemy dot is free is this
-design's call. Owner decisions (2026-12-03): the full list of powers for every Discipline at levels 1 to 5, plus
-rituals, Oblivion ceremonies and Thin-blood formulae, bundled for offline use; powers only from official Renegade V5
-books (the Corebook, Players Guide, Blood Sigils, Cults of the Blood Gods, Sabbat: The Black Hand, Book of Nod
-Apocrypha; some books are left out for now). An entry **needs no book or page**: the Source column is optional
-information. The list is `data/powers/powers.yaml` (rules: `docs/DISCIPLINE-POWERS-CONTEXT.md`), a working draft
-the owner is polishing first.
-
-Before designing:
 - [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
   2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
   marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
   Antebrachia Ignium and Douse the Fear).
-- [x] **1.05 part A** (built 2026-12-07, plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`): see Done.
-- [x] **1.05 part B** (built 2026-12-08 on branch `v1.05-part-b`, plan `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`): see Done.
-- [x] The power list's CC BY-SA credit shows on More (`CREDITS.powerList`), now that cards show its wording.
-
-## Then: character creation (release 1.05)
-
-Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
-
-- [ ] A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1) and a
-  skill-spread box (Jack of all trades, Balanced, Specialist), counting down until everything is placed.
+- [ ] Allow importing an empty site template (still rejecting malformed YAML) and open it unlocked instead of locked.
+- [ ] A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1), a
+  skill-spread box (Jack of all trades, Balanced, Specialist), and Clan selection, counting down until everything is placed.
 - [ ] The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
 - [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
   is the filled-in comparison.
@@ -93,7 +74,7 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
-- **1.05 part B (built 2026-12-08 on branch `v1.05-part-b`, not released):** spec
+- **1.05 part B (2026-12-08, live):** spec
   `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part B), plan `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`.
   - The power list is bundled (`src/lib/powers/`, `npm run gen:powers`), with amalgams and prerequisites checked
     against the sheet.

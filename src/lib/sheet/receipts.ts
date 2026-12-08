@@ -238,7 +238,15 @@ function listOf(text: string): SavedReceipt[] {
 export function closeOpenReceipts(text: string): string {
   const list = listOf(text);
   if (!list.some((r) => r.open)) return text;
-  return writeReceipts(text, list.map(({ open: _open, ...r }) => r));
+  return writeReceipts(
+    text,
+    list.map((r) => {
+      if (!r.open) return r;
+      const copy = { ...r };
+      delete copy.open;
+      return copy;
+    }),
+  );
 }
 
 /** The text without its `receipts:` section (export with Include Receipts off). */

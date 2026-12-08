@@ -6,6 +6,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     environment: "jsdom",
+    pool: "vmThreads",
     globals: false,
     setupFiles: ["./vitest.setup.ts"],
     // Long play scenarios (many commands, each re-reading its YAML) can pass 5 s when the whole suite runs at once.

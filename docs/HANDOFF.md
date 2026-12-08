@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-08 (1.05 part A live since 2026-12-07; part B built on branch `v1.05-part-b`). Repo:
+Updated 2026-12-08 (1.05 parts A and B live on `main`, tagged `v1.05`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,15 +19,13 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.04** (`app` in `src/lib/sheet/data/format.json`, exported as `APP_VERSION` from `src/config/site.ts`,
-  shown on More), live since 2026-12-02. Everything is on `main`; the feature branches are merged and gone.
+- Version **1.05** (`app` in `src/lib/sheet/data/format.json`, exported as `APP_VERSION` from `src/config/site.ts`,
+  shown on More), live since 2026-12-08 (part A 2026-12-07, part B 2026-12-08). Everything is on `main`; the feature branches are merged and gone.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-03 after the move: `npm run check` green (894 unit tests in 49 files, lint 0 errors, types, build);
-  Playwright 79 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit)
-  across desktop, Pixel 7 and iPhone 14. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
-  On branch `v1.05-part-a` (2026-12-07): 956 unit tests in 53 files, Playwright 94 pass and 5 skipped, Python 30.
-  On branch `v1.05-part-b` (2026-12-08): 1038 unit tests in 60 files, Playwright 105 pass and 5 skipped (the
-  iPhone update-prompt test in `offline.spec.ts` is flaky: it failed once and passed 3 of 3 on a re-run), Python 31.
+- Checked 2026-12-08 for v1.05: `npm run check` green (1,042 unit tests in 60 files, lint 0 errors, types, build);
+  Playwright 105 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit; the
+  iPhone update-prompt test in `offline.spec.ts` is flaky: it failed once and passed 3 of 3 on a re-run)
+  across desktop, Pixel 7 and iPhone 14; Python 31. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
   older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
   Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).
@@ -51,22 +49,21 @@ the Dark Pack.
   Powers design uses it; draw on it for anything that lists or picks powers, and keep it updated.
 - **Left from 1.03:** Impaired dice penalties (Core shows the tag; no roll loses dice yet) and optional aliases for
   `mend` and `rest`. Everything else from 1.03 shipped.
-- **1.05 part A is built** (branch `v1.05-part-a`; spec `docs/superpowers/specs/2026-12-03-v1.05-design.md` part A,
+- **1.05 part A is live** (2026-12-07; spec `docs/superpowers/specs/2026-12-03-v1.05-design.md` part A,
   plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`): character format 1.05 (`sheet: 1.05`; 1.04 files are
   refused); receipts saved in the character file (`receipts:`, 30 at most, each with its `changes`), so `undo`,
   `reroll`, `willpower` and a waiting Blood Surge work across a reload, an export and an import; three states:
   locked (play; the only state where commands run, and the one the app opens in), unlocked (editing: one `edit`
   receipt per stretch, a "Lock" line in place of the command line) and spending (one `spend` receipt; receipts put
-  away, clan fixed, no import, export or delete); Include Receipts on More → Settings. Parts B and C of the spec
-  (the unlocked Powers design, character creation) are still to come.
-- **1.05 part B is built** (branch `v1.05-part-b`, not released; spec part B, plan
+  away, clan fixed, no import, export or delete); Include Receipts on More → Settings.
+- **1.05 part B is live** (2026-12-08; spec part B, plan
   `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`): the power list bundled in `src/lib/powers/` (`npm run
   gen:powers` after editing `data/powers/powers.yaml`); a new Discipline dot asks for its power and a free rite;
   amalgams and prerequisites blocked while spending, marked while unlocked, and listed by a reminder at Lock; the
   `disciplines:` section rebuilt in a fixed layout on every power change (the owner's call, 2026-12-07); receipts
   hold whole lists, so one undo takes back a session's dots, picks and experience.
-- Next: character creation, release 1.05 (part C; draft spec
-  `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later".
+- Next: character creation, release **1.06** (draft spec
+  `docs/superpowers/specs/2026-11-30-character-creation-design.md`, to be updated so empty templates open unlocked); everything else is under "Later".
 
 ## Carry-forward notes
 - React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
@@ -118,11 +115,10 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.04 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.05 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
-> Goal for this session: <pick from ROADMAP "Next", "Then" or "Later", e.g. the unlocked Powers design (choosing
-> powers from `docs/DISCIPLINE-POWERS-CONTEXT.md`), the character-creation guide on Core, or Impaired penalties>.
+> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. character creation for 1.06, or Impaired penalties>.
 > Saved characters are test data until 2.0: don't add migrations for old saves.
 > Rules: work test-first; change the user's YAML only through `src/lib/sheet/edit.ts` so comments and layout
 > survive; keep to the Dark Pack (own-words text, except the credited CC BY-SA wiki text in `data/powers/`; the notice verbatim from `CREDITS.darkPack.text`, no
@@ -130,5 +126,5 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 > pack: fine for this free project, but flag it, and the other items in `docs/DARK-PACK-LEGAL-NOTES.md`, before
 > any monetisation (that includes the official Dark Pack logo in `public/dark-pack/`). Keep the lock rule:
 > play values (Hunger, damage, Humanity, stains) always editable, build values only while unlocked. Name the next
-> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.05"). Commit only when I ask and never
+> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.06"). Commit only when I ask and never
 > push without my go-ahead, since a push to `main` publishes the site.

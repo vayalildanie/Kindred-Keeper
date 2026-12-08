@@ -23,8 +23,10 @@ const NOW = new Date(2026, 11, 7, 21, 15);
 const fresh = (input: string, dice: number[], surge = 0) =>
   runCommand(parseCommand(input, sheet)!, input, { text: TEXT, sheet, lastRoll: null, rng: seq(...dice), surge }).entry;
 const strip = (e: Partial<LogEntry> & { time?: number }) => {
-  const { id: _id, time: _time, ...rest } = e;
-  return rest;
+  const copy = { ...e };
+  delete copy.id;
+  delete copy.time;
+  return copy;
 };
 const r = (no: number, kind: string, extra: Partial<SavedReceipt> = {}): SavedReceipt => ({ no, time: "2026-12-07T21:00", kind, input: kind, result: kind, ...extra });
 const ROLL = { dice: [{ value: 7, hunger: false }], difficulty: 0, rerolled: false };

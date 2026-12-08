@@ -60,3 +60,6 @@ __pycache__/
 
 # Superpowers scratch (mockups, plan ledgers)
 .superpowers/
+
+# Local Claude Code settings/scratch
+.claude/

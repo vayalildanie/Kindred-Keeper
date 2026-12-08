@@ -6,13 +6,13 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
-**Version 1.04.** The Powers tab grew up: every Discipline shows, the ones you have glowing with their Dark Pack
-symbol in your clan colour and the rest folded under "Not learned yet"; unlock to set dots by tapping them. Advance
-has a **Spend experience** switch: while it's on, every dot you raise on any page is charged at the V5 cost, and one
-`undo` takes back the dot and the experience together. Character files now start with `sheet: 1.04` and list all 12
-Disciplines (copy `templates/character.yaml`). From 1.03: dice symbols, one undo history for taps and commands,
-`remorse`, `mend agg`, `rest agg` and `;` to chain commands. Type `help` in the app for every command.
-Next: choosing powers on the Powers tab, then character creation. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Version 1.05.** Character files now start with `sheet: 1.05` and carry their own `receipts:` section (up to 30
+entries), so `undo`, `reroll`, `willpower` and a waiting Blood Surge survive a reload, an export and an import. Three
+clear states: locked for play and commands, unlocked for editing (one receipt per stretch), and **Spend experience**
+(one receipt per session, receipts tucked away); toggle **Include Receipts** under More → Settings. On the Powers tab,
+you can now choose Discipline powers, rituals, ceremonies and formulae directly from the bundled power list, with
+amalgam and prerequisite checks, a free rite with each new dot while spending, and a Lock reminder for anything missing
+what it needs. Next: **version 1.06** (character creation). What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **Still in development:** until version 2.0, treat characters saved in the app as test data. An update that changes
 the file format may remove characters saved by an older version (the app offers a download first). Your `.yaml`
