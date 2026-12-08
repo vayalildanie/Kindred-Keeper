@@ -15,6 +15,7 @@ rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in
 | `names.ts` | Canonical trait, discipline and clan names and spellings. |
 | `numbers.ts`, `yaml-nodes.ts` | Small helpers for reading dots and walking YAML nodes. |
 | `edit.ts` | Comment-preserving edits: `setTracked`, `setTrack`, `setTrackMax`, `setTrait`, `setClan`, `setDisciplineDots` (re-reads its result and refuses anything but that one change), `setBloodPotency` (1.04, Powers − / +), `ensureId`, `writeId`. Each splices the new value into the original text. |
+| `disciplines-section.ts` | 1.05 part B: `readLists(text)` (every Discipline's four lists, every field kept) and `rebuildDisciplines(text, edits, levelOf?)`: rewrites the whole `disciplines:` section in one fixed layout whenever a power or rite changes, keeping same-line comments and every field; re-reads its result and refuses anything else. |
 | `match.ts` | Re-import matching by `tracking.id` (new, replace, or ask about a rename). |
 | `receipts.ts` | 1.05: the `receipts:` section the app writes. `readReceipts` (a broken receipt is a `bad-receipt` warning, never a refusal), `writeReceipts(text, list)` (replaces only that section, keeps the BOM and line endings; an empty list removes it), `RECEIPT_LIMIT` (30), `closeOpenReceipts`, `withoutReceipts`. The one section the app rewrites whole; it is the app's, not the user's. |
 | `changes.ts` | 1.05: `diffSheets` (what changed, as `path: [before, after]`), `mergeChanges`, `describeChanges` ("Stealth 1 → 2"), and `undoLast(text)`: checks every value in the newest receipt still reads its "after", sets each back, drops the receipt; otherwise names the value that changed since. |
@@ -26,8 +27,9 @@ folder, never the other way round.
 
 ## Rules that bite
 
-- **Never re-serialise the document.** (The `receipts:` section is the one exception: the app owns it and rewrites it
-  whole, in place.) Edits splice text, so the user's comments, order and spacing survive byte for
+- **Never re-serialise the document.** (Two exceptions: the `receipts:` section, which the app owns and rewrites whole,
+  in place; and since 1.05 part B the `disciplines:` section, rebuilt in a fixed layout when a power or rite changes,
+  keeping only same-line comments inside it, as the owner chose on 2026-12-07.) Edits splice text, so the user's comments, order and spacing survive byte for
   byte. A value written in a shape the editor can't change throws; callers show that as `editError`.
 - **Fixtures are the contract.** `schema/sheet-fixtures/<case>/` holds an input file and the expected output. The
   Python reader in `python/kk_sheet/` reads the same fixtures; change both readers together. Regenerate outputs with
