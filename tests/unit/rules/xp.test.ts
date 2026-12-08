@@ -91,11 +91,11 @@ describe("priceChanges", () => {
       "Occult 1 → 2",
       "Specialty: Occult (Rituals)",
       "Blood Sorcery 1 → 2",
-      "Ritual: Ward against Ghouls",
+      "Ritual: Ward against Ghouls (free with a dot)",
       "Blood Potency 1 → 2",
       "Resources 1 → 2",
     ]);
-    expect(totalCost(priceChanges(before, after))).toBe(15 + 6 + 3 + 10 + 6 + 20 + 3);
+    expect(totalCost(priceChanges(before, after))).toBe(15 + 6 + 3 + 10 + 0 + 20 + 3);
   });
 
   it("never charged: lowering, play values, maximums, clan, earned, powers, flaws", () => {
@@ -134,4 +134,41 @@ describe("TRAIT_COSTS", () => {
     expect(TRAIT_COSTS).toHaveLength(11);
     expect(TRAIT_COSTS.find((r) => r.trait === "Oblivion ceremony")?.note).toBe("not in the core table; priced like rituals");
   });
+});
+
+describe("a rite comes free with each new dot (1.05 part B)", () => {
+  const sorcery = (dots: number, rituals: [string, number][]) =>
+    sheet(disciplinesSection({ blood_sorcery: `dots: ${dots}\nrituals:${rituals.length ? rituals.map(([n, l]) => `\n  - name: ${n}\n    level: ${l}`).join("") : " []"}` }), "Tremere");
+
+  it("a new Blood Sorcery dot brings one free ritual; a second ritual costs level × 3", () => {
+    const start = sorcery(1, []);
+    const one = sorcery(2, [["Ward against Ghouls", 2]]);
+    expect(priceChanges(start, one)).toEqual([
+      { label: "Blood Sorcery 1 → 2", cost: 10 },
+      { label: "Ritual: Ward against Ghouls (free with a dot)", cost: 0 },
+    ]);
+    const two = sorcery(2, [["Ward against Ghouls", 2], ["Blood Walk", 1]]);
+    expect(totalCost(priceChanges(start, two))).toBe(10 + 3);
+  });
+
+  it("the free one is the highest-level new ritual", () => {
+    const p = priceChanges(sorcery(1, []), sorcery(2, [["Blood Walk", 1], ["Ward against Ghouls", 2]]));
+    expect(p).toContainEqual({ label: "Ritual: Ward against Ghouls (free with a dot)", cost: 0 });
+    expect(p).toContainEqual({ label: "Ritual: Blood Walk", cost: 3 });
+  });
+
+  it("a ritual kept after its dot is refunded is charged", () =>
+    expect(totalCost(priceChanges(sorcery(1, []), sorcery(1, [["Ward against Ghouls", 2]])))).toBe(6));
+
+  it("refunding the dot and the ritual charges nothing", () => expect(priceChanges(sorcery(1, []), sorcery(1, []))).toEqual([]));
+
+  it("Oblivion dots free a ceremony; Thin-blood Alchemy dots free a formula", () => {
+    const obl = (dots: number, c: string) => sheet(disciplinesSection({ oblivion: `dots: ${dots}\nceremonies:${c}` }), "Lasombra");
+    expect(totalCost(priceChanges(obl(0, " []"), obl(1, "\n  - name: Shadow Cast\n    level: 1")))).toBe(5);
+    const tba = (dots: number, f: string) => sheet(disciplinesSection({ thin_blood_alchemy: `dots: ${dots}\nformulae:${f}` }), "Thin-blood");
+    expect(priceChanges(tba(0, " []"), tba(1, "\n  - name: Far Reach\n    level: 1")).find((x) => x.label.startsWith("Formula"))?.cost).toBe(0);
+  });
+
+  it("powers cost nothing", () =>
+    expect(priceChanges(sheet(disciplinesSection({ dominate: "dots: 1" })), sheet(disciplinesSection({ dominate: "dots: 1\npowers:\n  - name: Cloud Memory\n    level: 1" })))).toEqual([]));
 });

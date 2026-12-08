@@ -81,14 +81,27 @@ const RITE_LISTS = [
   ["formulae", "Formula"],
 ] as const;
 
+/** The Discipline whose new dots each bring one free rite of its list (1.05 part B). */
+const FREE_WITH_DOTS: Record<string, string> = { blood_sorcery: "rituals", oblivion: "ceremonies", thin_blood_alchemy: "formulae" };
+
+/**
+ * New rites: level × 3 each, except that in the Discipline that owns the list, as many as it gained dots are free,
+ * the highest-level ones first (the cheapest result for the player).
+ */
 function rites(before: Sheet, after: Sheet): Purchase[] {
   const had = new Map(before.disciplines.map((d) => [d.key, d]));
   return after.disciplines.flatMap((d) =>
     RITE_LISTS.flatMap(([list, kind]) => {
-      const known = new Set((had.get(d.key)?.[list] ?? []).map((r: Rite) => fold(r.name)));
-      return d[list]
-        .filter((r) => !known.has(fold(r.name)))
-        .map((r) => ({ label: `${kind}: ${r.name}`, cost: r.level === null ? null : r.level * 3 }));
+      const was = had.get(d.key);
+      const known = new Set((was?.[list] ?? []).map((r: Rite) => fold(r.name)));
+      const fresh = d[list].filter((r) => !known.has(fold(r.name)));
+      let free = FREE_WITH_DOTS[d.key] === list ? Math.max(0, d.dots - (was?.dots ?? 0)) : 0;
+      const freeOnes = new Set(
+        [...fresh].sort((a, b) => (b.level ?? -1) - (a.level ?? -1)).filter(() => free-- > 0),
+      );
+      return fresh.map((r) =>
+        freeOnes.has(r) ? { label: `${kind}: ${r.name} (free with a dot)`, cost: 0 } : { label: `${kind}: ${r.name}`, cost: r.level === null ? null : r.level * 3 },
+      );
     }),
   );
 }
