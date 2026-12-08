@@ -24,6 +24,7 @@ import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
 import { useDiceSymbols } from "./use-dice-symbols";
 import { useReceiptFocus } from "./use-receipt-focus";
 import { useRollLog } from "./use-roll-log";
+import { useLockGuard } from "./use-lock-guard";
 
 const VIEWS: Record<PageKey, (p: PageProps) => React.ReactNode> = {
   core: CorePage,
@@ -48,6 +49,7 @@ export function NeonShell() {
   const receipts = useReceiptsOpen({ spending: active?.spending != null });
   const focus = useReceiptFocus(log.entries, receipts.hidden);
   const diceSymbols = useDiceSymbols();
+  const lockGuard = useLockGuard(active);
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
   const [flash, setFlash] = useState<PoolPlan | null>(null);
@@ -107,6 +109,7 @@ export function NeonShell() {
 
   return (
     <>
+      {lockGuard.dialog}
       {SHOW_DEV_CLAN_BAR && (
         <DevClanBar value={previewClan} onChange={setPreviewClan} />
       )}
@@ -138,7 +141,7 @@ export function NeonShell() {
             sheet={sheet}
             inputRef={inputRef}
             locked={active.locked}
-            onLock={() => active.actions.setLocked(true)}
+            onLock={() => lockGuard.guard(() => active.actions.setLocked(true))}
           />
           {active.spending && (
             <button

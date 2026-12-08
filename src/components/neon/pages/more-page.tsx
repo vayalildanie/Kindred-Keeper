@@ -12,6 +12,7 @@ import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useDiceSymbols } from "../use-dice-symbols";
 import { useIncludeReceipts } from "../use-include-receipts";
+import { useLockGuard } from "../use-lock-guard";
 
 type Message = { kind: "error"; text: string } | { kind: "ok"; text: string; notes: string[] };
 
@@ -35,6 +36,7 @@ export function MorePage({ active }: PageProps) {
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<PendingRename | null>(null);
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
+  const lockGuard = useLockGuard(active);
   const diceSymbols = useDiceSymbols();
   const includeReceipts = useIncludeReceipts();
   // No files in or out while spending experience (1.05): the session is one receipt, closed by switching it off.
@@ -98,6 +100,7 @@ export function MorePage({ active }: PageProps) {
 
   return (
     <>
+      {lockGuard.dialog}
       <PageHead title="More" sub="Characters, files and the small print." />
       <div className="grid">
         <Card title="Characters" className="s7">
@@ -194,7 +197,7 @@ export function MorePage({ active }: PageProps) {
         </Card>
 
         <Card title="Editing" className="s12">
-          <button type="button" className={`btn${active.locked ? "" : " ghost"}`} aria-pressed={active.locked} onClick={() => actions.setLocked(!active.locked)}>
+          <button type="button" className={`btn${active.locked ? "" : " ghost"}`} aria-pressed={active.locked} onClick={() => (active.locked ? actions.setLocked(false) : lockGuard.guard(() => actions.setLocked(true)))}>
             Lock editing
           </button>
           <p className="hint">

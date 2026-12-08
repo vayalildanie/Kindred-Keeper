@@ -1,6 +1,7 @@
 import { TRAIT_COSTS, priceChanges, totalCost, type Purchase } from "@/lib/rules/xp";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
+import { useLockGuard } from "../use-lock-guard";
 
 const line = (p: Purchase) => (p.cost === null ? `${p.label} · no level, not charged` : `${p.label} · ${p.cost} XP`);
 
@@ -11,8 +12,10 @@ export function AdvancePage({ active }: PageProps) {
   const locked = active.locked;
   const spending = active.spending;
   const bought = spending ? priceChanges(spending.start, active.sheet) : [];
+  const lockGuard = useLockGuard(active);
   return (
     <>
+      {lockGuard.dialog}
       <PageHead title="Advance" sub="Turn on Spend experience, then raise traits on any tab. Experience earned is yours to change here." />
       <div className="grid">
         <Card title="Spending" className="s12">
@@ -21,7 +24,7 @@ export function AdvancePage({ active }: PageProps) {
             className={`btn${spending ? "" : " ghost"}`}
             aria-pressed={spending !== null}
             disabled={locked}
-            onClick={() => active.actions.setSpending(spending === null)}
+            onClick={() => (spending === null ? active.actions.setSpending(true) : lockGuard.guard(() => active.actions.setSpending(false)))}
           >
             Spend experience
           </button>
