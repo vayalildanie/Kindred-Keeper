@@ -9,6 +9,7 @@ missing. Pure TypeScript: no React, no storage.
 | --- | --- |
 | `data.ts` | Generated: the list's YAML text as a string, bundled for offline use. Never edit; run `npm run gen:powers` after changing `data/powers/powers.yaml` (a test fails when they differ). |
 | `list.ts` | `powerList()` (parsed once with `yaml`), `findEntry(name)` (exact name), `ListEntry`, `LIST_FOR` (which list a Discipline keeps its rites in). |
+| `qualify.ts` | `missingFor(entry, sheet)` and `missingForSheetItem` (listed names by the list, unlisted by their own `requires:`), `choicesFor` (what a dot can offer), `toChoose` ("1 power to choose"), `shortfalls` (the Lock reminder's list). |
 | `prerequisite.ts` | `parseAmalgam("Animalism 1")`, `parsePrerequisite(text)`: all of the comma or "and" parts, each met by any "or" choice; clan names become clan requirements. |
 
 ## May import
