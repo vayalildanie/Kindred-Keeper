@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "gen:clans": "tsx scripts/gen-clan-css.ts",
+    "gen:powers": "node scripts/gen-powers.mjs",
     "icons": "node scripts/make-icons.mjs",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"

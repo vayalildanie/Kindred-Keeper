@@ -74,8 +74,11 @@ Owner-checked rows carried over: 97 of 98. Errata-tagged rows: 31.
   Leash* (wiki: "Reaveal"), *Predator's Lure* (wiki: "Preadator's"), *Soul of the Homunculus* and its effect (wiki:
   "Hemonculus"), the *Enhance Dyscrasia* origin "Penny Dining Club" (wiki: "Dinning"), and "within 10 feet" in
   Predator's Lure's duration. Search the wiki with its own spelling.
-- **Naming variants.** *Oblivion Sight* (the ceremony prerequisites call it Oblivion's Sight); *Where the Veil Thins*
-  and *Split the Veil* (ceremony prerequisites still say "Shroud"); *Chimerstry* (the Ravnos Discipline) is misspelled *Chimestry*
+- **Names aligned for the app (2026-12-07).** The app matches names exactly, so the list now agrees with itself: the
+  power the wiki calls *Oblivion Sight* is *Oblivion's Sight* (the owner's spelling, as the ceremony prerequisites have
+  it), and ceremony prerequisites that said "Where the Shroud Thins" say *Where the Veil Thins*. A test
+  (`tests/unit/powers/list.test.ts`) fails if a prerequisite names anything not in the list.
+- **Naming variants.** *Chimerstry* (the Ravnos Discipline) is misspelled *Chimestry*
   on the wiki's Presence page; *Eyes of Beasts* in the Animalism amalgam table looks like the pre-errata name of Auspex's
   *Vermin Vision* (both are Animalism 2, Fall of London); *The Heart of Darkness* is listed as *Heart of Darkness* on
   the Fortitude page.

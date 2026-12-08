@@ -2131,7 +2131,7 @@ oblivion:
       notes: During its use the user receives a -2 penalty to all Awareness, Wits, and Resolve rolls.
       source: [ Cults of the Blood Gods, Players Guide ]
       errata: true
-    - name: Oblivion Sight
+    - name: Oblivion's Sight
       level: 1
       effect: See in darkness clearly and see ghosts present.
       cost: Free
@@ -2342,7 +2342,7 @@ oblivion:
       level: 1
       effect: Summon another Shalimite.
       cost: One Rouse Check
-      prerequisite: Oblivion Sight
+      prerequisite: Oblivion's Sight
       dice_pool: Resolve + Oblivion
       notes: The victim can choose to ignore it, taking -2 to all pools in relation to concentration for one scene. This
         ceremony is connected to the Cult of Shalim.
@@ -2369,7 +2369,7 @@ oblivion:
       level: 2
       effect: Create spies and stalkers out of body parts or small animals.
       cost: One Rouse Check
-      prerequisite: Where the Shroud Thins
+      prerequisite: Where the Veil Thins
       dice_pool: Resolve + Oblivion
       notes: The servant can scale or hop walls and hide, but it cannot speak. It is only able to telepathically communicate
         single images to its creator.
@@ -2387,7 +2387,7 @@ oblivion:
       level: 2
       effect: Bend a wraith to a vampire's will.
       cost: One Rouse Check
-      prerequisite: Where the Shroud Thins
+      prerequisite: Where the Veil Thins
       dice_pool: Resolve + Oblivion
       notes: The ritual roll is made against the wraith's Resolve + Composure or Willpower.
       source: [ Cults of the Blood Gods, Players Guide ]
@@ -2440,7 +2440,7 @@ oblivion:
       level: 3
       effect: Gain information from a corpse skull or head.
       cost: One Rouse Check
-      prerequisite: Where the Shroud Thins or Oblivion's Sight
+      prerequisite: Where the Veil Thins or Oblivion's Sight
       dice_pool: Resolve + Oblivion
       notes: Add two dice to their dice pool if they are still carrying the skull/head for the rest of the night.
       source: [ Book of Nod Apocrypha ]
@@ -2467,7 +2467,7 @@ oblivion:
       level: 3
       effect: Create a barrier that harms wraiths.
       cost: Three Rouse Checks
-      prerequisite: Where the Shroud Thins
+      prerequisite: Where the Veil Thins
       dice_pool: Resolve + Oblivion
       notes: Do not make the Ritual Roll until a wraith attempts to pass. This ceremony is connected to the Hecata.
       source: [ Trails of Ash and Bone ]
@@ -2476,7 +2476,7 @@ oblivion:
       level: 3
       effect: Turn a shroud impenetrable.
       cost: One Rouse Check
-      prerequisite: Where the Shroud Thins
+      prerequisite: Where the Veil Thins
       dice_pool: Resolve + Oblivion
       notes: When not disturbed this effect does not change for as many nights as the user's Oblivion rating.
       source: [ Trails of Ash and Bone ]
