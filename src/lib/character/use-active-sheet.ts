@@ -18,7 +18,10 @@ import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
-import { describeChanges, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { readLists, rebuildDisciplines, type Entry, type ListName } from "@/lib/sheet/disciplines-section";
+import { canonicalKey } from "@/lib/sheet/names";
+import { findEntry } from "@/lib/powers/list";
 import { readSheet } from "@/lib/sheet/read";
 import { closeOpenReceipts, writeReceipts, type Changes, type SavedReceipt } from "@/lib/sheet/receipts";
 import type { Sheet, Warning } from "@/lib/sheet/types";
@@ -47,6 +50,11 @@ export interface SheetActions {
   setXpEarned(earned: number): void;
   /** A Discipline's dots, 0 to 5 (`key` in any spelling); only while unlocked. */
   setDisciplineDots(key: string, dots: number): void;
+  /**
+   * 1.05 part B: a Discipline's dots and its powers and rites in one change (one tap), rebuilding the disciplines
+   * section. Added names are written from the power list (`name`, `level`, and `requires` for an amalgam).
+   */
+  editDiscipline(key: string, edit: DisciplineChange): void;
   /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
   setClan(label: string): void;
   /** Blood Potency, 0 to 10; only while unlocked. */
@@ -79,6 +87,36 @@ export interface ActiveSheet {
   /** The spending session (the sheet and `spent` when it began), or null when off. Its receipt is open in the file. */
   spending: Spending | null;
   actions: SheetActions;
+}
+
+export interface DisciplineChange {
+  dots?: number;
+  add?: { list: ListName; names: string[] }[];
+  remove?: { list: ListName; names: string[] }[];
+}
+
+/** A list entry for a name picked from the power list; a name not in it is written as a name alone. */
+function entryFor(name: string): Entry {
+  const e = findEntry(name);
+  if (!e) return { name };
+  return { name, level: e.level, ...(e.amalgam ? { requires: e.amalgam } : {}) };
+}
+
+const levelOf = (name: string) => findEntry(name)?.level ?? null;
+
+/** The text after `change` to Discipline `key`, through the section rebuild. */
+function changeDiscipline(text: string, key: string, change: DisciplineChange): string {
+  const k = canonicalKey(key);
+  const lists = readLists(text);
+  const next: Partial<Record<ListName, Entry[]>> = {};
+  for (const { list, names } of change.remove ?? []) {
+    next[list] = (next[list] ?? lists[`${k}.${list}`] ?? []).filter((e) => !names.includes(e.name));
+  }
+  for (const { list, names } of change.add ?? []) {
+    const cur = next[list] ?? lists[`${k}.${list}`] ?? [];
+    next[list] = [...cur, ...names.filter((n) => !cur.some((e) => e.name === n)).map(entryFor)];
+  }
+  return rebuildDisciplines(text, { [k]: { ...(change.dots !== undefined ? { dots: clamp(change.dots, 0, 5) } : {}), lists: next } }, levelOf);
 }
 
 export interface Spending {
@@ -185,7 +223,7 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
 function recorded(s: State, next: string): string {
   const r = readSheet(next);
   if (!r.ok) return next;
-  const changes = diffSheets(s.sheet, r.sheet);
+  const changes = { ...diffSheets(s.sheet, r.sheet), ...diffLists(s.text, next) };
   if (Object.keys(changes).length === 0) return next;
   const list = [...r.sheet.receipts];
   const last = list[list.length - 1];
@@ -288,6 +326,7 @@ function createStore(): Store {
     },
     setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10))),
     setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
+    editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });
