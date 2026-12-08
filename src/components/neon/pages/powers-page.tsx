@@ -1,11 +1,18 @@
 import { useId, useState } from "react";
+import { dropWithDot } from "@/lib/character/session-picks";
+import type { ActiveSheet } from "@/lib/character/use-active-sheet";
+import { LIST_FOR, type ListKind } from "@/lib/powers/list";
+import { missingForSheetItem, toChoose } from "@/lib/powers/qualify";
 import { DISCIPLINES, RULES, inClanDisciplines } from "@/lib/sheet/names";
-import type { Clan, Discipline, Power, Rite } from "@/lib/sheet/types";
+import type { Clan, Discipline, Power, Rite, Sheet } from "@/lib/sheet/types";
+import { AskDialog, EntryLine, type Ask } from "../power-picker";
 import { Dots, EDIT_HINT, PageHead, type PageProps } from "../page-parts";
 import { DisciplineSymbol } from "../discipline-symbol";
 import { Card, FileNotes, Pips } from "../read-only";
 
-const UNLOCKED_HINT = "Tap the dots to change a Discipline. Powers and rituals: Export, edit in a text editor, Import.";
+const UNLOCKED_HINT = "Tap the dots to change a Discipline: each new dot asks for its power. Tap a power to see its card.";
+
+const RITE_KIND: Record<string, Exclude<ListKind, "power">> = { blood_sorcery: "ritual", oblivion: "ceremony", thin_blood_alchemy: "formula" };
 
 /** Blood Potency effects in words, looked up from the rules table. */
 function bloodPotencyEffects(bp: number): string[] {
@@ -49,16 +56,9 @@ function ClanCard({ clan }: { clan: Clan }) {
   );
 }
 
-function PowerLine({ p }: { p: Power }) {
-  return (
-    <li>
-      {p.name}
-      {p.pool && ` · ${p.pool}`}
-      {p.rouse !== null && ` · ${p.rouse} Rouse`}
-      {p.requires && ` · needs ${p.requires}`}
-      {p.note && <span className="note"> — {p.note}</span>}
-    </li>
-  );
+function PowerLine({ p, sheet, id }: { p: Power; sheet: Sheet; id: string }) {
+  const detail = `${p.pool ? ` · ${p.pool}` : ""}${p.rouse !== null ? ` · ${p.rouse} Rouse` : ""}${p.note ? ` — ${p.note}` : ""}`;
+  return <EntryLine name={p.name} detail={detail} needs={missingForSheetItem(p, sheet)} id={id} />;
 }
 
 /** Powers by level (1 up), then those written without a level. */
@@ -74,7 +74,8 @@ function powerGroups(powers: Power[]): [string, Power[]][] {
 }
 
 /** Everything written under a Discipline: powers by level, the method, and its rituals, ceremonies or formulae. */
-function Written({ d }: { d: Discipline }) {
+function Written({ d, sheet }: { d: Discipline; sheet: Sheet }) {
+  const base = useId();
   const lists: [string, Rite[]][] = [
     ["Rituals", d.rituals],
     ["Ceremonies", d.ceremonies],
@@ -87,7 +88,7 @@ function Written({ d }: { d: Discipline }) {
           <h4 className="sub">{label}</h4>
           <ul className="pw">
             {items.map((p, i) => (
-              <PowerLine key={i} p={p} />
+              <PowerLine key={i} p={p} sheet={sheet} id={`${base}-p${label}-${i}`} />
             ))}
           </ul>
         </div>
@@ -99,11 +100,13 @@ function Written({ d }: { d: Discipline }) {
             <h4 className="sub">{label}</h4>
             <ul className="pw">
               {items.map((x, i) => (
-                <li key={i}>
-                  {x.name}
-                  {x.level !== null && ` · level ${x.level}`}
-                  {x.note && <span className="note"> — {x.note}</span>}
-                </li>
+                <EntryLine
+                  key={i}
+                  name={x.name}
+                  detail={`${x.level !== null ? ` · level ${x.level}` : ""}${x.note ? ` — ${x.note}` : ""}`}
+                  needs={missingForSheetItem({ name: x.name, requires: null }, sheet)}
+                  id={`${base}-${label}-${i}`}
+                />
               ))}
             </ul>
           </div>
@@ -119,8 +122,36 @@ function unnamed(d: Discipline): string | null {
   return n <= 0 ? null : n === 1 ? "1 dot unnamed" : `${n} dots unnamed`;
 }
 
+/** Unlocked: "1 power to choose", "1 ritual to choose" and "Add ritual" buttons. */
+function Choosers({ d, sheet, spending, onAsk }: { d: Discipline; sheet: Sheet; spending: boolean; onAsk(a: Ask): void }) {
+  const left = toChoose(sheet, d.key);
+  const rite = RITE_KIND[d.key];
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : w === "formula" ? "e" : "s"}`;
+  return (
+    <div className="choosers">
+      {left.powers > 0 && (
+        <button type="button" className="btn ghost" onClick={() => onAsk({ mode: "pick", key: d.key, kind: "power", maxLevel: d.dots, free: false })}>
+          {plural(left.powers, "power")} to choose
+        </button>
+      )}
+      {rite && left.rites > 0 && (
+        <button type="button" className="btn ghost" onClick={() => onAsk({ mode: "pick", key: d.key, kind: rite, maxLevel: d.dots, free: true })}>
+          {left.rites === 1 ? `1 ${rite}` : plural(left.rites, rite).replace("ceremonys", "ceremonies")} to choose
+        </button>
+      )}
+      {rite && (
+        <button type="button" className="btn ghost" onClick={() => onAsk({ mode: "pick", key: d.key, kind: rite, maxLevel: spending ? d.dots : 5, free: false })}>
+          Add {rite}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** A Discipline with dots: lit symbol, count, pips (dots while unlocked), and what's written under it. */
-function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan; locked: boolean; onDots(v: number): void }) {
+function DisciplineCard(props: { d: Discipline; sheet: Sheet; locked: boolean; spending: boolean; onDots(v: number): void; onAsk(a: Ask): void }) {
+  const { d, sheet, locked, spending, onDots, onAsk } = props;
+  const clan = sheet.clan;
   const status = clanStatus(d, clan);
   const count = unnamed(d);
   return (
@@ -135,7 +166,8 @@ function DisciplineCard({ d, clan, locked, onDots }: { d: Discipline; clan: Clan
           {clan.kind === "thin-blood" ? "Not one of the thin-bloods' Disciplines" : `Not one of ${clan.label}'s Disciplines`}
         </p>
       )}
-      <Written d={d} />
+      {!locked && <Choosers d={d} sheet={sheet} spending={spending} onAsk={onAsk} />}
+      <Written d={d} sheet={sheet} />
     </Card>
   );
 }
@@ -155,8 +187,8 @@ function dimOrder(ds: Discipline[], clan: Clan): Discipline[] {
 
 /** A Discipline at 0 dots: one folded row (unlit symbol, name, empty pips); tapping it unfolds what's under it. */
 /** Unlocked, the unfolded row starts with dots, so a first dot needs no text editor. */
-function DimRow(props: { d: Discipline; id: string; open: boolean; onToggle(): void; locked: boolean; onDots(v: number): void }) {
-  const { d, id, open, onToggle, locked, onDots } = props;
+function DimRow(props: { d: Discipline; sheet: Sheet; id: string; open: boolean; onToggle(): void; locked: boolean; onDots(v: number): void }) {
+  const { d, sheet, id, open, onToggle, locked, onDots } = props;
   return (
     <div className={open ? "card drow open" : "card drow"}>
       <button type="button" className="drow-b" aria-expanded={open} aria-controls={id} onClick={onToggle}>
@@ -171,15 +203,45 @@ function DimRow(props: { d: Discipline; id: string; open: boolean; onToggle(): v
         <div id={id} className="drow-more">
           {!locked && <Dots name={d.label} value={0} disabled={false} onChange={onDots} />}
           <p className="hint">0 dots, not learned yet.</p>
-          <Written d={d} />
+          <Written d={d} sheet={sheet} />
         </div>
       )}
     </div>
   );
 }
 
+/**
+ * A dot tap (1.05 part B). Raising asks for the power that comes with it, then (Blood Sorcery, Oblivion, Thin-blood
+ * Alchemy) a free rite. Lowering takes this session's newest pick with it, or asks which to drop when more remain
+ * than dots.
+ */
+function dotTap(active: ActiveSheet, d: Discipline, v: number): Ask | null {
+  const rite = RITE_KIND[d.key];
+  if (v > d.dots) {
+    active.actions.setDisciplineDots(d.key, v);
+    const riteAsk: Ask | undefined = rite ? { mode: "pick", key: d.key, kind: rite, maxLevel: v, free: true } : undefined;
+    if (d.key === "thin_blood_alchemy") return riteAsk ?? null;
+    return { mode: "pick", key: d.key, kind: "power", maxLevel: v, free: false, then: riteAsk };
+  }
+  const drop = dropWithDot(active, d.key);
+  const list = LIST_FOR[d.key];
+  const remove = [
+    ...(drop?.powers.length ? [{ list: "powers" as const, names: drop.powers }] : []),
+    ...(list && drop?.rites.length ? [{ list, names: drop.rites }] : []),
+  ];
+  if (remove.length) active.actions.editDiscipline(d.key, { dots: v, remove });
+  else active.actions.setDisciplineDots(d.key, v);
+  const powersLeft = d.powers.length - (drop?.powers.length ?? 0);
+  const ritesLeft = list ? d[list].length - (drop?.rites.length ?? 0) : 0;
+  const riteAsk: Ask | undefined = list && ritesLeft > v ? { mode: "drop", key: d.key, list } : undefined;
+  if (d.key !== "thin_blood_alchemy" && powersLeft > v) return { mode: "drop", key: d.key, list: "powers", then: riteAsk };
+  return riteAsk ?? null;
+}
+
 export function PowersPage({ active }: PageProps) {
   const { sheet, warnings, locked } = active;
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const onDots = (d: Discipline, v: number) => setAsk(dotTap(active, d, v));
   const baseId = useId();
   // Each dimmed row folds on its own; all start folded on every visit (nothing is remembered).
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -226,7 +288,7 @@ export function PowersPage({ active }: PageProps) {
           </ul>
         </Card>
         {lit.map((d) => (
-          <DisciplineCard key={d.key} d={d} clan={sheet.clan} locked={locked} onDots={(v) => active.actions.setDisciplineDots(d.key, v)} />
+          <DisciplineCard key={d.key} d={d} sheet={sheet} locked={locked} spending={active.spending !== null} onDots={(v) => onDots(d, v)} onAsk={setAsk} />
         ))}
         {lit.length === 0 && (
           <Card title="Disciplines" file className="s8">
@@ -238,15 +300,17 @@ export function PowersPage({ active }: PageProps) {
           <DimRow
             key={d.key}
             d={d}
+            sheet={sheet}
             id={`${baseId}-${d.key}`}
             open={open.has(d.key)}
             onToggle={() => toggle(d.key)}
             locked={locked}
-            onDots={(v) => active.actions.setDisciplineDots(d.key, v)}
+            onDots={(v) => onDots(d, v)}
           />
         ))}
         <FileNotes warnings={warnings} />
       </div>
+      {ask && !locked && <AskDialog ask={ask} active={active} onDone={setAsk} />}
     </>
   );
 }

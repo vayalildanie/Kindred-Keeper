@@ -37,4 +37,11 @@ export const CREDITS = {
       "Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.\n\n" +
       "This app is not published, endorsed, or specifically approved by Paradox Interactive. For more about the World of Darkness fan content policy visit worldofdarkness.com/dark-pack.",
   },
+  /** The power list's effect and notes text (1.05 part B): CC BY-SA 3.0, credited wherever the app shows it. */
+  powerList: {
+    name: "Paradox VTM wiki",
+    author: "Paradox VTM wiki contributors",
+    url: "https://vtm.paradoxwikis.com/Disciplines",
+    text: "Power descriptions adapted from the Paradox VTM wiki (vtm.paradoxwikis.com), CC BY-SA 3.0.",
+  },
 } as const satisfies Record<string, Credit>;

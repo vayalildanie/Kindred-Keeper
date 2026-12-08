@@ -112,7 +112,7 @@ describe("Powers page: unlocked and locked", () => {
     const main = await powers();
     expect(within(card(main, "Obfuscate")).getByText("Not one of Toreador's Disciplines")).toBeInTheDocument();
     expect(card(main, "Presence")).not.toHaveTextContent("Not one of");
-    expect(main).toHaveTextContent("Tap the dots to change a Discipline. Powers and rituals: Export, edit in a text editor, Import.");
+    expect(main).toHaveTextContent("Tap the dots to change a Discipline: each new dot asks for its power. Tap a power to see its card.");
   });
 
   it("unlocked, thin-blood: Alchemy gets no reminder", async () => {
@@ -129,11 +129,14 @@ describe("Powers page: unlocked and locked", () => {
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Undid editing");
   });
 
-  it("locked: no reminder, only the 8 fold buttons, the export hint", async () => {
+  it("locked: no reminder, only the 8 fold buttons and the powers' cards, the export hint", async () => {
     setLocked(true);
     const main = await powers();
     expect(main).not.toHaveTextContent("Not one of");
-    expect(within(main).queryAllByRole("button")).toHaveLength(8);
+    // 1.05 part B: besides the 8 folds, the only buttons open the cards of powers in the list.
+    const buttons = within(main).queryAllByRole("button");
+    expect(buttons.filter((b) => b.classList.contains("drow-b"))).toHaveLength(8);
+    expect(buttons.filter((b) => !b.classList.contains("drow-b")).every((b) => b.classList.contains("pname"))).toBe(true);
     expect(within(main).queryAllByRole("button", { name: /^Set / })).toEqual([]);
     expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
   });

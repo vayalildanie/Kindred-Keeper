@@ -238,6 +238,16 @@ export function MorePage({ active }: PageProps) {
               {CREDITS.darkPack.text}
             </p>
           </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            {CREDITS.powerList.text}{" "}
+            <a href={CREDITS.powerList.url} target="_blank" rel="noreferrer">
+              The wiki
+            </a>{" "}
+            ·{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
+              The licence
+            </a>
+          </p>
           <p className="hint" style={{ marginTop: 12 }}>Kindred-Keeper version {APP_VERSION}</p>
         </Card>
       </div>
