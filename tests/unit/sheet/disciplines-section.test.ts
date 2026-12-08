@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
 import { readSheet } from "@/lib/sheet/read";
@@ -101,5 +102,23 @@ describe("reading the lists", () => {
     expect(lists["presence.powers"]).toEqual([{ name: "Awe" }, { name: "Dread Gaze", level: 2, note: "scary" }]);
     expect(lists["blood_sorcery.rituals"]).toEqual([]);
     expect(lists["dominate.powers"]).toEqual([]);
+  });
+});
+
+describe("final review fixes", () => {
+  it("a field holding a list is refused, never written back as a quoted string", () => {
+    const text = sheetText(
+      disciplinesSection({ dominate: "dots: 2\npowers:\n  - name: Mesmerize\n    level: 2\n    dice: [Charisma, Intimidation]" }),
+    );
+    expect(() => rebuildDisciplines(text, { dominate: { dots: 2, lists: { powers: [] } } }, levelOf)).toThrow(/can't be/);
+  });
+
+  it("an extra key's block text keeps its blank lines and lines starting with #", () => {
+    const notes = "notes: |\n  First paragraph.\n\n  # not a comment, part of the text\n  Last line.";
+    const text = sheetText(disciplinesSection({ presence: `dots: 1\n${notes}` }));
+    const out = rebuildDisciplines(text, { presence: { dots: 1, lists: { powers: [{ name: "Awe", level: 1 }] } } }, levelOf);
+    const read = (t: string) => (parse(t) as { disciplines: { presence: { notes: string } } }).disciplines.presence.notes;
+    expect(read(out)).toBe(read(text));
+    expect(read(out)).toBe("First paragraph.\n\n# not a comment, part of the text\nLast line.\n");
   });
 });

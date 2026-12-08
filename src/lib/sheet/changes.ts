@@ -56,9 +56,18 @@ export function sameValue(a: ChangeValue, b: ChangeValue): boolean {
 }
 
 /** List paths ("disciplines.<key>.<list>") whose lists differ between two texts, as whole lists. */
+/** `readLists`, or nothing when the section is in a shape the rebuild can't handle (flow style): list tracking is then skipped, and only a pick refuses. */
+function listsOf(text: string): Record<string, Entry[]> {
+  try {
+    return readLists(text);
+  } catch {
+    return {};
+  }
+}
+
 export function diffLists(beforeText: string, afterText: string): Changes {
-  const a = readLists(beforeText);
-  const b = readLists(afterText);
+  const a = listsOf(beforeText);
+  const b = listsOf(afterText);
   const out: Changes = {};
   for (const k of Object.keys(b)) {
     const before = a[k] ?? [];
@@ -147,7 +156,7 @@ export function undoLast(text: string): { ok: true; text: string; undone: SavedR
   const last = list[list.length - 1];
   if (!last) return { ok: false, message: "Nothing to undo" };
   const now = valuesOf(r.sheet);
-  const lists = readLists(text);
+  const lists = listsOf(text);
   const changes = Object.entries(last.changes ?? {});
   for (const [path, [, after]] of changes) {
     if (isListPath(path)) {

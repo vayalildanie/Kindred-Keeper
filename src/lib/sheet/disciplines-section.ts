@@ -162,15 +162,22 @@ export function rebuildDisciplines(text: string, edits: Record<string, Disciplin
         const nl = body.indexOf("\n", end);
         end = nl < 0 ? body.length : nl + 1;
       }
-      const copied = body.slice(start, end).replace(/\r?\n$/, "").split(/\r?\n/).filter((l) => l.trim() !== "" && !/^\s*#/.test(l));
-      copied[0] = `    ${copied[0].trimStart()}`;
-      lines.push(...copied);
+      // Every line of the value is kept (blank lines and #-led lines inside a block are its text), moved to the
+      // section's indent; only blank or comment lines trailing after the value are left out.
+      const copied = body.slice(start, end).split(/\r?\n/);
+      while (copied.length > 1 && /^\s*(#.*)?$/.test(copied[copied.length - 1])) copied.pop();
+      const shift = 4 - (copied[0].length - copied[0].trimStart().length);
+      const move = (l: string) => (l.trim() === "" ? "" : shift >= 0 ? " ".repeat(shift) + l : l.replace(new RegExp(`^ {0,${-shift}}`), ""));
+      lines.push(...copied.map(move));
     }
     expected[k] = { dots, lists: {} };
     for (const list of LIST_NAMES) {
       const seq = dmap.items.find((x) => canonicalKey(keyOf(x)) === list)?.value;
       if (isSeq(seq)) {
         for (const item of seq.items) {
+          // A field holding a list or a block would come back as a quoted string: refuse instead.
+          const nested = isMap(item) ? item.items.find((f) => f.value !== null && !isScalar(f.value)) : undefined;
+          if (nested) throw new Error(`disciplines.${k}.${list}: ${keyOf(nested)} holds a list or block, so this section can't be rewritten`);
           const en = entryOf(item);
           const at = isMap(item) ? nodeStart(item.items[0]?.key) : nodeStart(item);
           if (en && at >= 0) entryComments.set(`${k}.${list}.${en.name}`, commentOf(lineAt(body, at)));
@@ -212,6 +219,18 @@ export function rebuildDisciplines(text: string, edits: Record<string, Disciplin
       if (JSON.stringify(readBack[`${k}.${list}`]) !== JSON.stringify(x.lists[list])) throw new Error(`disciplines.${k}.${list} can't be edited safely`);
     }
   }
+  // Every other key under each Discipline (method:, notes) must read back the same.
+  const skip = new Set<string>(["dots", ...LIST_NAMES]);
+  const extras = (t: string) =>
+    JSON.stringify(
+      parse(t)
+        .map.items.map((d) => [
+          canonicalKey(keyOf(d)),
+          isMap(d.value) ? d.value.items.filter((x) => !skip.has(canonicalKey(keyOf(x)))).map((x) => [keyOf(x), (x.value as Node | null)?.toJSON() ?? null]) : [],
+        ])
+        .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    );
+  if (extras(out) !== extras(text)) throw new Error("disciplines can't be edited safely");
   const rest = (s: typeof after.sheet) => JSON.stringify({ ...s, disciplines: null, receipts: null });
   if (rest(after.sheet) !== rest(before.sheet)) throw new Error("disciplines can't be edited safely");
   return out;

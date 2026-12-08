@@ -133,3 +133,20 @@ describe("power lists in receipts (1.05 part B)", () => {
       }),
     ).toBe("Dominate 2 → 3, Dominate powers: + Mesmerize − Compel"));
 });
+
+describe("a flow-style disciplines section (final review fix)", () => {
+  const flow =
+    "sheet: 1.05\nname: Ana\nclan: Caitiff\ndisciplines: {animalism: {dots: 0}, auspex: {dots: 0}, blood_sorcery: {dots: 0}, celerity: {dots: 0}, dominate: {dots: 0}, fortitude: {dots: 0}, obfuscate: {dots: 0}, oblivion: {dots: 0}, potence: {dots: 0}, presence: {dots: 0}, protean: {dots: 0}, thin_blood_alchemy: {dots: 0}}\ntracking:\n  hunger: 2\n";
+
+  it("opens, and diffLists skips it instead of throwing", () => {
+    expect(readSheet(flow).ok).toBe(true);
+    expect(diffLists(flow, setTracked(flow, "hunger", 3))).toEqual({});
+  });
+
+  it("undo of a tap still works on it", () => {
+    const tapped = setTracked(flow, "hunger", 3);
+    const receipt: SavedReceipt = { no: 1, time: "2026-12-08T10:00", kind: "tap", input: "tap", result: "Hunger 2 → 3", changes: { hunger: [2, 3] } };
+    const r = undoLast(writeReceipts(tapped, [receipt]));
+    expect(r.ok).toBe(true);
+  });
+});
