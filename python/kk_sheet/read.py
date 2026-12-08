@@ -599,6 +599,16 @@ def _die(v: Any) -> dict | None:
     return d
 
 
+def _change_value(x: Any) -> bool:
+    """A number or text, or (1.05 part B) a whole power or rite list: maps with a text name and plain fields."""
+    if _is_int(x) or isinstance(x, str):
+        return True
+    return isinstance(x, list) and all(
+        isinstance(e, dict) and isinstance(e.get("name"), str) and all(f is None or isinstance(f, (str, int, float, bool)) for f in e.values())
+        for e in x
+    )
+
+
 def _receipt(v: Any) -> dict | None:
     """One receipt as the app's SavedReceipt (camelCase keys), or None when it can't be read."""
     if not isinstance(v, dict):
@@ -616,7 +626,7 @@ def _receipt(v: Any) -> dict | None:
         if not isinstance(c, dict):
             return None
         for pair in c.values():
-            if not (isinstance(pair, list) and len(pair) == 2 and all(_is_int(x) or isinstance(x, str) for x in pair)):
+            if not (isinstance(pair, list) and len(pair) == 2 and all(_change_value(x) for x in pair)):
                 return None
         out["changes"] = {str(k): list(p) for k, p in c.items()}
     if "roll" in v:

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { describeChanges, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
 import { setClan, setDisciplineDots, setTrack, setTrait, setTracked } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
@@ -88,4 +89,47 @@ describe("undoLast", () => {
   });
 
   it("nothing to undo", () => expect(undoLast(BASE)).toEqual({ ok: false, message: "Nothing to undo" }));
+});
+
+describe("power lists in receipts (1.05 part B)", () => {
+  const withMesmerize = (t: string) =>
+    rebuildDisciplines(t, { dominate: { dots: 2, lists: { powers: [{ name: "Mesmerize", level: 2 }] } } });
+
+  it("diffLists finds an added power", () =>
+    expect(diffLists(BASE, withMesmerize(BASE))).toEqual({ "disciplines.dominate.powers": [[], [{ name: "Mesmerize", level: 2 }]] }));
+
+  it("mergeChanges keeps the first before and the last after for lists; back where it began drops out", () => {
+    const a = { name: "Compel", level: 1 };
+    const b = { name: "Mesmerize", level: 2 };
+    expect(mergeChanges({ "disciplines.dominate.powers": [[], [a]] }, { "disciplines.dominate.powers": [[a], [a, b]] })).toEqual({
+      "disciplines.dominate.powers": [[], [a, b]],
+    });
+    expect(mergeChanges({ "disciplines.dominate.powers": [[], [a]] }, { "disciplines.dominate.powers": [[a], []] })).toEqual({});
+  });
+
+  it("undoLast takes a picked power back and the receipt goes", () => {
+    const after = withMesmerize(BASE);
+    const changes = { ...diffSheets(sheetOf(BASE), sheetOf(after)), ...diffLists(BASE, after) };
+    const u = undoLast(writeReceipts(after, [receipt(1, "spend", changes)]));
+    expect(u.ok).toBe(true);
+    if (!u.ok) return;
+    expect(readLists(u.text)["dominate.powers"]).toEqual([]);
+    expect(sheetOf(u.text).disciplines.find((d) => d.key === "dominate")?.dots).toBe(sheetOf(BASE).disciplines.find((d) => d.key === "dominate")?.dots);
+    expect(sheetOf(u.text).receipts).toEqual([]);
+  });
+
+  it("undoLast stops, naming Dominate powers, when the list changed since", () => {
+    const after = withMesmerize(BASE);
+    const moved = rebuildDisciplines(after, { dominate: { lists: { powers: [{ name: "Mesmerize", level: 2 }, { name: "Compel", level: 1 }] } } });
+    const u = undoLast(writeReceipts(moved, [receipt(1, "edit", diffLists(BASE, after))]));
+    expect(u).toEqual({ ok: false, message: "Dominate powers changed since, so `undo` stops here" });
+  });
+
+  it("describeChanges names what was added and removed", () =>
+    expect(
+      describeChanges({
+        "disciplines.dominate.dots": [2, 3],
+        "disciplines.dominate.powers": [[{ name: "Compel", level: 1 }], [{ name: "Mesmerize", level: 2 }]],
+      }),
+    ).toBe("Dominate 2 → 3, Dominate powers: + Mesmerize − Compel"));
 });

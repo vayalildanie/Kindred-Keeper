@@ -1,9 +1,10 @@
 /**
  * What a receipt changed (path → [before, after]), in words, and how to take it back. Only values the app edits are
  * tracked: Hunger, Humanity and stains, Health and Willpower, experience, attributes, skills, Discipline dots, Blood
- * Potency and the clan.
+ * Potency and the clan; and (1.05 part B) each Discipline's power and rite lists, as whole lists.
  */
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
+import { LIST_NAMES, readLists, rebuildDisciplines, type DisciplineEdit, type Entry, type ListName } from "./disciplines-section";
 import { readSheet } from "./read";
 import { writeReceipts, type ChangeValue, type Changes, type SavedReceipt } from "./receipts";
 import type { Sheet } from "./types";
@@ -38,12 +39,45 @@ export function diffSheets(before: Sheet, after: Sheet): Changes {
   return out;
 }
 
+/** An entry as text with its fields in a fixed order, so field order never counts as a change. */
+const entryKey = (e: Entry) => JSON.stringify(Object.keys(e).sort().map((k) => [k, e[k]]));
+
+/**
+ * Equal values. Lists hold the same entries, in any order: the rebuilt section orders entries by level, which is
+ * tidying, not a change.
+ */
+export function sameValue(a: ChangeValue, b: ChangeValue): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const ka = a.map(entryKey).sort();
+    const kb = b.map(entryKey).sort();
+    return ka.length === kb.length && ka.every((k, i) => k === kb[i]);
+  }
+  return a === b;
+}
+
+/** List paths ("disciplines.<key>.<list>") whose lists differ between two texts, as whole lists. */
+export function diffLists(beforeText: string, afterText: string): Changes {
+  const a = readLists(beforeText);
+  const b = readLists(afterText);
+  const out: Changes = {};
+  for (const k of Object.keys(b)) {
+    const before = a[k] ?? [];
+    if (!sameValue(before, b[k])) out[`disciplines.${k}`] = [before, b[k]];
+  }
+  return out;
+}
+
+const isListPath = (path: string) => {
+  const [head, , tail] = path.split(".");
+  return head === "disciplines" && (LIST_NAMES as readonly string[]).includes(tail);
+};
+
 /** Older's before, newer's after; a value back where it began drops out. */
 export function mergeChanges(older: Changes, newer: Changes): Changes {
   const out: Changes = { ...older };
   for (const [k, [b, a]] of Object.entries(newer)) {
     const start = k in older ? older[k][0] : b;
-    if (start === a) delete out[k];
+    if (sameValue(start, a)) delete out[k];
     else out[k] = [start, a];
   }
   return out;
@@ -66,11 +100,22 @@ export function changeLabel(path: string): string {
   const [head, key, tail] = path.split(".");
   if (head === "health" || head === "willpower") return `${words(head)} ${key}`;
   if (head === "disciplines" && tail === "dots") return words(key);
+  if (head === "disciplines" && isListPath(path)) return `${words(key)} ${tail}`;
   return words(key ?? head);
 }
 
+/** "+ Mesmerize − Compel": names added, then names removed. */
+function listWords(before: Entry[], after: Entry[]): string {
+  const had = new Set(before.map((e) => e.name));
+  const has = new Set(after.map((e) => e.name));
+  const parts = [...after.filter((e) => !had.has(e.name)).map((e) => `+ ${e.name}`), ...before.filter((e) => !has.has(e.name)).map((e) => `− ${e.name}`)];
+  return parts.length ? parts.join(" ") : "tidied";
+}
+
 export function describeChanges(changes: Changes): string {
-  return Object.entries(changes).map(([k, [b, a]]) => `${changeLabel(k)} ${b} → ${a}`).join(", ");
+  return Object.entries(changes)
+    .map(([k, [b, a]]) => (Array.isArray(b) || Array.isArray(a) ? `${changeLabel(k)}: ${listWords(Array.isArray(b) ? b : [], Array.isArray(a) ? a : [])}` : `${changeLabel(k)} ${b} → ${a}`))
+    .join(", ");
 }
 
 /** Sets one path to `value` in `text`, reading the current sheet for the other half of a track. */
@@ -102,16 +147,27 @@ export function undoLast(text: string): { ok: true; text: string; undone: SavedR
   const last = list[list.length - 1];
   if (!last) return { ok: false, message: "Nothing to undo" };
   const now = valuesOf(r.sheet);
+  const lists = readLists(text);
   const changes = Object.entries(last.changes ?? {});
   for (const [path, [, after]] of changes) {
-    if (now[path] !== after) {
+    if (isListPath(path)) {
+      if (!sameValue(lists[path.slice("disciplines.".length)] ?? [], after)) return { ok: false, message: `${changeLabel(path)} changed since, so \`undo\` stops here` };
+    } else if (now[path] !== after) {
       const shown = path in now ? now[path] : "gone";
       return { ok: false, message: `${changeLabel(path)} is ${shown} now, not ${after}, so \`undo\` stops here` };
     }
   }
   let out = text;
   try {
-    for (const [path, [before]] of changes) out = setPath(out, path, before);
+    for (const [path, [before]] of changes) if (!isListPath(path)) out = setPath(out, path, before);
+    // Every list goes back in one rebuild of the disciplines section.
+    const edits: Record<string, DisciplineEdit> = {};
+    for (const [path, [before]] of changes) {
+      if (!isListPath(path)) continue;
+      const [, key, list] = path.split(".");
+      edits[key] = { lists: { ...edits[key]?.lists, [list as ListName]: Array.isArray(before) ? before : [] } };
+    }
+    if (Object.keys(edits).length) out = rebuildDisciplines(out, edits);
   } catch {
     return { ok: false, message: "That change can't be taken back in this file, so `undo` stops here" };
   }

@@ -106,3 +106,41 @@ describe("the receipts: section", () => {
     expect(withoutReceipts(open)).toBe(BASE);
   });
 });
+
+describe("receipts with power lists (1.05 part B)", () => {
+  const lists: SavedReceipt = {
+    no: 1, time: "2026-12-07T21:00", kind: "spend", input: "spending session", result: "Spent 10",
+    changes: {
+      "disciplines.dominate.dots": [1, 2],
+      "disciplines.dominate.powers": [
+        [{ name: "Cloud Memory", level: 1 }],
+        [{ name: "Cloud Memory", level: 1 }, { name: "Mesmerize", level: 2, note: "ST's \"yes\"" }],
+      ],
+    },
+  };
+
+  it("writes a powers list change in block style and reads it back", () => {
+    const out = writeReceipts(BASE, [lists]);
+    expect(out).toContain(
+      [
+        "    changes:",
+        '      "disciplines.dominate.dots": [1, 2]',
+        '      "disciplines.dominate.powers":',
+        '        - [{ name: "Cloud Memory", level: 1 }]',
+        '        - [{ name: "Cloud Memory", level: 1 }, { name: "Mesmerize", level: 2, note: "ST\'s \\"yes\\"" }]',
+      ].join("\n"),
+    );
+    expect(receiptsOf(out).sheet.receipts).toEqual([lists]);
+    expect(receiptsOf(out).warnings.filter((w) => w.code === "bad-receipt")).toEqual([]);
+  });
+
+  it("a receipt with only numbers keeps the one-line form", () => {
+    const out = writeReceipts(BASE, [{ ...lists, changes: { hunger: [1, 2] } }]);
+    expect(out).toContain('    changes: { "hunger": [1, 2] }');
+  });
+
+  it("an empty list reads back as an empty list", () => {
+    const r = { ...lists, changes: { "disciplines.dominate.powers": [[], [{ name: "Compel", level: 1 }]] as [never[], { name: string; level: number }[]] } };
+    expect(receiptsOf(writeReceipts(BASE, [r])).sheet.receipts).toEqual([r]);
+  });
+});

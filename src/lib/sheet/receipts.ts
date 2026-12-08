@@ -5,14 +5,17 @@
  */
 import { isMap, isSeq, isScalar, parseDocument } from "yaml";
 import type { Node, Pair, YAMLMap } from "yaml";
+import type { Entry, EntryField } from "./disciplines-section";
 import type { Warn } from "./yaml-nodes";
 import { findPair, plain } from "./yaml-nodes";
 
-export type ChangeValue = number | string;
+/** A number or text, or (1.05 part B) a whole power or rite list. */
+export type ChangeValue = number | string | Entry[];
 /**
  * Path → [before, after]. Paths: "hunger", "humanity.rating", "humanity.stains", "experience.earned",
  * "experience.spent", "health.superficial|aggravated|max", "willpower.superficial|aggravated|max",
- * "attributes.<key>", "skills.<key>", "disciplines.<key>.dots", "blood_potency", "clan".
+ * "attributes.<key>", "skills.<key>", "disciplines.<key>.dots", "blood_potency", "clan", and (1.05 part B)
+ * "disciplines.<key>.powers|rituals|ceremonies|formulae", whose values are whole lists.
  */
 export type Changes = Record<string, [ChangeValue, ChangeValue]>;
 
@@ -60,11 +63,15 @@ function readDie(v: unknown): SavedRoll["dice"][number] | null {
   return m[2] ? { value, hunger: m[1] === "h", surge: true } : { value, hunger: m[1] === "h" };
 }
 
+const isField = (x: unknown): x is EntryField => x === null || typeof x === "boolean" || typeof x === "number" || isStr(x);
+const isEntry = (x: unknown): x is Entry => isRecord(x) && isStr(x.name) && Object.values(x).every(isField);
+const isValue = (x: unknown): x is ChangeValue => isInt(x) || isStr(x) || (Array.isArray(x) && x.every(isEntry));
+
 function readChanges(v: unknown): Changes | null {
   if (!isRecord(v)) return null;
   const out: Changes = {};
   for (const [k, pair] of Object.entries(v)) {
-    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((x) => isInt(x) || isStr(x))) return null;
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(isValue)) return null;
     out[k] = [pair[0], pair[1]];
   }
   return out;
@@ -141,11 +148,22 @@ export function readReceipts(node: unknown, warn: Warn): SavedReceipt[] {
 // --- writing -------------------------------------------------------------------------------------------------
 
 const dieText = (d: SavedRoll["dice"][number]) => (d.hunger || d.surge ? q(`${d.hunger ? "h" : ""}${d.surge ? "s" : ""}${d.value}`) : String(d.value));
-const scalar = (v: ChangeValue) => (typeof v === "number" ? String(v) : q(v));
+const field = (v: EntryField) => (isStr(v) ? q(v) : String(v));
+const fieldKey = (k: string) => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : q(k));
+const entryText = (e: Entry) => `{ ${Object.entries(e).map(([k, v]) => `${fieldKey(k)}: ${field(v)}`).join(", ")} }`;
+const listText = (l: Entry[]) => `[${l.map(entryText).join(", ")}]`;
+const scalar = (v: ChangeValue) => (Array.isArray(v) ? listText(v) : typeof v === "number" ? String(v) : q(v));
 
 function receiptLines(r: SavedReceipt): string[] {
   const lines = [`  - no: ${r.no}`, `    time: ${q(r.time)}`, `    kind: ${q(r.kind)}`, `    input: ${q(r.input)}`, `    result: ${q(r.result)}`];
-  if (r.changes) {
+  if (r.changes && Object.values(r.changes).some(([a, b]) => Array.isArray(a) || Array.isArray(b))) {
+    // A list change (1.05 part B) goes on lines of its own: before, then after.
+    lines.push("    changes:");
+    for (const [k, [a, b]] of Object.entries(r.changes)) {
+      if (Array.isArray(a) || Array.isArray(b)) lines.push(`      ${q(k)}:`, `        - ${scalar(a)}`, `        - ${scalar(b)}`);
+      else lines.push(`      ${q(k)}: [${scalar(a)}, ${scalar(b)}]`);
+    }
+  } else if (r.changes) {
     const items = Object.entries(r.changes).map(([k, [a, b]]) => `${q(k)}: [${scalar(a)}, ${scalar(b)}]`);
     lines.push(`    changes: { ${items.join(", ")} }`);
   }
