@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-07 (1.05 part A live since 2026-12-07). Repo:
+Updated 2026-12-08 (1.05 part A live since 2026-12-07; part B built on branch `v1.05-part-b`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -26,6 +26,8 @@ the Dark Pack.
   Playwright 79 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit)
   across desktop, Pixel 7 and iPhone 14. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
   On branch `v1.05-part-a` (2026-12-07): 956 unit tests in 53 files, Playwright 94 pass and 5 skipped, Python 30.
+  On branch `v1.05-part-b` (2026-12-08): 1038 unit tests in 60 files, Playwright 105 pass and 5 skipped (the
+  iPhone update-prompt test in `offline.spec.ts` is flaky: it failed once and passed 3 of 3 on a re-run), Python 31.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
   older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
   Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).
@@ -57,7 +59,13 @@ the Dark Pack.
   receipt per stretch, a "Lock" line in place of the command line) and spending (one `spend` receipt; receipts put
   away, clan fixed, no import, export or delete); Include Receipts on More → Settings. Parts B and C of the spec
   (the unlocked Powers design, character creation) are still to come.
-- Next: the unlocked Powers design (`docs/ROADMAP.md` "Next"), then character creation, release 1.05 (draft spec
+- **1.05 part B is built** (branch `v1.05-part-b`, not released; spec part B, plan
+  `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`): the power list bundled in `src/lib/powers/` (`npm run
+  gen:powers` after editing `data/powers/powers.yaml`); a new Discipline dot asks for its power and a free rite;
+  amalgams and prerequisites blocked while spending, marked while unlocked, and listed by a reminder at Lock; the
+  `disciplines:` section rebuilt in a fixed layout on every power change (the owner's call, 2026-12-07); receipts
+  hold whole lists, so one undo takes back a session's dots, picks and experience.
+- Next: character creation, release 1.05 (part C; draft spec
   `docs/superpowers/specs/2026-11-30-character-creation-design.md`); everything else is under "Later".
 
 ## Carry-forward notes

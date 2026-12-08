@@ -145,6 +145,35 @@ presence:                 needs a dots: line
 
 A discipline outside your clan's three is never refused. While editing is unlocked, the Powers page notes it ("Not one of Toreador's Disciplines").
 
+### When the app picks a power for you
+
+When you take a new dot on the Powers page, the app asks which power it buys, from its bundled power list, and for
+Blood Sorcery, Oblivion and Thin-blood Alchemy also a free ritual, ceremony or formula. Each time a power or rite
+changes, the app **rewrites the whole `disciplines:` section in one fixed layout**, so it always reads the same way:
+
+```yaml
+disciplines:
+  animalism:
+    dots: 0
+  # … the 12 in this order, then your Storyteller's own …
+  dominate:
+    dots: 2
+    powers:
+      - name: Cloud Memory
+        level: 1
+      - name: Dementation
+        level: 2
+        requires: Obfuscate 2
+```
+
+- `dots:` comes first, then any other line you wrote (such as `method:`), then the lists. Powers are sorted by
+  level; one without a level goes last. Every field you added (`note`, `pool`, …) is kept.
+- An **amalgam** (a power that needs a second Discipline) gets `requires:` naming what it needs.
+- Comments on their own line inside `disciplines:` are not kept once the app rewrites it; a comment at the end of a
+  line is. Everything outside the section stays as you wrote it.
+- Names follow the power list exactly ("Oblivion's Sight"). A power the list doesn't know still opens; the Powers
+  page marks it "not in the list".
+
 ## Advantages and flaws
 
 ```yaml
@@ -226,7 +255,7 @@ receipts:  # written by KindredKeeper; newest last, 30 at most
     rouse: { dice: [4], hunger_before: 1, hunger_after: 2 }
 ```
 
-The app keeps its receipts here: your rolls, your taps, each stretch of editing and each session of spending experience, with what each one changed (`changes`: the value before and after). That is how `undo` still works after you reload the page, or export the character and import it somewhere else. Only the newest 30 are kept.
+The app keeps its receipts here: your rolls, your taps, each stretch of editing and each session of spending experience, with what each one changed (`changes`: the value before and after). When powers or rites change, `changes` holds the whole list before and after, under a path like `disciplines.dominate.powers`. That is how `undo` still works after you reload the page, or export the character and import it somewhere else. Only the newest 30 are kept.
 
 You don't write this section, and you don't need to read it. Leave it at the end of the file. If you delete it, the character still opens; you only lose the receipts. If a receipt is damaged, the app tells you and skips it. To export a character without its receipts, turn off **Include Receipts** under More → Settings.
 

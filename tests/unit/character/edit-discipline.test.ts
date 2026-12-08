@@ -65,6 +65,14 @@ describe("editDiscipline", () => {
     expect(loaded(result).sheet.tracking.experience.spent).toBe(5 + 3);
   });
 
+  it("spending: the session receipt's line names the powers picked as well as what was bought", () => {
+    start(false);
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.editDiscipline("dominate", { dots: 1, add: [{ list: "powers", names: ["Cloud Memory"] }] }));
+    expect(loaded(result).sheet.receipts.at(-1)!.result).toBe("Dominate 0 → 1 (5 XP). 5 spent. Dominate powers: + Cloud Memory");
+  });
+
   it("an amalgam power is written with requires", () => {
     start(false);
     const { result } = renderHook(() => useActiveSheet());

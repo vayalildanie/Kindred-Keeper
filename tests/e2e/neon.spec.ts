@@ -217,6 +217,8 @@ test("Powers: the clan card, and a dots tap that undo takes back", async ({ page
   const main = page.getByRole("main");
   await expect(main.getByRole("region", { name: "Clan Disciplines" })).toContainText("In clan: Auspex · Celerity · Presence.");
   await main.getByRole("button", { name: "Set Presence to 3" }).click();
+  // 1.05 part B: a new dot asks for its power; closing leaves it to choose later.
+  await page.getByRole("dialog", { name: /Choose a Presence power/ }).getByRole("button", { name: "Close" }).click();
   await expect(main.getByRole("group", { name: "Presence: 3 of 5" })).toBeVisible();
   await toggleLock(page);
   await input(page).fill("undo");
@@ -339,5 +341,90 @@ test("1.05: unlocked shows the Lock line; Lock brings the command line back", as
   // By keyboard: on phones the "Update available" toast can sit over the dock and take a tap.
   await banner.getByRole("button", { name: "Lock", exact: true }).focus();
   await page.keyboard.press("Enter");
+  await expect(input(page)).toBeVisible();
+});
+
+// 1.05 part B: a new Discipline dot asks for its power; the session's receipt holds both.
+const main = (page: Page) => page.getByRole("main");
+const dominate = (page: Page) => main(page).getByRole("region", { name: "Dominate" });
+
+/** Opens Powers, unfolds Dominate (Marguerite has none), takes the first dot and picks Cloud Memory. */
+async function firstDominateDot(page: Page) {
+  await go(page, "Powers");
+  await main(page).getByRole("button", { name: /^Dominate/ }).first().click();
+  await main(page).getByRole("button", { name: "Set Dominate to 1" }).click();
+  const pick = page.getByRole("dialog", { name: /Choose a Dominate power/ });
+  await pick.getByRole("button", { name: /^Cloud Memory/ }).click();
+  await expect(pick).toHaveCount(0);
+  await expect(dominate(page)).toContainText("Cloud Memory");
+}
+
+async function startSpending(page: Page) {
+  await toggleLock(page);
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+}
+
+async function endSpending(page: Page) {
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await toggleLock(page);
+}
+
+test("1.05 part B: spending, a Dominate dot and Cloud Memory, Lock, undo takes both and the experience back", async ({ page }) => {
+  await withMarguerite(page);
+  await startSpending(page);
+  await firstDominateDot(page);
+  await endSpending(page);
+  await go(page, "Core");
+  await expect(receiptList(page).locator("article.rc")).toContainText("Cloud Memory");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await go(page, "Powers");
+  await expect(dominate(page)).toHaveCount(0);
+  await go(page, "Advance");
+  await expect(main(page)).toContainText("15");
+});
+
+test("1.05 part B: a reload mid-session keeps the pick", async ({ page }) => {
+  await withMarguerite(page);
+  await startSpending(page);
+  await firstDominateDot(page);
+  await page.reload();
+  await expect(page.getByRole("banner")).toContainText("Spending XP");
+  await go(page, "Powers");
+  await expect(dominate(page)).toContainText("Cloud Memory");
+});
+
+test("1.05 part B: export with receipts, import, undo the session", async ({ page }) => {
+  await withMarguerite(page);
+  await startSpending(page);
+  await firstDominateDot(page);
+  await endSpending(page);
+  await go(page, "More");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export .yaml" }).click()]);
+  const exported = readFileSync(await download.path(), "utf8");
+  expect(exported).toMatch(/Cloud Memory/);
+  await page.getByLabel("Import .yaml").setInputFiles({ name: "m.yaml", mimeType: "text/yaml", buffer: Buffer.from(exported) });
+  await expect(page.getByRole("status").filter({ hasText: "Replaced Marguerite Vale" })).toBeVisible();
+  await go(page, "Core");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await go(page, "Powers");
+  await expect(dominate(page)).toHaveCount(0);
+});
+
+test("1.05 part B: Lock reminder for an unmet amalgam", async ({ page }) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  await firstDominateDot(page);
+  await dominate(page).getByRole("button", { name: "Set Dominate to 2" }).click();
+  // Unlocked, Dementation (needs Obfuscate 2; Marguerite has 1) is marked but allowed.
+  await page.getByRole("dialog", { name: /Choose a Dominate power/ }).getByRole("button", { name: /^Dementation/ }).click();
+  await toggleLock(page);
+  const reminder = page.getByRole("dialog", { name: "Some powers are missing what they need" });
+  await expect(reminder).toContainText("Dementation (Dominate 2) needs Obfuscate 2");
+  await reminder.getByRole("button", { name: "Lock anyway" }).click();
+  await expect(reminder).toHaveCount(0);
   await expect(input(page)).toBeVisible();
 });

@@ -212,7 +212,10 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const bought = priceChanges(spending.start, now);
   if (bought.length === 0) return `Spending session, nothing bought: ${describeChanges(changes)}`;
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
-  return `${items}. ${totalCost(bought)} spent`;
+  // Powers and rites cost nothing on their own (their dot pays), so priceChanges leaves them out: name them here.
+  const lists = Object.fromEntries(Object.entries(changes).filter(([, [before]]) => Array.isArray(before)));
+  const picked = Object.keys(lists).length > 0 ? `. ${describeChanges(lists)}` : "";
+  return `${items}. ${totalCost(bought)} spent${picked}`;
 }
 
 /**

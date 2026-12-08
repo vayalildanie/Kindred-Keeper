@@ -89,8 +89,21 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     middle of a stretch or session resumes it, unlocked.
   - **Include Receipts** (More → Settings, on by default): Export keeps the receipts; off, it leaves them out. The
     "Include roll history" comments are gone.
-- **Not done yet:** the unlocked Powers design (choosing powers from the list, option B writes of `disciplines:`),
-  character creation (1.05), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **1.05 part B (built 2026-12-08 on branch `v1.05-part-b`, not released):** buying powers.
+  - **The power list in the app:** `src/lib/powers/` reads `data/powers/powers.yaml`, bundled as a generated
+    `data.ts` (`npm run gen:powers`); amalgams and prerequisites are parsed (`prerequisite.ts`) and checked against
+    the sheet (`qualify.ts`). Its credit shows on More.
+  - **A dot asks for its power:** unlocked or spending, a new Discipline dot opens a picker (powers at or below the
+    new level; for Blood Sorcery, Oblivion and Thin-blood Alchemy a free ritual, ceremony or formula next). While
+    spending, an unmet amalgam or prerequisite is disabled; unlocked it is marked and allowed. "N to choose" and "Add
+    ritual" buttons, a "which to drop" dialog when a dot is lowered, each power's card (hover, focus or tap).
+  - **The `disciplines:` section is rebuilt** in one fixed layout whenever a power or rite changes
+    (`src/lib/sheet/disciplines-section.ts`; the owner dropped "byte for byte" for this section on 2026-12-07).
+    Receipts hold whole lists before and after, so `undo` takes back a session's dots, picks and experience at once.
+  - **Experience:** as many new rites as dots gained are free; extra rites cost level × 3.
+  - **Lock reminder:** locking, or ending a spending session, lists every power missing its amalgam or
+    prerequisite, with "Keep editing" and "Lock anyway".
+- **Not done yet:** character creation (1.05), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine
@@ -125,6 +138,7 @@ create that system's baselines once with `npx playwright test tests/e2e/visual.s
 3. `src/lib/sheet/` (its `AGENTS.md`): the core, no React. YAML text to a typed `Sheet` plus warnings, and
    comment-preserving edits; `schema/sheet-fixtures/` holds the shared input/output cases.
 4. `src/lib/rules/` (its `AGENTS.md`): dice, the command line, aliases and the V5 rules as implemented.
+   `src/lib/powers/` (its `AGENTS.md`): the bundled power list, amalgams and prerequisites.
 5. `src/lib/storage/` (`sheets.ts`: localStorage, `kk.sheet.*` keys; `import-file.ts`: import and export) and
    `src/lib/character/use-active-sheet.ts`, the one hook the screens use. Every tap goes through its `edit()`.
 6. `src/components/neon/` (its `AGENTS.md`): the frame, command line, receipts, undo stack and pages. Styles:
@@ -145,7 +159,8 @@ Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. La
 - **React Compiler is on.** Don't change `ref.current` while rendering (read, then write), and don't call storage
   reads during render: keep such values in `useState` and refresh them explicitly.
 - **Never rewrite the user's file wholesale.** Edits go through `src/lib/sheet/edit.ts`; a value the editor can't
-  change surfaces as `editError`, never a silent failure.
+  change surfaces as `editError`, never a silent failure. Two sections are the app's to rewrite whole: `receipts:`
+  and (since 1.05 part B) `disciplines:`, in its fixed layout.
 - **Dark Pack licence:** own-words text only, except the power list's credited CC BY-SA wiki text in
   `data/powers/` (see `docs/DARK-PACK-LEGAL-NOTES.md`, "Power list"); the notice is `CREDITS.darkPack.text`, verbatim. `public/clan-art/`
   is traced from Paradox's official asset pack: fine for free, non-commercial use, not MIT, and the first thing to

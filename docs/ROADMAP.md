@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-07 (1.05 part A live since 2026-12-07). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-08 (1.05 part A live since 2026-12-07; part B built on a branch). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -47,8 +47,8 @@ Before designing:
   marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
   Antebrachia Ignium and Douse the Fear).
 - [x] **1.05 part A** (built 2026-12-07, plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`): see Done.
-- [ ] When the app first shows a power's `effect` or `notes` (the wiki's wording, used as written; owner,
-  2026-12-06), add the CC BY-SA credit to the More page (`docs/DARK-PACK-LEGAL-NOTES.md`, "Power list").
+- [x] **1.05 part B** (built 2026-12-08 on branch `v1.05-part-b`, plan `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`): see Done.
+- [x] The power list's CC BY-SA credit shows on More (`CREDITS.powerList`), now that cards show its wording.
 
 ## Then: character creation (release 1.05)
 
@@ -93,6 +93,16 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`.
 
 ## Done
 
+- **1.05 part B (built 2026-12-08 on branch `v1.05-part-b`, not released):** spec
+  `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part B), plan `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`.
+  - The power list is bundled (`src/lib/powers/`, `npm run gen:powers`), with amalgams and prerequisites checked
+    against the sheet.
+  - A new Discipline dot asks for its power, then a free ritual, ceremony or formula; while spending an unmet amalgam
+    or prerequisite is blocked, unlocked it is marked and allowed. "N to choose", "Add ritual", a drop dialog when a
+    dot is lowered, cards for each power (with the wiki credit on More).
+  - The `disciplines:` section is rebuilt in a fixed layout on every power or rite change; receipts hold whole lists,
+    so one `undo` takes back a session's dots, picks and experience. Each new dot brings one free rite.
+  - A reminder at Lock (and at the end of spending) lists powers missing what they need.
 - **1.05 part A (live since 2026-12-07):** spec
   `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part A), plan `docs/superpowers/plans/2026-12-07-v1.05-part-a.md`.
   - **Character format 1.05:** `sheet: 1.05` on every file; a 1.04 file is refused with a message naming both

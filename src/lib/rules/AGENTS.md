@@ -50,7 +50,8 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
   leaves no roll for `willpower` after it.
 - Experience (spending session, `xp.ts`): every level in between is charged (attribute × 5, skill × 3, Discipline
   × 5 / 6 / 7, Blood Potency × 10); a new specialty 3; a ritual, ceremony or formula level × 3 (none without a
-  level); an advantage 3 per dot. Lowering, powers, flaws, play values, maximums and clan are free.
+  level); since 1.05 part B, as many new rites as Discipline dots gained are free (the highest levels first,
+  "(free with a dot)"); an advantage 3 per dot. Lowering, powers, flaws, play values, maximums and clan are free.
 - `;` chains commands (`3; rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
   each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
   and a tapped trait the part being typed.
