@@ -17,20 +17,28 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 
 | File | What it does |
 | --- | --- |
-| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeLast` (Tab), `addTrait` (a tapped trait name joins the pool, inside brackets if there are any), `planPool` (the dice preview), `quickPools` (phone chips), `HELP_LINES`. A typed pool stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
+| `aliases.ts` | 1.07: single source of truth for the 9 three-letter attribute aliases (`ATTRIBUTE_ALIASES`), 27 skill aliases (`SKILL_ALIASES`: 23 three-letter + 4 four-letter `inti`, `perf`, `pers`, `stre`), `resolvePoolTrait` (exact Disciplines only), `expandSkillToken` (live expansion on `,`, `)`, space), and `completePoolToken` (Tab). |
+| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeAt` / `completeLast` (Tab), `addTrait` (a tapped trait name joins `(a, b)`), `planPool` (live dice preview for `(pool)`), `quickPools` (phone chips), `HELP_LINES`. A typed pool + specialty stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
 | `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
-| `run-command.ts` | `runCommand`: rolls, Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
+| `run-command.ts` | `runCommand`: rolls (including `specialty` and atomic inline `bs`), Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
 | `receipt-entry.ts` | 1.05: between a saved receipt and one on screen. `toReceipt` (a command's result plus its `changes` → a `SavedReceipt`), `toEntry` (back to a screen receipt), `lastRollFrom` and `waitingSurge` (the last roll and a waiting Blood Surge, read from the receipts), `nextNo`, `stamp`. |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
 | `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
 ## Rules as implemented
 
-- A roll is a bare pool (`dex`, `dex + stealth diff 3`) or a pool in brackets with words outside, in any order:
-  `(brawl + resolve) diff 2`, `diff 2 (cha + persuasion)`, `(dex + stealth) rouse`. `rouse [n]` beside a pool is
-  only a reminder on the receipt and in the preview; no Rouse die is rolled. There is no `r` roll prefix (`r` alone
-  is rouse); `roll dex` still works.
+- Since 1.07, every dice-pool roll is parenthesized with comma-separated terms (`(dex, stealth)`, `(dex, stealth, -2)`,
+  `(6)`, `(cha, dominate)`), and modifiers follow `)` joined by `+` in any order: `(dex, stealth) diff 3`,
+  `(dex, stealth) specialty + bs + diff 2`, `(dex, stealth) diff 2 + rouse`. Bare rolls (`dex + stealth`, `6`,
+  `roll dex`) and `+` inside `(...)` are refused. `rouse [1-3]` beside a pool is still a non-rolling reminder.
+- `specialty`: adds +1 die (at most 1 per roll) when at least one Skill in the pool has an entry in
+  `sheet.specialties`; refused otherwise. The bonus die joins `pool` before Hunger replacement and Willpower numbering.
+- Inline `bs` (`(pool) bs`): refused if a standalone Blood Surge is already waiting; otherwise rolls 1 Blood Surge
+  Rouse die first, updates Hunger if 1–5, and rolls `pool + surge` at the post-Rouse Hunger in one combined `roll`
+  receipt carrying both `roll` and `rouse`.
+- `redo`: reverts `undo` via `redoReceipt` in `src/lib/sheet/changes.ts` and the per-character stack in
+  `use-roll-log.ts`, restoring the exact undone `SavedReceipt` and dice without re-rolling.
 - A pool's Hunger dice are the character's current Hunger, capped at the pool size.
 - `willpower`: 1 superficial Willpower; re-rolls up to 3 normal dice (the lowest failed ones, or the ones picked
   by number); never a Hunger die; once per roll; refused as Impaired when every Willpower box is damaged.
@@ -52,7 +60,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
   × 5 / 6 / 7, Blood Potency × 10); a new specialty 3; a ritual, ceremony or formula level × 3 (none without a
   level); since 1.05 part B, as many new rites as Discipline dots gained are free (the highest levels first,
   "(free with a dot)"); an advantage 3 per dot. Lowering, powers, flaws, play values, maximums and clan are free.
-- `;` chains commands (`3; rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
+- `;` chains commands (`(3); rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
   each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
   and a tapped trait the part being typed.
 

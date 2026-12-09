@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.06 live since 2026-12-08)
+## What is done (1.07 built on `v1.07`; 1.06 live since 2026-12-08)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -26,10 +26,13 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   gone: no JSON import, export or notice (the pre-YAML notice was removed on 2026-12-03).
 - **App:** five pages (Core, Powers, Story, Advance, More); command line with a dice preview that marks Hunger dice
   before you roll; numbered roll receipts (messy criticals, bestial failures, Willpower re-rolls, Rouse checks);
-  `undo` (take back the last command), `reroll` (undo the last roll, Rouse checks too, and run it again, free),
-  `willpower` (1 Willpower to re-roll up to 3 normal dice), `bloodsurge` (dice by Blood Potency on the next roll),
+  `undo` (take back the last command), `redo` (bring back the last undone command with its exact original dice),
+  `reroll` (undo the last roll, Rouse checks too, and run it again, free),
+  `willpower` (1 Willpower to re-roll up to 3 normal dice), `bloodsurge` (dice by Blood Potency on the next roll, or
+  inline with `(pool) bs`),
   `mend` (heal superficial Health with blood) and `rest` (recover Willpower); aliases `r`, `rr`, `u`, `wp`, `bs`;
-  rolls as a bare pool or `(pool)` with `diff N` and a Rouse reminder outside; numbered dice in preview and receipts;
+  rolls strictly as `(pool)` with comma-separated traits/modifiers inside and `+`-separated modifiers (`diff N`,
+  `specialty`, `bs`, `rouse [1-3]`) after `)`; numbered dice in preview and receipts;
   receipts that fold from their heading (on wide screens the whole side column folds away and comes back when a
   command runs; on phones the fold stays); several characters in browser storage.
 - **Lock (More → Lock editing), since 1.01:** play values (Hunger, Health and Willpower damage, Humanity,
@@ -111,6 +114,20 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     mobile keeps inline tap-to-open; `PowerCard` folds notes into `effect` in parentheses; `"From your file"` removed
     from Powers.
   - **Skill specialties draft:** `docs/skill-specialties.yaml` added for Craft, Academics, Science, and Performance.
+- **1.07 (2026-12-09):** roll syntax overhaul (`sheet: 1.05` and `1.06` files remain valid, `min: "1.05"`).
+  - **Strict parenthesized roll syntax:** every dice-pool roll uses `(pool)` with comma-separated terms (e.g.
+    `(dex, stealth)`, `(dex, stealth, -2)`, `(6)`, `(cha, dominate)`) and `+`-separated modifiers after `)`
+    (`diff N`, `specialty`, `bs`, `rouse [1-3]`). Typing `(` auto-pairs `()` with the cursor inside and shows the
+    "About to roll" preview live even without `diff`.
+  - **Aliases & auto-complete (`src/lib/rules/aliases.ts`):** 9 three-letter attribute aliases stay as typed; 27 skill
+    prefixes (3 letters, or 4 on collisions: `inti`, `perf`, `pers`, `stre`) auto-expand on `,`, `)`, or space;
+    Disciplines are never auto-completed and must be typed in full.
+  - **`specialty`, inline `bs` & `redo`:** `specialty` checks `sheet.specialties` across skills in the pool and adds
+    +1 die (refusing if none match); inline `(pool) bs` rolls 1 Blood Surge Rouse check, applies any Hunger rise, and
+    rolls the surged pool in one combined receipt; `redo` (`redoReceipt` in `changes.ts` + per-character stack in
+    `use-roll-log.ts`) restores the last undone receipt and its exact dice without re-rolling.
+  - **Reference keys:** **Aliases** card at the bottom of Core and **Command Key** card (Dice Rolling, Rouse Rolls,
+    Blood Surge Rolls, Willpower Rolls) at the bottom of More, plus a **Blood Surge** (`bs`) chip in the command bar.
 - **Not done yet:** character creation (1.09), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
