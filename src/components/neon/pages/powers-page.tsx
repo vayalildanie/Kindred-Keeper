@@ -155,7 +155,7 @@ function DisciplineCard(props: { d: Discipline; sheet: Sheet; locked: boolean; s
   const status = clanStatus(d, clan);
   const count = unnamed(d);
   return (
-    <Card title={d.label} file className="lit s4" aside={count && <span className="hint">{count}</span>}>
+    <Card title={d.label} className="lit s4" aside={count && <span className="hint">{count}</span>}>
       <div className="dn">
         <DisciplineSymbol disc={d.key} lit />
         <b className="big">{d.dots}</b>
@@ -258,12 +258,11 @@ export function PowersPage({ active }: PageProps) {
   );
   return (
     <>
-      <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} file locked={locked} />
+      <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} locked={locked} />
       <div className="grid">
         <ClanCard clan={sheet.clan} />
         <Card
           title="Blood Potency"
-          file
           className="neon s4 tall"
           aside={
             !locked && (
@@ -291,7 +290,7 @@ export function PowersPage({ active }: PageProps) {
           <DisciplineCard key={d.key} d={d} sheet={sheet} locked={locked} spending={active.spending !== null} onDots={(v) => onDots(d, v)} onAsk={setAsk} />
         ))}
         {lit.length === 0 && (
-          <Card title="Disciplines" file className="s8">
+          <Card title="Disciplines" className="s8">
             <p className="none">No Discipline has dots yet.</p>
           </Card>
         )}

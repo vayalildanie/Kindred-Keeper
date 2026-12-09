@@ -1,0 +1,50 @@
+# Common free Skill Specialties (V5) for later development
+# Reference list for the four Skills that grant a free specialty at character
+# creation: Craft, Academics, Science, and Performance.
+# Not wired into the app yet — owner working draft to revisit before building
+# the Specialty editor.
+
+craft:
+  - Carpentry
+  - Carving
+  - Design
+  - Painting
+  - Sculpting
+  - Sewing
+  - Weaponsmithing
+
+academics:
+  - Architecture
+  - English Literature
+  - History of Art
+  - History (specific field or period)
+  - Journalism
+  - Philosophy
+  - Research
+  - Teaching
+  - Theology
+
+science:
+  - Astronomy
+  - Biology
+  - Chemistry
+  - Demolitions
+  - Engineering
+  - Genetics
+  - Geology
+  - Mathematics
+  - Physics
+
+performance:
+  - Comedy
+  - Dance
+  - Drama
+  - Drums
+  - Guitar
+  - Keyboards
+  - Poetry
+  - Public Speaking
+  - Rap
+  - Singing
+  - Violin
+  - Wind Instruments

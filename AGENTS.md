@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.05 live since 2026-12-08: part A 2026-12-07, part B 2026-12-08)
+## What is done (1.06 live since 2026-12-08)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -103,7 +103,15 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Experience:** as many new rites as dots gained are free; extra rites cost level × 3.
   - **Lock reminder:** locking, or ending a spending session, lists every power missing its amalgam or
     prerequisite, with "Keep editing" and "Lock anyway".
-- **Not done yet:** character creation (1.06), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **1.06 (live since 2026-12-08):** UI polish (`sheet: 1.05` files remain valid, `min: "1.05"`).
+  - **Empty receipt dice guide:** `src/components/neon/dice-key.tsx` inside the empty receipt box (desktop rail and
+    mobile Core) showing Normal (fail, success, crit) and Hunger (bestial, fail, success, messy) outcomes, adapting
+    to Dice Symbols on/off.
+  - **Powers tooltips & notes:** desktop hover/focus floats power cards without resizing Discipline boxes (edge-clamped);
+    mobile keeps inline tap-to-open; `PowerCard` folds notes into `effect` in parentheses; `"From your file"` removed
+    from Powers.
+  - **Skill specialties draft:** `docs/skill-specialties.yaml` added for Craft, Academics, Science, and Performance.
+- **Not done yet:** character creation (1.09), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

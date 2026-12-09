@@ -4,6 +4,7 @@ import { ATTRIBUTES, SKILLS } from "@/lib/sheet/names";
 import type { Sheet } from "@/lib/sheet/types";
 import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
+import { DiceKey } from "../dice-key";
 import { MiniReceipt } from "../receipt";
 import { ReceiptList } from "../receipt-list";
 import { Dots, PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
@@ -193,6 +194,7 @@ export function CorePage(props: PageProps) {
               try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
             </p>
             <p className="hint">Or tap a chip above the command bar.</p>
+            <DiceKey symbols={props.diceSymbols} />
           </div>
         )}
       </section>

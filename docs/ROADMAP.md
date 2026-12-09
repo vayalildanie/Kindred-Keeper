@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-08 (1.05 parts A and B live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-08 (1.06 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -26,9 +26,9 @@ The one task list. Updated 2026-12-08 (1.05 parts A and B live on `main`). Archi
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Next: version 1.06 (character creation)
+## Planned: version 1.09 (character creation)
 
-Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (moved from 1.05 part C; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills).
+Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (moved to 1.09 to leave room for 1.06–1.08 UI, editors, and play-rule updates; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills).
 
 - [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
   2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
@@ -74,6 +74,14 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (mov
 
 ## Done
 
+- **1.06 (2026-12-08, live):** plan `docs/superpowers/plans/2026-12-08-v1.06-ui-polish.md`.
+  - Empty receipt box (desktop rail and mobile Core) shows a Normal & Hunger dice guide (fail, success, crit, bestial,
+    messy) that adapts to the Dice Symbols setting (`src/components/neon/dice-key.tsx`).
+  - Powers details float as a non-resizing, edge-clamped hover/focus tooltip on desktop while staying inline on tap for
+    mobile; `PowerCard` appends notes in parentheses to `effect`.
+  - Removed `"From your file"` badge from the Powers page.
+  - Added starter free Skill Specialties draft list in `docs/skill-specialties.yaml` (Craft, Academics, Science,
+    Performance). `sheet: 1.05` files remain valid (`min: "1.05"`).
 - **1.05 part B (2026-12-08, live):** spec
   `docs/superpowers/specs/2026-12-03-v1.05-design.md` (part B), plan `docs/superpowers/plans/2026-12-07-v1.05-part-b.md`.
   - The power list is bundled (`src/lib/powers/`, `npm run gen:powers`), with amalgams and prerequisites checked

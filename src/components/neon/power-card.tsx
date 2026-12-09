@@ -15,6 +15,10 @@ export function PowerCard({ entry }: { entry: ListEntry }) {
     ["Against", entry.opposingPool],
     ["Duration", entry.duration],
   ];
+  const body =
+    entry.effect && entry.notes
+      ? `${entry.effect} (${entry.notes})`
+      : (entry.effect ?? (entry.notes ? `(${entry.notes})` : null));
   return (
     <div className="pcard-in">
       <p className="pc-k">
@@ -30,8 +34,7 @@ export function PowerCard({ entry }: { entry: ListEntry }) {
             </div>
           ))}
       </dl>
-      {entry.effect && <p className="pc-e">{entry.effect}</p>}
-      {entry.notes && <p className="pc-n">{entry.notes}</p>}
+      {body && <p className="pc-e">{body}</p>}
       {entry.source.length > 0 && <p className="pc-s">{entry.source.join(" · ")}</p>}
       <p className="pc-c">From the Paradox VTM wiki, CC BY-SA 3.0.</p>
     </div>

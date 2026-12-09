@@ -159,8 +159,12 @@ code{font:12px var(--mono);color:var(--text)}
 .rtg:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .log .lh+.mini,.latest .lh+.mini{margin-top:6px}
 .legend{gap:6px;margin:10px 0 14px;font-size:11.5px}
-.legend .t{width:22px;height:22px;font-size:11px;border-radius:6px}
-.empty{padding:22px 14px;border:1px dashed var(--grey);border-radius:14px;font-size:13px;text-align:center}
+.legend .t,.dkey .t{width:22px;height:22px;font-size:11px;border-radius:6px}
+.empty{padding:18px 14px;border:1px dashed var(--grey);border-radius:14px;font-size:13px;text-align:center}
+.dkey{margin-top:14px;padding-top:12px;border-top:1px dashed #2a2c34;text-align:left;display:grid;gap:10px}
+.dkey-h{margin-bottom:6px;font:700 10.5px var(--sign);letter-spacing:.16em;text-transform:uppercase;color:var(--text)}
+.dkey-row{display:flex;flex-wrap:wrap;gap:6px 10px}
+.dkey-i{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute)}
 .rc{margin-bottom:12px;padding:12px 14px;background:#0b0c0f;border:1px solid var(--edge);border-radius:14px}
 .rc-top{justify-content:space-between;gap:10px;font:11.5px var(--mono)}
 .rc-top span:last-child{flex:none}
@@ -391,8 +395,16 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 .pcard{margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--text)}
 /* A shut card shows on hover or keyboard focus (not the hidden attribute: Tailwind's base layer forces it). */
 .pcard.shut{display:none}
-@media (hover:hover){.choice-row:hover .pcard.shut,.pline:hover .pcard.shut{display:block}}
+@media (hover:hover){.choice-row:hover .pcard.shut{display:block}}
 .choice-row:focus-within .pcard.shut{display:block}
+/* Desktop: power details float as a tooltip without resizing the Discipline card; mobile stays inline on tap. */
+@media (hover:hover) and (min-width:760px){
+  .card:has(.pline:hover),.card:has(.pline:focus-within){z-index:30}
+  .pline:hover,.pline:focus-within{z-index:41}
+  .pline .pcard{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:320px;max-width:calc(100vw - 32px);margin-top:0;background:#0f1016;border-color:var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.75),var(--glow);pointer-events:none}
+  .pline .pcard[data-align=right]{left:auto;right:0}
+  .pline:hover .pcard.shut,.pline:focus-within .pcard.shut{display:block}
+}
 .pc-k{margin:0 0 4px;color:var(--accent);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
 .pc-dl{margin:0;display:grid;gap:2px}
 .pc-dl div{display:flex;gap:8px}

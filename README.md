@@ -6,13 +6,13 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
-**Version 1.05.** Character files now start with `sheet: 1.05` and carry their own `receipts:` section (up to 30
-entries), so `undo`, `reroll`, `willpower` and a waiting Blood Surge survive a reload, an export and an import. Three
-clear states: locked for play and commands, unlocked for editing (one receipt per stretch), and **Spend experience**
-(one receipt per session, receipts tucked away); toggle **Include Receipts** under More → Settings. On the Powers tab,
-you can now choose Discipline powers, rituals, ceremonies and formulae directly from the bundled power list, with
-amalgam and prerequisite checks, a free rite with each new dot while spending, and a Lock reminder for anything missing
-what it needs. Next: **version 1.06** (character creation). What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Version 1.06.** UI polish across receipts and Powers: the empty receipt box now shows a full Normal and Hunger dice
+guide (failures, successes, criticals, bestial failures, messy criticals) that adapts to the **Dice Symbols** setting;
+on desktop, power details float as a hover tooltip without resizing the Discipline card (while mobile stays tap-to-open
+inline); power notes fold into the effect in parentheses; and the redundant "From your file" badge is gone from Powers.
+Character files marked `sheet: 1.05` continue to open unchanged. From 1.05: receipts saved in the character file (30
+max), three states (locked play, unlocked editing, **Spend experience**), Include Receipts under More → Settings, and
+choosing Discipline powers, rituals, ceremonies and formulae on the Powers tab. What is left: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **Still in development:** until version 2.0, treat characters saved in the app as test data. An update that changes
 the file format may remove characters saved by an older version (the app offers a download first). Your `.yaml`

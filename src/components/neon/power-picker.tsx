@@ -155,13 +155,18 @@ export function EntryLine({ name, detail, needs, id }: { name: string; detail: s
 function EntryWithCard({ name, tail, id }: { name: string; tail: string; id: string }) {
   const entry = findEntry(name)!;
   const [open, setOpen] = useState(false);
+  const [align, setAlign] = useState<"left" | "right">("left");
+  const updateAlign = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    setAlign(rect.left + 320 > window.innerWidth - 16 ? "right" : "left");
+  };
   return (
-    <li className="pline">
+    <li className="pline" onMouseEnter={(e) => updateAlign(e.currentTarget)} onFocus={(e) => updateAlign(e.currentTarget)}>
       <button type="button" className="pname" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         {name}
         {tail}
       </button>
-      <div id={id} role="region" aria-label={name} className={open ? "pcard" : "pcard shut"}>
+      <div id={id} role="region" aria-label={name} data-align={align} className={open ? "pcard" : "pcard shut"}>
         <PowerCard entry={entry} />
       </div>
     </li>

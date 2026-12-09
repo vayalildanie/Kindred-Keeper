@@ -18,7 +18,7 @@ describe("the sheet: version line", () => {
   test("1.10 is newer than 1.4", () => expect(compareVersion([1, 10], [1, 4])).toBeGreaterThan(0));
   test("missing line", () => {
     const r = readSheet("name: Ana\nclan: Brujah\n");
-    expect(!r.ok && r.error).toEqual({ message: "The file needs a first line saying which version it's for: sheet: 1.05. Start from the template.", line: null });
+    expect(!r.ok && r.error).toEqual({ message: "The file needs a first line saying which version it's for: sheet: 1.06. Start from the template.", line: null });
   });
   test("kindredkeeper/1 is old, with the template message", () => {
     expect(!readSheet(withVersion("kindredkeeper/1")).ok && (readSheet(withVersion("kindredkeeper/1")) as { error: unknown }).error).toEqual({
@@ -29,15 +29,18 @@ describe("the sheet: version line", () => {
   test("1.03 and 1.04 are refused, naming both versions", () => {
     for (const v of ["1.03", "1.04"]) {
       expect(!readSheet(withVersion(v)).ok && (readSheet(withVersion(v)) as { error: unknown }).error).toEqual({
-        message: `This file is \`sheet: ${v}\`; this version of KindredKeeper opens \`sheet: 1.05\`.`,
+        message: `This file is \`sheet: ${v}\`; this version of KindredKeeper opens \`sheet: 1.06\`.`,
         line: 1,
       });
     }
   });
-  test("1.05 opens", () => expect(readSheet(withVersion("1.05")).ok).toBe(true));
+  test("1.05 and 1.06 open", () => {
+    expect(readSheet(withVersion("1.05")).ok).toBe(true);
+    expect(readSheet(withVersion("1.06")).ok).toBe(true);
+  });
   test("newer than the app", () => {
     const r = readSheet(withVersion("1.10"));
-    expect(!r.ok && r.error.message).toBe("This file is for KindredKeeper 1.10, newer than this app (1.05). Reload the app to update, then try again.");
+    expect(!r.ok && r.error.message).toBe("This file is for KindredKeeper 1.10, newer than this app (1.06). Reload the app to update, then try again.");
   });
   test("banana is invalid and gets the needs-a-line message, line 1", () => {
     const r = readSheet(withVersion("banana"));

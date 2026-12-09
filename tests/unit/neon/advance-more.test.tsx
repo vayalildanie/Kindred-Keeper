@@ -255,8 +255,8 @@ describe("More page", () => {
     expect(legal.querySelector(".notice")?.textContent).toBe(CREDITS.darkPack.text);
     expect(within(legal).getByRole("img", { name: "Dark Pack logo" })).toHaveAttribute("src", "/dark-pack/dark-pack-logo.webp");
     expect(existsSync(join(process.cwd(), "public/dark-pack/dark-pack-logo.webp"))).toBe(true);
-    expect(main).toHaveTextContent("Kindred-Keeper version 1.05");
-    expect(within(main).getByText("Kindred-Keeper 1.05 · opens character files marked `sheet: 1.05`")).toBeInTheDocument();
+    expect(main).toHaveTextContent("Kindred-Keeper version 1.06");
+    expect(within(main).getByText("Kindred-Keeper 1.06 · opens character files marked `sheet: 1.06`")).toBeInTheDocument();
     expect(main).toHaveTextContent("Re-importing a file with the same id replaces that character, and opens it locked.");
   });
 

@@ -25,6 +25,8 @@ export interface PageProps {
   receipts: ReceiptsOpen;
   /** The one receipt in focus (shared by the side panel and the block on Core on phones). */
   focus: ReceiptFocus;
+  /** Whether the Dice Symbols setting is enabled on this device. */
+  diceSymbols: boolean;
 }
 
 /** The "Receipts" heading as a fold button; the chevron is hidden from screen readers. */

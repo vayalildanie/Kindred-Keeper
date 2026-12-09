@@ -428,3 +428,29 @@ test("1.05 part B: Lock reminder for an unmet amalgam", async ({ page }) => {
   await expect(reminder).toHaveCount(0);
   await expect(input(page)).toBeVisible();
 });
+
+test("1.06: Powers details float on desktop hover without resizing the card, and stay inline on phone tap", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Powers");
+  const presence = page.getByRole("main").getByRole("region", { name: "Presence" });
+  const awe = presence.getByRole("button", { name: /^Awe/ });
+  const card = presence.getByRole("region", { name: "Awe" });
+  const vw = page.viewportSize()!.width;
+  if (vw >= 760) {
+    const before = (await presence.boundingBox())!.height;
+    await awe.hover();
+    await expect(card).toBeVisible();
+    const after = (await presence.boundingBox())!.height;
+    const tip = (await card.boundingBox())!;
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+    expect(tip.x + tip.width).toBeLessThanOrEqual(vw);
+  } else {
+    await awe.click();
+    await expect(card).toBeVisible();
+    // Moving away on mobile keeps the inline details open.
+    await page.getByRole("main").getByRole("heading", { name: "Powers" }).hover();
+    await expect(card).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});

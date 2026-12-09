@@ -10,6 +10,7 @@ import { diceArtVars } from "@/lib/dice-art";
 import { addTrait, planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
+import { DiceKey } from "./dice-key";
 import { DicePreview } from "./dice-preview";
 import { OldFormatNotice } from "./old-format-notice";
 import { PAGES, ReceiptsToggle, type PageKey, type PageProps } from "./page-parts";
@@ -209,6 +210,7 @@ export function NeonShell() {
             runCommand={run}
             receipts={receipts}
             focus={focus}
+            diceSymbols={diceSymbols.on}
           />
         </main>
 
@@ -253,6 +255,7 @@ export function NeonShell() {
                 No receipts yet.
                 <br />
                 Type a roll in the bar above.
+                <DiceKey symbols={diceSymbols.on} />
               </div>
             )}
             </>

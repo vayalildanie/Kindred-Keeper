@@ -253,4 +253,10 @@ describe("Powers page: a first dot from a dimmed row (unlocked)", () => {
     await userEvent.click(within(main).getByRole("button", { name: /^Animalism/ }));
     expect(within(main).queryByRole("button", { name: /^Set Animalism/ })).toBeNull();
   });
+
+  it("1.06: Powers page does not show the 'From your file' badge", async () => {
+    const main = await powers();
+    expect(within(main).queryByText("From your file")).toBeNull();
+    expect(main.querySelectorAll(".file")).toHaveLength(0);
+  });
 });

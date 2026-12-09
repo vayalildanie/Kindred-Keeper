@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-08 (1.05 parts A and B live on `main`, tagged `v1.05`). Repo:
+Updated 2026-12-08 (1.06 live on `main`, tagged `v1.06`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,13 +19,12 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.05** (`app` in `src/lib/sheet/data/format.json`, exported as `APP_VERSION` from `src/config/site.ts`,
-  shown on More), live since 2026-12-08 (part A 2026-12-07, part B 2026-12-08). Everything is on `main`; the feature branches are merged and gone.
+- Version **1.06** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
+  shown on More), live since 2026-12-08. Everything is on `main`; the feature branches are merged and gone.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-08 for v1.05: `npm run check` green (1,042 unit tests in 60 files, lint 0 errors, types, build);
-  Playwright 105 pass, 5 skipped by design (viewport-specific tests and the Windows-only visual baseline on WebKit; the
-  iPhone update-prompt test in `offline.spec.ts` is flaky: it failed once and passed 3 of 3 on a re-run)
-  across desktop, Pixel 7 and iPhone 14; Python 31. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
+- Checked 2026-12-08 for v1.06: `npm run check` green (unit tests across 62 files, lint 0 errors, types, build);
+  Playwright across desktop, Pixel 7 and iPhone 14 green (5 skipped by design; the iPhone update-prompt test in
+  `offline.spec.ts` can be flaky); Python 31. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
   older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
   Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).
@@ -62,8 +61,12 @@ the Dark Pack.
   amalgams and prerequisites blocked while spending, marked while unlocked, and listed by a reminder at Lock; the
   `disciplines:` section rebuilt in a fixed layout on every power change (the owner's call, 2026-12-07); receipts
   hold whole lists, so one undo takes back a session's dots, picks and experience.
-- Next: character creation, release **1.06** (draft spec
-  `docs/superpowers/specs/2026-11-30-character-creation-design.md`, to be updated so empty templates open unlocked); everything else is under "Later".
+- **1.06 is live** (2026-12-08; plan `docs/superpowers/plans/2026-12-08-v1.06-ui-polish.md`): empty-receipt Normal &
+  Hunger dice key adapting to Dice Symbols; desktop floating hover tooltips on Powers (non-resizing, edge-clamped)
+  with mobile inline tap-to-open preserved; `PowerCard` notes folded into `effect` in parentheses; `"From your file"`
+  badge removed from Powers; `docs/skill-specialties.yaml` added for Craft, Academics, Science, and Performance.
+  `sheet: 1.05` files remain valid (`min: "1.05"`).
+- Next: see `docs/ROADMAP.md` (character creation moved to **1.09**).
 
 ## Carry-forward notes
 - React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
@@ -115,10 +118,10 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.05 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.06 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
-> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. character creation for 1.06, or Impaired penalties>.
+> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, Impaired penalties, or character creation (planned for 1.09)>.
 > Saved characters are test data until 2.0: don't add migrations for old saves.
 > Rules: work test-first; change the user's YAML only through `src/lib/sheet/edit.ts` so comments and layout
 > survive; keep to the Dark Pack (own-words text, except the credited CC BY-SA wiki text in `data/powers/`; the notice verbatim from `CREDITS.darkPack.text`, no
