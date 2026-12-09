@@ -31,6 +31,88 @@ function Ask({ question, children }: { question: string; children: React.ReactNo
   );
 }
 
+function CommandSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <section className="ckey-sec" aria-labelledby={id}>
+      <h4 className="sub ckey-h" id={id}>
+        {title}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+function CommandKeyCard() {
+  return (
+    <Card title="Command Key" className="s12 ckey">
+      <div className="ckey-grid">
+        <CommandSection title="Dice Rolling">
+          <div className="ckey-ex">
+            <code>(dex, stealth)</code>
+            <code>(dex, stealth) diff 3</code>
+            <code>(dex, stealth, -2) diff 1</code>
+            <code>(6)</code>
+            <code>(cha, dominate)</code>
+            <code>(dex, stealth) bs + diff 2</code>
+            <code>(dex, stealth) specialty + bs + diff 2</code>
+          </div>
+          <p className="hint">
+            Wrap every dice pool in parentheses and separate traits or numbers inside with commas. Modifiers sit outside <code>)</code>, joined by <code>+</code> when you use more than one.
+          </p>
+          <p className="hint">
+            A live <b>About to roll</b> preview appears as soon as both parentheses wrap a valid pool, even without <code>diff</code>. Adding <code>specialty</code> grants +1 die when a skill in the pool has a specialty on your sheet, and is refused otherwise.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Rouse Rolls">
+          <div className="ckey-ex">
+            <code>rouse</code>
+            <code>r</code>
+            <code>rouse 2</code>
+            <code>(dex, stealth) rouse</code>
+          </div>
+          <p className="hint">
+            Type <code>rouse</code> (or <code>r</code>) for one die, or <code>rouse 2</code> up to 3 dice at once. Each die showing 1–5 raises Hunger by 1 (up to 5); 6–10 holds Hunger steady. Failing a check while already at Hunger 5 warns of frenzy risk.
+          </p>
+          <p className="hint">
+            Writing <code>(dex, stealth) rouse</code> adds a non-rolling Rouse reminder to the roll receipt instead of rolling the check for you.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Blood Surge Rolls">
+          <div className="ckey-ex">
+            <code>bs</code>
+            <code>bloodsurge</code>
+            <code>(dex, stealth) bs</code>
+            <code>(dex, stealth) specialty + bs + diff 2</code>
+          </div>
+          <p className="hint">
+            Standalone <code>bs</code> / <code>bloodsurge</code> rolls 1 Rouse check right away and queues your Blood Potency bonus dice for the next pool roll, showing them in the <b>About to roll</b> preview. Inline <code>(dex, stealth) bs</code> or <code>(dex, stealth) specialty + bs + diff 2</code> previews those bonus dice first, then rolls the 1 Rouse check, updates Hunger, and rolls the surged pool in one command.
+          </p>
+          <p className="hint">
+            Surge bonus by Blood Potency: <code>BP 0: +1</code> · <code>BP 1–2: +2</code> · <code>BP 3–4: +3</code> · <code>BP 5–6: +4</code> · <code>BP 7–8: +5</code> · <code>BP 9–10: +6</code>.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Willpower Rolls">
+          <div className="ckey-ex">
+            <code>willpower</code>
+            <code>wp</code>
+            <code>willpower 2 5</code>
+          </div>
+          <p className="hint">
+            Type <code>willpower</code> (or <code>wp</code>) to auto-pick up to 3 lowest failed normal dice from your latest roll, or <code>willpower 2 5</code> to pick up to 3 specific numbered normal dice.
+          </p>
+          <p className="hint">
+            Spending Willpower marks 1 superficial Willpower damage, never touches Hunger dice (marked <code>!</code>), is allowed once per roll, and is refused when Willpower is Impaired (no undamaged boxes left).
+          </p>
+        </CommandSection>
+      </div>
+    </Card>
+  );
+}
+
 export function MorePage({ active }: PageProps) {
   const [sheets, setSheets] = useState(listSheets);
   const [message, setMessage] = useState<Message | null>(null);
@@ -253,6 +335,8 @@ export function MorePage({ active }: PageProps) {
           </p>
           <p className="hint" style={{ marginTop: 12 }}>Kindred-Keeper version {APP_VERSION}</p>
         </Card>
+
+        <CommandKeyCard />
       </div>
     </>
   );

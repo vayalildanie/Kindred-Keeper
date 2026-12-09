@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { ATTRIBUTES, SKILLS } from "@/lib/sheet/names";
 import type { Sheet } from "@/lib/sheet/types";
+import { ATTRIBUTE_ALIASES, SKILL_ALIASES, type TraitAliasEntry } from "@/lib/rules/aliases";
 import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
 import { DiceKey } from "../dice-key";
@@ -128,11 +130,68 @@ function HumanityCard({ active }: { active: PageProps["active"] }) {
   );
 }
 
-const GROUPS = (keys: readonly string[]) => [
-  ["Physical", keys.slice(0, keys.length / 3)],
-  ["Social", keys.slice(keys.length / 3, (2 * keys.length) / 3)],
-  ["Mental", keys.slice((2 * keys.length) / 3)],
+const GROUPS = <T,>(items: readonly T[]) => [
+  ["Physical", items.slice(0, items.length / 3)],
+  ["Social", items.slice(items.length / 3, (2 * items.length) / 3)],
+  ["Mental", items.slice((2 * items.length) / 3)],
 ] as const;
+
+function AliasesCard() {
+  const id = useId();
+  return (
+    <section className="card s12 akey" aria-labelledby={id}>
+      <div className="ch">
+        <h3 className="h" id={id}>
+          Aliases
+        </h3>
+        <span className="hint">command-bar shortcuts inside (pool)</span>
+      </div>
+      <div className="akey-block">
+        <p className="hint">
+          <b>Attributes</b> use their first 3 letters as aliases and stay as typed (<kbd>Tab</kbd> can still expand them).
+        </p>
+        <div className="akey-cols">
+          {GROUPS(ATTRIBUTE_ALIASES).map(([g, list]) => (
+            <div key={g}>
+              <h4 className="sub">{g}</h4>
+              <ul className="akey-list">
+                {list.map((entry: TraitAliasEntry) => (
+                  <li key={entry.key}>
+                    <code>{entry.alias}</code>
+                    <span>{entry.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="akey-block">
+        <p className="hint">
+          <b>Skills</b> auto-complete to their full name when followed by <code>,</code>, <code>)</code>, or space (3 letters, or 4 letters where marked: <code>inti</code>, <code>perf</code>, <code>pers</code>, <code>stre</code>).
+        </p>
+        <div className="akey-cols">
+          {GROUPS(SKILL_ALIASES).map(([g, list]) => (
+            <div key={g}>
+              <h4 className="sub">{g}</h4>
+              <ul className="akey-list">
+                {list.map((entry: TraitAliasEntry) => (
+                  <li key={entry.key}>
+                    <code>{entry.alias}</code>
+                    <span>{entry.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="hint akey-disc">
+        <b>Disciplines</b> are never auto-completed and must be typed out explicitly (e.g. <code>dominate</code>, <code>blood sorcery</code>).
+      </p>
+    </section>
+  );
+}
 
 function TraitCard(props: { title: string; note: string; group: "attributes" | "skills"; keys: readonly string[] } & PageProps & { locked: boolean }) {
   const { active, locked, group, keys, addToCommand } = props;
@@ -191,7 +250,7 @@ export function CorePage(props: PageProps) {
         ) : (
           <div className="card">
             <p className="hint">
-              try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
+              try: <code>(dex, stealth) diff 3</code> · <code>bs</code> · <code>rouse</code> · <code>help</code>
             </p>
             <p className="hint">Or tap a chip above the command bar.</p>
             <DiceKey symbols={props.diceSymbols} />
@@ -233,6 +292,7 @@ export function CorePage(props: PageProps) {
         <HumanityCard active={active} />
         <TraitCard {...props} locked={locked} title="Attributes" note="9 attributes" group="attributes" keys={ATTRIBUTES} />
         <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} />
+        <AliasesCard />
       </div>
     </>
   );
