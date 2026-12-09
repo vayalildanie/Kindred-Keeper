@@ -42,7 +42,7 @@ test("an imported character shows with its clan glow and Hunger", async ({ page 
 test("the dice preview shows the pool, Enter prints receipt No.0001", async ({ page }, testInfo) => {
   await withMarguerite(page);
   await go(page, "Core");
-  await input(page).fill("dex + stealth diff 3");
+  await input(page).fill("(dex, stealth) diff 3");
   const preview = page.getByTestId("dice-preview");
   await expect(preview).toHaveClass(/\bon\b/);
   await expect(preview.getByTestId("die-normal")).toHaveCount(3);
@@ -157,7 +157,7 @@ test("Settings: dice symbols show the Dark Pack art on rolled dice", async ({ pa
   await expect(sw).toHaveAttribute("aria-checked", "true");
   await go(page, "Core");
   // 15 dice: the chance that every one comes up blank is far below one in a billion.
-  await input(page).fill("15");
+  await input(page).fill("(15)");
   await input(page).press("Enter");
   const symbol = page.locator(".dsym article.rc .t[data-face]:not([data-face=blank]):visible").first();
   await expect(symbol).toBeVisible();
@@ -172,7 +172,7 @@ test("Settings: dice symbols show the Dark Pack art on rolled dice", async ({ pa
 test("tapping an earlier receipt opens it in full; only one is open", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
-  for (const n of ["3", "4"]) {
+  for (const n of ["(3)", "(4)"]) {
     await input(page).fill(n);
     await input(page).press("Enter");
   }
@@ -186,7 +186,7 @@ test("tapping an earlier receipt opens it in full; only one is open", async ({ p
 test("commands chained with ; each print a receipt; the last one is open", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
-  await input(page).fill("3; dmg 1; rest agg");
+  await input(page).fill("(3); dmg 1; rest agg");
   await input(page).press("Enter");
   const list = page.locator(".rlist:visible").first();
   await expect(list.locator("article.rc")).toHaveCount(1);
@@ -198,7 +198,7 @@ test("commands chained with ; each print a receipt; the last one is open", async
 test("1.03: a tap after a roll is undone first, then the roll; Remorse changes Humanity", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
-  await input(page).fill("3");
+  await input(page).fill("(3)");
   await input(page).press("Enter");
   await page.getByRole("button", { name: /^Health box 2: empty/ }).click();
   await input(page).fill("undo");
@@ -268,14 +268,14 @@ const receiptList = (page: Page) => page.locator(".rlist:visible").first();
 test("1.05: a roll survives a reload and undo still works", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
-  await input(page).fill("3");
+  await input(page).fill("(3)");
   await input(page).press("Enter");
   await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
   await page.reload();
   await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
   await input(page).fill("undo");
   await input(page).press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "Undid 3" }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Undid (3)" }).first()).toBeVisible();
 });
 
 test("1.05: spend experience, lock, see the session receipt, undo it", async ({ page }) => {
@@ -297,7 +297,7 @@ test("1.05: spend experience, lock, see the session receipt, undo it", async ({ 
 
 test("1.05: export with receipts and re-import keeps them, and undo works after", async ({ page }) => {
   await withMarguerite(page);
-  await input(page).fill("3");
+  await input(page).fill("(3)");
   await input(page).press("Enter");
   await go(page, "More");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export .yaml" }).click()]);
@@ -311,13 +311,13 @@ test("1.05: export with receipts and re-import keeps them, and undo works after"
   await expect(receiptList(page).locator("article.rc")).toContainText("No.0001");
   await input(page).fill("undo");
   await input(page).press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "Undid 3" }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Undid (3)" }).first()).toBeVisible();
 });
 
 test("1.05: no receipts on any page while spending; back after", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
-  await input(page).fill("3");
+  await input(page).fill("(3)");
   await input(page).press("Enter");
   await expect(receiptList(page).locator("article.rc")).toBeVisible();
   await toggleLock(page);
@@ -453,4 +453,80 @@ test("1.06: Powers details float on desktop hover without resizing the card, and
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   }
+});
+
+test("1.07: parenthesized rolls, auto-complete, specialty, inline bs, redo, and keys", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+
+  const cmd = input(page);
+  const preview = page.getByTestId("dice-preview");
+
+  // Focus via .focus() rather than .click() so a transient "Update available" toast on phones can't intercept the tap.
+  // Auto-pairing `(` -> `()` and live preview without a difficulty:
+  // Marguerite has Charisma 4, Persuasion 3 (specialty: Seduction), Blood Potency 1 (+2 surge), Hunger 2.
+  await cmd.focus();
+  await cmd.pressSequentially("(cha, pers");
+  await expect(cmd).toHaveValue("(cha, pers)");
+  await expect(preview).toHaveClass(/\bon\b/);
+  await expect(preview.getByTestId("die-normal")).toHaveCount(5);
+  await expect(preview.getByTestId("die-hunger")).toHaveCount(2);
+
+  // Typing `)` expands `pers` -> `persuasion` and steps cleanly past the existing `)`.
+  await cmd.pressSequentially(")");
+  await expect(cmd).toHaveValue("(cha, persuasion)");
+
+  // Appending `+`-separated modifiers previews Specialty (+1) + inline Blood Surge (+2) = 10 dice.
+  await cmd.pressSequentially(" specialty + bs + diff 2");
+  await expect(cmd).toHaveValue("(cha, persuasion) specialty + bs + diff 2");
+  await expect(preview).toHaveClass(/\bon\b/);
+  await expect(preview.getByTestId("die-normal")).toHaveCount(8);
+  await expect(preview.getByTestId("die-hunger")).toHaveCount(2);
+  await expect(preview).toContainText("Specialty (Seduction) +1");
+  await expect(preview).toContainText("Blood Surge +2 (rolls 1 Rouse check first — Hunger may rise by 1)");
+
+  // Enter runs the combined Blood Surge Rouse check + surged roll in one receipt.
+  await cmd.press("Enter");
+  await expect(preview).not.toHaveClass(/\bon\b/);
+
+  const list = receiptList(page);
+  const rc = list.locator("article.rc");
+  await expect(rc).toContainText("No.0001");
+  await expect(rc.locator(".rc-bs")).toContainText("Blood Surge Rouse");
+  const rouseLabel = await rc.locator(".rc-bs [role=img]").getAttribute("aria-label");
+  const diceLabel = await rc.locator(".tiles[role=img]").getAttribute("aria-label");
+  const textBeforeUndo = await rc.locator(".rc-txt").textContent();
+  expect(rouseLabel).toMatch(/^Blood Surge Rouse die: \d+$/);
+  expect(diceLabel).toContain("(Blood Surge)");
+
+  // `undo` removes the receipt and restores Marguerite's starting Hunger (2 of 5).
+  await cmd.fill("undo");
+  await cmd.press("Enter");
+  await expect(list.locator("article.rc")).toHaveCount(0);
+  await expect(page.getByLabel("Hunger 2 of 5")).toBeVisible();
+
+  // `redo` restores the EXACT same Rouse die, pool dice values, and receipt No.0001 without re-rolling.
+  await cmd.fill("redo");
+  await cmd.press("Enter");
+  await expect(rc).toContainText("No.0001");
+  expect(await rc.locator(".rc-bs [role=img]").getAttribute("aria-label")).toBe(rouseLabel);
+  expect(await rc.locator(".tiles[role=img]").getAttribute("aria-label")).toBe(diceLabel);
+  expect(await rc.locator(".rc-txt").textContent()).toBe(textBeforeUndo);
+
+  // Core bottom Aliases card is visible with zero horizontal overflow.
+  const aliases = main(page).getByRole("region", { name: "Aliases" });
+  await aliases.scrollIntoViewIfNeeded();
+  await expect(aliases).toBeVisible();
+  await expect(aliases).toContainText("pers");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // More bottom Command Key card shows all 4 sections with zero horizontal overflow.
+  await go(page, "More");
+  const commandKey = main(page).getByRole("region", { name: "Command Key" });
+  await commandKey.scrollIntoViewIfNeeded();
+  await expect(commandKey).toBeVisible();
+  for (const section of ["Dice Rolling", "Rouse Rolls", "Blood Surge Rolls", "Willpower Rolls"]) {
+    await expect(commandKey.getByRole("region", { name: section })).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-08 (1.06 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-09 (1.07 built on branch `v1.07`; 1.06 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -74,6 +74,24 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (mov
 
 ## Done
 
+- **1.07 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.07-roll-syntax-design.md`, plan
+  `docs/superpowers/plans/2026-12-09-v1.07-roll-syntax.md`.
+  - **Strict parenthesized roll syntax & aliases:** all dice-pool rolls use `(term, term)` with `+`-separated modifiers
+    after `)` (`(dex, stealth)`, `(dex, stealth, -2) diff 1`, `(6)`, `(cha, dominate)`,
+    `(dex, stealth) specialty + bs + diff 2`); bare rolls and `+` inside `(...)` are refused. Single-source alias table
+    in `src/lib/rules/aliases.ts`: 9 3-letter attributes stay as typed, 27 skills auto-expand on `,`, `)`, or space
+    (`inti`, `perf`, `pers`, `stre` use 4 letters), and 12 Disciplines never auto-complete.
+  - **Auto-pairing & live preview:** `CommandBar` auto-pairs `(` → `()`, deletes empty `()` on Backspace, and steps over
+    `)`, showing the live **About to roll** preview even without `diff`; adds **Blood Surge** (`bs`) and **Redo**
+    (`redo`) quick chips.
+  - **`specialty` & inline `bs`:** `specialty` checks `sheet.specialties` across skills in the pool (+1 die max, refused
+    if none match); inline `(pool) bs` previews Blood Potency surge dice, rolls 1 Blood Surge Rouse check, updates
+    Hunger, and rolls the surged pool in one combined receipt showing a Blood Surge Rouse strip.
+  - **`redo` & reference keys:** `redoReceipt` in `src/lib/sheet/changes.ts` + per-character `{ expectedTopNo, stack }`
+    in `useRollLog` restores undone receipts and exact dice without re-rolling (invalidating cleanly on out-of-band taps,
+    edits, or new commands); **Aliases** card at the bottom of Core and **Command Key** card (`Dice Rolling`, `Rouse
+    Rolls`, `Blood Surge Rolls`, `Willpower Rolls`) at the bottom of More. `sheet: 1.05` and `sheet: 1.06` files remain
+    valid (`min: "1.05"`).
 - **1.06 (2026-12-08, live):** plan `docs/superpowers/plans/2026-12-08-v1.06-ui-polish.md`.
   - Empty receipt box (desktop rail and mobile Core) shows a Normal & Hunger dice guide (fail, success, crit, bestial,
     messy) that adapts to the Dice Symbols setting (`src/components/neon/dice-key.tsx`).

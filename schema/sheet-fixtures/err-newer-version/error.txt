@@ -1,2 +1,2 @@
 line: 1
-This file is for KindredKeeper 9.99, newer than this app (1.06). Reload the app to update, then try again.
+This file is for KindredKeeper 9.99, newer than this app (1.07). Reload the app to update, then try again.
