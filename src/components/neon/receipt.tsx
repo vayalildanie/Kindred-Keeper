@@ -80,6 +80,37 @@ export function Receipt({ e, fresh, onDismiss }: { e: TimedEntry; fresh?: boolea
             </>
           )}
         </div>
+        {e.rouse && (
+          <div className="rc-bs">
+            {e.rouse.dice.map((d, i) => (
+              <span
+                key={i}
+                className={`t r${d <= 5 ? " h" : " ok"}`}
+                data-face={rouseFace(d)}
+                role="img"
+                aria-label={`Blood Surge Rouse die: ${d}`}
+              >
+                <span className="tv">{d}</span>
+              </span>
+            ))}
+            <span>
+              Blood Surge Rouse ·{" "}
+              {/frenzy/i.test(e.text) || (e.rouse.hungerBefore >= 5 && e.rouse.dice.some((d) => d <= 5)) ? (
+                <>
+                  Hunger <b>{e.rouse.hungerAfter}</b> · frenzy risk
+                </>
+              ) : e.rouse.hungerAfter > e.rouse.hungerBefore ? (
+                <>
+                  Hunger {e.rouse.hungerBefore} → <b>{e.rouse.hungerAfter}</b>
+                </>
+              ) : (
+                <>
+                  Hunger holds at <b>{e.rouse.hungerAfter}</b>
+                </>
+              )}
+            </span>
+          </div>
+        )}
         <div className="tiles" role="img" aria-label={label}>
           {normal.map((d, i) => (
             <Tile key={`n${i}`} d={d} n={i + 1} />

@@ -5,6 +5,7 @@ import { HELP_LINES, parseCommand } from "@/lib/rules/command";
 import type { Roll } from "@/lib/rules/dice";
 import { applyDamage, applyHeal, runCommand } from "@/lib/rules/run-command";
 import { readSheet } from "@/lib/sheet/read";
+import type { Sheet } from "@/lib/sheet/types";
 
 const TEXT = readFileSync(join(process.cwd(), "schema/sheet-fixtures/full-toreador/input.yaml"), "utf8");
 
@@ -17,16 +18,16 @@ const seq = (...values: number[]) => {
   let i = 0;
   return () => values[i++ % values.length];
 };
-function run(input: string, opts: { text?: string; lastRoll?: Roll | null; rng?: () => number; surge?: number } = {}) {
+function run(input: string, opts: { text?: string; sheet?: Sheet; lastRoll?: Roll | null; rng?: () => number; surge?: number } = {}) {
   const text = opts.text ?? TEXT;
-  const sheet = sheetOf(text);
+  const sheet = opts.sheet ?? sheetOf(text);
   const cmd = parseCommand(input, sheet)!;
   return runCommand(cmd, input, { text, sheet, lastRoll: opts.lastRoll ?? null, rng: opts.rng ?? seq(7), surge: opts.surge });
 }
 
 describe("runCommand", () => {
   it("a roll splits normal and Hunger dice and summarises", () => {
-    const r = run("dex + stealth diff 3", { rng: seq(10, 10, 6, 2, 1) });
+    const r = run("(dex, stealth) diff 3", { rng: seq(10, 10, 6, 2, 1) });
     expect(r.entry.kind).toBe("roll");
     expect(r.entry.roll!.dice.filter((d) => d.hunger)).toHaveLength(2);
     expect(r.entry.roll!.dice.filter((d) => !d.hunger)).toHaveLength(3);
@@ -43,7 +44,7 @@ describe("runCommand", () => {
   });
 
   it("willpower re-rolls the lowest failed normal dice in place and marks 1 superficial Willpower", () => {
-    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const first = run("(dex, stealth)", { rng: seq(2, 3, 9, 1, 1) });
     const r = run("willpower", { lastRoll: first.entry.roll!, rng: seq(8) });
     expect(r.entry.kind).toBe("roll");
     expect(r.entry.roll!.rerolled).toBe(true);
@@ -55,13 +56,13 @@ describe("runCommand", () => {
   });
 
   it("willpower 1 re-rolls die 1 even though it succeeded", () => {
-    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const first = run("(dex, stealth)", { rng: seq(2, 3, 9, 1, 1) });
     const r = run("willpower 1", { lastRoll: first.entry.roll!, rng: seq(4) });
     expect(r.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([4, 3, 2]);
   });
 
   it("a second willpower on the same roll is refused", () => {
-    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const first = run("(dex, stealth)", { rng: seq(2, 3, 9, 1, 1) });
     const r = run("willpower", { lastRoll: first.entry.roll!, rng: seq(8) });
     const again = run("willpower", { text: r.text!, lastRoll: r.entry.roll! });
     expect(again.entry).toMatchObject({ kind: "error", text: "That roll already used its Willpower re-roll" });
@@ -71,26 +72,26 @@ describe("runCommand", () => {
   const IMPAIRED = TEXT.replace("willpower: { max: 5, superficial: 1, aggravated: 0 }", "willpower: { max: 5, superficial: 3, aggravated: 2 }");
 
   it("Impaired: every Willpower box damaged, so nothing is rolled or marked", () => {
-    const first = run("dex + stealth", { text: IMPAIRED, rng: seq(2, 3, 9, 1, 1) });
+    const first = run("(dex, stealth)", { text: IMPAIRED, rng: seq(2, 3, 9, 1, 1) });
     const r = run("willpower", { text: IMPAIRED, lastRoll: first.entry.roll! });
     expect(r.entry).toMatchObject({ kind: "error", text: "Impaired: no undamaged Willpower to spend" });
     expect(r.text).toBeUndefined();
   });
 
   it("Impaired is checked before choosing dice", () => {
-    const first = run("dex + stealth", { text: IMPAIRED, rng: seq(9, 9, 9, 9, 9) });
+    const first = run("(dex, stealth)", { text: IMPAIRED, rng: seq(9, 9, 9, 9, 9) });
     expect(run("willpower", { text: IMPAIRED, lastRoll: first.entry.roll! }).entry.text).toBe("Impaired: no undamaged Willpower to spend");
   });
 
   it("no failed normal dice: says to pick dice by number", () => {
-    const first = run("dex + stealth", { rng: seq(9, 8, 7, 1, 1) });
+    const first = run("(dex, stealth)", { rng: seq(9, 8, 7, 1, 1) });
     const r = run("willpower", { lastRoll: first.entry.roll! });
     expect(r.entry).toMatchObject({ kind: "error", text: "No failed normal dice. Pick dice by number, e.g. willpower 1 2" });
     expect(r.text).toBeUndefined();
   });
 
   it("an all-Hunger roll has no normal dice to re-roll, picked or automatic", () => {
-    const first = run("2", { rng: seq(3, 4) });
+    const first = run("(2)", { rng: seq(3, 4) });
     expect(first.entry.roll!.dice.every((d) => d.hunger)).toBe(true);
     const r = run("willpower 1", { lastRoll: first.entry.roll! });
     expect(r.entry).toMatchObject({ kind: "error", text: "That roll has no normal dice to re-roll" });
@@ -103,7 +104,7 @@ describe("runCommand", () => {
     ["willpower 9", "There is no normal die 9"],
     ["willpower 1 1", "Die 1 is picked twice"],
   ])("%s is refused and nothing is marked", (input, message) => {
-    const first = run("dex + stealth", { rng: seq(2, 3, 9, 1, 1) });
+    const first = run("(dex, stealth)", { rng: seq(2, 3, 9, 1, 1) });
     const r = run(input, { lastRoll: first.entry.roll! });
     expect(r.entry).toMatchObject({ kind: "error", text: message });
     expect(r.text).toBeUndefined();
@@ -116,9 +117,9 @@ describe("runCommand", () => {
       return [dice.filter((d) => !d.hunger).length, dice.filter((d) => d.hunger).length];
     };
     expect(sheetOf(hungerOf(4)).tracking.hunger).toBe(4);
-    expect(count(hungerOf(4), "dex + stealth")).toEqual([1, 4]);
-    expect(count(hungerOf(4), "3")).toEqual([0, 3]);
-    expect(count(hungerOf(0), "dex + stealth")).toEqual([5, 0]);
+    expect(count(hungerOf(4), "(dex, stealth)")).toEqual([1, 4]);
+    expect(count(hungerOf(4), "(3)")).toEqual([0, 3]);
+    expect(count(hungerOf(0), "(dex, stealth)")).toEqual([5, 0]);
   });
 
   it("rouse: 1-5 raises Hunger, 6+ holds", () => {
@@ -156,15 +157,62 @@ describe("runCommand", () => {
     expect(sheetOf(run("xp +3").text!).tracking.experience.earned).toBe(18);
   });
 
-  it("errors, help and clear", () => {
-    expect(run("dex + hacking").entry).toMatchObject({ kind: "error", text: 'I don\'t know "hacking"' });
+  it("errors, help, clear, undo, redo, and reroll", () => {
+    expect(run("(dex, hacking)").entry).toMatchObject({ kind: "error", text: 'I don\'t know "hacking"' });
+    expect(run("dex + stealth").entry).toMatchObject({ kind: "error", text: "Put dice pools in parentheses, e.g. (dex, stealth)" });
     expect(run("help").entry.lines).toEqual(HELP_LINES);
     expect(run("clear").clearLog).toBe(true);
+    expect(run("undo").entry).toMatchObject({ kind: "error", text: '"undo" works from the command line' });
+    expect(run("redo").entry).toMatchObject({ kind: "error", text: '"redo" works from the command line' });
+    expect(run("reroll").entry).toMatchObject({ kind: "error", text: '"reroll" works from the command line' });
   });
 });
 
-describe("bloodsurge (v1.02)", () => {
+describe("specialty + Hunger + Willpower execution (Review Focus 4)", () => {
+  const SPEC_TEXT = TEXT.replace(
+    "specialties:\n  performance: [Singing]\n  persuasion: [Seduction]",
+    "specialties:\n  persuasion: [Art buyers]\n  etiquette: [Elysium]",
+  );
+
+  it("rolls 8 dice (6 normal, 2 Hunger) on Marguerite and names the specialty part", () => {
+    const r = run("(cha, persuasion) specialty", { text: SPEC_TEXT, rng: seq(9, 8, 7, 6, 5, 2, 10, 4) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.roll!.dice).toHaveLength(8);
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger)).toHaveLength(6);
+    expect(r.entry.roll!.dice.filter((d) => d.hunger)).toHaveLength(2);
+    expect(r.entry.parts).toEqual(["Charisma 4", "Persuasion 3", "Specialty (Art buyers) +1"]);
+  });
+
+  it("at Hunger 8, all 8 dice are Hunger dice", () => {
+    const base = sheetOf(SPEC_TEXT);
+    const highHunger: Sheet = { ...base, tracking: { ...base.tracking, hunger: 8 } };
+    const r = run("(cha, persuasion) specialty", { text: SPEC_TEXT, sheet: highHunger, rng: seq(7) });
+    expect(r.entry.roll!.dice).toHaveLength(8);
+    expect(r.entry.roll!.dice.every((d) => d.hunger)).toBe(true);
+    expect(run("willpower", { text: SPEC_TEXT, sheet: highHunger, lastRoll: r.entry.roll! }).entry).toMatchObject({
+      kind: "error",
+      text: "That roll has no normal dice to re-roll",
+    });
+  });
+
+  it("willpower re-rolls failed normal dice including die #6 cleanly", () => {
+    const first = run("(cha, persuasion) specialty", { text: SPEC_TEXT, rng: seq(2, 5, 6, 7, 8, 9, 4, 3) });
+    expect(first.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 5, 2]);
+    const auto = run("willpower", { text: SPEC_TEXT, lastRoll: first.entry.roll!, rng: seq(10, 7) });
+    expect(auto.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 7, 10]);
+    expect(sheetOf(auto.text!).tracking.willpower.superficial).toBe(2);
+
+    const picked6 = run("willpower 6", { text: SPEC_TEXT, lastRoll: first.entry.roll!, rng: seq(8) });
+    expect(picked6.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 5, 8]);
+  });
+});
+
+describe("bloodsurge (v1.02) & inline bs (v1.07)", () => {
   // The fixture has Blood Potency 1 (surge +2) and Hunger 2.
+  const noDice = () => {
+    throw new Error("no die should be rolled");
+  };
+
   it("a Rouse die of 1-5 raises Hunger and leaves the surge waiting", () => {
     const r = run("bloodsurge", { rng: seq(3) });
     expect(r.entry).toMatchObject({ kind: "rouse", surge: 2, rouse: { dice: [3], hungerBefore: 2, hungerAfter: 3 } });
@@ -189,14 +237,69 @@ describe("bloodsurge (v1.02)", () => {
     expect(run("bloodsurge", { text, rng: seq(8) }).entry.surge).toBe(4);
   });
   it("a second surge while one waits is refused and rolls nothing", () => {
-    const r = run("bloodsurge", { surge: 2, rng: seq(3) });
+    const r = run("bloodsurge", { surge: 2, rng: noDice });
     expect(r.entry).toMatchObject({ kind: "error", text: "Blood Surge is already waiting" });
     expect(r.text).toBeUndefined();
   });
   it("a roll with a waiting surge adds the surge dice and names them in the pool", () => {
-    const r = run("dex + stealth", { surge: 2, rng: seq(7) });
+    const r = run("(dex, stealth)", { surge: 2, rng: seq(7) });
     expect(r.entry.roll!.dice).toHaveLength(7);
     expect(r.entry.parts).toEqual(["Dexterity 3", "Stealth 2", "Blood Surge 2"]);
+  });
+
+  it("inline bs: Rouse die 1-5 raises Hunger first, then rolls surged pool at new Hunger in one receipt", () => {
+    const r = run("(dex, stealth) bs + diff 2", { rng: seq(3, 9, 8, 7, 6, 5, 4, 2) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.rouse).toEqual({ dice: [3], hungerBefore: 2, hungerAfter: 3 });
+    expect(r.entry.roll!.dice).toHaveLength(7);
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger)).toHaveLength(4);
+    expect(r.entry.roll!.dice.filter((d) => d.hunger)).toHaveLength(3);
+    expect(r.entry.roll!.dice.filter((d) => d.surge)).toHaveLength(2);
+    expect(r.entry.parts).toEqual(["Dexterity 3", "Stealth 2", "Blood Surge 2"]);
+    expect(r.entry.text).toMatch(/^Blood Surge Rouse: rolled 3 \(Hunger rises to 3\)\. /);
+    expect(r.entry.text).toBe("Blood Surge Rouse: rolled 3 (Hunger rises to 3). Success: 4 successes vs 2");
+    expect(r.entry.surge).toBeUndefined();
+    expect(sheetOf(r.text!).tracking.hunger).toBe(3);
+  });
+
+  it("inline bs: Rouse die 6+ holds Hunger and leaves file text unchanged", () => {
+    const r = run("(dex, stealth) bs + diff 2", { rng: seq(8, 9, 8, 7, 6, 5, 4, 2) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.rouse).toEqual({ dice: [8], hungerBefore: 2, hungerAfter: 2 });
+    expect(r.entry.roll!.dice).toHaveLength(7);
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger)).toHaveLength(5);
+    expect(r.entry.roll!.dice.filter((d) => d.hunger)).toHaveLength(2);
+    expect(r.entry.roll!.dice.filter((d) => d.surge)).toHaveLength(2);
+    expect(r.entry.text).toMatch(/^Blood Surge Rouse: rolled 8 \(Hunger holds at 2\)\. /);
+    expect(r.text).toBeUndefined();
+  });
+
+  it("inline bs: at Hunger 5 with Rouse die 2 warns of frenzy risk, keeps Hunger 5, and still adds surge dice", () => {
+    const at5 = TEXT.replace(/^(\s*)hunger: \d+/m, "$1hunger: 5");
+    const r = run("(dex, stealth) bs + diff 2", { text: at5, rng: seq(2, 9, 8, 7, 6, 5, 4, 2) });
+    expect(r.entry.kind).toBe("roll");
+    expect(r.entry.rouse).toEqual({ dice: [2], hungerBefore: 5, hungerAfter: 5 });
+    expect(r.entry.roll!.dice).toHaveLength(7);
+    expect(r.entry.roll!.dice.filter((d) => !d.hunger)).toHaveLength(2);
+    expect(r.entry.roll!.dice.filter((d) => d.hunger)).toHaveLength(5);
+    expect(r.entry.roll!.dice.filter((d) => d.surge)).toHaveLength(2);
+    expect(r.entry.text).toMatch(/^Blood Surge Rouse: rolled 2 \(Hunger 5: frenzy risk\)\. /);
+    expect(r.text).toBeUndefined();
+  });
+
+  it("inline bs combined with + rouse appends the Rouse reminder after the roll text", () => {
+    const r = run("(dex, stealth) bs + rouse", { rng: seq(8, 7) });
+    expect(r.entry.text).toMatch(/^Blood Surge Rouse: rolled 8 \(Hunger holds at 2\)\. .+\. Rouse check needed: type rouse$/);
+  });
+
+  it("inline bs while a standalone Blood Surge is already waiting is refused without rolling (Review Focus 2)", () => {
+    const r = run("(dex, stealth) bs", { surge: 2, rng: noDice });
+    expect(r.entry).toEqual({
+      input: "(dex, stealth) bs",
+      kind: "error",
+      text: "Blood Surge is already waiting — roll without bs to use it",
+    });
+    expect(r.text).toBeUndefined();
   });
 });
 
@@ -308,16 +411,16 @@ describe("mend and rest (v1.02)", () => {
   });
 });
 
-describe("Rouse reminder beside a roll (v1.02)", () => {
+describe("Rouse reminder beside a roll (v1.02 / v1.07)", () => {
   it("the roll's receipt reminds of the Rouse check, and no Rouse die is rolled", () => {
-    const r = run("(dex + stealth) rouse", { rng: seq(7) });
+    const r = run("(dex, stealth) rouse", { rng: seq(7) });
     expect(r.entry.kind).toBe("roll");
     expect(r.entry.text).toMatch(/\. Rouse check needed: type rouse$/);
     expect(r.entry.rouse).toBeUndefined();
     expect(r.text).toBeUndefined();
   });
   it("names how many Rouse checks", () => {
-    expect(run("rouse 2 (dex)", { rng: seq(7) }).entry.text).toMatch(/\. 2 Rouse checks needed: type rouse 2$/);
+    expect(run("(dex) rouse 2", { rng: seq(7) }).entry.text).toMatch(/\. 2 Rouse checks needed: type rouse 2$/);
   });
 });
 

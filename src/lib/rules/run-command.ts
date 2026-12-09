@@ -124,9 +124,25 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     case "clear":
       return { entry: { input, kind: "set", text: "Receipts cleared" }, clearLog: true };
     case "roll": {
+      const parts = cmd.parts.map((p) => p.label);
+      if (cmd.bloodSurge) {
+        if ((ctx.surge ?? 0) > 0) return error("Blood Surge is already waiting — roll without bs to use it");
+        const bs = rouseDie(t.hunger, rng);
+        const surge = surgeDice(sheet.bloodPotency);
+        const roll = newRoll(cmd.pool + surge, bs.hunger, cmd.difficulty ?? 0, rng, surge);
+        const base = rollEntry(input, roll, [...parts, surgePart(surge)]);
+        const rollText = cmd.rouse ? `${base.text}. ${rouseReminder(cmd.rouse)}` : base.text;
+        return {
+          entry: {
+            ...base,
+            rouse: { dice: [bs.die], hungerBefore: t.hunger, hungerAfter: bs.hunger },
+            text: `Blood Surge Rouse: rolled ${bs.die} (${rouseOutcome(t.hunger, bs.hunger, bs.frenzy)}). ${rollText}`,
+          },
+          text: bs.hunger !== t.hunger ? setTracked(text, "hunger", bs.hunger) : undefined,
+        };
+      }
       const surge = ctx.surge ?? 0;
       const roll = newRoll(cmd.pool + surge, t.hunger, cmd.difficulty ?? 0, rng, surge);
-      const parts = cmd.parts.map((p) => p.label);
       const entry = rollEntry(input, roll, surge > 0 ? [...parts, surgePart(surge)] : parts);
       return { entry: cmd.rouse ? { ...entry, text: `${entry.text}. ${rouseReminder(cmd.rouse)}` } : entry };
     }
@@ -149,7 +165,7 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
     case "undo":
     case "redo":
     case "reroll":
-      // Both need the receipt list, so the roll log (use-roll-log.ts) handles them.
+      // All three need the receipt list, so the roll log (use-roll-log.ts) handles them.
       return error(`"${cmd.kind}" works from the command line`);
     case "willpower": {
       const last = ctx.lastRoll;
