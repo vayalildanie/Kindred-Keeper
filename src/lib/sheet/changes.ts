@@ -146,6 +146,57 @@ function setPath(text: string, path: string, value: ChangeValue): string {
 }
 
 /**
+ * Checks that every path in `receipt.changes` still matches `before` (for `redo`) or `after` (for `undo`), then sets
+ * every scalar and rebuilds `disciplines:` once for any list paths. Otherwise nothing changes and the message names
+ * the first value that moved.
+ */
+function applyReceiptChanges(
+  text: string,
+  sheet: Sheet,
+  receipt: SavedReceipt,
+  dir: "undo" | "redo",
+): { ok: true; text: string } | { ok: false; message: string } {
+  const now = valuesOf(sheet);
+  const lists = listsOf(text);
+  const changes = Object.entries(receipt.changes ?? {});
+  for (const [path, [before, after]] of changes) {
+    const expected = dir === "undo" ? after : before;
+    if (isListPath(path)) {
+      if (!sameValue(lists[path.slice("disciplines.".length)] ?? [], expected)) {
+        return { ok: false, message: `${changeLabel(path)} changed since, so \`${dir}\` stops here` };
+      }
+    } else if (now[path] !== expected) {
+      const shown = path in now ? now[path] : "gone";
+      return { ok: false, message: `${changeLabel(path)} is ${shown} now, not ${expected}, so \`${dir}\` stops here` };
+    }
+  }
+  let out = text;
+  try {
+    for (const [path, [before, after]] of changes) {
+      if (!isListPath(path)) out = setPath(out, path, dir === "undo" ? before : after);
+    }
+    // Every list changes in one rebuild of the disciplines section.
+    const edits: Record<string, DisciplineEdit> = {};
+    for (const [path, [before, after]] of changes) {
+      if (!isListPath(path)) continue;
+      const target = dir === "undo" ? before : after;
+      const [, key, list] = path.split(".");
+      edits[key] = { lists: { ...edits[key]?.lists, [list as ListName]: Array.isArray(target) ? target : [] } };
+    }
+    if (Object.keys(edits).length) out = rebuildDisciplines(out, edits);
+  } catch {
+    return {
+      ok: false,
+      message:
+        dir === "undo"
+          ? "That change can't be taken back in this file, so `undo` stops here"
+          : "That change can't be reapplied in this file, so `redo` stops here",
+    };
+  }
+  return { ok: true, text: out };
+}
+
+/**
  * Takes back the newest receipt: every changed value must still read its `after`; each is set back to `before` and
  * the receipt is removed, in one text. Otherwise nothing changes and the message names the first value that moved.
  */
@@ -155,30 +206,22 @@ export function undoLast(text: string): { ok: true; text: string; undone: SavedR
   const list = r.sheet.receipts;
   const last = list[list.length - 1];
   if (!last) return { ok: false, message: "Nothing to undo" };
-  const now = valuesOf(r.sheet);
-  const lists = listsOf(text);
-  const changes = Object.entries(last.changes ?? {});
-  for (const [path, [, after]] of changes) {
-    if (isListPath(path)) {
-      if (!sameValue(lists[path.slice("disciplines.".length)] ?? [], after)) return { ok: false, message: `${changeLabel(path)} changed since, so \`undo\` stops here` };
-    } else if (now[path] !== after) {
-      const shown = path in now ? now[path] : "gone";
-      return { ok: false, message: `${changeLabel(path)} is ${shown} now, not ${after}, so \`undo\` stops here` };
-    }
-  }
-  let out = text;
-  try {
-    for (const [path, [before]] of changes) if (!isListPath(path)) out = setPath(out, path, before);
-    // Every list goes back in one rebuild of the disciplines section.
-    const edits: Record<string, DisciplineEdit> = {};
-    for (const [path, [before]] of changes) {
-      if (!isListPath(path)) continue;
-      const [, key, list] = path.split(".");
-      edits[key] = { lists: { ...edits[key]?.lists, [list as ListName]: Array.isArray(before) ? before : [] } };
-    }
-    if (Object.keys(edits).length) out = rebuildDisciplines(out, edits);
-  } catch {
-    return { ok: false, message: "That change can't be taken back in this file, so `undo` stops here" };
-  }
-  return { ok: true, text: writeReceipts(out, list.slice(0, -1)), undone: last };
+  const applied = applyReceiptChanges(text, r.sheet, last, "undo");
+  if (!applied.ok) return applied;
+  return { ok: true, text: writeReceipts(applied.text, list.slice(0, -1)), undone: last };
+}
+
+/**
+ * Reapplies an undone receipt verbatim: every changed value must still read its `before`; each is set to `after` and
+ * the original receipt (with its exact dice, timestamp and number) is appended, in one text.
+ */
+export function redoReceipt(
+  text: string,
+  receipt: SavedReceipt,
+): { ok: true; text: string; redone: SavedReceipt } | { ok: false; message: string } {
+  const r = readSheet(text);
+  if (!r.ok) return { ok: false, message: r.error.message };
+  const applied = applyReceiptChanges(text, r.sheet, receipt, "redo");
+  if (!applied.ok) return applied;
+  return { ok: true, text: writeReceipts(applied.text, [...r.sheet.receipts, receipt]), redone: receipt };
 }

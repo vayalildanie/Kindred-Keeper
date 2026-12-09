@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { describeChanges, diffLists, diffSheets, mergeChanges, redoReceipt, undoLast } from "@/lib/sheet/changes";
 import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
 import { setClan, setDisciplineDots, setTrack, setTrait, setTracked } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
@@ -148,5 +148,115 @@ describe("a flow-style disciplines section (final review fix)", () => {
     const receipt: SavedReceipt = { no: 1, time: "2026-12-08T10:00", kind: "tap", input: "tap", result: "Hunger 2 → 3", changes: { hunger: [2, 3] } };
     const r = undoLast(writeReceipts(tapped, [receipt]));
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("redoReceipt", () => {
+  const withMesmerize = (t: string) =>
+    rebuildDisciplines(t, { dominate: { dots: 2, lists: { powers: [{ name: "Mesmerize", level: 2 }] } } });
+
+  it("reapplies scalar changes and appends the exact original SavedReceipt verbatim", () => {
+    const original: SavedReceipt = {
+      no: 7,
+      time: "2026-12-09T21:15",
+      kind: "roll",
+      input: "(dex, stealth) bs",
+      result: "Blood Surge Rouse: rolled 2 (Hunger rises to 3). Critical: 4 successes",
+      changes: {
+        hunger: [2, 3],
+        "health.superficial": [1, 3],
+        clan: ["Toreador", "Brujah"],
+        "disciplines.presence.dots": [2, 3],
+      },
+      roll: {
+        difficulty: 2,
+        rerolled: false,
+        dice: [
+          { value: 10, hunger: false },
+          { value: 9, hunger: false, surge: true },
+          { value: 10, hunger: true },
+        ],
+      },
+      parts: ["Dexterity 3", "Stealth 2", "Blood Surge 2"],
+      rouse: { dice: [2], hungerBefore: 2, hungerAfter: 3 },
+    };
+
+    const r = redoReceipt(BASE, original);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.redone).toEqual(original);
+    const s = sheetOf(r.text);
+    expect(s.tracking.hunger).toBe(3);
+    expect(s.tracking.health.superficial).toBe(3);
+    expect(s.clan.label).toBe("Brujah");
+    expect(s.disciplines.find((d) => d.key === "presence")?.dots).toBe(3);
+    expect(s.receipts).toEqual([original]);
+  });
+
+  it("reapplies Discipline power/rite list changes via rebuildDisciplines", () => {
+    const after = withMesmerize(BASE);
+    const changes = { ...diffSheets(sheetOf(BASE), sheetOf(after)), ...diffLists(BASE, after) };
+    const saved = receipt(3, "spend", changes);
+
+    const r = redoReceipt(BASE, saved);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(readLists(r.text)["dominate.powers"]).toEqual([{ name: "Mesmerize", level: 2 }]);
+    expect(sheetOf(r.text).disciplines.find((d) => d.key === "dominate")?.dots).toBe(2);
+    expect(sheetOf(r.text).receipts).toEqual([saved]);
+  });
+
+  it("refuses when a scalar value no longer matches before, naming the value", () => {
+    const moved = setTracked(BASE, "hunger", 4);
+    const saved = receipt(1, "rouse", { hunger: [2, 3] });
+    expect(redoReceipt(moved, saved)).toEqual({
+      ok: false,
+      message: "Hunger is 4 now, not 2, so `redo` stops here",
+    });
+  });
+
+  it("refuses when a Discipline list no longer matches before, naming the list", () => {
+    const after = withMesmerize(BASE);
+    const saved = receipt(1, "edit", diffLists(BASE, after));
+    expect(redoReceipt(after, saved)).toEqual({
+      ok: false,
+      message: "Dominate powers changed since, so `redo` stops here",
+    });
+  });
+
+  it("undoLast followed by redoReceipt is a byte-for-byte round-trip", () => {
+    const r1 = receipt(1, "roll");
+    const r2: SavedReceipt = {
+      no: 2,
+      time: "2026-12-09T22:00",
+      kind: "rouse",
+      input: "rouse",
+      result: "Rouse check: rolled 2. Hunger rises to 3",
+      changes: { hunger: [2, 3] },
+      rouse: { dice: [2], hungerBefore: 2, hungerAfter: 3 },
+    };
+    const beforeUndo = writeReceipts(setTracked(BASE, "hunger", 3), [r1, r2]);
+    const u = undoLast(beforeUndo);
+    expect(u.ok).toBe(true);
+    if (!u.ok) return;
+    const redone = redoReceipt(u.text, u.undone);
+    expect(redone.ok).toBe(true);
+    if (!redone.ok) return;
+    expect(redone.text).toBe(beforeUndo);
+
+    // Also verify round-trip for Discipline power list changes
+    const afterPowers = withMesmerize(BASE);
+    const powerChanges = { ...diffSheets(sheetOf(BASE), sheetOf(afterPowers)), ...diffLists(BASE, afterPowers) };
+    const beforePowerUndo = writeReceipts(afterPowers, [receipt(1, "spend", powerChanges)]);
+    const uPower = undoLast(beforePowerUndo);
+    expect(uPower.ok).toBe(true);
+    if (!uPower.ok) return;
+    const redonePower = redoReceipt(uPower.text, uPower.undone);
+    expect(redonePower.ok && redonePower.text).toBe(beforePowerUndo);
+  });
+
+  it("refuses broken YAML cleanly without throwing", () => {
+    const r = redoReceipt("sheet: 1.05\nname: [broken", receipt(1, "roll"));
+    expect(r.ok).toBe(false);
   });
 });
