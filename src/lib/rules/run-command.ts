@@ -147,6 +147,7 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
       };
     }
     case "undo":
+    case "redo":
     case "reroll":
       // Both need the receipt list, so the roll log (use-roll-log.ts) handles them.
       return error(`"${cmd.kind}" works from the command line`);
