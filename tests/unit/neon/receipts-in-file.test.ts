@@ -33,7 +33,7 @@ describe("receipts in the file (1.05)", () => {
     setLocked(false);
     const { run, log } = app();
     const before = loadText(key);
-    run("dex + stealth");
+    run("(dex, stealth)");
     expect(log().entries[0]).toMatchObject({ kind: "error", text: "Unlocked for editing. Lock to roll." });
     expect(loadText(key)).toBe(before);
   });
@@ -70,7 +70,7 @@ describe("receipts in the file (1.05)", () => {
   it("willpower after a reload re-rolls the saved roll, once, and names it", () => {
     seedMarguerite();
     faces = [1, 1, 1, 1, 1, 1, 1];
-    app().run("dex + stealth");
+    app().run("(dex, stealth)");
     const second = app();
     second.run("willpower");
     expect(second.log().entries[0]).toMatchObject({ kind: "roll", rerollOf: 1 });
@@ -84,21 +84,21 @@ describe("receipts in the file (1.05)", () => {
     app().run("bs");
     const second = app();
     expect(second.log().surge).toBeGreaterThan(0);
-    second.run("dex");
+    second.run("(dex)");
     expect(second.log().surge).toBe(0);
     second.run("undo");
     expect(second.log().surge).toBeGreaterThan(0);
     expect(second.log().notice).toMatch(/Blood Surge \+\d waits again/);
   });
 
-  it("3; rouse; dmg 1 leaves three receipts, undone newest first (Review Focus 3)", () => {
+  it("(3); rouse; dmg 1 leaves three receipts, undone newest first (Review Focus 3)", () => {
     seedMarguerite();
     const { run, a } = app();
     faces = [7, 7, 7, 3];
-    run("3; rouse; dmg 1");
-    expect(a().sheet.receipts.map((r) => r.input)).toEqual(["3", "rouse", "dmg 1"]);
+    run("(3); rouse; dmg 1");
+    expect(a().sheet.receipts.map((r) => r.input)).toEqual(["(3)", "rouse", "dmg 1"]);
     run("undo");
-    expect(a().sheet.receipts.map((r) => r.input)).toEqual(["3", "rouse"]);
+    expect(a().sheet.receipts.map((r) => r.input)).toEqual(["(3)", "rouse"]);
     run("undo");
     expect(a().sheet.tracking.hunger).toBe(2);
     run("undo");

@@ -26,9 +26,9 @@ const focusedNo = (root: HTMLElement) => full(root).map((a) => a.querySelector("
 
 async function threeRolls() {
   render(<NeonShell />);
-  await type("3");
-  await type("4");
-  await type("5");
+  await type("(3)");
+  await type("(4)");
+  await type("(5)");
 }
 
 describe("receipt focus", () => {
@@ -42,9 +42,9 @@ describe("receipt focus", () => {
 
   it("tapping an earlier line focuses it, and only it", async () => {
     await threeRolls();
-    await userEvent.click(mini(panel(), "3"));
+    await userEvent.click(mini(panel(), "(3)"));
     expect(focusedNo(panel())).toEqual(["No.0001"]);
-    expect(mini(panel(), "5")).toBeDefined();
+    expect(mini(panel(), "(5)")).toBeDefined();
     expect(minis(panel())).toHaveLength(2);
   });
 
@@ -59,8 +59,8 @@ describe("receipt focus", () => {
 
   it("a new command takes the focus", async () => {
     await threeRolls();
-    await userEvent.click(mini(panel(), "3"));
-    await type("6");
+    await userEvent.click(mini(panel(), "(3)"));
+    await type("(6)");
     expect(focusedNo(panel())).toEqual(["No.0004"]);
   });
 
@@ -73,18 +73,18 @@ describe("receipt focus", () => {
 
   it("clear while an old receipt is focused, then a roll: the roll is in focus (Review Focus 2)", async () => {
     await threeRolls();
-    await userEvent.click(mini(panel(), "3"));
+    await userEvent.click(mini(panel(), "(3)"));
     await type("clear");
-    await type("4");
+    await type("(4)");
     expect(full(panel())).toHaveLength(1);
     expect(minis(panel())).toHaveLength(0);
   });
 
   it("the phone block on Core shares the focus and shows at most 4 entries", async () => {
     render(<NeonShell />);
-    for (const n of ["2", "3", "4", "5", "6"]) await type(n);
+    for (const n of ["(2)", "(3)", "(4)", "(5)", "(6)"]) await type(n);
     expect(full(core()).length + minis(core()).length).toBe(4);
-    await userEvent.click(mini(core(), "4"));
+    await userEvent.click(mini(core(), "(4)"));
     expect(focusedNo(core())).toEqual(["No.0003"]);
     expect(focusedNo(panel())).toEqual(["No.0003"]);
   });
@@ -92,20 +92,20 @@ describe("receipt focus", () => {
   it("Up in the command line still recalls the last command", async () => {
     await threeRolls();
     await userEvent.type(input(), "{ArrowUp}");
-    expect(input()).toHaveValue("5");
+    expect(input()).toHaveValue("(5)");
   });
 });
 
 describe("receipt focus from the keyboard (final review I1)", () => {
   it("Enter on a line moves keyboard focus to the opened receipt's heading, and back to the line on dismiss", async () => {
     await threeRolls();
-    mini(panel(), "3").focus();
+    mini(panel(), "(3)").focus();
     await userEvent.keyboard("{Enter}");
     expect(focusedNo(panel())).toEqual(["No.0001"]);
     expect(document.activeElement).toBe(within(panel()).getByRole("button", { name: /No\.0001/ }));
     await userEvent.keyboard("{Enter}");
     expect(full(panel())).toHaveLength(0);
-    expect(document.activeElement).toBe(mini(panel(), "3"));
+    expect(document.activeElement).toBe(mini(panel(), "(3)"));
   });
 
   it("a new roll does not pull keyboard focus away from the command line", async () => {

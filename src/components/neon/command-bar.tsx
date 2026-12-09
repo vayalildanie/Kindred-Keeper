@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { completeLast } from "@/lib/rules/command";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
+import { expandSkillToken } from "@/lib/rules/aliases";
+import { completeAt } from "@/lib/rules/command";
 import { UNLOCKED } from "./use-roll-log";
 import type { Sheet } from "@/lib/sheet/types";
 
@@ -48,9 +57,129 @@ export function CommandBar(props: CommandBarProps) {
   return <CommandLine {...props} />;
 }
 
+const countChar = (s: string, ch: string): number => s.split(ch).length - 1;
+
+/**
+ * Pure keystroke editor for parenthesized dice pools in a `;`-chained command line:
+ * - `(`: auto-pairs `()` (or wraps selection) when the current `;`-segment has no unclosed or unmatched parens.
+ * - `Backspace`: deletes both parens of an empty `(|)`.
+ * - `,` / `)` / `" "`: inside an open `(...)`, auto-expands a skill prefix before the cursor via `expandSkillToken`,
+ *   preserving leading slot whitespace, and steps over an existing closing `)` instead of doubling it.
+ */
+export function applyPoolKey(
+  value: string,
+  start: number,
+  end: number,
+  key: string,
+): { value: string; cursor: number } | null {
+  const segStart = start === 0 ? 0 : value.lastIndexOf(";", start - 1) + 1;
+  const nextSemi = value.indexOf(";", end);
+  const segEnd = nextSemi < 0 ? value.length : nextSemi;
+
+  if (key === "(") {
+    const selected = value.slice(start, end);
+    if (/[();]/.test(selected)) return null;
+    const segBefore = value.slice(segStart, start);
+    const segAfter = value.slice(end, segEnd);
+    const opensBefore = countChar(segBefore, "(");
+    const closesBefore = countChar(segBefore, ")");
+    const opensTotal = opensBefore + countChar(segAfter, "(");
+    const closesTotal = closesBefore + countChar(segAfter, ")");
+    if (opensBefore !== closesBefore || opensTotal !== closesTotal) return null;
+    return {
+      value: `${value.slice(0, start)}(${selected})${value.slice(end)}`,
+      cursor: start === end ? start + 1 : end + 2,
+    };
+  }
+
+  if (key === "Backspace") {
+    if (start === end && start > 0 && value[start - 1] === "(" && value[start] === ")") {
+      return {
+        value: value.slice(0, start - 1) + value.slice(start + 1),
+        cursor: start - 1,
+      };
+    }
+    return null;
+  }
+
+  if (key === "," || key === ")" || key === " ") {
+    if (start !== end) return null;
+    const segBefore = value.slice(segStart, start);
+    const lastOpen = segBefore.lastIndexOf("(");
+    const lastClose = segBefore.lastIndexOf(")");
+    if (lastOpen <= lastClose) return null;
+
+    const openIdx = segStart + lastOpen;
+    const commaIdx = value.lastIndexOf(",", start - 1);
+    const slotStart = (commaIdx > openIdx ? commaIdx : openIdx) + 1;
+    const rawSlot = value.slice(slotStart, start);
+    const lead = rawSlot.match(/^\s*/)?.[0] ?? "";
+    const token = rawSlot.slice(lead.length);
+    const canExpand = !/^[a-z0-9_-]/i.test(value.slice(start));
+    const expanded = canExpand ? expandSkillToken(token, key) : null;
+    const stepOver = key === ")" && value[end] === ")";
+
+    if (expanded === null && !stepOver) return null;
+
+    const beforeSlot = value.slice(0, slotStart);
+    const replacedSlot = expanded !== null ? `${lead}${expanded}` : rawSlot;
+    const inserted = stepOver ? "" : key;
+    const nextValue = `${beforeSlot}${replacedSlot}${inserted}${value.slice(end)}`;
+    const nextCursor = beforeSlot.length + replacedSlot.length + 1;
+    return { value: nextValue, cursor: nextCursor };
+  }
+
+  return null;
+}
+
+function deriveInsertedKey(
+  prev: string,
+  next: string,
+  selectionStart: number | null,
+): { start: number; key: "(" | "," | ")" | " " } | null {
+  if (next.length !== prev.length + 1) return null;
+  let pos = -1;
+  if (
+    selectionStart !== null &&
+    selectionStart > 0 &&
+    selectionStart <= next.length &&
+    prev.slice(0, selectionStart - 1) === next.slice(0, selectionStart - 1) &&
+    prev.slice(selectionStart - 1) === next.slice(selectionStart)
+  ) {
+    pos = selectionStart - 1;
+  } else {
+    let p = 0;
+    while (p < prev.length && prev[p] === next[p]) p++;
+    if (prev.slice(p) === next.slice(p + 1)) pos = p;
+  }
+  if (pos < 0) return null;
+  const ch = next[pos];
+  if (ch !== "(" && ch !== "," && ch !== ")" && ch !== " ") return null;
+  if (
+    ch === ")" &&
+    pos === prev.length &&
+    pos > 0 &&
+    prev[pos - 1] === ")" &&
+    (selectionStart === null || selectionStart === next.length)
+  ) {
+    pos = pos - 1;
+  }
+  return { start: pos, key: ch };
+}
+
 function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, inputRef }: CommandBarProps) {
   const [cursor, setCursor] = useState<number | null>(null);
   const draft = useRef("");
+  const pendingCursor = useRef<number | null>(null);
+  const handledInKeyDown = useRef(false);
+
+  useLayoutEffect(() => {
+    const c = pendingCursor.current;
+    if (c !== null) {
+      pendingCursor.current = null;
+      inputRef.current?.setSelectionRange(c, c);
+    }
+  }, [value, inputRef]);
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -64,6 +193,30 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
   }, [inputRef]);
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    handledInKeyDown.current = false;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      const k = e.key;
+      if (k === "(" || k === "Backspace" || k === "," || k === ")" || k === " ") {
+        const start = e.currentTarget.selectionStart ?? value.length;
+        const end = e.currentTarget.selectionEnd ?? start;
+        const edit = applyPoolKey(value, start, end, k);
+        if (edit !== null) {
+          e.preventDefault();
+          setCursor(null);
+          if (edit.value === value) {
+            e.currentTarget.setSelectionRange(edit.cursor, edit.cursor);
+          } else {
+            pendingCursor.current = edit.cursor;
+            onChange(edit.value);
+          }
+          return;
+        }
+        if (k !== "Backspace") {
+          handledInKeyDown.current = true;
+        }
+      }
+    }
+
     if (e.key === "Enter") {
       e.preventDefault();
       setCursor(null);
@@ -85,14 +238,45 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
         onChange(history[next]);
       }
     } else if (e.key === "Tab" && value.trim()) {
-      const done = completeLast(value, sheet);
+      const at = e.currentTarget.selectionStart ?? value.length;
+      const done = completeAt(value, sheet, at);
       if (done !== null) {
         e.preventDefault();
-        onChange(done);
+        setCursor(null);
+        if (done.value === value) {
+          e.currentTarget.setSelectionRange(done.cursor, done.cursor);
+        } else {
+          pendingCursor.current = done.cursor;
+          onChange(done.value);
+        }
       }
     } else if (e.key === "Escape") {
       e.currentTarget.blur();
     }
+  }
+
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    setCursor(null);
+    const wasHandled = handledInKeyDown.current;
+    handledInKeyDown.current = false;
+    const rawNext = e.target.value;
+    if (!wasHandled) {
+      const inserted = deriveInsertedKey(value, rawNext, e.target.selectionStart);
+      if (inserted !== null) {
+        const edit = applyPoolKey(value, inserted.start, inserted.start, inserted.key);
+        if (edit !== null) {
+          if (edit.value === value) {
+            e.target.value = edit.value;
+            e.target.setSelectionRange(edit.cursor, edit.cursor);
+          } else {
+            pendingCursor.current = edit.cursor;
+          }
+          onChange(edit.value);
+          return;
+        }
+      }
+    }
+    onChange(rawNext);
   }
 
   return (
@@ -110,13 +294,13 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
           autoCapitalize="off"
           spellCheck={false}
           aria-label="Command line for rolls and commands"
-          placeholder="try: dex + stealth diff 3 · rouse · help"
+          placeholder="try: (dex, stealth) diff 3 · bs · rouse · help"
           value={value}
-          onChange={(e) => {
-            setCursor(null);
-            onChange(e.target.value);
-          }}
+          onChange={handleChange}
           onKeyDown={onKeyDown}
+          onKeyUp={() => {
+            handledInKeyDown.current = false;
+          }}
         />
         <kbd className="slash">/</kbd>
         <button
@@ -131,7 +315,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
       </div>
       <div className="pal" onMouseDown={(e) => e.preventDefault()}>
         <p className="pal-h">
-          try: <code>dex + stealth diff 3</code> · <code>rouse</code> · <code>help</code>
+          try: <code>(dex, stealth) diff 3</code> · <code>bs</code> · <code>rouse</code> · <code>help</code>
         </p>
         <div className="chips" role="group" aria-label="Quick rolls">
           {chips.map((c) => (

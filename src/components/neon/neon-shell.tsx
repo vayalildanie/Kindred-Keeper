@@ -99,9 +99,11 @@ export function NeonShell() {
 
   const chips: Chip[] = [
     { label: "Rouse", command: "rouse", hot: true },
+    { label: "Blood Surge", command: "bs", hot: true },
     ...quickPools(sheet),
     { label: "Reroll", command: "reroll" },
     { label: "Undo", command: "undo" },
+    { label: "Redo", command: "redo" },
     { label: "Willpower", command: "willpower" },
     { label: "help", command: "help" },
   ];
@@ -239,8 +241,8 @@ export function NeonShell() {
           ) : (
             <>
             <p className="hint">
-              try: <code>dex + stealth diff 3</code> · <code>rouse</code> ·{" "}
-              <code>help</code>
+              try: <code>(dex, stealth) diff 3</code> · <code>bs</code> ·{" "}
+              <code>rouse</code> · <code>help</code>
               <br />
               Press <kbd>/</kbd> to focus the command bar.
             </p>

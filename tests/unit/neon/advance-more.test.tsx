@@ -189,7 +189,7 @@ describe("More page", () => {
     const spy = vi.spyOn(download, "downloadText").mockImplementation(() => {});
     const main = await open("More");
     expect(within(main).queryByRole("checkbox", { name: "Include roll history" })).toBeNull();
-    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "6{Enter}");
+    await userEvent.type(screen.getByRole("textbox", { name: "Command line for rolls and commands" }), "(6){Enter}");
     const setting = within(main).getByRole("switch", { name: "Include Receipts" });
     expect(setting).toHaveAttribute("aria-checked", "true");
     await userEvent.click(within(main).getByRole("button", { name: "Export .yaml" }));

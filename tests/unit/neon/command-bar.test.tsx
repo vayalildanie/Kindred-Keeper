@@ -1,0 +1,225 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NeonShell } from "@/components/neon/neon-shell";
+import { seedMarguerite } from "./helpers";
+
+// Marguerite: Blood Potency 1 (Blood Surge +2), Hunger 2, Dexterity 3, Stealth 2, Charisma 4, Performance 3, Persuasion 3.
+beforeEach(() => {
+  localStorage.clear();
+  seedMarguerite();
+});
+afterEach(() => vi.restoreAllMocks());
+
+const input = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Command line for rolls and commands" });
+const preview = () => screen.getByTestId("dice-preview");
+const log = () => screen.getByRole("complementary", { name: "Roll results" });
+const quickRolls = () => screen.getByRole("group", { name: "Quick rolls" });
+
+const dice = (face: number) =>
+  vi.spyOn(crypto, "getRandomValues").mockImplementation(((a: Uint32Array) => {
+    a[0] = face - 1;
+    return a;
+  }) as unknown as typeof crypto.getRandomValues);
+
+describe("CommandBar auto-pairing, live skill expansion, and Tab completion (v1.07)", () => {
+  it("auto-pairs ( to () with cursor inside and previews (dex) without difficulty", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(");
+    expect(input()).toHaveValue("()");
+    expect(input().selectionStart).toBe(1);
+    expect(input().selectionEnd).toBe(1);
+
+    await userEvent.keyboard("dex");
+    expect(input()).toHaveValue("(dex)");
+    expect(input().selectionStart).toBe(4);
+    expect(preview()).toHaveClass("on");
+    expect(preview()).toHaveTextContent("3 dice");
+    expect(preview()).not.toHaveTextContent("diff");
+  });
+
+  it("wraps a selected range in () when typing ( and places cursor after )", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "dex");
+    input().setSelectionRange(0, 3);
+    fireEvent.keyDown(input(), { key: "(" });
+    expect(input()).toHaveValue("(dex)");
+    expect(input().selectionStart).toBe(5);
+    expect(input().selectionEnd).toBe(5);
+  });
+
+  it("removes both parens on Backspace inside empty ()", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(");
+    expect(input()).toHaveValue("()");
+    await userEvent.keyboard("{Backspace}");
+    expect(input()).toHaveValue("");
+    expect(input().selectionStart).toBe(0);
+  });
+
+  it("expands skill prefix and steps over closing ) without doubling ), and steps over ) when already complete", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, ste");
+    expect(input()).toHaveValue("(dex, ste)");
+    expect(input().selectionStart).toBe(9);
+
+    await userEvent.keyboard(")");
+    expect(input()).toHaveValue("(dex, stealth)");
+    expect(input().selectionStart).toBe(14);
+
+    await userEvent.keyboard(" diff 2");
+    expect(input()).toHaveValue("(dex, stealth) diff 2");
+
+    // Also verify step-over when value does not change (skill already expanded)
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(dex, stealth");
+    expect(input()).toHaveValue("(dex, stealth)");
+    expect(input().selectionStart).toBe(13);
+
+    await userEvent.keyboard(") diff 2");
+    expect(input()).toHaveValue("(dex, stealth) diff 2");
+  });
+
+  it("auto-expands skills on comma, ), and Space while leaving 3-letter attributes and Disciplines untouched", async () => {
+    render(<NeonShell />);
+
+    await userEvent.type(input(), "(dex, ath)");
+    expect(input()).toHaveValue("(dex, athletics)");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(cha, perf, -1)");
+    expect(input()).toHaveValue("(cha, performance, -1)");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(str, inti)");
+    expect(input()).toHaveValue("(str, intimidation)");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(cha, dominate)");
+    expect(input()).toHaveValue("(cha, dominate)");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(cha, dom)");
+    expect(input()).toHaveValue("(cha, dom)");
+  });
+
+  it("expands 'ani ' to 'animal ken ' on Space, but leaves 'animal ' alone so 'ken)' yields '(cha, animal ken)' (Review Focus 1)", async () => {
+    render(<NeonShell />);
+
+    await userEvent.type(input(), "(cha, ani ");
+    expect(input()).toHaveValue("(cha, animal ken )");
+    expect(input().selectionStart).toBe(17);
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(cha, animal ");
+    expect(input()).toHaveValue("(cha, animal )");
+    expect(input().selectionStart).toBe(13);
+
+    await userEvent.keyboard("ken)");
+    expect(input()).toHaveValue("(cha, animal ken)");
+    expect(input().selectionStart).toBe(17);
+  });
+
+  it("auto-pairs ( and expands skills in chained ; segments (Review Focus 5)", async () => {
+    render(<NeonShell />);
+
+    await userEvent.type(input(), "bs; (");
+    expect(input()).toHaveValue("bs; ()");
+    expect(input().selectionStart).toBe(5);
+
+    await userEvent.keyboard("dex, ste)");
+    expect(input()).toHaveValue("bs; (dex, stealth)");
+    expect(input().selectionStart).toBe(18);
+  });
+
+  it("completes at cursor on Tab inside () and after )", async () => {
+    render(<NeonShell />);
+
+    await userEvent.type(input(), "(dex, stea{Tab}");
+    expect(input()).toHaveValue("(dex, stealth)");
+    expect(input().selectionStart).toBe(13);
+
+    await userEvent.keyboard(") sp{Tab}");
+    expect(input()).toHaveValue("(dex, stealth) specialty");
+    expect(input().selectionStart).toBe(24);
+  });
+
+  it("handles mobile IME single-char onChange insertions without keyDown", async () => {
+    render(<NeonShell />);
+
+    fireEvent.change(input(), { target: { value: "(", selectionStart: 1 } });
+    expect(input()).toHaveValue("()");
+    expect(input().selectionStart).toBe(1);
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(dex, ste");
+    expect(input()).toHaveValue("(dex, ste)");
+
+    // Mobile virtual keyboard inserts "," at index 9 without keyDown
+    fireEvent.change(input(), { target: { value: "(dex, ste,)", selectionStart: 10 } });
+    expect(input()).toHaveValue("(dex, stealth,)");
+    expect(input().selectionStart).toBe(14);
+
+    // Mobile virtual keyboard inserts ")" at index 9 before closing ")" without keyDown
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(dex, ste");
+    fireEvent.change(input(), { target: { value: "(dex, ste))", selectionStart: 10 } });
+    expect(input()).toHaveValue("(dex, stealth)");
+    expect(input().selectionStart).toBe(14);
+
+    // Mobile virtual keyboard inserts " " after "ani" without keyDown
+    await userEvent.clear(input());
+    await userEvent.type(input(), "(cha, ani");
+    fireEvent.change(input(), { target: { value: "(cha, ani )", selectionStart: 10 } });
+    expect(input()).toHaveValue("(cha, animal ken )");
+    expect(input().selectionStart).toBe(17);
+  });
+});
+
+describe("CommandBar hints, Blood Surge & Redo chips, and DicePreview surge copy (v1.07)", () => {
+  it("updates command bar placeholder, palette hint, and sidebar hint to v1.07 syntax", () => {
+    render(<NeonShell />);
+    expect(input()).toHaveAttribute("placeholder", "try: (dex, stealth) diff 3 · bs · rouse · help");
+    expect(document.querySelector(".pal-h")).toHaveTextContent("try: (dex, stealth) diff 3 · bs · rouse · help");
+    expect(log().querySelector(".hint")).toHaveTextContent("try: (dex, stealth) diff 3 · bs · rouse · help");
+  });
+
+  it("includes Blood Surge, Redo, and parenthesized quick-roll chips in the popup", async () => {
+    dice(8);
+    render(<NeonShell />);
+
+    const bsChip = within(quickRolls()).getByRole("button", { name: "Blood Surge" });
+    const redoChip = within(quickRolls()).getByRole("button", { name: "Redo" });
+    expect(bsChip).toHaveClass("hot");
+    expect(redoChip).toBeInTheDocument();
+    expect(within(quickRolls()).getByRole("button", { name: "(dex, stealth)" })).toBeInTheDocument();
+
+    await userEvent.click(bsChip);
+    expect(log()).toHaveTextContent("Blood Surge: rolled 8. Hunger holds at 2. +2 dice on your next roll");
+
+    await userEvent.click(within(quickRolls()).getByRole("button", { name: "Undo" }));
+    expect(log()).toHaveTextContent("Undid bs");
+
+    await userEvent.click(redoChip);
+    expect(log()).toHaveTextContent("Redid bs · Blood Surge +2 waits again");
+  });
+
+  it("shows inline Rouse warning in DicePreview for '(dex, stealth) bs' and plain 'Blood Surge +2' after standalone bs", async () => {
+    dice(8);
+    render(<NeonShell />);
+
+    await userEvent.type(input(), "(dex, stealth) bs");
+    expect(preview()).toHaveClass("on");
+    expect(within(preview()).getByRole("img")).toHaveAccessibleName(
+      "5 normal dice, 2 of them Blood Surge, and 2 Hunger dice",
+    );
+    expect(preview()).toHaveTextContent("Blood Surge +2 (rolls 1 Rouse check first — Hunger may rise by 1)");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "bs{Enter}");
+    await userEvent.type(input(), "(dex, stealth)");
+    expect(preview()).toHaveClass("on");
+    expect(preview()).toHaveTextContent("Blood Surge +2");
+    expect(preview()).not.toHaveTextContent("rolls 1 Rouse check first");
+  });
+});

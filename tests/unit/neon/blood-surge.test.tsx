@@ -33,9 +33,9 @@ describe("Blood Surge in play (v1.02)", () => {
     render(<NeonShell />);
     await type("bs");
     expect(log()).toHaveTextContent("Blood Surge: rolled 8. Hunger holds at 2. +2 dice on your next roll");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -44,7 +44,7 @@ describe("Blood Surge in play (v1.02)", () => {
     render(<NeonShell />);
     await type("bloodsurge");
     for (const c of ["hunger 3", "rouse", "help", "clear"]) await type(c);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
   });
 
@@ -65,10 +65,10 @@ describe("Blood Surge in play (v1.02)", () => {
     const nav = screen.getByRole("navigation", { name: "Pages" });
     await userEvent.click(within(nav).getByRole("button", { name: "More" }));
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "New character" }));
-    await type("3");
+    await type("(3)");
     expect(lastPool()).toBe(3);
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: /^Marguerite Vale/ }));
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
   });
 
@@ -79,7 +79,7 @@ describe("Blood Surge in play (v1.02)", () => {
     hungerIs(3);
     await type("undo");
     hungerIs(2);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -87,12 +87,12 @@ describe("Blood Surge in play (v1.02)", () => {
     dice(8);
     render(<NeonShell />);
     await type("bs");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     await type("u");
-    expect(log()).toHaveTextContent("Undid dex + stealth · Blood Surge +2 waits again");
-    await type("dex + stealth");
+    expect(log()).toHaveTextContent("Undid (dex, stealth) · Blood Surge +2 waits again");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -103,9 +103,9 @@ describe("Blood Surge in play (v1.02)", () => {
     await type("rr");
     hungerIs(3);
     expect(log().textContent!.match(/Blood Surge: rolled/g)).toHaveLength(1);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -113,12 +113,12 @@ describe("Blood Surge in play (v1.02)", () => {
     dice(8);
     render(<NeonShell />);
     await type("bs");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     await type("reroll");
     expect(lastPool()).toBe(7);
     await type("reroll");
     expect(lastPool()).toBe(7);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -128,7 +128,7 @@ describe("Blood Surge in play (v1.02)", () => {
     await type("bs");
     await type("rouse");
     await type("rr");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
   });
 
@@ -140,7 +140,7 @@ describe("Blood Surge in play (v1.02)", () => {
       a[0] = 1;
       return a;
     }) as unknown as typeof crypto.getRandomValues);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     dice(9);
     await type("wp");
     await type("rr");
@@ -153,7 +153,7 @@ describe("Blood Surge in play (v1.02)", () => {
     dice(8);
     render(<NeonShell />);
     await type("bs");
-    await userEvent.click(screen.getByRole("button", { name: "dex + stealth" }));
+    await userEvent.click(screen.getByRole("button", { name: "(dex, stealth)" }));
     expect(lastPool()).toBe(7);
   });
 
@@ -165,7 +165,7 @@ describe("Blood Surge in play (v1.02)", () => {
       a[0] = 1;
       return a;
     }) as unknown as typeof crypto.getRandomValues);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(newestTiles()).toBe("Normal dice: 1 is 2, 2 is 2, 3 is 2, 4 is 2 (Blood Surge), 5 is 2 (Blood Surge). Hunger dice: 2, 2.");
     dice(9);
     await type("willpower 4");
@@ -181,7 +181,7 @@ describe("Blood Surge in play (v1.02)", () => {
       a[0] = 1;
       return a;
     }) as unknown as typeof crypto.getRandomValues);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
     dice(9);
     await type("wp");
@@ -193,7 +193,7 @@ describe("Blood Surge in play (v1.02)", () => {
     hungerIs(2);
     expect(localStorage.getItem(key)).toBe(original);
     expect(log()).not.toHaveTextContent("Blood Surge: rolled");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(5);
   });
 
@@ -204,9 +204,66 @@ describe("Blood Surge in play (v1.02)", () => {
     await type("bs");
     hungerIs(5);
     dice(7);
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(lastPool()).toBe(7);
     expect(newestTiles()).toMatch(/Hunger dice: 7, 7, 7, 7, 7\.$/);
+  });
+
+  it("inline '(dex, stealth) bs + diff 2' rolls Rouse + surged pool in one step, and supports reroll, willpower, and undo", async () => {
+    const original = localStorage.getItem(key);
+    let seq = [2, 2, 2, 2, 2, 2, 2, 2]; // Rouse die 2 (Hunger 2 → 3), then 7 failed dice (2s)
+    const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation(((a: Uint32Array) => {
+      const face = seq.length ? seq.shift()! : 2;
+      a[0] = face - 1;
+      return a;
+    }) as unknown as typeof crypto.getRandomValues);
+
+    render(<NeonShell />);
+    await type("(dex, stealth) bs + diff 2");
+    hungerIs(3);
+    expect(lastPool()).toBe(7);
+    expect(log()).toHaveTextContent("difficulty 2");
+    expect(within(log()).getByRole("img", { name: "Blood Surge Rouse die: 2" })).toBeInTheDocument();
+    expect(newestTiles()).toBe(
+      "Normal dice: 1 is 2, 2 is 2, 3 is 2 (Blood Surge), 4 is 2 (Blood Surge). Hunger dice: 2, 2, 2.",
+    );
+
+    // reroll undoes Hunger 3 → 2 and re-runs the inline Rouse + surged pool from Hunger 2
+    seq = [8, 2, 2, 2, 2, 2, 2, 2]; // Rouse die 8 (Hunger holds at 2), then 7 failed dice (2s)
+    await type("reroll");
+    hungerIs(2);
+    expect(lastPool()).toBe(7);
+    expect(log()).toHaveTextContent("Reroll. Blood Surge Rouse: rolled 8 (Hunger holds at 2).");
+    expect(newestTiles()).toBe(
+      "Normal dice: 1 is 2, 2 is 2, 3 is 2, 4 is 2 (Blood Surge), 5 is 2 (Blood Surge). Hunger dice: 2, 2.",
+    );
+
+    // willpower re-rolls up to 3 failed normal dice on the inline-surged pool
+    seq = [9, 9, 9];
+    await type("willpower");
+    expect(wpSuperficial()).toBe(2);
+    expect(lastPool()).toBe(7);
+    expect(log()).toHaveTextContent("re-roll of No.0001");
+    expect(newestTiles()).toBe(
+      "Normal dice: 1 is 9, 2 is 9, 3 is 9, 4 is 2 (Blood Surge), 5 is 2 (Blood Surge). Hunger dice: 2, 2.",
+    );
+
+    // undo twice restores Willpower and removes the inline-surged roll cleanly; also verify undo restores Hunger when Rouse failed
+    await type("undo");
+    expect(wpSuperficial()).toBe(1);
+    await type("undo");
+    expect(localStorage.getItem(key)).toBe(original);
+
+    seq = [1, 7, 7, 7, 7, 7, 7, 7];
+    await type("(dex, stealth) bs + diff 2");
+    hungerIs(3);
+    await type("undo");
+    hungerIs(2);
+    expect(localStorage.getItem(key)).toBe(original);
+    spy.mockRestore();
+    dice(7);
+    await type("(dex, stealth)");
+    expect(lastPool()).toBe(5);
   });
 });
 
@@ -217,7 +274,7 @@ describe("Blood Surge in the preview and on the receipt (v1.02)", () => {
     dice(8);
     render(<NeonShell />);
     await type("bs");
-    await userEvent.type(input(), "dex + stealth");
+    await userEvent.type(input(), "(dex, stealth)");
     const tiles = within(preview()).getByRole("img");
     expect(tiles).toHaveAccessibleName("5 normal dice, 2 of them Blood Surge, and 2 Hunger dice");
     const normal = within(preview()).getAllByTestId("die-normal");
@@ -232,7 +289,7 @@ describe("Blood Surge in the preview and on the receipt (v1.02)", () => {
     render(<NeonShell />);
     await type("hunger 4");
     await type("bs");
-    await userEvent.type(input(), "2");
+    await userEvent.type(input(), "(2)");
     expect(within(preview()).getByRole("img")).toHaveAccessibleName("0 normal dice and 4 Hunger dice, 2 of them Blood Surge");
     const hunger = within(preview()).getAllByTestId("die-hunger");
     expect(hunger.map((t) => t.classList.contains("s"))).toEqual([false, false, true, true]);
@@ -242,7 +299,7 @@ describe("Blood Surge in the preview and on the receipt (v1.02)", () => {
     dice(7);
     render(<NeonShell />);
     await type("bs");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(log().querySelectorAll(".rc .t.s")).toHaveLength(2);
   });
 });

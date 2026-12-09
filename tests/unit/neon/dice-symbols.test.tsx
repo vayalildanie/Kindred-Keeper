@@ -28,7 +28,7 @@ describe("dice symbols (More → Settings)", () => {
     localStorage.setItem("kk.diceSymbols", "on");
     dice(10);
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     expect(faces()).toEqual(["crit", "crit", "crit", "messy", "messy"]);
     expect(app()).toHaveClass("dsym");
   });
@@ -37,18 +37,18 @@ describe("dice symbols (More → Settings)", () => {
     localStorage.setItem("kk.diceSymbols", "on");
     const spy = dice(1);
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     expect(faces()).toEqual(["blank", "blank", "blank", "bestial", "bestial"]);
     spy.mockRestore();
     dice(6);
-    await type("5");
+    await type("(5)");
     expect(faces()).toEqual(["success", "success", "success", "success", "success"]);
   });
 
   it("is off by default: no dsym class and the numbers show", async () => {
     dice(7);
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     expect(app()).not.toHaveClass("dsym");
     expect(log().querySelector("article.rc .tiles")).toHaveTextContent("7");
   });
@@ -62,7 +62,7 @@ describe("dice symbols (More → Settings)", () => {
     localStorage.setItem("kk.diceSymbols", "on");
     dice(3);
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     await type("willpower 1");
     const tiles = log().querySelector("article.rc .tiles")!;
     expect([...tiles.querySelectorAll(".t small")].map((s) => s.textContent)).toEqual(["1", "2", "3"]);

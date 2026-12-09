@@ -72,7 +72,7 @@ describe("mend and rest in play (v1.02)", () => {
     render(<NeonShell />);
     await type("bs");
     await type("mend");
-    await type("dex + stealth");
+    await type("(dex, stealth)");
     expect(Number(log().querySelector(".rc-pool b")!.textContent)).toBe(7);
   });
 });

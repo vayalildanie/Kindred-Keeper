@@ -64,7 +64,7 @@ describe("Core page", () => {
     render(<NeonShell />);
     await userEvent.click(within(page()).getByRole("button", { name: "Stealth" }));
     await userEvent.click(within(page()).getByRole("button", { name: "Dexterity" }));
-    expect(screen.getByRole("textbox", { name: "Command line for rolls and commands" })).toHaveValue("stealth + dexterity");
+    expect(screen.getByRole("textbox", { name: "Command line for rolls and commands" })).toHaveValue("(stealth, dexterity)");
   });
 
   it("locked (v1.01): dots, maximums and the formula link are disabled", async () => {

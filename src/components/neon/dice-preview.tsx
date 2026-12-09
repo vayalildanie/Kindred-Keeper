@@ -37,7 +37,12 @@ export function DicePreview({ plan, label }: { plan: PoolPlan | null; label: str
             ))}
           </div>
           <p className="safe">{plan.parts.join(" + ")}</p>
-          {plan.surge > 0 && <p className="safe">Blood Surge +{plan.surge}</p>}
+          {plan.surge > 0 && (
+            <p className={plan.inlineSurge ? undefined : "safe"}>
+              Blood Surge +{plan.surge}
+              {plan.inlineSurge ? " (rolls 1 Rouse check first — Hunger may rise by 1)" : ""}
+            </p>
+          )}
           {plan.rouse > 0 && <p>{rouseReminder(plan.rouse)}</p>}
           {plan.hunger > 0 ? (
             <p>

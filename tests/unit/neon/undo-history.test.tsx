@@ -42,9 +42,9 @@ describe("one undo history: taps join it", () => {
   it("a tap between rolls is undone first, then the rolls, back to the Willpower re-roll", async () => {
     threes();
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     await type("willpower");
-    await type("3");
+    await type("(3)");
     await userEvent.click(healthBox(2));
     expect(tracking().health.superficial).toBe(2);
 
@@ -52,7 +52,7 @@ describe("one undo history: taps join it", () => {
     expect(tracking().health.superficial).toBe(1);
     expect(note()).toHaveTextContent("Undid tap: Health superficial 1 → 2");
     await type("undo");
-    expect(note()).toHaveTextContent("Undid 3");
+    expect(note()).toHaveTextContent("Undid (3)");
     await type("undo");
     expect(note()).toHaveTextContent("Undid willpower");
     expect(tracking().willpower.superficial).toBe(1);
@@ -64,7 +64,7 @@ describe("one undo history: taps join it", () => {
 
   it("taps on the same value in a row are one receipt, undone together (1.05)", async () => {
     render(<NeonShell />);
-    await type("3");
+    await type("(3)");
     await userEvent.click(healthBox(2));
     await userEvent.click(healthBox(3));
     expect(tracking().health.superficial).toBe(3);
@@ -72,7 +72,7 @@ describe("one undo history: taps join it", () => {
     expect(tracking().health.superficial).toBe(1);
     expect(note()).toHaveTextContent("Undid tap: Health superficial 1 → 3");
     await type("undo");
-    expect(note()).toHaveTextContent("Undid 3");
+    expect(note()).toHaveTextContent("Undid (3)");
   });
 
   it("taps on different values are undone one at a time, newest first", async () => {
@@ -94,7 +94,7 @@ describe("one undo history: taps join it", () => {
 
   it("reroll with a tap on top says to undo the tap first, and changes nothing", async () => {
     render(<NeonShell />);
-    await type("3");
+    await type("(3)");
     await userEvent.click(healthBox(2));
     await type("reroll");
     expect(open()).toHaveTextContent('Nothing to reroll: the last change was a tap (Health superficial 1 → 2). Use undo to take it back');
@@ -105,21 +105,21 @@ describe("one undo history: taps join it", () => {
 describe("undo removes the receipt and prints none", () => {
   it("the undone receipt goes; the note says what was undone; the newest left is open", async () => {
     render(<NeonShell />);
-    await type("3");
-    await type("4");
+    await type("(3)");
+    await type("(4)");
     await type("undo");
     expect(receipts()).toHaveLength(1);
-    expect(open()!.querySelector(".rc-in")).toHaveTextContent("3");
-    expect(note()).toHaveTextContent("Undid 4");
+    expect(open()!.querySelector(".rc-in")).toHaveTextContent("(3)");
+    expect(note()).toHaveTextContent("Undid (4)");
     expect(panel().querySelector(".mini-b .mr.k")).toBeNull();
   });
 
   it("the note goes away with the next command", async () => {
     render(<NeonShell />);
-    await type("3");
+    await type("(3)");
     await type("undo");
     expect(note()).not.toBeNull();
-    await type("4");
+    await type("(4)");
     expect(note()).toBeNull();
   });
 
@@ -134,7 +134,7 @@ describe("a Willpower receipt names the roll it re-rolled", () => {
   it("willpower right after a roll", async () => {
     threes();
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     await type("willpower");
     expect(open()).toHaveTextContent("re-roll of No.0001");
   });
@@ -142,7 +142,7 @@ describe("a Willpower receipt names the roll it re-rolled", () => {
   it("reroll of a willpower still names the first roll", async () => {
     threes();
     render(<NeonShell />);
-    await type("5");
+    await type("(5)");
     await type("willpower");
     await type("reroll");
     expect(open()).toHaveTextContent("re-roll of No.0001");

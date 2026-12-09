@@ -38,7 +38,7 @@ describe("unlocked (1.05)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Lock" }));
     expect(input()).toHaveValue("");
     await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Strength" }));
-    expect(input()).toHaveValue("strength");
+    expect(input()).toHaveValue("(strength)");
   });
 });
 
@@ -67,8 +67,8 @@ describe("spending (1.05)", () => {
 
   it("no receipts on any page; after spending they return as they were, newest open", async () => {
     render(<NeonShell />);
-    await userEvent.type(input()!, "3{Enter}");
-    await userEvent.type(input()!, "4{Enter}");
+    await userEvent.type(input()!, "(3){Enter}");
+    await userEvent.type(input()!, "(4){Enter}");
     expect(panel().querySelectorAll("article.rc")).toHaveLength(1);
     await unlock();
     await nav("Advance");
