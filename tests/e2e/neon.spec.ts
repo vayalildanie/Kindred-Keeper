@@ -200,6 +200,10 @@ test("1.03: a tap after a roll is undone first, then the roll; Remorse changes H
   await go(page, "Core");
   await input(page).fill("(3)");
   await input(page).press("Enter");
+  // The command line keeps focus after Enter, so on desktop its palette stays open over the top of
+  // the sheet; since 1.08 it is tall enough (with Linux fonts) to cover the Health track. Close it
+  // the way a player would before tapping the sheet.
+  await input(page).press("Escape");
   await page.getByRole("button", { name: /^Health box 2: empty/ }).click();
   await input(page).fill("undo");
   await input(page).press("Enter");
