@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.07 built on `v1.07`; 1.06 live since 2026-12-08)
+## What is done (1.08 built on `v1.08`; 1.07 live on `main`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -128,6 +128,15 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     `use-roll-log.ts`) restores the last undone receipt and its exact dice without re-rolling.
   - **Reference keys:** **Aliases** card at the bottom of Core and **Command Key** card (Dice Rolling, Rouse Rolls,
     Blood Surge Rolls, Willpower Rolls) at the bottom of More, plus a **Blood Surge** (`bs`) chip in the command bar.
+- **1.08 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.08-command-key-chips-design.md`, plan
+  `docs/superpowers/plans/2026-12-09-v1.08-command-key-chips.md` (`sheet: 1.05`–`1.08` files all open, `min: "1.05"`).
+  - **Eight-box Command Key:** adds **Hunger**, **Humanity**, **Earning XP** (plus `help` / `?`), and **Healing
+    Damage** (last, covering `dmg`, `mend` by Blood Potency, and `rest` by Composure/Resolve).
+  - **Regrouped chips with `clear`:** `Rouse`, `Blood Surge`, and `Willpower` (all `hot`) + fixed pools
+    `(dex, stealth)`, `(int, investigation)`, `(cha, persuasion)`, a `chip-gap` spacer, then lowercase `reroll`,
+    `undo`, `redo`, `clear`, `help`.
+  - **`heal` removed:** dropped from `command.ts`, `run-command.ts`, `HELP_LINES`, and `COMMAND_NAMES` (use `mend`,
+    `rest`, or tap Core's damage boxes; old saved `heal` receipts still undo).
 - **Not done yet:** character creation (1.09), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 

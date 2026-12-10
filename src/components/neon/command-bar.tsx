@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -18,6 +19,8 @@ export interface Chip {
   label: string;
   command: string;
   hot?: boolean;
+  /** Starts the housekeeping group: an aria-hidden spacer is drawn before this chip. */
+  gapBefore?: boolean;
 }
 
 export interface CommandBarProps {
@@ -319,9 +322,12 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
         </p>
         <div className="chips" role="group" aria-label="Quick rolls">
           {chips.map((c) => (
-            <button key={c.command} type="button" className={`chip${c.hot ? " hot" : ""}`} onClick={() => onChip(c.command)}>
-              {c.label}
-            </button>
+            <Fragment key={c.command}>
+              {c.gapBefore && <span className="chip-gap" aria-hidden="true" />}
+              <button type="button" className={`chip${c.hot ? " hot" : ""}`} onClick={() => onChip(c.command)}>
+                {c.label}
+              </button>
+            </Fragment>
           ))}
         </div>
         <p className="pal-f">

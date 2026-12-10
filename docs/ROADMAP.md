@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-09 (1.07 built on branch `v1.07`; 1.06 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -74,6 +74,16 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (mov
 
 ## Done
 
+- **1.08 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.08-command-key-chips-design.md`, plan
+  `docs/superpowers/plans/2026-12-09-v1.08-command-key-chips.md`.
+  - **Command Key (More):** added **Hunger**, **Humanity**, **Earning XP** (plus `help` / `?`), and **Healing
+    Damage** (last, covering `dmg`, `mend` by Blood Potency, and `rest` by Composure/Resolve) for eight boxes total.
+  - **Command-line chips:** `Rouse`, `Blood Surge`, and `Willpower` (all `hot`) + fixed pools `(dex, stealth)`,
+    `(int, investigation)`, `(cha, persuasion)`, a `chip-gap` spacer, then lowercase `reroll`, `undo`, `redo`, `clear`,
+    `help`.
+  - **Removed `heal`:** removed from parser, runner, `applyHeal`, `HELP_LINES`, and `COMMAND_NAMES`; use `mend`,
+    `rest`, or Core's damage boxes (old saved `heal` receipts still undo). `sheet: 1.05`–`1.08` files all open
+    (`min: "1.05"`).
 - **1.07 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.07-roll-syntax-design.md`, plan
   `docs/superpowers/plans/2026-12-09-v1.07-roll-syntax.md`.
   - **Strict parenthesized roll syntax & aliases:** all dice-pool rolls use `(term, term)` with `+`-separated modifiers

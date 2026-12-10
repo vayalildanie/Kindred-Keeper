@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { HELP_LINES, parseCommand } from "@/lib/rules/command";
 import type { Roll } from "@/lib/rules/dice";
-import { applyDamage, applyHeal, runCommand } from "@/lib/rules/run-command";
+import { applyDamage, runCommand } from "@/lib/rules/run-command";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet } from "@/lib/sheet/types";
 
@@ -144,9 +144,10 @@ describe("runCommand", () => {
     expect(sheetOf(r.text!).tracking.health).toMatchObject({ superficial: 0, aggravated: 5 });
   });
 
-  it("heal never goes below 0", () => {
-    expect(applyHeal({ max: 5, superficial: 1, aggravated: 2, formula: 5 }, "superficial", 3)).toEqual({ superficial: 0, aggravated: 2 });
-    expect(sheetOf(run("heal 2 agg").text!).tracking.health.aggravated).toBe(0);
+  it("heal is refused and changes nothing (v1.08)", () => {
+    const r = run("heal 2 agg");
+    expect(r.entry).toMatchObject({ kind: "error", text: "Put dice pools in parentheses, e.g. (dex, stealth)" });
+    expect(r.text).toBeUndefined();
   });
 
   it("hunger, feed, stain, humanity and xp change the text", () => {

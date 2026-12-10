@@ -6,6 +6,13 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
+**Version 1.08.** Extends More's **Command Key** with four new boxes (**Hunger**, **Humanity**, **Earning XP**
+including `help`, and **Healing Damage** last), regroups the command-line quick chips into play chips (`Rouse`,
+`Blood Surge`, `Willpower` lit + `(dex, stealth)`, `(int, investigation)`, `(cha, persuasion)`) separated by a space from
+lowercase housekeeping chips (`reroll`, `undo`, `redo`, `clear`, `help`), and removes the redundant `heal` command (use
+`mend`, `rest`, or tap the damage boxes on Core). Character files marked `sheet: 1.05`, `1.06`, `1.07`, and `1.08` all
+open unchanged (`min: "1.05"`).
+
 **Version 1.07.** Command-line rolling now uses one strict parenthesized comma syntax across desktop and mobile —
 `(dex, stealth)`, `(dex, stealth, -2) diff 1`, `(6)`, `(cha, dominate)` — with auto-pairing `(` → `()`, live skill
 auto-completion on `,`, `)`, or space (4-letter prefixes `inti`, `perf`, `pers`, `stre` where 3 letters collide), and a

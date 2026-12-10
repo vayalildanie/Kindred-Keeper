@@ -189,7 +189,7 @@ describe("CommandBar hints, Blood Surge & Redo chips, and DicePreview surge copy
     render(<NeonShell />);
 
     const bsChip = within(quickRolls()).getByRole("button", { name: "Blood Surge" });
-    const redoChip = within(quickRolls()).getByRole("button", { name: "Redo" });
+    const redoChip = within(quickRolls()).getByRole("button", { name: "redo" });
     expect(bsChip).toHaveClass("hot");
     expect(redoChip).toBeInTheDocument();
     expect(within(quickRolls()).getByRole("button", { name: "(dex, stealth)" })).toBeInTheDocument();
@@ -197,11 +197,39 @@ describe("CommandBar hints, Blood Surge & Redo chips, and DicePreview surge copy
     await userEvent.click(bsChip);
     expect(log()).toHaveTextContent("Blood Surge: rolled 8. Hunger holds at 2. +2 dice on your next roll");
 
-    await userEvent.click(within(quickRolls()).getByRole("button", { name: "Undo" }));
+    await userEvent.click(within(quickRolls()).getByRole("button", { name: "undo" }));
     expect(log()).toHaveTextContent("Undid bs");
 
     await userEvent.click(redoChip);
     expect(log()).toHaveTextContent("Redid bs · Blood Surge +2 waits again");
+  });
+
+  it("shows the chips in the v1.08 order: lit play chips and three fixed pools, a spacer, then lowercase housekeeping", () => {
+    render(<NeonShell />);
+    const group = quickRolls();
+    const names = within(group).getAllByRole("button").map((b) => b.textContent);
+    expect(names).toEqual([
+      "Rouse", "Blood Surge", "Willpower", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
+      "reroll", "undo", "redo", "clear", "help",
+    ]);
+    for (const n of ["Rouse", "Blood Surge", "Willpower"]) expect(within(group).getByRole("button", { name: n })).toHaveClass("hot");
+    for (const n of ["(dex, stealth)", "reroll", "undo", "redo", "clear", "help"]) {
+      expect(within(group).getByRole("button", { name: n })).not.toHaveClass("hot");
+    }
+    const gaps = group.querySelectorAll(".chip-gap");
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]).toHaveAttribute("aria-hidden", "true");
+    expect(gaps[0].nextElementSibling).toHaveTextContent("reroll");
+    expect(within(group).queryByRole("button", { name: "(man, subterfuge)" })).toBeNull();
+    expect(within(group).queryByRole("button", { name: "(res, occult)" })).toBeNull();
+  });
+
+  it("the clear chip hides the receipts", async () => {
+    render(<NeonShell />);
+    await userEvent.click(within(quickRolls()).getByRole("button", { name: "help" }));
+    expect(log()).toHaveTextContent("help · ?");
+    await userEvent.click(within(quickRolls()).getByRole("button", { name: "clear" }));
+    expect(log()).not.toHaveTextContent("help · ?");
   });
 
   it("shows inline Rouse warning in DicePreview for '(dex, stealth) bs' and plain 'Blood Surge +2' after standalone bs", async () => {

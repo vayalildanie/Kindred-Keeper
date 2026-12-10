@@ -18,10 +18,10 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 | File | What it does |
 | --- | --- |
 | `aliases.ts` | 1.07: single source of truth for the 9 three-letter attribute aliases (`ATTRIBUTE_ALIASES`), 27 skill aliases (`SKILL_ALIASES`: 23 three-letter + 4 four-letter `inti`, `perf`, `pers`, `stre`), `resolvePoolTrait` (exact Disciplines only), `expandSkillToken` (live expansion on `,`, `)`, space), and `completePoolToken` (Tab). |
-| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeAt` / `completeLast` (Tab), `addTrait` (a tapped trait name joins `(a, b)`), `planPool` (live dice preview for `(pool)`), `quickPools` (phone chips), `HELP_LINES`. A typed pool + specialty stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
+| `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeAt` / `completeLast` (Tab), `addTrait` (a tapped trait name joins `(a, b)`), `planPool` (live dice preview for `(pool)`), `QUICK_POOLS` (the three fixed pool chips), `HELP_LINES`. A typed pool + specialty stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
 | `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
-| `run-command.ts` | `runCommand`: rolls (including `specialty` and atomic inline `bs`), Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage and healing, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
+| `run-command.ts` | `runCommand`: rolls (including `specialty` and atomic inline `bs`), Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
 | `receipt-entry.ts` | 1.05: between a saved receipt and one on screen. `toReceipt` (a command's result plus its `changes` → a `SavedReceipt`), `toEntry` (back to a screen receipt), `lastRollFrom` and `waitingSurge` (the last roll and a waiting Blood Surge, read from the receipts), `nextNo`, `stamp`. |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
 | `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
@@ -53,6 +53,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
   No dice; never blocked (the app can't know when a game session starts).
 - `mend agg`: three Rouse dice heal 1 aggravated Health (Hunger 5 warns of frenzy and still heals); `rest agg`:
   1 aggravated Willpower, no dice. Neither takes a number: run it again for more.
+- 1.08: `heal` is gone; healing is `mend` / `rest` (or tapping the boxes on Core). Old `heal` receipts still undo.
 - `remorse`: one normal die per empty Humanity box (10 − Humanity − stains, at least 1), never Hunger dice; any
   success clears the stains, none costs 1 Humanity (stains clear either way). Refused with no stains. The roll log
   leaves no roll for `willpower` after it.

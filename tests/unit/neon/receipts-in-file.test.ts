@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useRollLog } from "@/components/neon/use-roll-log";
 import { useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
-import { loadText, setLocked } from "@/lib/storage/sheets";
+import { loadText, saveText, setLocked } from "@/lib/storage/sheets";
 import { seedMarguerite } from "./helpers";
 
 /** Dice faces the next rolls give, in order (then 7s). */
@@ -148,5 +148,20 @@ describe("receipts in the file (1.05)", () => {
     run("banana");
     expect(log().entries.map((e) => e.kind)).toEqual(["error", "help"]);
     expect(a().sheet.receipts).toEqual([]);
+  });
+
+  it("undo still takes back a heal receipt saved by an older version (v1.08)", () => {
+    const key = seedMarguerite();
+    const first = app();
+    const before = first.a().sheet.tracking.health;
+    first.run("dmg 2");
+    const saved = loadText(key)!;
+    const older = saved.replace("dmg 2", "heal 1");
+    expect(older).not.toBe(saved);
+    saveText(key, older);
+    const second = app();
+    second.run("undo");
+    expect(second.a().sheet.tracking.health).toEqual(before);
+    expect(second.log().notice).toBe("Undid heal 1");
   });
 });

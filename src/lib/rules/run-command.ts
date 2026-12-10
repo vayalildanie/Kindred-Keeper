@@ -57,12 +57,6 @@ export function applyDamage(t: Track, type: "superficial" | "aggravated", amount
   return { superficial: superficial - convert, aggravated: Math.min(t.max, aggravated + convert) };
 }
 
-export function applyHeal(t: Track, type: "superficial" | "aggravated", amount: number): Counts {
-  return type === "aggravated"
-    ? { superficial: t.superficial, aggravated: Math.max(0, t.aggravated - amount) }
-    : { superficial: Math.max(0, t.superficial - amount), aggravated: t.aggravated };
-}
-
 const set = (input: string, summary: string, newText: string): RunResult => ({
   entry: { input, kind: "set", text: summary },
   text: newText,
@@ -273,10 +267,9 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
         setTrack(text, "willpower", { superficial: left, aggravated: wp.aggravated }),
       );
     }
-    case "damage":
-    case "heal": {
+    case "damage": {
       const track = t[cmd.track];
-      const counts = cmd.kind === "damage" ? applyDamage(track, cmd.type, cmd.amount) : applyHeal(track, cmd.type, cmd.amount);
+      const counts = applyDamage(track, cmd.type, cmd.amount);
       return set(
         input,
         `${trackLabel(cmd.track)}: ${counts.superficial} superficial, ${counts.aggravated} aggravated of ${track.max}`,

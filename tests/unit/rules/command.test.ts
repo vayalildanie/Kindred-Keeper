@@ -10,7 +10,7 @@ import {
   completeLast,
   parseCommand,
   planPool,
-  quickPools,
+  QUICK_POOLS,
 } from "@/lib/rules/command";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet } from "@/lib/sheet/types";
@@ -358,7 +358,6 @@ describe("parseCommand: other commands & redo", () => {
     ["feed 2", { kind: "feed", amount: 2 }],
     ["dmg 2 agg wp", { kind: "damage", track: "willpower", type: "aggravated", amount: 2 }],
     ["damage 1", { kind: "damage", track: "health", type: "superficial", amount: 1 }],
-    ["heal 1", { kind: "heal", track: "health", type: "superficial", amount: 1 }],
     ["stain", { kind: "stain", delta: 1 }],
     ["stain -1", { kind: "stain", delta: -1 }],
     ["humanity 6", { kind: "humanity", set: 6 }],
@@ -489,13 +488,9 @@ describe("addTrait, quickPools, completeAt and completeLast (v1.07)", () => {
     expect(addTrait("rouse;", "stealth")).toBe("rouse; (stealth)");
   });
 
-  it("quickPools returns 4 parenthesized (attr, skill) chips that all parse as rolls", () => {
-    const chips = quickPools(sheet);
-    expect(chips).toHaveLength(4);
-    for (const c of chips) {
-      expect(c.command).toMatch(/^\([a-z]+, [a-z_ ]+\)$/);
-      expect(parse(c.command)?.kind).toBe("roll");
-    }
+  it("QUICK_POOLS is exactly (dex, stealth), (int, investigation), (cha, persuasion), each a roll (v1.08)", () => {
+    expect(QUICK_POOLS).toEqual(["(dex, stealth)", "(int, investigation)", "(cha, persuasion)"]);
+    for (const p of QUICK_POOLS) expect(parse(p)?.kind).toBe("roll");
   });
 
   it("completeAt completes traits inside (...) at cursor without completing Disciplines", () => {
@@ -650,7 +645,8 @@ describe("help menu (v1.07)", () => {
     expect(help).toMatch(/rest agg .*1 aggravated Willpower/);
     expect(help).toMatch(/\(3\); rouse; dmg 1 .*one after another/);
     expect(help).toMatch(/\bvs\b.*\bdc\b/);
-    expect(help).toMatch(/heal 1 agg wp/);
+    expect(help).toMatch(/xp \+3 .*up to 100 at a time/);
+    expect(help).not.toMatch(/unlock editing first/);
     expect(help).toMatch(/remorse .*stains/);
   });
 
@@ -662,4 +658,29 @@ describe("help menu (v1.07)", () => {
     });
     expect(new Set(starts).size).toBe(1);
   });
+});
+
+describe("heal is gone (v1.08)", () => {
+  it.each(["heal 1", "heal 1 agg", "heal 1 agg wp", "HEAL 2 sup hp"])("%s is refused like any unknown word", (s) => {
+    expect(parse(s)).toEqual({ kind: "error", message: "Put dice pools in parentheses, e.g. (dex, stealth)" });
+  });
+
+  it("no help line's command column names heal, and Tab no longer offers it", () => {
+    for (const line of HELP_LINES) expect(line.slice(0, 40), line).not.toMatch(/\bheal\b/);
+    expect(COMMAND_NAMES).not.toContain("heal");
+  });
+});
+
+describe("command words in any case (v1.08)", () => {
+  it.each([
+    ["UNDO", { kind: "undo" }],
+    ["Undo", { kind: "undo" }],
+    ["REDO", { kind: "redo" }],
+    ["Reroll", { kind: "reroll" }],
+    ["RR", { kind: "reroll" }],
+    ["Clear", { kind: "clear" }],
+    ["HELP", { kind: "help" }],
+    ["Willpower", { kind: "willpower", picks: null }],
+    ["Feed", { kind: "feed", amount: 1 }],
+  ])("%s", (input, expected) => expect(parse(input)).toEqual(expected));
 });

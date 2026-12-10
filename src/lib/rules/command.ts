@@ -3,7 +3,7 @@
  * pool for the preview toast. Grammar (v1.07):
  *   (<term>, <term>, ...) [modifier (+ modifier)*]   a term is a trait/discipline name or signed/unsigned integer
  *   modifiers after ): diff|difficulty|vs|dc N · specialty · bs|blood surge|bloodsurge · rouse [1-3] (reminder only)
- *   rouse [n] · undo · redo · reroll · willpower [d d d] · hunger N|+N|-N · feed [n] · dmg|damage|heal N [sup|agg] [hp|wp]
+ *   rouse [n] · undo · redo · reroll · willpower [d d d] · hunger N|+N|-N · feed [n] · dmg|damage N [sup|agg] [hp|wp]
  *   mend [1-3] · mend agg · rest [N] · rest agg · stain [±N] · humanity N · remorse · xp +N · help | ? · clear
  *   (a leading "/" is ignored; ";" chains commands, which the roll log splits and runs in turn)
  */
@@ -38,7 +38,7 @@ export type Command =
   | { kind: "willpower"; picks: number[] | null }
   | { kind: "hunger"; set?: number; delta?: number }
   | { kind: "feed"; amount: number }
-  | { kind: "damage" | "heal"; track: "health" | "willpower"; type: "superficial" | "aggravated"; amount: number }
+  | { kind: "damage"; track: "health" | "willpower"; type: "superficial" | "aggravated"; amount: number }
   | { kind: "stain"; delta: number }
   | { kind: "humanity"; set: number }
   /** V5 Remorse check: one normal die per empty Humanity box (at least 1); a success clears the stains, none costs 1 Humanity. */
@@ -82,11 +82,10 @@ export const HELP_LINES: readonly string[] = [
   helpLine("hunger 3 · hunger +1", "set or change Hunger (0 to 5)"),
   helpLine("feed · feed 2", "lower Hunger by 1 (or 2)"),
   helpLine("dmg 2 · dmg 1 agg wp", "damage Health, or Willpower with wp (superficial unless agg)"),
-  helpLine("heal 1 · heal 1 agg wp", "heal Health, or Willpower with wp"),
   helpLine("stain · stain -1", "add or remove a stain"),
   helpLine("humanity 6", "set Humanity"),
   helpLine("remorse", "a die per empty Humanity box: any success clears the stains, none costs 1 Humanity"),
-  helpLine("xp +3", "add earned experience, up to 100 (unlock editing first)"),
+  helpLine("xp +3", "add earned experience, up to 100 at a time"),
   helpLine("undo · u", "take back the last command (its receipt and changes)"),
   helpLine("redo", "restore what undo just took back, keeping the exact same dice"),
   helpLine("reroll · rr", "roll the last roll again from the start, free (Rouse too)"),
@@ -106,7 +105,7 @@ export const ALIASES: Readonly<Record<string, string>> = {
 
 /** Command words, for Tab completion of a single word outside parentheses. */
 export const COMMAND_NAMES: readonly string[] = [
-  "help", "clear", "rouse", "bloodsurge", "mend", "rest", "undo", "redo", "reroll", "willpower", "hunger", "feed", "damage", "heal", "stain", "humanity", "remorse", "xp",
+  "help", "clear", "rouse", "bloodsurge", "mend", "rest", "undo", "redo", "reroll", "willpower", "hunger", "feed", "damage", "stain", "humanity", "remorse", "xp",
 ];
 
 /**
@@ -294,9 +293,9 @@ export function parseCommand(input: string, sheet: Sheet): Command | null {
     return m[1] ? { kind: "hunger", delta: (m[1] === "-" ? -1 : 1) * Number(m[2]) } : { kind: "hunger", set: Number(m[2]) };
   }
   if ((m = s.match(/^feed(?:\s+(\d))?$/))) return { kind: "feed", amount: Number(m[1] ?? 1) };
-  if ((m = s.match(/^(dmg|damage|heal)\s+(\d+)(?:\s+(sup|superficial|agg|aggravated))?(?:\s+(hp|health|wp|willpower))?$/))) {
+  if ((m = s.match(/^(dmg|damage)\s+(\d+)(?:\s+(sup|superficial|agg|aggravated))?(?:\s+(hp|health|wp|willpower))?$/))) {
     return {
-      kind: m[1] === "heal" ? "heal" : "damage",
+      kind: "damage",
       track: m[4]?.startsWith("w") ? "willpower" : "health",
       type: m[3]?.startsWith("a") ? "aggravated" : "superficial",
       amount: Number(m[2]),
@@ -390,23 +389,8 @@ export const rouseReminder = (n: number) => (n === 1 ? "Rouse check needed: type
 /** The pool line's name for Blood Surge dice. */
 export const surgePart = (n: number) => `Blood Surge ${n}`;
 
-const CHIP_POOLS = [
-  "(dex, stealth)", "(cha, persuasion)", "(man, subterfuge)", "(wit, awareness)",
-  "(com, insight)", "(int, investigation)", "(res, occult)", "(str, brawl)",
-];
-
-/** Four one-tap pools for phones: the character's best common pools. */
-export function quickPools(sheet: Sheet): { label: string; command: string }[] {
-  const scored = CHIP_POOLS.map((command) => {
-    const c = parseCommand(command, sheet);
-    const skill = c?.kind === "roll" ? c.parts[1].n : 0;
-    const pool = c?.kind === "roll" ? c.pool : 0;
-    return { command, label: command, skill, pool };
-  });
-  const withSkill = scored.filter((p) => p.skill > 0).sort((a, b) => b.pool - a.pool);
-  const rest = scored.filter((p) => p.skill === 0);
-  return [...withSkill, ...rest].slice(0, 4).map(({ label, command }) => ({ label, command }));
-}
+/** The three fixed one-tap pools in the command-line pop-up, in this order (owner, v1.08). */
+export const QUICK_POOLS: readonly string[] = ["(dex, stealth)", "(int, investigation)", "(cha, persuasion)"];
 
 const ROLL_MODIFIERS = ["specialty", "diff", "bloodsurge", "rouse"] as const;
 

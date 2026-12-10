@@ -520,13 +520,28 @@ test("1.07: parenthesized rolls, auto-complete, specialty, inline bs, redo, and 
   await expect(aliases).toContainText("pers");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  // More bottom Command Key card shows all 4 sections with zero horizontal overflow.
+  // More bottom Command Key card shows all 8 sections with zero horizontal overflow.
   await go(page, "More");
   const commandKey = main(page).getByRole("region", { name: "Command Key" });
   await commandKey.scrollIntoViewIfNeeded();
   await expect(commandKey).toBeVisible();
-  for (const section of ["Dice Rolling", "Rouse Rolls", "Blood Surge Rolls", "Willpower Rolls"]) {
+  for (const section of ["Dice Rolling", "Rouse Rolls", "Blood Surge Rolls", "Willpower Rolls", "Hunger", "Humanity", "Earning XP", "Healing Damage"]) {
     await expect(commandKey.getByRole("region", { name: section })).toBeVisible();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("1.08: chips in order with a spacer, no sideways scroll, and heal refused", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  await input(page).focus();
+  const chips = page.getByRole("group", { name: "Quick rolls" }).locator(".chip");
+  await expect(chips).toHaveText([
+    "Rouse", "Blood Surge", "Willpower", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
+    "reroll", "undo", "redo", "clear", "help",
+  ]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await input(page).fill("heal 1");
+  await input(page).press("Enter");
+  await expect(page.getByText("Put dice pools in parentheses, e.g. (dex, stealth)").first()).toBeAttached();
 });

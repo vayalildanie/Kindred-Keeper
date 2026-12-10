@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { CREDITS } from "@/config/site";
 import { ATTRIBUTE_ALIASES, SKILL_ALIASES } from "@/lib/rules/aliases";
+import { mendAmount } from "@/lib/rules/blood-surge";
 import { seedMarguerite } from "./helpers";
 
 beforeEach(() => {
@@ -193,5 +194,69 @@ describe("More page: Command Key reference card (v1.07)", () => {
     expect(text).not.toMatch(/\bredo\b/i);
     expect(text).not.toMatch(/\breroll\b/i);
     expect(text).not.toMatch(/\bclear\b/i);
+  });
+});
+
+describe("More page: Command Key covers every play command (v1.08)", () => {
+  const key = async () => within(await openMore()).getByRole("region", { name: "Command Key" });
+  const section = async (name: string) => within(await key()).getByRole("region", { name });
+
+  it("lists eight boxes in order, with Healing Damage last", async () => {
+    const k = await key();
+    expect(within(k).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual([
+      "Dice Rolling", "Rouse Rolls", "Blood Surge Rolls", "Willpower Rolls", "Hunger", "Humanity", "Earning XP", "Healing Damage",
+    ]);
+  });
+
+  it("Hunger: set directly by command or bar, feed relieves 1 at a time", async () => {
+    const s = await section("Hunger");
+    for (const ex of ["hunger 3", "hunger +1", "hunger -1", "feed", "feed 2"]) expect(s).toHaveTextContent(ex);
+    expect(s.textContent).toMatch(/0 to 5/);
+    expect(s.textContent).toMatch(/tap a Hunger bar/i);
+    expect(s).toHaveTextContent("Feed −1");
+    expect(s.textContent).toMatch(/one point at a time/i);
+  });
+
+  it("Humanity: stains, setting the rating, and remorse", async () => {
+    const s = await section("Humanity");
+    for (const ex of ["stain", "stain 2", "stain -1", "humanity 6", "remorse"]) expect(s).toHaveTextContent(ex);
+    expect(s.textContent).toMatch(/from the right/i);
+    expect(s.textContent).toMatch(/0 to 10/);
+    expect(s.textContent).toMatch(/one normal die per empty Humanity box/i);
+    expect(s.textContent).toMatch(/never Hunger dice/i);
+    expect(s.textContent).toMatch(/costs 1 Humanity/i);
+    expect(s.textContent).toMatch(/cleared either way/i);
+    expect(s.textContent).toMatch(/no stains/i);
+  });
+
+  it("Earning XP: xp +3 while locked, up to 100, spending on Advance, and help", async () => {
+    const s = await section("Earning XP");
+    for (const ex of ["xp +3", "xp 3", "help", "?"]) expect(s).toHaveTextContent(ex);
+    expect(s.textContent).toMatch(/up to 100 at a time/i);
+    expect(s.textContent).toMatch(/while locked/i);
+    expect(s).toHaveTextContent("Spend experience");
+    expect(s).toHaveTextContent("Advance");
+    expect(s.textContent).toMatch(/every command/i);
+  });
+
+  it("Healing Damage: dmg, mend by Blood Potency, rest by Composure or Resolve, and the mend table matches the rules", async () => {
+    const s = await section("Healing Damage");
+    for (const ex of ["dmg 2", "dmg 1 agg", "dmg 1 agg wp", "mend", "mend 3", "mend agg", "rest", "rest 2", "rest agg"]) {
+      expect(s).toHaveTextContent(ex);
+    }
+    expect(s.textContent).toMatch(/Blood Potency/);
+    expect(s.textContent).toMatch(/higher of Composure or Resolve/);
+    expect(s.textContent).toMatch(/3 Rouse checks/);
+    expect(s.textContent).toMatch(/1 aggravated Health/);
+    expect(s.textContent).toMatch(/1 aggravated Willpower/);
+    const ranges: [number, number, number][] = [[0, 1, 1], [2, 3, 2], [4, 7, 3], [8, 9, 4], [10, 10, 5]];
+    for (const [lo, hi, n] of ranges) {
+      expect(s).toHaveTextContent(lo === hi ? `BP ${lo}: ${n}` : `BP ${lo}–${hi}: ${n}`);
+      for (let bp = lo; bp <= hi; bp++) expect(mendAmount(bp), `BP ${bp}`).toBe(n);
+    }
+  });
+
+  it("never documents the removed heal command", async () => {
+    expect((await key()).textContent).not.toMatch(/\bheal \d/);
   });
 });

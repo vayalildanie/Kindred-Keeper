@@ -7,7 +7,7 @@ import { withBase } from "@/lib/base-path";
 import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
 import { diceArtVars } from "@/lib/dice-art";
-import { addTrait, planPool, quickPools, type PoolPlan } from "@/lib/rules/command";
+import { addTrait, planPool, QUICK_POOLS, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DiceKey } from "./dice-key";
@@ -100,11 +100,12 @@ export function NeonShell() {
   const chips: Chip[] = [
     { label: "Rouse", command: "rouse", hot: true },
     { label: "Blood Surge", command: "bs", hot: true },
-    ...quickPools(sheet),
-    { label: "Reroll", command: "reroll" },
-    { label: "Undo", command: "undo" },
-    { label: "Redo", command: "redo" },
-    { label: "Willpower", command: "willpower" },
+    { label: "Willpower", command: "willpower", hot: true },
+    ...QUICK_POOLS.map((p) => ({ label: p, command: p })),
+    { label: "reroll", command: "reroll", gapBefore: true },
+    { label: "undo", command: "undo" },
+    { label: "redo", command: "redo" },
+    { label: "clear", command: "clear" },
     { label: "help", command: "help" },
   ];
   const latest = log.entries[0];

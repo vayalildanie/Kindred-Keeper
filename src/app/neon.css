@@ -68,11 +68,12 @@ code{font:12px var(--mono);color:var(--text)}
 .dock:focus-within .pal{display:block}
 .pal-h,.pal-f{margin:0;font-size:12px}
 .pal-f{margin-top:12px}
-.chips{gap:8px;margin-top:10px}
-.chip{flex:none;height:32px;padding:0 12px;border:1px solid #33363f;border-radius:999px;background:#111217;color:var(--ink);font-size:13px;white-space:nowrap;transition:color .12s}
+.chips{gap:6px;margin-top:10px}
+.chip{flex:none;height:32px;padding:0 9px;border:1px solid #33363f;border-radius:999px;background:#111217;color:var(--ink);font-size:13px;white-space:nowrap;transition:color .12s}
 .chip:hover{border-color:var(--accent);color:var(--text)}
 .chip.hot{font-weight:700}
 .chip.sg{font-family:var(--mono)}
+.chip-gap{flex:0 0 100%;height:0}
 .rail{grid-area:rail;position:sticky;top:var(--topH);height:calc(100vh - var(--topH));display:flex;flex-direction:column;gap:6px;padding:18px 12px;border-right:1px solid var(--line)}
 .rail button{gap:12px;width:100%;height:46px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:none;color:var(--mute);font-weight:600;font-size:13px;letter-spacing:.14em;text-align:left;transition:color .12s}
 .rail button:hover{color:var(--ink)}
@@ -319,9 +320,10 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 .hl,.pal-h,.pal-f,kbd.slash,.go .gt,.sig,.log,.rtab{display:none}
 .dock{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;max-width:none;margin:0;padding:0 10px 8px;background:linear-gradient(to top,var(--bg) 58%,#07080a00)}
 .pal{position:static;display:block;order:-1;padding:0;background:none;border:0;box-shadow:none}
-.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px;padding:10px 10px 8px;scrollbar-width:none}
+.chips{flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0 -10px;padding:10px 10px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{height:40px;padding:0 15px}
+.chip-gap{flex:0 0 8px;height:auto}
 .bar{height:52px;padding:0 5px 0 16px;border-radius:26px;box-shadow:var(--glow-lg)}
 .go{width:42px;height:42px;padding:0;border-radius:50%;font-size:17px}
 .go.lockb{width:auto;padding:0 16px;border-radius:21px;font-size:13px}

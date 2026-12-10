@@ -108,6 +108,82 @@ function CommandKeyCard() {
             Spending Willpower marks 1 superficial Willpower damage, never touches Hunger dice (marked <code>!</code>), is allowed once per roll, and is refused when Willpower is Impaired (no undamaged boxes left).
           </p>
         </CommandSection>
+
+        <CommandSection title="Hunger">
+          <div className="ckey-ex">
+            <code>hunger 3</code>
+            <code>hunger +1</code>
+            <code>hunger -1</code>
+            <code>feed</code>
+            <code>feed 2</code>
+          </div>
+          <p className="hint">
+            Type <code>hunger 3</code> to set Hunger directly (0 to 5), or <code>hunger +1</code> / <code>hunger -1</code> to change it. On Core, tap a Hunger bar to set it; tapping the top lit bar lowers it by 1.
+          </p>
+          <p className="hint">
+            Feeding relieves Hunger one point at a time: <code>feed</code> (or Core&apos;s <b>Feed −1</b> button) lowers it by 1, and <code>feed 2</code> lowers it by 2. Hunger never drops below 0; failed Rouse checks raise it again.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Humanity">
+          <div className="ckey-ex">
+            <code>stain</code>
+            <code>stain 2</code>
+            <code>stain -1</code>
+            <code>humanity 6</code>
+            <code>remorse</code>
+          </div>
+          <p className="hint">
+            <b>Stains:</b> <code>stain</code> adds 1, <code>stain 2</code> adds 2 and <code>stain -1</code> removes 1. Stains fill the empty Humanity boxes from the right and never cover lit ones. On Core, tap an empty box to add stains.
+          </p>
+          <p className="hint">
+            <b>Setting Humanity:</b> <code>humanity 6</code> sets the rating (0 to 10); stains that no longer fit are dropped. On Core, tap a lit box or use the steppers.
+          </p>
+          <p className="hint">
+            <b>Remorse:</b> with stains at the end of a session, type <code>remorse</code>. It rolls one normal die per empty Humanity box (at least 1, never Hunger dice). Any success keeps your Humanity; no success costs 1 Humanity. The stains are cleared either way, and with no stains the check is refused.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Earning XP">
+          <div className="ckey-ex">
+            <code>xp +3</code>
+            <code>xp 3</code>
+            <code>help</code>
+            <code>?</code>
+          </div>
+          <p className="hint">
+            Type <code>xp +3</code> (or <code>xp 3</code>) to add experience your Storyteller awards, up to 100 at a time. It runs while locked, like every command, and adds to earned experience, never to spent.
+          </p>
+          <p className="hint">
+            To spend it, unlock editing and turn on <b>Spend experience</b> on Advance; each raise is charged as you make it.
+          </p>
+          <p className="hint">
+            <code>help</code> (or <code>?</code>) lists every command in a receipt.
+          </p>
+        </CommandSection>
+
+        <CommandSection title="Healing Damage">
+          <div className="ckey-ex">
+            <code>dmg 2</code>
+            <code>dmg 1 agg</code>
+            <code>dmg 1 agg wp</code>
+            <code>mend</code>
+            <code>mend 3</code>
+            <code>mend agg</code>
+            <code>rest</code>
+            <code>rest 2</code>
+            <code>rest agg</code>
+          </div>
+          <p className="hint">
+            <b>Taking damage:</b> <code>dmg 2</code> marks 2 superficial Health; add <code>agg</code> for aggravated and <code>wp</code> for Willpower (<code>dmg 1 agg wp</code>). Superficial damage past a full track turns boxes aggravated.
+          </p>
+          <p className="hint">
+            <b>Mend (Health, set by Blood Potency):</b> each <code>mend</code> makes 1 Rouse check and heals superficial Health by your Blood Potency; <code>mend 3</code> mends up to 3 times in one go. Health per mend: <code>BP 0–1: 1</code> · <code>BP 2–3: 2</code> · <code>BP 4–7: 3</code> · <code>BP 8–9: 4</code> · <code>BP 10: 5</code>. <code>mend agg</code> spends 3 Rouse checks to mend 1 aggravated Health; run it again for more.
+          </p>
+          <p className="hint">
+            <b>Rest (Willpower, set by Composure or Resolve):</b> <code>rest</code> recovers superficial Willpower equal to the higher of Composure or Resolve; <code>rest 2</code> recovers exactly 2. <code>rest agg</code> recovers 1 aggravated Willpower. Resting rolls no dice.
+          </p>
+        </CommandSection>
       </div>
     </Card>
   );
