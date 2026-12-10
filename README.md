@@ -1,6 +1,6 @@
 # Kindred Keeper
 
-A fun little Character Sheet Manager for your beloved Kindred Character's (for *Vampire: The Masquerade* 5th Edition): Goal was to be a free, installable web app that works offline, and allows characters to be represented by a simple YAML file; letting the app track vitals from a session like Health, Hunger, Willpower, Humanity, as well as a dice roller that does the math of counting out your dice pool for you, also a small cmd line for a snappy terminal feel, like your a Nosferatu long accustomed to the SchreckNet.
+A fun little Character Sheet Manager for your beloved Kindred Characters (for *Vampire: The Masquerade* 5th Edition): Goal was to be a free, progressive web app that works offline, as character data is locally maintained with a YAML file; letting the app track vitals from a session like Health, Hunger, Willpower, Humanity, as well as a dice roller that does the math of counting out your dice pool for you, also a small cmd line for a snappy terminal feel, like your a **Nosferatu** long accustomed to the **SchreckNet**.
 
 Changes get auto-saved to your yaml, and a neon esthetic customized for each clan. 
 
