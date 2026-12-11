@@ -318,4 +318,30 @@ describe("redo in the roll log (v1.07)", () => {
     hungerIs(4);
     expect(note()).toHaveTextContent("Redid tap: Hunger 2 → 4");
   });
+
+  it("editing notes after undo does not invalidate redo, and reroll still targets the roll", async () => {
+    const spy = rngSequence([9, 7, 2, 10, 1], 4);
+    render(<NeonShell />);
+
+    await type("(dex, stealth)");
+    await type("undo");
+
+    const nav = screen.getByRole("navigation", { name: "Pages" });
+    await userEvent.click(within(nav).getByRole("button", { name: "Story" }));
+    const notes = within(screen.getByRole("main")).getByRole("textbox", { name: "Notes" });
+    await userEvent.type(notes, "Session 1 note");
+
+    spy.mockImplementation(((a: Uint32Array) => {
+      a[0] = 3; // face 4 if re-rolled
+      return a;
+    }) as unknown as typeof crypto.getRandomValues);
+    await type("redo");
+    expect(note()).toHaveTextContent("Redid (dex, stealth)");
+    expect(newestTiles()).toBe("Normal dice: 1 is 9, 2 is 7, 3 is 2. Hunger dice: 10, 1.");
+
+    await type("reroll");
+    expect(open()).toHaveTextContent("No.0001");
+    expect(newestTiles()).toBe("Normal dice: 1 is 4, 2 is 4, 3 is 4. Hunger dice: 4, 4.");
+    expect(notes).toHaveValue("Session 1 note");
+  });
 });

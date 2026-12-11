@@ -9,11 +9,12 @@ const cases = existsSync(ROOT) ? readdirSync(ROOT, { withFileTypes: true }).filt
 const file = (c: string, f: string) => join(ROOT, c, f);
 
 describe("shared YAML fixtures", () => {
-  test("all 23 cases are present", () => expect(cases).toHaveLength(23));
+  test("all 25 cases are present", () => expect(cases).toHaveLength(25));
 
-  test.each(cases.filter((c) => !c.endsWith("-version") && !["err-missing-discipline", "err-short-form", "err-no-dots"].includes(c)))("%s is written in the 1.05 form", (c) => {
+  test.each(cases.filter((c) => !c.endsWith("-version") && !["err-missing-discipline", "err-short-form", "err-no-dots"].includes(c)))("%s is written in the expected format", (c) => {
     const t = readFileSync(file(c, "input.yaml"), "utf8").replace(/^\uFEFF/, "");
-    expect(t).toMatch(/^sheet\s*: 1\.05\r?$/im);
+    const expected = c === "story-109" ? "1\\.09" : "1\\.05";
+    expect(t).toMatch(new RegExp(`^sheet\\s*: ${expected}\\r?$`, "im"));
     if (existsSync(file(c, "error.txt"))) return;
     if (c === "odd-spelling") {
       const r = readSheet(t);

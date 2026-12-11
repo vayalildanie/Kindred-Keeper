@@ -1,5 +1,6 @@
-/** A valid 1.04 character text: the sheet line, name, clan and all 12 Disciplines in the long form. */
+/** A valid character text: the sheet line, name, clan and all 12 Disciplines in the long form. */
 import { DISCIPLINES } from "./names";
+import { FORMAT_APP } from "./version";
 
 /** Where blood magic lists live; a blank section shows each one as an empty list. */
 const OWN_LIST: Record<string, string> = { blood_sorcery: "rituals", oblivion: "ceremonies", thin_blood_alchemy: "formulae" };
@@ -22,5 +23,5 @@ export function disciplinesSection(entries: Record<string, string> = {}): string
 
 /** A blank character that opens with no warnings. */
 export function blankSheetText(name = "New character", clan = "Caitiff"): string {
-  return `sheet: 1.05\nname: ${name}\nclan: ${clan}\n\n${disciplinesSection()}`;
+  return `sheet: ${FORMAT_APP}\nname: ${name}\nclan: ${clan}\n\n${disciplinesSection()}`;
 }

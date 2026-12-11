@@ -26,9 +26,13 @@ The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live o
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Planned: version 1.09 (character creation)
+## Built on `v1.09`: version 1.09 (Story editors and the Powers hover fix)
 
-Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (moved to 1.09 to leave room for 1.06–1.08 UI, editors, and play-rule updates; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills).
+[Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
+
+## Planned separately: character creation (no release assigned)
+
+Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills.
 
 - [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
   2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are

@@ -5,6 +5,7 @@
  */
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
 import { LIST_NAMES, readLists, rebuildDisciplines, type DisciplineEdit, type Entry, type ListName } from "./disciplines-section";
+import { applyStoryChange, describeStoryChange, isStoryPath, storyChangeLabel, storyPreflight } from "./story-changes";
 import { readSheet } from "./read";
 import { writeReceipts, type ChangeValue, type Changes, type SavedReceipt } from "./receipts";
 import type { Sheet } from "./types";
@@ -105,6 +106,7 @@ const LABELS: Record<string, string> = {
 
 /** "Stealth", "Health superficial", "Dominate", "Clan". */
 export function changeLabel(path: string): string {
+  if (isStoryPath(path)) return storyChangeLabel(path);
   if (path in LABELS) return LABELS[path];
   const [head, key, tail] = path.split(".");
   if (head === "health" || head === "willpower") return `${words(head)} ${key}`;
@@ -123,7 +125,13 @@ function listWords(before: Entry[], after: Entry[]): string {
 
 export function describeChanges(changes: Changes): string {
   return Object.entries(changes)
-    .map(([k, [b, a]]) => (Array.isArray(b) || Array.isArray(a) ? `${changeLabel(k)}: ${listWords(Array.isArray(b) ? b : [], Array.isArray(a) ? a : [])}` : `${changeLabel(k)} ${b} → ${a}`))
+    .map(([k, [b, a]]) =>
+      isStoryPath(k)
+        ? describeStoryChange(k, b, a)
+        : Array.isArray(b) || Array.isArray(a)
+          ? `${changeLabel(k)}: ${listWords(Array.isArray(b) ? b : [], Array.isArray(a) ? a : [])}`
+          : `${changeLabel(k)} ${b} → ${a}`,
+    )
     .join(", ");
 }
 
@@ -161,7 +169,10 @@ function applyReceiptChanges(
   const changes = Object.entries(receipt.changes ?? {});
   for (const [path, [before, after]] of changes) {
     const expected = dir === "undo" ? after : before;
-    if (isListPath(path)) {
+    if (isStoryPath(path)) {
+      const msg = storyPreflight(text, path, expected, dir);
+      if (msg) return { ok: false, message: msg };
+    } else if (isListPath(path)) {
       if (!sameValue(lists[path.slice("disciplines.".length)] ?? [], expected)) {
         return { ok: false, message: `${changeLabel(path)} changed since, so \`${dir}\` stops here` };
       }
@@ -173,7 +184,8 @@ function applyReceiptChanges(
   let out = text;
   try {
     for (const [path, [before, after]] of changes) {
-      if (!isListPath(path)) out = setPath(out, path, dir === "undo" ? before : after);
+      if (isStoryPath(path)) out = applyStoryChange(out, path, dir === "undo" ? before : after);
+      else if (!isListPath(path)) out = setPath(out, path, dir === "undo" ? before : after);
     }
     // Every list changes in one rebuild of the disciplines section.
     const edits: Record<string, DisciplineEdit> = {};

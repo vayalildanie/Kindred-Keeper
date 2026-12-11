@@ -1,4 +1,4 @@
-sheet: 1.05            # the KindredKeeper version this file is for; leave it as it is
+sheet: 1.09            # the KindredKeeper version this file is for; leave it as it is
 # KindredKeeper character sheet (Vampire: The Masquerade 5th Edition)
 #
 # Fill in what you know and leave the rest blank. The sheet: line, the name, the
@@ -127,7 +127,7 @@ convictions:
   #   touchstone: Ellie, my niece
   # - Always repay a debt
 
-# ---- Anything else you want to keep goes here as your own section -------------
+# ---- Notes: play journal edited at the top of Story (optional) ----------------
 # notes: |
 #   Free text, as many lines as you like.
 

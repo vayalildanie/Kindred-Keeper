@@ -108,4 +108,19 @@ describe("importText and receipts (1.05)", () => {
     if (done.kind !== "stored") throw new Error(done.kind);
     expect(receiptsIn(loadText(done.storageKey)!).some((x) => x.open)).toBe(false);
   });
+
+  it("preserves multiline notes through export and re-import with and without receipts", () => {
+    const withNotes = withReceipts().replace("tracking:", "notes: |+\n  Line 1\n\n  Line 3\n\ntracking:");
+    for (const includeReceipts of [true, false]) {
+      const exported = exportFile(withNotes, "Ana", { includeReceipts }).text;
+      const imported = importText(exported);
+      const key = imported.kind === "stored" ? imported.storageKey : imported.kind === "ask-renamed" ? (() => {
+        const d = answerRenamed(imported, "renamed");
+        if (d.kind !== "stored") throw new Error(d.kind);
+        return d.storageKey;
+      })() : (() => { throw new Error(imported.kind); })();
+      const r = readSheet(loadText(key)!);
+      expect(r.ok && r.sheet.notes).toBe("Line 1\n\nLine 3\n\n");
+    }
+  });
 });

@@ -108,3 +108,28 @@ test("the update toast stays inside the viewport with a 44px Reload button on ph
   expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
   expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
 });
+
+test("1.09 offline predator and journal", async ({ page, context }, testInfo) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
+  const nav = page.getByRole("navigation", { name: "Pages" });
+  await press(nav.getByRole("button", { name: "More" }), testInfo);
+  await page.getByLabel("Import .yaml").setInputFiles("tests/e2e/fixtures/marguerite.yaml");
+  await expect(page.getByRole("banner").getByText("Marguerite Vale").first()).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+
+  await context.setOffline(true);
+  await page.reload();
+  await press(nav.getByRole("button", { name: "Story" }), testInfo);
+  const predator = page.getByRole("main").getByRole("region", { name: "Predator Type" });
+  await expect(predator).toContainText("Siren");
+  await expect(predator).toContainText("Charisma + Subterfuge");
+
+  const notes = page.getByRole("main").getByRole("textbox", { name: "Notes" });
+  await notes.fill("Offline journal entry");
+  await page.reload();
+  await press(nav.getByRole("button", { name: "Story" }), testInfo);
+  await expect(page.getByRole("main").getByRole("textbox", { name: "Notes" })).toHaveValue("Offline journal entry");
+});

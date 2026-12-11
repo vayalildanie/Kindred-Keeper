@@ -16,13 +16,17 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
-import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait, type TrackName } from "@/lib/sheet/edit";
+import { removeAdvantage } from "@/lib/sheet/advantage-edits";
+import { setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
+import { diffStory, isAdvantagePath } from "@/lib/sheet/story-changes";
 import { readLists, rebuildDisciplines, type Entry, type ListName } from "@/lib/sheet/disciplines-section";
 import { canonicalKey } from "@/lib/sheet/names";
 import { findEntry } from "@/lib/powers/list";
+import { PREDATOR_TYPES } from "@/lib/predators/list";
 import { readSheet } from "@/lib/sheet/read";
+import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import { closeOpenReceipts, writeReceipts, type Changes, type SavedReceipt } from "@/lib/sheet/receipts";
 import type { Sheet, Warning } from "@/lib/sheet/types";
 import { nextNo, stamp } from "@/lib/rules/receipt-entry";
@@ -59,6 +63,14 @@ export interface SheetActions {
   setClan(label: string): void;
   /** Blood Potency, 0 to 10; only while unlocked. */
   setBloodPotency(value: number): void;
+  /** Play journal `notes:`; editable in all modes, saved immediately outside receipts/XP history. */
+  setNotes(value: string): void;
+  /** Story identity fields (`concept`, `sire`, `ambition`, `desire`); only in ordinary unlocked editing. */
+  setStoryField(field: StoryField, value: string): void;
+  /** Predator Type (`predator_type`); listed reference name or null to clear, only in ordinary editing for non-Thin-bloods. */
+  setPredatorType(name: string | null): void;
+  /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
+  removeAdvantage(section: AdvantageSection, name: string): void;
   /** Replaces the text (command results); ignored if it does not open. */
   /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
   applyText(text: string): "saved" | "unsaved" | "refused";
@@ -212,8 +224,8 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const bought = priceChanges(spending.start, now);
   if (bought.length === 0) return `Spending session, nothing bought: ${describeChanges(changes)}`;
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
-  // Powers and rites cost nothing on their own (their dot pays), so priceChanges leaves them out: name them here.
-  const lists = Object.fromEntries(Object.entries(changes).filter(([, [before]]) => Array.isArray(before)));
+  // Powers, rites, and removed advantages/flaws cost nothing on their own, so priceChanges leaves them out: name them here.
+  const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isAdvantagePath(k)));
   const picked = Object.keys(lists).length > 0 ? `. ${describeChanges(lists)}` : "";
   return `${items}. ${totalCost(bought)} spent${picked}`;
 }
@@ -226,7 +238,7 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
 function recorded(s: State, next: string): string {
   const r = readSheet(next);
   if (!r.ok) return next;
-  const changes = { ...diffSheets(s.sheet, r.sheet), ...diffLists(s.text, next) };
+  const changes = { ...diffSheets(s.sheet, r.sheet), ...diffLists(s.text, next), ...diffStory(s.text, next) };
   if (Object.keys(changes).length === 0) return next;
   const list = [...r.sheet.receipts];
   const last = list[list.length - 1];
@@ -327,9 +339,34 @@ function createStore(): Store {
       if (current().spending !== null) return;
       build((t) => setClan(t, label));
     },
+    setStoryField: (field, value) => {
+      if (current().spending !== null) return;
+      build((t) => setStoryText(t, field, value));
+    },
+    setPredatorType: (name) => {
+      const s = current();
+      if (s.locked || s.spending !== null || s.sheet.clan.kind === "thin-blood") return;
+      if (name !== null && !PREDATOR_TYPES.some((p) => p.name === name)) {
+        commit({ ...s, editError: `"${name}" is not a listed predator type.` });
+        return;
+      }
+      build((t) => setStoryText(t, "predator_type", name ?? ""));
+    },
     setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10))),
+    setNotes: (value) => {
+      const s = current();
+      let next: string;
+      try {
+        next = setNotes(s.text, value);
+      } catch (e) {
+        commit({ ...s, editError: editErrorMessage(e) });
+        return;
+      }
+      commit({ ...persist(s, next), editError: null });
+    },
     setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
     editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
+    removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });

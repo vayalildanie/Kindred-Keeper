@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live on `main`). Repo:
+Updated 2026-12-10 (1.09 built on branch `v1.09`; 1.08 on `main`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,12 +19,11 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.08** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
-  shown on More), built 2026-12-09 on branch `v1.08` (`sheet: 1.05`, `sheet: 1.06`, `sheet: 1.07`, and `sheet: 1.08` files all open).
+- Version **1.09** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
+  shown on More), built 2026-12-10 on branch `v1.09` (`sheet: 1.05` through `sheet: 1.09` files all open).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-09 for v1.08: `npm run check` green (unit tests across 66 files / 1163 tests, lint 0 errors, types, build);
-  Playwright across desktop, Pixel 7 and iPhone 14 green (115 passed, 5 skipped by design; the iPhone update-prompt test in
-  `offline.spec.ts` can be flaky); Python 31. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
+- Checked 2026-12-10 for v1.09: `npm run check` green (70 Vitest files / 1,208 tests, lint 0 errors, types, build);
+  Playwright across desktop, Pixel 7 and iPhone 14 green (132 passed, 9 skipped by design); Python 33 passed. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an
   older version after a notice that offers a download; keep that behaviour and don't write migrations before 2.0.
   Import and export are YAML only; JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored).

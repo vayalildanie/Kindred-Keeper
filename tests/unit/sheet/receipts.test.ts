@@ -143,4 +143,15 @@ describe("receipts with power lists (1.05 part B)", () => {
     const r = { ...lists, changes: { "disciplines.dominate.powers": [[], [{ name: "Compel", level: 1 }]] as [never[], { name: string; level: number }[]] } };
     expect(receiptsOf(writeReceipts(BASE, [r])).sheet.receipts).toEqual([r]);
   });
+
+  it("round-trips story.<field> string changes with escaped punctuation", () => {
+    const r: SavedReceipt = {
+      ...lists,
+      changes: {
+        "story.sire": ["=Celeste Duval", "=Dr. Vale: #2"],
+        "story.merits": ["=merits:\n  Beautiful: 2\n", "=merits:\n"],
+      },
+    };
+    expect(receiptsOf(writeReceipts(BASE, [r])).sheet.receipts).toEqual([r]);
+  });
 });

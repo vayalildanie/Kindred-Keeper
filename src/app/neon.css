@@ -404,7 +404,7 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 .choice-row:focus-within .pcard.shut{display:block}
 /* Desktop: power details float as a tooltip without resizing the Discipline card; mobile stays inline on tap. */
 @media (hover:hover) and (min-width:760px){
-  .card:has(.pline:hover),.card:has(.pline:focus-within){z-index:30}
+  .card:has(.pline:hover),.card:has(.pline:focus-within){z-index:1}
   .pline:hover,.pline:focus-within{z-index:41}
   .pline .pcard{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:320px;max-width:calc(100vw - 32px);margin-top:0;background:#0f1016;border-color:var(--accent);box-shadow:0 10px 28px rgba(0,0,0,.75),var(--glow);pointer-events:none}
   .pline .pcard[data-align=right]{left:auto;right:0}
@@ -437,4 +437,19 @@ button.rc-top{padding:0;font:11.5px var(--mono);color:var(--mute)}
 @media (max-width:759px){
   .akey-cols,.ckey-grid{grid-template-columns:minmax(0,1fr)}
   .ckey-sec{padding:10px 12px}
+  .notes-foot .btn{min-height:44px}
 }
+.notes-box{display:block;width:100%;min-height:0;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:#0a0b0e;color:var(--ink);font:inherit;line-height:1.45;resize:none;overflow:hidden}
+.notes-box:focus{outline:none;border-color:var(--accent);box-shadow:var(--glow)}
+.notes-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.notes-foot .hint{margin:0}
+.story-in{display:block;width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--edge);border-radius:8px;background:#0a0b0e;color:var(--ink);font:inherit}
+.story-in:focus{outline:none;border-color:var(--accent);box-shadow:var(--glow)}
+.pred-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pred-pick select{min-height:38px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:#0a0b0e;color:var(--ink);font:inherit;max-width:100%}
+.pred-name{font-weight:700;font-size:16px;color:var(--text)}
+.pred-hunt{margin:8px 0 0;font-size:13.5px;color:var(--text)}
+.pred-list{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+@media (hover:hover) and (min-width:760px){.pline.pred-dismissed .pcard.shut{display:none}}
+@media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn{min-height:44px}}
+.rm-btn{margin-left:auto;min-height:30px;padding:3px 9px;font-size:11.5px}

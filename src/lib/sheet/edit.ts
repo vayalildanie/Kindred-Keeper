@@ -6,7 +6,7 @@
  * blank lines, key spelling, BOM and line endings) stays byte for byte; only
  * the edited value changes, or the missing keys are added in canonical form.
  */
-import { isMap, isScalar, parseDocument } from "yaml";
+import { isMap, isScalar, parseDocument, stringify } from "yaml";
 import type { Node, Pair, YAMLMap } from "yaml";
 import { canonicalKey } from "./names";
 import { KNOWN_SECTIONS, readSheet } from "./read";
@@ -16,6 +16,8 @@ const BOM = "﻿";
 
 export type TrackedField = "hunger" | "humanity.rating" | "humanity.stains" | "experience.earned" | "experience.spent";
 export type TrackName = "health" | "willpower";
+export type StoryField = "concept" | "sire" | "ambition" | "desire";
+export type StoryScalarField = StoryField | "predator_type";
 
 interface Source {
   text: string; // without BOM
@@ -258,6 +260,95 @@ export function setBloodPotency(text: string, value: number): string {
   const after = readSheet(out);
   if (!after.ok || after.sheet.bloodPotency !== value) throw new Error("blood_potency can't be edited safely");
   return out;
+}
+
+/** Writes a top-level scalar field (`notes` or Story scalar), keeping comments, BOM and EOL. Refuses non-scalar shapes. */
+function writeTopScalar(text: string, key: string, value: string): string {
+  const s = load(text);
+  const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
+  const root = doc.contents as YAMLMap;
+  const pair = find(root, key);
+  const raw = stringify({ k: value }, { lineWidth: 0 });
+  const body = raw.slice(3, -1).replace(/\n/g, s.eol);
+  const stripCr = (str: string) => (str.endsWith("\r") ? str.slice(0, -1) : str);
+  const withHeaderComment = (b: string, comment: string) => {
+    if (!comment) return b;
+    const nl = b.indexOf("\n");
+    return nl >= 0 ? stripCr(b.slice(0, nl)) + comment + b.slice(nl) : b + comment;
+  };
+
+  if (!pair) {
+    const at = sectionSlot(s, root, key);
+    splice(s, at, 0, `${key}: ${body}${s.eol}`);
+  } else {
+    const v = pair.value as Node | null;
+    if (v && !isScalar(v)) throw new Error(`${key} holds a section, not a value`);
+    if (!v || !v.range || (v.value === null && v.range[0] === v.range[1])) {
+      const colon = s.text.indexOf(":", (pair.key as Node).range![1]);
+      const nl = s.text.indexOf("\n", colon + 1);
+      const tailEnd = nl >= 0 ? (nl > colon + 1 && s.text[nl - 1] === "\r" ? nl - 1 : nl) : s.text.length;
+      const trailing = s.text.slice(colon + 1, tailEnd);
+      if (/^[|>]/.test(body) && trailing.trim()) {
+        splice(s, colon + 1, tailEnd - (colon + 1), ` ${withHeaderComment(body, trailing)}`);
+      } else {
+        splice(s, colon + 1, 0, ` ${body}`);
+      }
+    } else {
+      const oldSlice = s.text.slice(v.range[0], v.range[1]);
+      if (/^[|>]/.test(oldSlice)) {
+        const nlIdx = oldSlice.indexOf("\n");
+        const firstLine = nlIdx >= 0 ? stripCr(oldSlice.slice(0, nlIdx)) : oldSlice;
+        const hdrMatch = /^[|>][+-]?\d*(.*)$/.exec(firstLine);
+        const headerComment = hdrMatch ? hdrMatch[1] : "";
+        let nextVal = /^[|>]/.test(body) ? withHeaderComment(body, headerComment) : body + headerComment;
+        if (oldSlice.endsWith("\n") && !nextVal.endsWith("\n")) nextVal += s.eol;
+        splice(s, v.range[0], v.range[1] - v.range[0], nextVal);
+      } else {
+        const nl = s.text.indexOf("\n", v.range[1]);
+        const tailEnd = nl >= 0 ? (nl > v.range[1] && s.text[nl - 1] === "\r" ? nl - 1 : nl) : s.text.length;
+        const trailing = s.text.slice(v.range[1], tailEnd);
+        if (/^[|>]/.test(body) && trailing.trim()) {
+          splice(s, v.range[0], tailEnd - v.range[0], withHeaderComment(body, trailing));
+        } else {
+          splice(s, v.range[0], v.range[1] - v.range[0], body);
+        }
+      }
+    }
+  }
+
+  return done(s);
+}
+
+/** Writes top-level `notes:` (added if missing), keeping comments, BOM and EOL. Refuses non-scalar notes. */
+export function setNotes(text: string, value: string): string {
+  const out = writeTopScalar(text, "notes", value);
+  const after = readSheet(out);
+  if (!after.ok || after.sheet.notes !== value) throw new Error("notes can't be edited safely");
+  return out;
+}
+
+/** Writes a top-level Story scalar (`concept`, `sire`, `ambition`, `desire`, `predator_type`). */
+export function setStoryText(text: string, field: StoryScalarField, value: string): string {
+  const out = writeTopScalar(text, field, value);
+  const after = readSheet(out);
+  if (!after.ok) throw new Error(`${field} can't be edited safely`);
+  return out;
+}
+
+/** Removes a top-level Story scalar key (used by undo when the key was originally absent). */
+export function removeStoryKey(text: string, field: StoryScalarField): string {
+  const s = load(text);
+  const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
+  const root = doc.contents as YAMLMap;
+  const pair = find(root, field);
+  if (!pair) return text;
+  const v = pair.value as Node | null;
+  if (v && !isScalar(v)) throw new Error(`${field} holds a section, not a value`);
+  const keyStart = (pair.key as Node).range![0];
+  const lineStart = s.text.lastIndexOf("\n", keyStart - 1) + 1;
+  const end = afterPair(s, pair);
+  splice(s, lineStart, end - lineStart, "");
+  return done(s);
 }
 
 export function newId(): string {

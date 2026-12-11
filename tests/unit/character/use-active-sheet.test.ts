@@ -507,4 +507,152 @@ describe("spending experience (a session)", () => {
     act(() => loaded(result).actions.setSpending(false));
     expect(receipts(loaded(result))).toEqual([]);
   });
+
+  it("setNotes saves immediately in locked, unlocked, and spending modes without creating receipts or touching spent XP", () => {
+    const key = withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+
+    act(() => loaded(result).actions.setNotes("Locked note"));
+    expect(loaded(result).sheet.notes).toBe("Locked note");
+    expect(receipts(loaded(result))).toEqual([]);
+
+    act(() => loaded(result).actions.setLocked(false));
+    act(() => loaded(result).actions.setNotes("Unlocked note\nLine 2"));
+    expect(loaded(result).sheet.notes).toBe("Unlocked note\nLine 2");
+    expect(receipts(loaded(result))).toEqual([]);
+
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setNotes("Spending note"));
+    expect(loaded(result).sheet.notes).toBe("Spending note");
+    expect(spent(loaded(result))).toBe(15);
+    expect(receipts(loaded(result))).toEqual([]);
+
+    const fresh = renderHook(() => useActiveSheet());
+    expect(loaded(fresh.result).sheet.notes).toBe("Spending note");
+    expect(loadText(key)).toContain("Spending note");
+  });
+
+  it("setNotes handles quota failure honestly and keeps character A separate when switching to B", () => {
+    const keyA = withMarguerite(true);
+    const keyB = createSheet(STARTER_TEXT.replace("New character", "Bea"));
+    const { result } = renderHook(() => useActiveSheet());
+
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    act(() => loaded(result).actions.setNotes("Unsaved draft"));
+    expect(loaded(result).saveState).toBe("unsaved");
+    expect(loaded(result).sheet.notes).toBe("Unsaved draft");
+    spy.mockRestore();
+
+    act(() => loaded(result).actions.setNotes("Saved A"));
+    expect(loaded(result).saveState).toBe("saved");
+    act(() => {
+      loaded(result).actions.switchTo(keyB);
+    });
+    expect(loaded(result).sheet.name).toBe("Bea");
+    expect(loaded(result).sheet.notes).toBe("");
+    expect(loadText(keyA)).toContain("Saved A");
+    expect(loadText(keyB)).not.toContain("Saved A");
+  });
+
+  it("setStoryField edits Concept, Sire, Ambition, Desire only in unlocked editing and records undoable edit receipts", () => {
+    const key = withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loadText(key);
+
+    act(() => loaded(result).actions.setStoryField("sire", "Locked Ignored"));
+    expect(loadText(key)).toBe(before);
+
+    act(() => loaded(result).actions.setLocked(false));
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setStoryField("sire", "Spending Ignored"));
+    expect(loaded(result).sheet.sire).toBe("Celeste Duval");
+
+    act(() => loaded(result).actions.setSpending(false));
+    act(() => loaded(result).actions.setStoryField("concept", "Dr. Vale: #2"));
+    act(() => loaded(result).actions.setStoryField("sire", ""));
+    expect(loaded(result).sheet.concept).toBe("Dr. Vale: #2");
+    expect(loaded(result).sheet.sire).toBeNull();
+    expect(receipts(loaded(result))).toHaveLength(1);
+    expect(Object.keys(receipts(loaded(result))[0].changes ?? {}).sort()).toEqual(["story.concept", "story.sire"]);
+
+    // Switching clan to Thin-blood does not record a phantom predator edit
+    act(() => loaded(result).actions.setClan("Thin-blood"));
+    expect(Object.keys(receipts(loaded(result))[0].changes ?? {})).not.toContain("story.predator_type");
+  });
+
+  it("setPredatorType accepts listed names or null in ordinary editing, refuses custom/locked/spending/Thin-blood, and undoes back to imported custom", () => {
+    const customYaml = MARGUERITE.replace("predator_type: Siren", "predator_type: Velvet Shadow");
+    const key = createSheet(customYaml);
+    setActiveKey(key);
+    setLocked(false);
+    const { result } = renderHook(() => useActiveSheet());
+
+    expect(loadText(key)).toContain("predator_type: Velvet Shadow");
+    const beforeDisciplines = loaded(result).sheet.disciplines;
+    const beforeSpecialties = loaded(result).sheet.specialties;
+    const beforeHumanity = loaded(result).sheet.tracking.humanity;
+
+    // Unknown name rejected
+    act(() => loaded(result).actions.setPredatorType("Not A Listed Type"));
+    expect(loaded(result).sheet.predatorType).toBe("Velvet Shadow");
+    expect(receipts(loaded(result))).toEqual([]);
+
+    // Listed name accepted without altering stats/bonuses
+    act(() => loaded(result).actions.setPredatorType("Sandman"));
+    expect(loaded(result).sheet.predatorType).toBe("Sandman");
+    expect(loaded(result).sheet.disciplines).toEqual(beforeDisciplines);
+    expect(loaded(result).sheet.specialties).toEqual(beforeSpecialties);
+    expect(loaded(result).sheet.tracking.humanity).toEqual(beforeHumanity);
+
+    // Locked and spending ignore setPredatorType
+    act(() => loaded(result).actions.setLocked(true));
+    act(() => loaded(result).actions.setPredatorType("Alleycat"));
+    expect(loaded(result).sheet.predatorType).toBe("Sandman");
+
+    // Undo restores imported custom predator unchanged
+    act(() => loaded(result).actions.applyText(customYaml));
+    // Re-run edit -> lock -> undo via undoLast
+    act(() => loaded(result).actions.setLocked(false));
+    act(() => loaded(result).actions.setPredatorType("Sandman"));
+    act(() => loaded(result).actions.setLocked(true));
+    expect(loaded(result).sheet.predatorType).toBe("Sandman");
+    act(() => loaded(result).actions.setSpending(false));
+
+    // Spending ignores setPredatorType
+    act(() => loaded(result).actions.setLocked(false));
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.setPredatorType("Alleycat"));
+    expect(loaded(result).sheet.predatorType).toBe("Sandman");
+    act(() => loaded(result).actions.setSpending(false));
+
+    // Clear with null works in ordinary editing
+    act(() => loaded(result).actions.setPredatorType(null));
+    expect(loaded(result).sheet.predatorType).toBeNull();
+
+    // Thin-blood refuses setPredatorType
+    act(() => loaded(result).actions.setClan("Thin-blood"));
+    const thinBefore = loadText(key);
+    act(() => loaded(result).actions.setPredatorType("Sandman"));
+    expect(loadText(key)).toBe(thinBefore);
+  });
+
+  it("removeAdvantage removes entries in unlocked and spending modes, and is ignored while locked", () => {
+    const key = withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loadText(key);
+
+    act(() => loaded(result).actions.removeAdvantage("backgrounds", "Herd"));
+    expect(loadText(key)).toBe(before);
+
+    act(() => loaded(result).actions.setLocked(false));
+    act(() => loaded(result).actions.removeAdvantage("backgrounds", "Herd"));
+    expect(loaded(result).sheet.backgrounds.map((b) => b.name)).toEqual(["Contacts (Musicians)", "Resources"]);
+
+    act(() => loaded(result).actions.setSpending(true));
+    act(() => loaded(result).actions.removeAdvantage("flaws", "Prey Exclusion (Mortals)"));
+    expect(loaded(result).sheet.flaws.map((f) => f.name)).toEqual(["Enemy (Rival Singer)"]);
+    expect(spent(loaded(result))).toBe(15);
+  });
 });

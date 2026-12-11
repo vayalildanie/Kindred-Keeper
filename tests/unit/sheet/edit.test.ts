@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
+import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { as104, sheetText } from "./open";
@@ -184,5 +184,83 @@ describe("setDisciplineDots", () => {
   });
   test("a Discipline not in the file is refused", () => {
     expect(() => setDisciplineDots(file(disciplinesSection()), "bloodlust", 2)).toThrow(/bloodlust/);
+  });
+});
+
+describe("setNotes (1.09)", () => {
+  const sample = "Night: #1\n\n  meet at dawn\n";
+
+  test("inserts missing notes before tracking, preserves BOM/CRLF and following keys, and clears cleanly", () => {
+    const start = "\uFEFF" + crlf(`sheet: 1.09\nname: Ana   # she/her\nclan: Brujah\n${D}tracking:\n  hunger: 1\n`);
+    const written = setNotes(start, sample);
+    expect(written.startsWith("\uFEFF")).toBe(true);
+    expect(written).toContain("\r\n");
+    expect(written.replace(/\r\n/g, "\n")).toContain("tracking:\n  hunger: 1\n");
+    expect(written.indexOf("notes:")).toBeLessThan(written.indexOf("tracking:"));
+    const r = readSheet(written);
+    expect(r.ok && r.sheet.notes).toBe(sample);
+
+    const cleared = setNotes(written, "");
+    const r2 = readSheet(cleared);
+    expect(r2.ok && r2.sheet.notes).toBe("");
+    expect(cleared).toContain("tracking:\r\n  hunger: 1\r\n");
+  });
+
+  test("updates empty, quoted, and block scalars (|, |-, |+, >) preserving header comment and following key", () => {
+    for (const initial of [
+      "notes:\n",
+      'notes: "old"   # keep\n',
+      "notes: |   # keep\n  old line\n",
+      "notes: |-\n  old line\n",
+      "notes: |+\n  old line\n\n",
+      "notes: >\n  folded line\n",
+    ]) {
+      const doc = `sheet: 1.09\nname: Ana\nclan: Brujah\n${initial}${D}`;
+      const updated = setNotes(doc, sample);
+      const r = readSheet(updated);
+      expect(r.ok && r.sheet.notes, initial).toBe(sample);
+      if (initial.includes("# keep")) expect(updated).toContain("# keep");
+      expect(updated).toContain(D);
+      const back = setNotes(updated, "simple");
+      const r2 = readSheet(back);
+      expect(r2.ok && r2.sheet.notes, initial).toBe("simple");
+      if (initial.includes("# keep")) expect(back).toContain("# keep");
+    }
+  });
+
+  test("refuses structured map or list notes without modifying text", () => {
+    for (const bad of ["notes: { a: 1 }\n", "notes:\n  - one\n"]) {
+      const doc = `sheet: 1.09\nname: Ana\nclan: Brujah\n${bad}${D}`;
+      expect(() => setNotes(doc, "hello")).toThrow(/notes/);
+    }
+  });
+});
+
+describe("setStoryText (1.09)", () => {
+  test.each([
+    ["concept", ""],
+    ["sire", "Dr. Vale: #2"],
+    ["ambition", "Own the city"],
+    ["desire", "Quiet night"],
+  ] as const)("sets %s from missing or existing scalar, keeping comments", (field, val) => {
+    const start = `sheet: 1.09\nname: Ana\nclan: Brujah\n${field}: Old   # keep\n${D}`;
+    const updated = setStoryText(start, field, val);
+    const r = readSheet(updated);
+    expect(r.ok && r.sheet[field]).toBe(val === "" ? null : val);
+    expect(updated).toContain("# keep");
+
+    const missing = `sheet: 1.09\nname: Ana\nclan: Brujah\n${D}`;
+    const inserted = setStoryText(missing, field, val || "Fallback");
+    const r2 = readSheet(inserted);
+    expect(r2.ok && r2.sheet[field]).toBe(val || "Fallback");
+  });
+
+  test("rejects newline/key injection and non-scalar field shapes", () => {
+    const start = `sheet: 1.09\nname: Ana\nclan: Brujah\nsire: [a, b]\n${D}`;
+    expect(() => setStoryText(start, "sire", "X")).toThrow(/sire/);
+    const clean = `sheet: 1.09\nname: Ana\nclan: Brujah\n${D}`;
+    const multi = setStoryText(clean, "concept", "Line 1\nclan: Ventrue");
+    const r = readSheet(multi);
+    expect(r.ok && r.sheet.clan.label).toBe("Brujah");
   });
 });

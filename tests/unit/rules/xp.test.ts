@@ -109,9 +109,10 @@ describe("priceChanges", () => {
     const earned20 = sheet("tracking:\n  experience: { earned: 20, spent: 0 }\n");
     const noFlaw = sheet("");
     const withFlaw = sheet("flaws:\n  Prey Exclusion: 1\n");
+    const withMerit = sheet("merits:\n  Beautiful: 2\n");
     const brujah = sheet("");
     const toreadorSheet = sheet("", "Toreador");
-    for (const [a, b] of [[str3, str2], [hunger1, hunger3], [noPower, withPower], [earned10, earned20], [noFlaw, withFlaw], [brujah, toreadorSheet]]) {
+    for (const [a, b] of [[str3, str2], [hunger1, hunger3], [noPower, withPower], [earned10, earned20], [noFlaw, withFlaw], [withFlaw, noFlaw], [withMerit, noFlaw], [brujah, toreadorSheet]]) {
       expect(priceChanges(a, b)).toEqual([]);
     }
   });

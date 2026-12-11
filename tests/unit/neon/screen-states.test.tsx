@@ -63,6 +63,21 @@ describe("spending (1.05)", () => {
     const main = screen.getByRole("main");
     expect(within(main).getByRole("combobox", { name: "Clan" })).toBeDisabled();
     expect(main).toHaveTextContent("Finish spending experience to change the clan.");
+    expect(within(main).queryByRole("combobox", { name: "Predator Type" })).toBeNull();
+    for (const label of ["Concept", "Sire", "Ambition", "Desire"]) {
+      expect(within(main).queryByRole("textbox", { name: label })).toBeNull();
+    }
+  });
+
+  it("locked Story keeps Concept, Sire, Ambition, Desire read-only while Notes stay editable", async () => {
+    render(<NeonShell />);
+    await nav("Story");
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("textbox", { name: "Notes" })).toBeEnabled();
+    expect(within(main).queryByRole("combobox", { name: "Predator Type" })).toBeNull();
+    for (const label of ["Concept", "Sire", "Ambition", "Desire"]) {
+      expect(within(main).queryByRole("textbox", { name: label })).toBeNull();
+    }
   });
 
   it("no receipts on any page; after spending they return as they were, newest open", async () => {

@@ -206,7 +206,7 @@ convictions:
 
 Convictions are the one to three personal rules the character holds on to. Each is usually anchored by a **touchstone**, a living person who reminds them why. A conviction without a touchstone yet is written as a single line.
 
-## Your own sections
+## Your own sections and Notes
 
 ```yaml
 haven: A loft above the bakery
@@ -215,7 +215,9 @@ notes: |
   on as many lines as you need.
 ```
 
-Any section KindredKeeper doesn't know is kept exactly as written and shown on the Story page. Nothing you add is ever rejected.
+`notes:` is your play journal, shown at the top of the Story page and editable in every mode (locked, unlocked, and spending XP): **Shift+Enter** (or **Insert line break**) adds a line, **Enter** finishes editing, and changes save immediately to your YAML file without entering undo history. Structured (map/list) `notes:` from older files stay read-only in the app. Any other section KindredKeeper doesn't know (like `haven:` above) is kept as written and shown on Story.
+
+On Story, **Concept, Sire, Ambition, Desire**, and **Predator Type** (picker restricted to the 18 listed types; imported custom names stay read-only unless replaced or cleared) are editable only in ordinary unlocked editing. **Merits, Backgrounds, Loresheets, and Flaws** can be removed in unlocked or spending mode (with confirmation, no XP cost or refund; add new entries in YAML).
 
 ## Play tracking
 

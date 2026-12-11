@@ -70,7 +70,7 @@ DISCIPLINES = [
 ]
 KNOWN_SECTIONS = [
     "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
-    "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking", "receipts",
+    "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "notes", "tracking", "receipts",
 ]
 MAP_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "tracking"]
 FOLDED_SECTIONS = ["attributes", "skills", "specialties", "disciplines", "tracking"]
@@ -296,6 +296,15 @@ def read_sheet(source: str) -> dict:
     sheet["budgets"] = _budgets(r, sheet)
     sheet["tracking"] = _tracking(r, get(root, "tracking"), sheet["attributes"])
     sheet["receipts"] = _receipts(r, root)
+    notes_hit = find(root, "notes")
+    if notes_hit is None or notes_hit[1] is None:
+        sheet["notes"] = ""
+    elif isinstance(notes_hit[1], (dict, list)):
+        sheet["notes"] = None
+        extras.append({"key": str(notes_hit[0]), "value": plain(notes_hit[1])})
+    else:
+        v = notes_hit[1]
+        sheet["notes"] = "true" if v is True else "false" if v is False else str(v)
     for k, v in root.items():
         if canonical_key(k) not in KNOWN_SECTIONS:
             extras.append({"key": str(k), "value": plain(v)})

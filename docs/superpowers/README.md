@@ -20,7 +20,8 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-08 | (1.06 UI polish: empty receipt dice key, desktop Powers tooltips, inline notes, Powers badge cleanup, specialties draft) | `plans/2026-12-08-v1.06-ui-polish.md` | Done (1.06, live) |
 | 2026-12-09 | `specs/2026-12-09-v1.07-roll-syntax-design.md` (strict `(pool)` syntax, aliases & auto-expand, `specialty`, inline `bs`, `redo`, reference keys) | `plans/2026-12-09-v1.07-roll-syntax.md` | Done (1.07) |
 | 2026-12-09 | `specs/2026-12-09-v1.08-command-key-chips-design.md` (eight-box Command Key, regrouped chips with `clear`, `heal` removed) | `plans/2026-12-09-v1.08-command-key-chips.md` | Done (1.08) |
-| 2026-11-30 | `specs/2026-11-30-character-creation-design.md` | not written yet | Draft, 1.09 |
+| 2026-12-10 | [Story editors and Powers tooltip layering](specs/2026-12-10-v1.09-story-editors-design.md) | [Native TDD plan](plans/2026-12-10-v1.09-story-editors.md) | 1.09 implemented on `v1.09` |
+| 2026-11-30 | `specs/2026-11-30-character-creation-design.md` | not written yet | Draft, no release assigned |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;
 they are in git history (for example `git show 2cf62b1:docs/superpowers/plans/2026-11-10-kindredkeeper-ship.md`).

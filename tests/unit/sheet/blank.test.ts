@@ -3,9 +3,11 @@ import { blankSheetText, disciplinesSection } from "@/lib/sheet/blank";
 import { DISCIPLINES } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 
-describe("blank 1.04 text", () => {
-  test("blank text opens with no warnings and all 12 at 0", () => {
-    const r = readSheet(blankSheetText());
+describe("blank 1.09 text", () => {
+  test("blank text starts with sheet: 1.09, opens with no warnings and all 12 at 0", () => {
+    const text = blankSheetText();
+    expect(text.startsWith("sheet: 1.09\n")).toBe(true);
+    const r = readSheet(text);
     expect(r.ok && r.warnings).toEqual([]);
     expect(r.ok && r.sheet.disciplines.map((d) => [d.key, d.dots])).toEqual(DISCIPLINES.map((k) => [k, 0]));
   });

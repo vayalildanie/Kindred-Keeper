@@ -20,7 +20,7 @@ const BOM = "﻿";
 /** Known top-level sections in template order (the editor inserts new sections in this order). */
 export const KNOWN_SECTIONS: readonly string[] = [
   "sheet", "name", "clan", "predator_type", "generation", "blood_potency", "sire", "concept", "ambition", "desire",
-  "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "tracking", "receipts",
+  "attributes", "skills", "specialties", "disciplines", "merits", "backgrounds", "loresheets", "flaws", "convictions", "notes", "tracking", "receipts",
 ];
 
 /** Sections that hold `name: value` lines. */
@@ -101,6 +101,7 @@ export function readSheet(text: string): ReadResult {
     concept: null,
     ambition: null,
     desire: null,
+    notes: "",
     attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, 1])),
     skills: Object.fromEntries(SKILLS.map((s) => [s, 0])),
     specialties: {},
@@ -138,6 +139,18 @@ export function readSheet(text: string): ReadResult {
   sheet.budgets = budgets(sheet, warn);
   sheet.tracking = readTracking(section("tracking"), sheet.attributes, warn);
   sheet.receipts = readReceipts(section("receipts"), warn);
+  const notesPair = findPair(root, "notes");
+  if (notesPair) {
+    const v = notesPair.value;
+    if (v === null || v === undefined || (isScalar(v) && v.value === null)) {
+      sheet.notes = "";
+    } else if (isScalar(v) && v.value !== null) {
+      sheet.notes = String(v.value);
+    } else {
+      sheet.notes = null;
+      sheet.extras.push({ key: keyText(notesPair), value: plain(v) });
+    }
+  }
   for (const p of root.items) {
     if (!KNOWN_SECTIONS.includes(canonicalKey(keyText(p)))) sheet.extras.push({ key: keyText(p), value: plain(p.value) });
   }

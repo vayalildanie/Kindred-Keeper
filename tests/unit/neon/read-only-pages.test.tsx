@@ -26,21 +26,67 @@ describe("Story page", () => {
   it("shows the story, convictions, advantages with origins and budgets", async () => {
     seedMarguerite();
     const main = await open("Story");
-    expect(main).toHaveTextContent("Torch singer who never left the stage");
+    expect(within(main).getByRole("textbox", { name: "Concept" })).toHaveValue("Torch singer who never left the stage");
     expect(main).toHaveTextContent("Theo, my old pianist");
     expect(main).toHaveTextContent("No touchstone yet");
     expect(within(main).getByRole("region", { name: "Advantages" })).toHaveTextContent("6 of 7");
     expect(within(main).getByRole("region", { name: "Flaws" })).toHaveTextContent("2 of 2");
     expect(main).toHaveTextContent("from predator type");
-    expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
-    expect(within(main).queryAllByRole("button")).toEqual([]);
+    expect(main).toHaveTextContent("Notes save as you type. Unlock editing to change character details.");
+    expect(within(main).getByRole("textbox", { name: "Notes" })).toBeEnabled();
+    expect(within(main).getByRole("combobox", { name: "Clan" })).toBeEnabled();
+    expect(within(main).getByRole("textbox", { name: "Concept" })).toBeEnabled();
+    expect(within(main).getByRole("textbox", { name: "Sire" })).toBeEnabled();
+    expect(within(main).getByRole("textbox", { name: "Ambition" })).toBeEnabled();
+    expect(within(main).getByRole("textbox", { name: "Desire" })).toBeEnabled();
+    expect(within(main).getByRole("combobox", { name: "Predator Type" })).toBeEnabled();
+    expect(within(main).getByRole("button", { name: "Insert line break" })).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: "Clear predator type" })).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: "Remove Beautiful" })).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: "Remove Herd" })).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" })).toBeInTheDocument();
+  });
+
+  it("locked Story has no Remove buttons; unlocked Remove confirms before deleting and updates budgets", async () => {
+    setLocked(true);
+    seedMarguerite();
+    const main = await open("Story");
+    expect(within(main).queryByRole("button", { name: /^Remove / })).toBeNull();
+
+    // Unlock
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "More" }));
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lock editing" }));
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Story" }));
+
+    const story = screen.getByRole("main");
+    await userEvent.click(within(story).getByRole("button", { name: "Remove Herd" }));
+    const dlg = screen.getByRole("dialog", { name: "Remove Herd?" });
+    expect(within(dlg).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.click(within(dlg).getByRole("button", { name: "Cancel" }));
+    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("Herd");
+
+    // Remove granted Herd -> bought budget stays 6 of 7
+    await userEvent.click(within(story).getByRole("button", { name: "Remove Herd" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Herd?" })).getByRole("button", { name: "Remove" }));
+    expect(within(story).getByRole("region", { name: "Advantages" })).not.toHaveTextContent("Herd");
+    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("6 of 7");
+
+    // Remove bought Beautiful (2 dots) -> budget drops to 4 of 7
+    await userEvent.click(within(story).getByRole("button", { name: "Remove Beautiful" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Beautiful?" })).getByRole("button", { name: "Remove" }));
+    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("4 of 7");
+
+    // Remove Prey Exclusion (Mortals) (1 dot) -> Flaws drops to 1 of 2
+    await userEvent.click(within(story).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Prey Exclusion (Mortals)?" })).getByRole("button", { name: "Remove" }));
+    expect(within(story).getByRole("region", { name: "Flaws" })).toHaveTextContent("1 of 2");
   });
 
   it("shows extra sections as written", async () => {
     seedMarguerite(EXTRAS);
     const main = await open("Story");
     expect(within(main).getByRole("region", { name: "haven" })).toHaveTextContent("Loft above the bakery");
-    expect(within(main).getByRole("region", { name: "notes" })).toHaveTextContent("Two lines of notes");
+    expect(within(main).getByRole("textbox", { name: "Notes" })).toHaveValue("Two lines\nof notes\n");
   });
 });
 

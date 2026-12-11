@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { readSheet } from "@/lib/sheet/read";
 import { open } from "./open";
 
 describe("readSheet: advantages, convictions, extras", () => {
@@ -41,13 +44,18 @@ describe("readSheet: advantages, convictions, extras", () => {
     expect(sheet.convictions[1]).toEqual({ conviction: "Repay debts", touchstone: null });
     expect(warnings.map((w) => w.code)).toEqual(["too-many-convictions"]);
   });
-  test("unknown sections kept in order, silently; sheet: is not an extra", () => {
+  test("notes is read as raw scalar text; other unknown sections stay in order", () => {
     const { sheet, warnings } = open("notes: hello\nstyle: noir\nhaven:\n  - Loft\n");
+    expect(sheet.notes).toBe("hello");
     expect(sheet.extras).toEqual([
-      { key: "notes", value: "hello" },
       { key: "style", value: "noir" },
       { key: "haven", value: ["Loft"] },
     ]);
     expect(warnings).toEqual([]);
+  });
+
+  test("extras fixture keeps exact multiline notes without trimming", () => {
+    const r = readSheet(readFileSync(join(process.cwd(), "schema/sheet-fixtures/extras/input.yaml"), "utf8"));
+    expect(r.ok && r.sheet.notes).toBe("Two lines\nof notes\n");
   });
 });

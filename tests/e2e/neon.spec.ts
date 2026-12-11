@@ -549,3 +549,205 @@ test("1.08: chips in order with a spacer, no sideways scroll, and heal refused",
   await input(page).press("Enter");
   await expect(page.getByText("Put dice pools in parentheses, e.g. (dex, stealth)").first()).toBeAttached();
 });
+
+async function assertPowersHeaderInteractive(page: import("@playwright/test").Page, mode: "hover" | "focus") {
+  await withMarguerite(page);
+  await go(page, "Powers");
+  const presence = main(page).getByRole("region", { name: "Presence" });
+  const awe = presence.getByRole("button", { name: /^Awe/ });
+  const detail = presence.getByRole("region", { name: "Awe" });
+
+  await awe.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 80));
+  if (mode === "hover") {
+    await awe.hover();
+  } else {
+    await page.mouse.move(5, 5);
+    await awe.focus();
+  }
+  await expect(detail).toBeVisible();
+
+  const cardBox = await presence.boundingBox();
+  const cmdBox = await input(page).boundingBox();
+  expect(cardBox).not.toBeNull();
+  expect(cmdBox).not.toBeNull();
+  const left = Math.max(cardBox!.x, cmdBox!.x);
+  const right = Math.min(cardBox!.x + cardBox!.width, cmdBox!.x + cmdBox!.width);
+  const top = Math.max(cardBox!.y, cmdBox!.y);
+  const bottom = Math.min(cardBox!.y + cardBox!.height, cmdBox!.y + cmdBox!.height);
+  expect(right - left).toBeGreaterThan(0);
+  expect(bottom - top).toBeGreaterThan(0);
+
+  const point = { x: (left + right) / 2, y: (top + bottom) / 2 };
+  expect(await input(page).evaluate((el, p) => el.contains(document.elementFromPoint(p.x, p.y)), point)).toBe(true);
+
+  await page.mouse.click(point.x, point.y);
+  await page.keyboard.type("(3)");
+  await expect(input(page)).toHaveValue("(3)");
+}
+
+test("1.09 Powers header stays interactive on hover", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop only");
+  await assertPowersHeaderInteractive(page, "hover");
+});
+
+test("1.09 Powers header stays interactive on focus", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop only");
+  await assertPowersHeaderInteractive(page, "focus");
+});
+
+test("1.09 journal: 3-line minimum, grows with lines and viewport narrowing, shrinks on widen, persists across reload", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Story");
+  const box = main(page).getByRole("textbox", { name: "Notes" });
+  await expect(box).toHaveAttribute("rows", "3");
+
+  const empty = await box.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || 20;
+    return { height: el.getBoundingClientRect().height, minExpected: lh * 3 };
+  });
+  expect(empty.height).toBeGreaterThanOrEqual(empty.minExpected);
+
+  await box.click();
+  await box.fill("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
+  const fiveLines = (await box.boundingBox())!.height;
+  expect(fiveLines).toBeGreaterThan(empty.height);
+
+  await box.press("Enter");
+  await expect(box).not.toBeFocused();
+  expect(await box.inputValue()).toBe("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
+
+  await page.reload();
+  await go(page, "Story");
+  await expect(box).toHaveValue("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
+
+  if (!isPhone(testInfo)) {
+    const wrapText = "word ".repeat(28).trim();
+    await box.fill(wrapText);
+    const wide = (await box.boundingBox())!.height;
+    await page.setViewportSize({ width: 780, height: 800 });
+    const narrow = (await box.boundingBox())!.height;
+    expect(narrow).toBeGreaterThan(wide);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const reWidened = (await box.boundingBox())!.height;
+    expect(reWidened).toBeLessThanOrEqual(narrow);
+    expect(reWidened).toBeGreaterThanOrEqual(empty.height - 1);
+  }
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("1.09 predator: creation details float on desktop without blocking header, expand inline on phone, and keep card order", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Story");
+  const card = main(page).getByRole("region", { name: "Predator Type" });
+  const conv = main(page).getByRole("region", { name: "Convictions" });
+  const adv = main(page).getByRole("region", { name: "Advantages" });
+  expect((await conv.boundingBox())!.y).toBeLessThan((await card.boundingBox())!.y);
+  expect((await card.boundingBox())!.y).toBeLessThan((await adv.boundingBox())!.y);
+
+  const trigger = card.getByRole("button", { name: /Siren/ });
+  const details = card.getByRole("region", { name: "Creation reference — not applied" });
+
+  if (!isPhone(testInfo)) {
+    const beforeH = (await card.boundingBox())!.height;
+    await trigger.focus();
+    await expect(details).toBeVisible();
+    expect(Math.abs((await card.boundingBox())!.height - beforeH)).toBeLessThanOrEqual(1);
+    await expect(details.getByRole("listitem").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(details).toBeHidden();
+    await trigger.hover();
+    await expect(details).toBeVisible();
+    await trigger.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 80));
+    const cmdBox = (await input(page).boundingBox())!;
+    const pt = { x: cmdBox.x + cmdBox.width / 2, y: cmdBox.y + cmdBox.height / 2 };
+    expect(await input(page).evaluate((el, p) => el.contains(document.elementFromPoint(p.x, p.y)), pt)).toBe(true);
+  } else {
+    await trigger.click();
+    await expect(details).toBeVisible();
+    await main(page).getByRole("heading", { name: "Story" }).hover();
+    await expect(details).toBeVisible();
+    await trigger.click();
+    await expect(details).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
+test("1.09 remove entry: unlock and spend can remove with confirmation and undo", async ({ page }) => {
+  await withMarguerite(page);
+  await go(page, "Story");
+  await expect(main(page).getByRole("button", { name: /^Remove / })).toHaveCount(0);
+
+  await toggleLock(page);
+  await go(page, "Story");
+  await main(page).getByRole("button", { name: "Remove Herd" }).click();
+  const dlg = page.getByRole("dialog", { name: "Remove Herd?" });
+  await expect(dlg.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await dlg.getByRole("button", { name: "Cancel" }).click();
+  await expect(main(page).getByRole("region", { name: "Advantages" })).toContainText("Herd");
+
+  await main(page).getByRole("button", { name: "Remove Herd" }).click();
+  await page.getByRole("dialog", { name: "Remove Herd?" }).getByRole("button", { name: "Remove" }).click();
+  await expect(main(page).getByRole("region", { name: "Advantages" })).not.toContainText("Herd");
+
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Story");
+  await main(page).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" }).click();
+  await page.getByRole("dialog", { name: "Remove Prey Exclusion (Mortals)?" }).getByRole("button", { name: "Remove" }).click();
+  await expect(main(page).getByRole("region", { name: "Flaws" })).toContainText("1 of 2");
+  await expect(page.getByRole("banner")).toContainText("Spending XP · 0 left");
+
+  await toggleLock(page);
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await go(page, "Story");
+  await expect(main(page).getByRole("region", { name: "Flaws" })).toContainText("Prey Exclusion (Mortals)");
+  await expect(main(page).getByRole("region", { name: "Advantages" })).toContainText("Herd");
+});
+
+test("1.09 full Story workflow: edit, predator, remove, spend, notes, undo/redo, export and re-import", async ({ page }) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Story");
+
+  // Edit Concept & pick Sandman
+  const concept = main(page).getByRole("textbox", { name: "Concept" });
+  await concept.fill("Nightclub archivist");
+  await concept.press("Enter");
+  await main(page).getByRole("combobox", { name: "Predator Type" }).selectOption("Sandman");
+  await expect(main(page).getByRole("region", { name: "Predator Type" })).toContainText("Dexterity + Stealth");
+
+  // Spend + take notes + remove flaw
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Story");
+  await main(page).getByRole("textbox", { name: "Notes" }).fill("Met the Prince");
+  await main(page).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" }).click();
+  await page.getByRole("dialog", { name: "Remove Prey Exclusion (Mortals)?" }).getByRole("button", { name: "Remove" }).click();
+
+  await toggleLock(page);
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await input(page).fill("redo");
+  await input(page).press("Enter");
+  await go(page, "Story");
+  await expect(main(page).getByRole("textbox", { name: "Notes" })).toHaveValue("Met the Prince");
+  await expect(main(page).getByRole("region", { name: "Flaws" })).not.toContainText("Prey Exclusion (Mortals)");
+
+  // Export and re-import preserves notes and receipts
+  await go(page, "More");
+  const dl = page.waitForEvent("download");
+  await main(page).getByRole("button", { name: "Export .yaml" }).click();
+  const path = await (await dl).path();
+  const exported = readFileSync(path!, "utf8");
+  expect(exported).toContain("Met the Prince");
+  await importFile(page, { name: "reimport.yaml", mimeType: "text/yaml", buffer: Buffer.from(exported) });
+  await expect(page.getByRole("status").filter({ hasText: "Replaced Marguerite Vale" })).toBeVisible();
+  await go(page, "Story");
+  await expect(main(page).getByRole("textbox", { name: "Notes" })).toHaveValue("Met the Prince");
+  await expect(main(page).getByRole("region", { name: "Predator Type" })).toContainText("Sandman");
+});

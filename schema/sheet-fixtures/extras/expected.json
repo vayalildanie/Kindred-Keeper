@@ -12,6 +12,7 @@
   "concept": null,
   "ambition": null,
   "desire": null,
+  "notes": "Two lines\nof notes\n",
   "attributes": {
     "strength": 1,
     "dexterity": 1,
@@ -237,10 +238,6 @@
       "value": [
         "Loft above the bakery"
       ]
-    },
-    {
-      "key": "notes",
-      "value": "Two lines\nof notes\n"
     }
   ],
   "budgets": {

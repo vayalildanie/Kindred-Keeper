@@ -1,7 +1,12 @@
-# Character creation (next after version 1.02): decisions so far
+# Character creation and sheet editors: decisions so far
 
-Status: **draft, still being designed** (2026-11-30). Builds on version 1.02. More of the creation step (the
-commented template and placeholders) will be added here before it is approved.
+Status: **draft, no release number assigned**. The creation flow and its supporting editors are still being designed.
+
+## Predator type on Story
+
+Move Predator Type out of the Sire card (leave Generation there). Give it its own card after Convictions and before the merits, backgrounds and flaws. While unlocked, the player can select a predator type. This edits only `predator_type:` in the character YAML.
+
+Use `docs/predator-types.yaml` as the reference. When a name matches, show the description and common hunting pools with their uses; where there is no pool, show the hunting note instead. Specialties, Discipline choices and other adjustments are reference information, never applied on selection. Preserve an unlisted type from the character file and show its name without stock details. Thin-bloods retain the existing no-predator-type rule.
 
 ## Sample character
 

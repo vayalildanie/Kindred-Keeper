@@ -1,0 +1,171 @@
+# V5 Predator Types — Story reference, in the owner's requested order.
+# Summaries in our own words, based on the supplied predator-type notes.
+# Pools are tabletop references, not command strings. An empty list means see hunting_note.
+# Creation choices and restrictions are reminders only; selecting a type applies no changes.
+predator_types:
+  - name: Alleycat
+    description: Takes blood by force or threat. Some Alleycats see themselves as vigilantes.
+    hunting_rolls:
+      - { pool: Strength + Brawl, use: Take blood by force or threat. }
+      - { pool: Wits + Streetwise, use: Find criminal prey. }
+    specialties: [Intimidation (Stickups), Brawl (Grappling)] # choose one specialty per type
+    disciplines: [Celerity, Potence] # choose one dot in one listed Discipline per type
+    other_changes: [Lose 1 Humanity, Gain 3 dots of Criminal Contacts]
+
+  - name: Bagger
+    description: Feeds on stored blood rather than a living vessel. A hospital supply or a black-market connection can keep a Bagger fed.
+    notes: [Unavailable to Ventrue]
+    hunting_rolls:
+      - { pool: Intelligence + Streetwise, use: Locate a supply of blood and arrange a purchase. }
+    specialties: [Larceny (Lock Picking), Streetwise (Black Market)]
+    disciplines: [Blood Sorcery (Tremere or Banu Haqim only), Oblivion (Hecata only), Obfuscate]
+    other_changes: [Gain Iron Gullet (3 dots), Gain an Enemy (2 dots) with a claim or grudge against you]
+
+  - name: Blood Leech
+    description: Feeds on the vitae of other vampires rather than mortal blood. Discovery can cost a Blood Leech their standing among the Kindred.
+    hunting_rolls: []
+    hunting_note: Play out the encounter rather than resolving the hunt with a single pool.
+    specialties: [Brawl (Kindred), Stealth (Against Kindred)]
+    disciplines: [Celerity, Protean]
+    other_changes:
+      - Lose 1 Humanity and gain 1 Blood Potency
+      - Choose Dark Secret (Diablerist, 2 dots) or Shunned (2 dots)
+      - Gain Prey Exclusion (Mortals, 2 dots)
+
+  - name: Cleaver
+    description: Feeds secretly within a circle of family or friends. Keeping that circle close puts both the household and the Masquerade at risk.
+    notes: [The Camarilla forbids this practice, Rare among ancillae and older Kindred]
+    hunting_rolls:
+      - { pool: Manipulation + Subterfuge, use: Feed while keeping up appearances at home. }
+    specialties: [Persuasion (Gaslighting), Subterfuge (Coverups)]
+    disciplines: [Dominate, Animalism]
+    other_changes: [Gain Dark Secret (Cleaver) at 1 dot, Gain Herd at 2 dots]
+
+  - name: Consensualist
+    description: Seeks willing donors. How much a donor knows about the vampire varies; telling them the whole truth puts the Masquerade at risk.
+    notes: [Rare among ancillae and older Kindred]
+    hunting_rolls:
+      - { pool: Manipulation + Persuasion, use: Secure a willing donation. }
+    specialties: [Medicine (Phlebotomy), Persuasion (Vessels)]
+    disciplines: [Auspex, Fortitude]
+    other_changes: [Gain 1 Humanity, Gain Dark Secret (Masquerade Breacher) at 1 dot, Gain Prey Exclusion (Non-consenting) at 1 dot]
+
+  - name: Farmer
+    description: Relies on animal blood to avoid feeding on people, even when the Beast wants more.
+    notes: [Unavailable to Ventrue or characters with Blood Potency 3 or higher, Rare among ancillae and older Kindred]
+    hunting_rolls:
+      - { pool: Composure + Animal Ken, use: Find and catch an animal. }
+    specialties: [Animal Ken (specific animal), Survival (Hunting)]
+    disciplines: [Animalism, Protean]
+    other_changes: [Gain 1 Humanity, Gain the Farmer feeding flaw (2 dots)]
+
+  - name: Osiris
+    description: Draws blood from followers. Fame or religious devotion brings vessels close, but also attracts scrutiny.
+    hunting_rolls:
+      - { pool: Manipulation + Subterfuge, use: Feed among followers. }
+      - { pool: Intimidation + Fame, use: Rely on reputation to feed among followers. }
+    specialties: [Occult (specific tradition), Performance (specific entertainment field)]
+    disciplines: [Blood Sorcery (Tremere or Banu Haqim only), Presence]
+    other_changes: [Divide 3 dots between Fame and Herd, Divide 2 dots between Enemies and Mythic Flaws]
+
+  - name: Sandman
+    description: Feeds while mortals sleep and tries to leave them none the wiser.
+    hunting_rolls:
+      - { pool: Dexterity + Stealth, use: Feed without waking the sleeper or leaving evidence. }
+    specialties: [Medicine (Anesthetics), Stealth (Break-in)]
+    disciplines: [Auspex, Obfuscate]
+    other_changes: [Gain 1 dot of Resources]
+
+  - name: Scene Queen
+    description: Hunts within a particular subculture. Being a familiar face in the scene opens doors that fame elsewhere would not.
+    hunting_rolls:
+      - { pool: Manipulation + Persuasion, use: Draw on standing within the scene to feed. }
+    specialties: [Etiquette (specific scene), Leadership (specific scene), Streetwise (specific scene)]
+    disciplines: [Dominate, Potence]
+    other_changes:
+      - Gain 1 dot each of Fame and Contacts
+      - Choose Disliked (outside the subculture, 1 dot) or Prey Exclusion (another subculture, 1 dot)
+
+  - name: Siren
+    description: Uses the promise of intimacy as cover for feeding. A vessel's interest in a liaison is not consent to losing blood.
+    hunting_rolls:
+      - { pool: Charisma + Subterfuge, use: Conceal feeding within a seduction. }
+    specialties: [Persuasion (Seduction), Subterfuge (Seduction)]
+    disciplines: [Fortitude, Presence]
+    other_changes: [Gain Beautiful (2 dots), Gain an Enemy (1 dot) such as a former lover or jealous partner]
+
+  - name: Extortionist
+    description: Demands blood as payment for protection, whether the danger is genuine or invented.
+    hunting_rolls:
+      - { pool: Strength + Intimidation, use: Collect blood through physical intimidation. }
+      - { pool: Manipulation + Intimidation, use: Coerce payment through social pressure. }
+    specialties: [Intimidation (Coercion), Larceny (Security)]
+    disciplines: [Dominate, Potence]
+    other_changes: [Divide 3 dots between Contacts and Resources, Gain an Enemy (2 dots) such as the police or a former victim]
+
+  - name: Graverobber
+    description: Hunts where mortals mourn. Connections to a church, hospital, or morgue can also provide access to the dead.
+    hunting_rolls:
+      - { pool: Resolve + Medicine, use: Find usable blood among the dead. }
+      - { pool: Manipulation + Insight, use: Feed among the grieving. }
+    specialties: [Occult (Grave Rituals), Medicine (Cadavers)]
+    disciplines: [Fortitude, Oblivion]
+    other_changes: [Gain Iron Gullet (3 dots), Gain 1 dot of Haven, Gain the Herd flaw Obvious Predator (2 dots)]
+
+  - name: Roadside Killer
+    description: Lives and feeds on the move, meeting vessels along the road rather than maintaining a local hunting ground.
+    hunting_rolls:
+      - { pool: Dexterity + Drive, use: Find a vessel on the road. }
+      - { pool: Charisma + Drive, use: Connect with a vessel while traveling. }
+    specialties: [Survival (the road), Investigation (vampire cant)]
+    disciplines: [Fortitude, Protean]
+    other_changes: [Gain 2 additional dots of migrating Herd, Gain Prey Exclusion (locals)]
+
+  - name: Grim Reaper
+    description: Feeds on people nearing death. Hospitals and hospices feature prominently in this vampire's unlife.
+    hunting_rolls:
+      - { pool: Intelligence + Awareness, use: Identify a vessel near death. }
+      - { pool: Intelligence + Medicine, use: Recognize a vessel's terminal condition. }
+    specialties: [Awareness (Death), Larceny (Forgery)]
+    disciplines: [Auspex, Oblivion]
+    other_changes: [Gain 1 dot of medically connected Allies or Influence, Gain 1 Humanity, Gain Prey Exclusion (Healthy Mortals) at 1 dot]
+
+  - name: Montero
+    description: Hunts with retainers who bring vessels to the vampire, much as beaters once drove game toward a waiting hunter.
+    hunting_rolls:
+      - { pool: Intelligence + Stealth, use: Coordinate the retainers' part in the hunt. }
+      - { pool: Resolve + Stealth, use: Wait for a rehearsed plan to unfold. }
+    specialties: [Leadership (Hunting Pack), Stealth (Stakeout)]
+    disciplines: [Dominate, Obfuscate]
+    other_changes: [Gain 2 dots of Retainers, Lose 1 Humanity]
+
+  - name: Pursuer
+    description: Fixates on one vessel and observes them over time before feeding.
+    hunting_rolls:
+      - { pool: Intelligence + Investigation, use: Research a prospective vessel. }
+      - { pool: Stamina + Stealth, use: Sustain a long pursuit through the city. }
+    specialties: [Investigation (Profiling), Stealth (Shadowing)]
+    disciplines: [Animalism, Auspex]
+    other_changes: [Gain Bloodhound (1 dot), Gain 1 dot of Contacts among morally flexible locals, Lose 1 Humanity]
+
+  - name: Trapdoor
+    description: Turns the haven itself into a hunting ground. Invited guests and unexpected intruders alike may become vessels.
+    hunting_rolls:
+      - { pool: Charisma + Stealth, use: Feed on guests expecting entertainment. }
+      - { pool: Dexterity + Stealth, use: Feed on trespassers. }
+      - { pool: Wits + Awareness + Haven dots, use: Navigate the den. }
+    specialties: [Persuasion (Marketing), Stealth (Ambushes or Traps)]
+    disciplines: [Protean, Obfuscate]
+    other_changes:
+      - Gain 1 dot of Haven
+      - Choose 1 dot of Retainers, 1 dot of Herd, or a second dot of Haven
+      - Choose a 1-dot Haven flaw, Creepy or Haunted
+
+  - name: Tithe Collector
+    description: Receives selected vessels as tribute from other Kindred. The vessels are expected back in reasonable condition.
+    notes: [Intended for ancilla characters]
+    hunting_rolls: []
+    hunting_note: The supplied reference gives no hunting pool for this type.
+    specialties: [Intimidation (Kindred), Leadership (Kindred)]
+    disciplines: [Dominate, Presence]
+    other_changes: [Gain 3 dots of Domain or Status, Gain an Adversary (2 dots)]

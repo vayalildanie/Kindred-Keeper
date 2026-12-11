@@ -1,2 +1,2 @@
 line: 1
-This file is `sheet: 1.04`; this version of KindredKeeper opens `sheet: 1.08`.
+This file is `sheet: 1.04`; this version of KindredKeeper opens `sheet: 1.09`.

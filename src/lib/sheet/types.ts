@@ -118,6 +118,7 @@ export interface Sheet {
   concept: string | null;
   ambition: string | null;
   desire: string | null;
+  notes: string | null;
   attributes: Record<string, number>;
   skills: Record<string, number>;
   specialties: Record<string, string[]>;

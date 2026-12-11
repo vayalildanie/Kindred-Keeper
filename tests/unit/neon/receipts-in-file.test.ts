@@ -105,17 +105,30 @@ describe("receipts in the file (1.05)", () => {
     expect(a().sheet.receipts).toEqual([]);
   });
 
-  it("undo of a spending session from play takes back every raise and the experience", () => {
+  it("undo of a spending session from play takes back every raise and the experience, while preserving notes", () => {
     seedMarguerite();
     setLocked(false);
     const { run, a } = app();
+    act(() => a().actions.setNotes("Before spending"));
     act(() => a().actions.setSpending(true));
     act(() => a().actions.setTrait("attributes", "strength", 3));
-    act(() => a().actions.setLocked(true));
-    expect(a().sheet.tracking.experience.spent).toBe(40);
-    run("undo");
-    expect(a().sheet.attributes.strength).toBe(1);
-    expect(a().sheet.tracking.experience.spent).toBe(15);
+    act(() => a().actions.removeAdvantage("flaws", "Prey Exclusion (Mortals)"));
+    act(() => a().actions.setNotes("During spending\nLine 2"));
+    const reloaded = app();
+    act(() => reloaded.a().actions.setLocked(true));
+    expect(reloaded.a().sheet.tracking.experience.spent).toBe(40);
+    expect(reloaded.a().sheet.receipts[0].result).toContain("Strength 1 → 3 (25 XP). 25 spent");
+    expect(reloaded.a().sheet.receipts[0].result).toContain("Flaws: − Prey Exclusion (Mortals)");
+    reloaded.run("undo");
+    expect(reloaded.a().sheet.attributes.strength).toBe(1);
+    expect(reloaded.a().sheet.flaws.map((f) => f.name)).toEqual(["Prey Exclusion (Mortals)", "Enemy (Rival Singer)"]);
+    expect(reloaded.a().sheet.tracking.experience.spent).toBe(15);
+    expect(reloaded.a().sheet.notes).toBe("During spending\nLine 2");
+    reloaded.run("redo");
+    expect(reloaded.a().sheet.attributes.strength).toBe(3);
+    expect(reloaded.a().sheet.flaws.map((f) => f.name)).toEqual(["Enemy (Rival Singer)"]);
+    expect(reloaded.a().sheet.tracking.experience.spent).toBe(40);
+    expect(reloaded.a().sheet.notes).toBe("During spending\nLine 2");
   });
 
   it("undo stops at a value changed since, naming it", () => {

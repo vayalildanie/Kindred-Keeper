@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { describeChanges, diffLists, diffSheets, mergeChanges, redoReceipt, undoLast } from "@/lib/sheet/changes";
 import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
-import { setClan, setDisciplineDots, setTrack, setTrait, setTracked } from "@/lib/sheet/edit";
+import { removeAdvantage } from "@/lib/sheet/advantage-edits";
+import { setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTracked, setTrait } from "@/lib/sheet/edit";
+import { diffStory } from "@/lib/sheet/story-changes";
 import { readSheet } from "@/lib/sheet/read";
 import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
 
@@ -258,5 +260,64 @@ describe("redoReceipt", () => {
   it("refuses broken YAML cleanly without throwing", () => {
     const r = redoReceipt("sheet: 1.05\nname: [broken", receipt(1, "roll"));
     expect(r.ok).toBe(false);
+  });
+
+  it("undoes and redoes story identity fields and imported custom predator via low-level replay, never tracking notes", () => {
+    const custom = BASE.replace("predator_type: Siren", "predator_type: Velvet Shadow");
+    const afterEdit = setStoryText(setStoryText(custom, "sire", "Dr. Vale: #2"), "predator_type", "Sandman");
+    const diff = diffStory(custom, afterEdit);
+    expect(Object.keys(diff).sort()).toEqual(["story.predator_type", "story.sire"]);
+
+    const withReceipt = writeReceipts(afterEdit, [receipt(1, "edit", diff)]);
+    const u = undoLast(withReceipt);
+    expect(u.ok).toBe(true);
+    if (!u.ok) return;
+    expect(sheetOf(u.text).sire).toBe("Celeste Duval");
+    expect(sheetOf(u.text).predatorType).toBe("Velvet Shadow");
+
+    const rd = redoReceipt(u.text, u.undone);
+    expect(rd.ok).toBe(true);
+    if (!rd.ok) return;
+    expect(sheetOf(rd.text).sire).toBe("Dr. Vale: #2");
+    expect(sheetOf(rd.text).predatorType).toBe("Sandman");
+
+    // Clan change to Thin-blood does not create a phantom predator_type diff
+    const thin = setClan(custom, "Thin-blood");
+    expect(diffStory(custom, thin)).toEqual({});
+  });
+
+  it("undoes and redoes grouped advantage removals, allows unrelated notes edits, and refuses conflicting or cross-section replay", () => {
+    const after1 = removeAdvantage(BASE, "backgrounds", "Contacts (Musicians)");
+    const after2 = removeAdvantage(after1, "backgrounds", "Resources");
+    const diff = diffStory(BASE, after2);
+    expect(Object.keys(diff)).toEqual(["story.backgrounds"]);
+    expect(describeChanges(diff)).toContain("Backgrounds");
+    expect(describeChanges(diff)).toContain("Contacts (Musicians)");
+    expect(describeChanges(diff)).toContain("Resources");
+
+    // Unrelated notes edit afterward is not a conflict
+    const withNotes = setNotes(after2, "Play journal");
+    const withReceipt = writeReceipts(withNotes, [receipt(1, "edit", diff)]);
+    const u = undoLast(withReceipt);
+    expect(u.ok).toBe(true);
+    if (!u.ok) return;
+    expect(sheetOf(u.text).backgrounds.map((b) => b.name)).toEqual(["Contacts (Musicians)", "Resources", "Herd"]);
+    expect(sheetOf(u.text).notes).toBe("Play journal");
+
+    const rd = redoReceipt(u.text, u.undone);
+    expect(rd.ok).toBe(true);
+    if (!rd.ok) return;
+    expect(sheetOf(rd.text).backgrounds.map((b) => b.name)).toEqual(["Herd"]);
+
+    // Changed-since rejection in that section
+    const conflicting = BASE.replace("Resources: 2", "Resources: 4");
+    const badUndo = undoLast(writeReceipts(conflicting, [receipt(1, "edit", diff)]));
+    expect(badUndo.ok).toBe(false);
+
+    // Refuses receipt whose stored text would alter notes or another section
+    const crossSection = undoLast(
+      writeReceipts(after2, [receipt(1, "edit", { "story.backgrounds": ["=notes: hijacked\n", diff["story.backgrounds"][1]] })]),
+    );
+    expect(crossSection.ok).toBe(false);
   });
 });
