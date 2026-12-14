@@ -35,3 +35,23 @@ describe("one page margin (v1.09)", () => {
     expect(css).not.toContain("20px 18px 50px");
   });
 });
+
+describe("trait columns are 3 or 1 (v1.09)", () => {
+  it(".traits is a named inline-size container", () => {
+    expect(css).toMatch(/\.traits\{[^}]*container:traits\s*\/\s*inline-size/);
+  });
+
+  it(".cols starts as one column and has no auto-fit", () => {
+    const cols = css.match(/^\.cols\{([^}]+)\}/m)?.[1] ?? "";
+    expect(cols).toContain("grid-template-columns:1fr");
+    expect(cols).not.toContain("auto-fit");
+  });
+
+  it("one container query makes it three", () => {
+    expect(css).toMatch(/@container traits \(min-width:40rem\)\{\.cols\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  });
+
+  it("nothing gives .cols two columns", () => {
+    expect(css).not.toContain("repeat(2");
+  });
+});

@@ -198,7 +198,7 @@ function TraitCard(props: { title: string; note: string; group: "attributes" | "
   const sheet: Sheet = active.sheet;
   const values = sheet[group];
   return (
-    <section className="card s12">
+    <section className="card s12 traits">
       <div className="ch">
         <h3 className="h">{props.title}</h3>
         <span className="hint">{props.note}</span>

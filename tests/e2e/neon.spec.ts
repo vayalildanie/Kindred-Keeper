@@ -573,3 +573,52 @@ test("every page keeps one margin and a capped width (v1.09)", async ({ page }, 
     }
   }
 });
+
+test("trait columns are three or one, never two (v1.09)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop-only viewport sweep");
+  await page.goto("/");
+
+  const columns = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".cols")].map((el) => {
+        const kids = [...el.children] as HTMLElement[];
+        const xs = new Set(kids.map((k) => Math.round(k.getBoundingClientRect().left)));
+        const minW = Math.min(...kids.map((k) => k.getBoundingClientRect().width));
+        return { count: xs.size, minW };
+      }),
+    );
+
+  for (const width of [2560, 1600, 1280, 1100, 1000, 900, 800, 700, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoHorizontalScroll(page);
+    const cols = await columns();
+    expect(cols).toHaveLength(2);
+    expect(cols[0].count).toBe(cols[1].count);
+    expect([1, 3]).toContain(cols[0].count);
+    if ([1600, 1280].includes(width)) expect(cols[0].count).toBe(3);
+    if ([900, 390].includes(width)) expect(cols[0].count).toBe(1);
+    if (cols[0].count === 3) {
+      for (const c of cols) expect(c.minW).toBeGreaterThanOrEqual(200);
+    }
+  }
+
+  // Larger browser font (20px) at 1280 with receipts open: 40rem is 800px (> ~666px), so 1 column, no scroll
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+  });
+  await expectNoHorizontalScroll(page);
+  const bigFontCols = await columns();
+  expect(bigFontCols.map((c) => c.count)).toEqual([1, 1]);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
+
+  // Folded receipts at 1280: .main widens, still 3 columns and capped at 1148px
+  await page.getByRole("button", { name: /Receipts/ }).click();
+  await expect(page.locator(".app")).toHaveClass(/rfold/);
+  const foldedCols = await columns();
+  expect(foldedCols.map((c) => c.count)).toEqual([3, 3]);
+  const mainWidth = await page.locator(".main").evaluate((el) => el.getBoundingClientRect().width);
+  expect(mainWidth).toBeLessThanOrEqual(1148);
+});

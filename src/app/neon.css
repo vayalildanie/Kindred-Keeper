@@ -140,7 +140,9 @@ code{font:12px var(--mono);color:var(--text)}
 .hb.hum{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--glow)}
 .hb.stn{border:1.5px dashed var(--ink);background:repeating-linear-gradient(-45deg,#ffffff30 0 3px,transparent 3px 7px)}
 .steps{gap:10px 20px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 26px}
+.traits{container:traits / inline-size}
+.cols{display:grid;grid-template-columns:1fr;gap:0 16px}
+@container traits (min-width:40rem){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tr{justify-content:space-between;gap:8px;min-height:32px;border-bottom:1px solid #17181d}
 .tn{flex:1;min-width:0;padding:4px 0;overflow-wrap:anywhere;background:none;border:0;font-size:14px;text-align:left}
 .tn:hover{color:var(--text)}
