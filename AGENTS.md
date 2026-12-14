@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.08 live on `main`, tag `v1.08`; 1.09 in progress on branch `v1.09`)
+## What is done (1.09 built on `v1.09`; 1.08 live on `main`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -137,7 +137,15 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     `undo`, `redo`, `clear`, `help`.
   - **`heal` removed:** dropped from `command.ts`, `run-command.ts`, `HELP_LINES`, and `COMMAND_NAMES` (use `mend`,
     `rest`, or tap Core's damage boxes; old saved `heal` receipts still undo).
-- **Not done yet:** layout and margins (1.09), character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **1.09 (2026-12-14):** plan `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md` (`sheet: 1.05`–`1.09` files all
+  open, `min: "1.05"`).
+  - **One page margin & cap:** `--gutter` (`36px`, `20px` on phones) and `--main-max: 1100px` centred on `.main`
+    across every page, with a 25% smaller font scale (`10.5px` floor; Story's clan select stays `16px`).
+  - **Trait columns 3 or 1:** `.traits` container on Core's Attributes and Skills cards switches `.cols` between
+    one column and three at `40rem` (never two with the third wrapped under).
+  - **Neon icon:** tab, favicon, and PWA icons rendered from `assets/logo/kindred-mark.png` as a blood-red neon
+    outline on near-black (`npm run icons`, `scripts/icon-render.mjs`).
+- **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

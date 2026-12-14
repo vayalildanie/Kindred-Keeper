@@ -559,7 +559,7 @@ test("every page keeps one margin and a capped width (v1.09)", async ({ page }, 
       await go(page, tab);
       await expectNoHorizontalScroll(page);
       const pad = await page.locator(".main").evaluate((el) => getComputedStyle(el).paddingLeft);
-      expect(pad).toBe(width < 760 ? "16px" : "24px");
+      expect(pad).toBe(width < 760 ? "20px" : "36px");
       if (width === 2560) {
         const metrics = await page.evaluate(() => {
           const main = document.querySelector(".main")!.getBoundingClientRect();
@@ -567,7 +567,7 @@ test("every page keeps one margin and a capped width (v1.09)", async ({ page }, 
           const log = document.querySelector(".log")!.getBoundingClientRect();
           return { width: main.width, leftGap: main.left - rail.right, rightGap: log.left - main.right };
         });
-        expect(metrics.width).toBeLessThanOrEqual(1100 + 48);
+        expect(metrics.width).toBeLessThanOrEqual(1100 + 72);
         expect(Math.abs(metrics.leftGap - metrics.rightGap)).toBeLessThanOrEqual(1);
       }
     }
@@ -620,5 +620,5 @@ test("trait columns are three or one, never two (v1.09)", async ({ page }, testI
   const foldedCols = await columns();
   expect(foldedCols.map((c) => c.count)).toEqual([3, 3]);
   const mainWidth = await page.locator(".main").evaluate((el) => el.getBoundingClientRect().width);
-  expect(mainWidth).toBeLessThanOrEqual(1148);
+  expect(mainWidth).toBeLessThanOrEqual(1172);
 });

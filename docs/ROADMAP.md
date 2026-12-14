@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-14 (1.08 live on `main`, tag `v1.08`; 1.09 layout in progress on branch `v1.09`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-14 (1.09 built on branch `v1.09`; 1.08 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -25,14 +25,6 @@ The one task list. Updated 2026-12-14 (1.08 live on `main`, tag `v1.08`; 1.09 la
 2. **Layout (Playwright):** `desktop` Chromium 1280×800, `phone` Pixel 7, `phone-webkit` iPhone 14. Specs assert
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
-
-## Planned: version 1.09 (layout and margins)
-
-Plan `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md` (no separate spec). Decided 2026-12-14: one set of page
-margin and spacing tokens used on every page; `.main` gets a 24px margin and a 1100px maximum width; the attribute and
-skill (trait) columns stay at three with a consistent width, and the trait card scrolls sideways when the window is
-too narrow, instead of re-wrapping to two or one columns. The tab icon, favicon and PWA icons are the owner's
-brush-stroke mark with a maroon-red glow (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`, `npm run icons`).
 
 ## Later
 
@@ -83,6 +75,11 @@ brush-stroke mark with a maroon-red glow (`assets/logo/kindred-mark.png`, `scrip
   (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`).
 
 ## Done
+
+- [x] **1.09 (2026-12-14, layout, margins & neon icon):** one `--gutter` (`36px` desktop, `20px` phone), centred
+  `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's attribute and skill
+  columns 3 or 1 (never 2); neon-outline app icon (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`,
+  `npm run icons`). Plan: `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md`.
 
 - **1.08 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.08-command-key-chips-design.md`, plan
   `docs/superpowers/plans/2026-12-09-v1.08-command-key-chips.md`.

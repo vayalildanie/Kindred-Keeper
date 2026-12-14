@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-14 (1.08 live on `main`, tag `v1.08`; 1.09 layout in progress on branch `v1.09`). Repo:
+Updated 2026-12-14 (1.09 built on branch `v1.09`; 1.08 live on `main`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,8 +19,8 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.08** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
-  shown on More), released 2026-12-09 (tag `v1.08`) (`sheet: 1.05`, `sheet: 1.06`, `sheet: 1.07`, and `sheet: 1.08` files all open).
+- Version **1.09** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
+  shown on More), built 2026-12-14 on branch `v1.09` (`sheet: 1.05`–`1.09` files all open).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-09 for v1.08: `npm run check` green (unit tests across 66 files / 1163 tests, lint 0 errors, types, build);
   Playwright across desktop, Pixel 7 and iPhone 14 green (115 passed, 5 skipped by design; the iPhone update-prompt test in
@@ -82,7 +82,11 @@ the Dark Pack.
   `chip-gap` spacer, lowercase `reroll`, `undo`, `redo`, `clear`, `help`), and removed the `heal` command (use `mend`,
   `rest`, or tap Core's damage boxes; old saved `heal` receipts still undo). `sheet: 1.05`–`1.08` files all open
   (`min: "1.05"`).
-- Next: see `docs/ROADMAP.md` (1.09 is layout and margins; character creation is tabled).
+- **1.09** (2026-12-14; plan `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md`): one `--gutter` (`36px`, `20px`
+  on phones), centred `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's
+  trait columns 3 or 1 (never 2); neon-outline icon (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`,
+  `npm run icons`). `sheet: 1.05`–`1.09` files all open (`min: "1.05"`).
+- Next: see `docs/ROADMAP.md` (character creation is tabled).
 
 ## Carry-forward notes
 - React Compiler: read-then-write refs; keep lists from storage in `useState` and refresh them explicitly.
@@ -134,10 +138,10 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.08 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.09 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
-> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, Impaired penalties, or the 1.09 layout and margins>.
+> Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.
 > Saved characters are test data until 2.0: don't add migrations for old saves.
 > Rules: work test-first; change the user's YAML only through `src/lib/sheet/edit.ts` so comments and layout
 > survive; keep to the Dark Pack (own-words text, except the credited CC BY-SA wiki text in `data/powers/`; the notice verbatim from `CREDITS.darkPack.text`, no
