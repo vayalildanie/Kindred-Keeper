@@ -549,3 +549,27 @@ test("1.08: chips in order with a spacer, no sideways scroll, and heal refused",
   await input(page).press("Enter");
   await expect(page.getByText("Put dice pools in parentheses, e.g. (dex, stealth)").first()).toBeAttached();
 });
+
+test("every page keeps one margin and a capped width (v1.09)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop-only viewport sweep");
+  await page.goto("/");
+  for (const width of [390, 1280, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const tab of ["Core", "Powers", "Story", "Advance", "More"]) {
+      await go(page, tab);
+      await expectNoHorizontalScroll(page);
+      const pad = await page.locator(".main").evaluate((el) => getComputedStyle(el).paddingLeft);
+      expect(pad).toBe(width < 760 ? "16px" : "24px");
+      if (width === 2560) {
+        const metrics = await page.evaluate(() => {
+          const main = document.querySelector(".main")!.getBoundingClientRect();
+          const rail = document.querySelector(".rail")!.getBoundingClientRect();
+          const log = document.querySelector(".log")!.getBoundingClientRect();
+          return { width: main.width, leftGap: main.left - rail.right, rightGap: log.left - main.right };
+        });
+        expect(metrics.width).toBeLessThanOrEqual(1100 + 48);
+        expect(Math.abs(metrics.leftGap - metrics.rightGap)).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
