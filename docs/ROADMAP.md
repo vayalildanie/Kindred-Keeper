@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-14 (1.08 live on `main`, tag `v1.08`; 1.09 layout in progress on branch `v1.09`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -26,25 +26,35 @@ The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live o
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Planned: version 1.09 (character creation)
+## Planned: version 1.09 (layout and margins)
 
-Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md` (moved to 1.09 to leave room for 1.06–1.08 UI, editors, and play-rule updates; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills).
-
-- [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
-  2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
-  marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
-  Antebrachia Ignium and Douse the Fear).
-- [ ] Allow importing an empty site template (still rejecting malformed YAML) and open it unlocked instead of locked.
-- [ ] A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1), a
-  skill-spread box (Jack of all trades, Balanced, Specialist), and Clan selection, counting down until everything is placed.
-- [ ] The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
-- [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
-  is the filled-in comparison.
-- [ ] `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
-- [ ] Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
-  also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
+Plan `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md` (no separate spec). Decided 2026-12-14: one set of page
+margin and spacing tokens used on every page; `.main` gets a 24px margin and a 1100px maximum width; the attribute and
+skill (trait) columns stay at three with a consistent width, and the trait card scrolls sideways when the window is
+too narrow, instead of re-wrapping to two or one columns. The tab icon, favicon and PWA icons are the owner's
+brush-stroke mark with a maroon-red glow (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`, `npm run icons`).
 
 ## Later
+
+- [ ] **Character creation (tabled 2026-12-14, no version yet).** The draft spec was removed from the repo; it is in git
+  history (`git show 344013b:docs/superpowers/specs/2026-11-30-character-creation-design.md`). Its decisions: the guide
+  shows only while unlocked; attributes deal one at 4, three at 3, four at 2, one at 1, counting down until all nine are
+  placed; skills offer three spreads (Jack of all trades: 1×3, 8×2, 10×1; Balanced: 3×3, 5×2, 7×1; Specialist: 1×4, 3×3,
+  3×2, 3×1) chosen in a box like Story's clan chooser and remembered per character; guides never block; the reader must
+  tell a blank value from a default. Open: the commented template and the `humanity: 5` short form. Task list:
+  - **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
+    2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
+    marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
+    Antebrachia Ignium and Douse the Fear).
+  - Allow importing an empty site template (still rejecting malformed YAML) and open it unlocked instead of locked.
+  - A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1), a
+    skill-spread box (Jack of all trades, Balanced, Specialist), and Clan selection, counting down until everything is placed.
+  - The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
+  - A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
+    is the filled-in comparison.
+  - `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
+  - Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
+    also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
 
 - [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
   staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (1.04); stage 2

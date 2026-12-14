@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.08 built on `v1.08`; 1.07 live on `main`)
+## What is done (1.08 live on `main`, tag `v1.08`; 1.09 in progress on branch `v1.09`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -137,7 +137,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     `undo`, `redo`, `clear`, `help`.
   - **`heal` removed:** dropped from `command.ts`, `run-command.ts`, `HELP_LINES`, and `COMMAND_NAMES` (use `mend`,
     `rest`, or tap Core's damage boxes; old saved `heal` receipts still undo).
-- **Not done yet:** character creation (1.09), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **Not done yet:** layout and margins (1.09), character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine
