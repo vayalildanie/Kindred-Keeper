@@ -622,7 +622,7 @@ test("1.09 journal: 3-line minimum, grows with lines and viewport narrowing, shr
   await expect(box).toHaveValue("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
 
   if (!isPhone(testInfo)) {
-    const wrapText = "word ".repeat(28).trim();
+    const wrapText = "word ".repeat(80).trim();
     await box.fill(wrapText);
     const wide = (await box.boundingBox())!.height;
     await page.setViewportSize({ width: 780, height: 800 });
@@ -750,4 +750,77 @@ test("1.09 full Story workflow: edit, predator, remove, spend, notes, undo/redo,
   await go(page, "Story");
   await expect(main(page).getByRole("textbox", { name: "Notes" })).toHaveValue("Met the Prince");
   await expect(main(page).getByRole("region", { name: "Predator Type" })).toContainText("Sandman");
+});
+
+test("every page keeps one margin and a capped width (v1.09)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop-only viewport sweep");
+  await page.goto("/");
+  for (const width of [390, 1280, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const tab of ["Core", "Powers", "Story", "Advance", "More"]) {
+      await go(page, tab);
+      await expectNoHorizontalScroll(page);
+      const pad = await page.locator(".main").evaluate((el) => getComputedStyle(el).paddingLeft);
+      expect(pad).toBe(width < 760 ? "20px" : "36px");
+      if (width === 2560) {
+        const metrics = await page.evaluate(() => {
+          const main = document.querySelector(".main")!.getBoundingClientRect();
+          const rail = document.querySelector(".rail")!.getBoundingClientRect();
+          const log = document.querySelector(".log")!.getBoundingClientRect();
+          return { width: main.width, leftGap: main.left - rail.right, rightGap: log.left - main.right };
+        });
+        expect(metrics.width).toBeLessThanOrEqual(1100 + 72);
+        expect(Math.abs(metrics.leftGap - metrics.rightGap)).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
+
+test("trait columns are three or one, never two (v1.09)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "desktop-only viewport sweep");
+  await page.goto("/");
+
+  const columns = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".cols")].map((el) => {
+        const kids = [...el.children] as HTMLElement[];
+        const xs = new Set(kids.map((k) => Math.round(k.getBoundingClientRect().left)));
+        const minW = Math.min(...kids.map((k) => k.getBoundingClientRect().width));
+        return { count: xs.size, minW };
+      }),
+    );
+
+  for (const width of [2560, 1600, 1280, 1100, 1000, 900, 800, 700, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoHorizontalScroll(page);
+    const cols = await columns();
+    expect(cols).toHaveLength(2);
+    expect(cols[0].count).toBe(cols[1].count);
+    expect([1, 3]).toContain(cols[0].count);
+    if ([1600, 1280].includes(width)) expect(cols[0].count).toBe(3);
+    if ([900, 390].includes(width)) expect(cols[0].count).toBe(1);
+    if (cols[0].count === 3) {
+      for (const c of cols) expect(c.minW).toBeGreaterThanOrEqual(200);
+    }
+  }
+
+  // Larger browser font (20px) at 1280 with receipts open: 40rem is 800px (> ~666px), so 1 column, no scroll
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+  });
+  await expectNoHorizontalScroll(page);
+  const bigFontCols = await columns();
+  expect(bigFontCols.map((c) => c.count)).toEqual([1, 1]);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
+
+  // Folded receipts at 1280: .main widens, still 3 columns and capped at 1148px
+  await page.getByRole("button", { name: /Receipts/ }).click();
+  await expect(page.locator(".app")).toHaveClass(/rfold/);
+  const foldedCols = await columns();
+  expect(foldedCols.map((c) => c.count)).toEqual([3, 3]);
+  const mainWidth = await page.locator(".main").evaluate((el) => el.getBoundingClientRect().width);
+  expect(mainWidth).toBeLessThanOrEqual(1172);
 });

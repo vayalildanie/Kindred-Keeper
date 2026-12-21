@@ -88,4 +88,12 @@ describe("Core page", () => {
     await userEvent.click(within(page()).getByRole("button", { name: "Raise stains" }));
     expect(loadText(key)).toContain("humanity:  { rating: 7, stains: 2 }");
   });
+
+  it("both trait cards carry the traits class", () => {
+    render(<NeonShell />);
+    for (const heading of ["Attributes", "Skills"]) {
+      const card = within(page()).getByRole("heading", { name: heading }).closest("section");
+      expect(card).toHaveClass("traits");
+    }
+  });
 });

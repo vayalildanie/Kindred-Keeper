@@ -42,4 +42,5 @@ only through its actions.
   is disabled.
 - **React Compiler is on.** Never write `ref.current` during render; never read storage during render.
 - **Breakpoint.** Change 760px in `use-receipts-open.ts` and `neon.css` together; a test checks they match.
+- **Layout.** Page margin is `--gutter`; the trait columns are 3 or 1 (`.traits` container, `40rem`).
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

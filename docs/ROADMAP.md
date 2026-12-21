@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-21 (1.09 live on `main`: Story editors plus the layout, margins and neon icon from tag `v1.1.0`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -26,29 +26,31 @@ The one task list. Updated 2026-12-09 (1.08 built on branch `v1.08`; 1.07 live o
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Built on `v1.09`: version 1.09 (Story editors and the Powers hover fix)
+## Live on `main`: version 1.09 (Story editors and the Powers hover fix; layout entry under Done)
 
 [Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
 
-## Planned separately: character creation (no release assigned)
-
-Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`; to be updated so importing an empty template opens unlocked and walks through Clan, Attributes, and Skills.
-
-- [ ] **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
-  2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
-  marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
-  Antebrachia Ignium and Douse the Fear).
-- [ ] Allow importing an empty site template (still rejecting malformed YAML) and open it unlocked instead of locked.
-- [ ] A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1), a
-  skill-spread box (Jack of all trades, Balanced, Specialist), and Clan selection, counting down until everything is placed.
-- [ ] The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
-- [ ] A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
-  is the filled-in comparison.
-- [ ] `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
-- [ ] Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
-  also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
-
 ## Later
+
+- [ ] **Character creation (tabled 2026-12-14, no version yet).** The draft spec was removed from the repo; it is in git
+  history (`git show 344013b:docs/superpowers/specs/2026-11-30-character-creation-design.md`). Its decisions: the guide
+  shows only while unlocked; attributes deal one at 4, three at 3, four at 2, one at 1, counting down until all nine are
+  placed; skills offer three spreads (Jack of all trades: 1×3, 8×2, 10×1; Balanced: 3×3, 5×2, 7×1; Specialist: 1×4, 3×3,
+  3×2, 3×1) chosen in a box like Story's clan chooser and remembered per character; guides never block; the reader must
+  tell a blank value from a default. Open: the commented template and the `humanity: 5` short form. Task list:
+  - **Owner:** polish `data/powers/powers.yaml` (rebuilt 2026-12-03 from the Paradox VTM wiki, moved to YAML
+    2026-12-06: 293 entries from approved books, 119 marked `approved_book: false`, all 17 wiki columns; 97 owner-checked; 36 of those checked entries are
+    marked not approved until an approved book is named; Obeah, Creatio Ignis and Dampen the Fear may be old names of Panacea,
+    Antebrachia Ignium and Douse the Fear).
+  - Allow importing an empty site template (still rejecting malformed YAML) and open it unlocked instead of locked.
+  - A creation guide on Core while unlocked: attribute counts (one at 4, three at 3, four at 2, one at 1), a
+    skill-spread box (Jack of all trades, Balanced, Specialist), and Clan selection, counting down until everything is placed.
+  - The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
+  - A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
+    is the filled-in comparison.
+  - `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
+  - Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
+    also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
 
 - [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
   staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (1.04); stage 2
@@ -77,6 +79,11 @@ Draft spec `docs/superpowers/specs/2026-11-30-character-creation-design.md`; to 
   (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`).
 
 ## Done
+
+- [x] **1.09 (2026-12-14, layout, margins & neon icon):** one `--gutter` (`36px` desktop, `20px` phone), centred
+  `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's attribute and skill
+  columns 3 or 1 (never 2); neon-outline app icon (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`,
+  `npm run icons`). Plan: `docs/superpowers/plans/2026-12-14-v1.09-layout-margins.md`.
 
 - **1.08 (2026-12-09):** spec `docs/superpowers/specs/2026-12-09-v1.08-command-key-chips-design.md`, plan
   `docs/superpowers/plans/2026-12-09-v1.08-command-key-chips.md`.
