@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { setNotes, setStoryText, setTracked } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import { compareVersion, isOldFormat, parseVersion } from "@/lib/sheet/version";
 import { sheetText } from "./open";
@@ -18,7 +19,7 @@ describe("the sheet: version line", () => {
   test("1.10 is newer than 1.4", () => expect(compareVersion([1, 10], [1, 4])).toBeGreaterThan(0));
   test("missing line", () => {
     const r = readSheet("name: Ana\nclan: Brujah\n");
-    expect(!r.ok && r.error).toEqual({ message: "The file needs a first line saying which version it's for: sheet: 1.09. Start from the template.", line: null });
+    expect(!r.ok && r.error).toEqual({ message: "The file needs a first line saying which version it's for: sheet: 1.10. Start from the template.", line: null });
   });
   test("kindredkeeper/1 is old, with the template message", () => {
     expect(!readSheet(withVersion("kindredkeeper/1")).ok && (readSheet(withVersion("kindredkeeper/1")) as { error: unknown }).error).toEqual({
@@ -29,21 +30,30 @@ describe("the sheet: version line", () => {
   test("1.03 and 1.04 are refused, naming both versions", () => {
     for (const v of ["1.03", "1.04"]) {
       expect(!readSheet(withVersion(v)).ok && (readSheet(withVersion(v)) as { error: unknown }).error).toEqual({
-        message: `This file is \`sheet: ${v}\`; this version of KindredKeeper opens \`sheet: 1.09\`.`,
+        message: `This file is \`sheet: ${v}\`; this version of KindredKeeper opens \`sheet: 1.10\`.`,
         line: 1,
       });
     }
   });
-  test("1.05, 1.06, 1.07, 1.08 and 1.09 open", () => {
+  test("1.05, 1.06, 1.07, 1.08, 1.09 and 1.10 open", () => {
     expect(readSheet(withVersion("1.05")).ok).toBe(true);
     expect(readSheet(withVersion("1.06")).ok).toBe(true);
     expect(readSheet(withVersion("1.07")).ok).toBe(true);
     expect(readSheet(withVersion("1.08")).ok).toBe(true);
     expect(readSheet(withVersion("1.09")).ok).toBe(true);
+    expect(readSheet(withVersion("1.10")).ok).toBe(true);
+  });
+  test("saving a change keeps 1.10 as written, never 1.1 (which reads as version 1.01)", () => {
+    let text = withVersion("1.10");
+    text = setTracked(text, "hunger", 3);
+    text = setStoryText(text, "concept", "Night nurse");
+    text = setNotes(text, "First night.");
+    expect(text).toMatch(/^sheet: 1\.10$/m);
+    expect(readSheet(text).ok).toBe(true);
   });
   test("newer than the app", () => {
-    const r = readSheet(withVersion("1.10"));
-    expect(!r.ok && r.error.message).toBe("This file is for KindredKeeper 1.10, newer than this app (1.09). Reload the app to update, then try again.");
+    const r = readSheet(withVersion("1.11"));
+    expect(!r.ok && r.error.message).toBe("This file is for KindredKeeper 1.11, newer than this app (1.10). Reload the app to update, then try again.");
   });
   test("banana is invalid and gets the needs-a-line message, line 1", () => {
     const r = readSheet(withVersion("banana"));
@@ -65,6 +75,6 @@ describe("the sheet: version line", () => {
     expect(isOldFormat("name: A\nclan: B\n")).toBe(true);
     expect(isOldFormat("sheet: kindredkeeper/1\nname: A\n")).toBe(true);
     expect(isOldFormat(sheetText())).toBe(false);
-    expect(isOldFormat(withVersion("1.10"))).toBe(false);
+    expect(isOldFormat(withVersion("1.11"))).toBe(false);
   });
 });

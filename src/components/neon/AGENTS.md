@@ -14,6 +14,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `receipt-list.tsx`, `use-receipt-focus.ts` | The receipts list: one receipt in focus (shown in full), the rest one-line buttons. Tapping a line focuses it, tapping the open heading dismisses it, and any new command (or `undo`, `clear`) hands focus to the newest. Shared by the side panel and Core's phone block. |
 | `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. While spending (1.05) it reads as `hidden`: no receipts on any page, the stored fold untouched. |
+| `use-rail-open.ts` | 1.10: the left column's fold (`kk.rail`), remembered per device like the receipts fold. Folded, `.app` gets `nfold`: icons only, each name shown on hover and keyboard focus and always there for screen readers. Phones ignore it. |
 | `use-include-receipts.ts` | The Include Receipts setting (More → Settings, `kk.includeReceipts`, on unless `"0"`): Export keeps the receipts. |
 | `pages/*.tsx` | Core (dots, trackers, Hunger, 1.07 Aliases key), Powers (clan card; lit cards for Disciplines with dots, folding "Not learned yet" rows for the rest, the Locked chip; dots and Blood Potency − / + while unlocked; 1.05 part B: a dot asks for its power, "N to choose" and "Add ritual" buttons, cards from the power list), Story (clan chooser), Advance (the "Spend experience" switch, this session's purchases, the trait-cost table), More (characters, import/export, lock, Settings, Dark Pack, 1.08 eight-box Command Key). |
 | `power-picker.tsx`, `power-card.tsx` | 1.05 part B: the dialog a new dot opens (choose its power, then a free ritual, ceremony or formula; while spending an unmet amalgam or prerequisite is disabled, unlocked it is marked), the "which to drop" dialog after a lowered dot, and each sheet entry's card (hover, focus or tap; "not in the list" when the list doesn't have it). Cards show with the class `shut`, never the `hidden` attribute (Tailwind's base layer forces `[hidden]` with `!important`). |
@@ -42,5 +43,9 @@ only through its actions.
   is disabled.
 - **React Compiler is on.** Never write `ref.current` during render; never read storage during render.
 - **Breakpoint.** Change 760px in `use-receipts-open.ts` and `neon.css` together; a test checks they match.
-- **Layout.** Page margin is `--gutter`; the trait columns are 3 or 1 (`.traits` container, `40rem`).
+- **Layout.** Page margin is `--gutter`; the centre is at most `--main-max` (718px, the 1280 look) with equal gaps
+  either side; `--railW` and `--logW` set the side columns. The trait columns are 3 or 1 (`.traits` container, `40rem`,
+  or `36rem` from 1025px).
+- **Control sizes (1.10).** Use the `--h-*` variables on `:root` in `neon.css`, never a fixed height: a mouse or trackpad
+  gets the smaller set, touch screens keep the larger one.
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

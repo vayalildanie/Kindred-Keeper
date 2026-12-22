@@ -1,7 +1,7 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-21 (1.09 live on `main`: Story editors 2026-12-10, plus the layout, margins and neon icon from tag `v1.1.0`, merged 2026-12-21). Repo:
-github.com/vayalildanie/Kindred-Keeper (this folder is the root), branch `main`.
+Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch `v1.10`, waiting for the owner's go-ahead to merge). Repo:
+github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
 moved from `Documents/kindredKeeper/Kindred-Keeper/` to `Documents/Kindred-Keeper/`; the old workspace (with
@@ -19,7 +19,7 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Version **1.09** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
+- Live version **1.09**; branch `v1.10` has **1.10** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
   shown on More), Story editors built 2026-12-10, layout and icon 2026-12-14, merged on `main` 2026-12-21 (`sheet: 1.05` through `sheet: 1.09` files all open).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-10 for v1.09: `npm run check` green (70 Vitest files / 1,208 tests, lint 0 errors, types, build);
@@ -85,6 +85,11 @@ the Dark Pack.
   on phones), centred `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's
   trait columns 3 or 1 (never 2); neon-outline icon (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`,
   `npm run icons`). `sheet: 1.05`–`1.09` files all open (`min: "1.05"`).
+- **1.10** (2026-12-22, branch `v1.10`; spec `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan
+  `docs/superpowers/plans/2026-12-22-v1.10-compact-frame.md`, approved look `docs/mockups/v1.10-look.html`): folding left column
+  (`use-rail-open.ts`, `kk.rail`), the centre capped at its 1280 look (`--main-max: 718px`), control sizes as `--h-*`
+  variables (smaller with a mouse, 1.09 sizes on touch), 20px page icons, 22px clan letters, the tab icon linked under
+  the Pages path (a build without the link fails), refreshed legal notes. `sheet: 1.05`–`1.10` files all open.
 - Next: see `docs/ROADMAP.md` (character creation is tabled).
 
 ## Carry-forward notes
@@ -109,6 +114,7 @@ the Dark Pack.
 - `undo` (`undoLast` in `src/lib/sheet/changes.ts`) checks that every value in the newest receipt's `changes` still
   reads its "after" value, and stops with a message naming the first one that doesn't; keep that guard if you add
   new ways to edit.
+- "1.10" must stay a quoted string in `format.json`, and `sheet: 1.10` must never be saved as `1.1` (it reads as 1.01).
 - Visual screenshot baselines are Windows-only; other systems need `--update-snapshots` once.
 
 ## Paradox material that would break the Dark Pack if monetised
@@ -137,7 +143,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.09 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> Version 1.09 is live (1.10 is on branch `v1.10` until merged) at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.
@@ -148,5 +154,5 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 > pack: fine for this free project, but flag it, and the other items in `docs/DARK-PACK-LEGAL-NOTES.md`, before
 > any monetisation (that includes the official Dark Pack logo in `public/dark-pack/`). Keep the lock rule:
 > play values (Hunger, damage, Humanity, stains) always editable, build values only while unlocked. Name the next
-> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.09"). Commit only when I ask and never
+> release in commits and `APP_VERSION` (e.g. "Kindred-Keeper version 1.11"). Commit only when I ask and never
 > push without my go-ahead, since a push to `main` publishes the site.

@@ -6,6 +6,14 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
+**Version 1.10.** The left column folds down to its icons, and the app remembers your choice on each device. The middle
+of every page keeps a comfortable width on large screens instead of stretching. Buttons are smaller with a mouse and
+stay finger-sized on touch screens, the page icons are bigger, and the browser tab shows the app's icon. Character
+files marked `sheet: 1.05` to `1.10` all open unchanged.
+
+**Version 1.09.** Adds editors to Story (a notes journal, Concept, Sire, Ambition, Desire and a Predator Type
+reference), one page margin throughout, smaller text and a neon app icon.
+
 **Version 1.08.** Extends More's **Command Key** with four new boxes (**Hunger**, **Humanity**, **Earning XP**
 including `help`, and **Healing Damage** last), regroups the command-line quick chips into play chips (`Rouse`,
 `Blood Surge`, `Willpower` lit + `(dex, stealth)`, `(int, investigation)`, `(cha, persuasion)`) separated by a space from
@@ -59,16 +67,17 @@ Requires Node 24+ (and Python 3.12+ for the checker).
 
 ## License
 
-The original code and docs are MIT, see [`LICENSE`](LICENSE).
+The original code and docs are MIT, see [`LICENSE`](LICENSE). MIT covers only those: three licences apply here, and
+[`docs/DARK-PACK-LEGAL-NOTES.md`](docs/DARK-PACK-LEGAL-NOTES.md) has the full table.
 
 **Not covered by MIT:** the clan symbols and lettering in [`public/clan-art/`](public/clan-art/), the dice symbols in
 [`public/dice-art/`](public/dice-art/) and the Discipline symbols in [`public/discipline-art/`](public/discipline-art/) are
 traced from Paradox Interactive's official World of Darkness asset pack (and the Dark Pack logo in
 [`public/dark-pack/`](public/dark-pack/) comes from that pack unaltered); they are used under the Dark Pack Agreement, for
-free, non-commercial use only. Clan and other game names are Paradox's trademarks, used under the same licence.
+free, non-commercial use only. Clan, predator type and other game names are Paradox's trademarks, used under the same licence.
 The power list in [`data/powers/`](data/powers/) is adapted from the [Paradox VTM wiki](https://vtm.paradoxwikis.com/Disciplines)
 and shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see its README).
-See [`docs/DARK-PACK-LEGAL-NOTES.md`](docs/DARK-PACK-LEGAL-NOTES.md).
+The app icon (`assets/logo/`, `public/icons/`, `src/app/favicon.ico`) is not covered by MIT until its source is confirmed.
 
 Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with
 permission. All rights reserved. For more information please visit worldofdarkness.com.

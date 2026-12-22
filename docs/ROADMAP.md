@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-21 (1.09 live on `main`: Story editors plus the layout, margins and neon icon from tag `v1.1.0`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch `v1.10`, not merged). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -74,11 +74,23 @@ The one task list. Updated 2026-12-21 (1.09 live on `main`: Story editors plus t
 - [ ] **Version 2.0, the finished app:** keep saved characters across updates (move them to the new format instead
   of download-then-remove); then retire the old-format notice.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
-- [ ] **Optional:** a custom domain (drops the `/Kindred-Keeper` path).
+- [ ] **Optional:** a custom domain, `kindred-keeper.app` (drops the `/Kindred-Keeper` path, so build without
+  `NEXT_PUBLIC_BASE_PATH`). Browsers keep characters per address: players must export before the move and import after
+  it, and reinstall the app if they installed it. See "What the agreement does not mention" in
+  `docs/DARK-PACK-LEGAL-NOTES.md`.
 - [ ] **Before any monetisation:** replace the Paradox material listed in `docs/DARK-PACK-LEGAL-NOTES.md`
   (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`).
 
 ## Done
+
+- [x] **1.10 (2026-12-22, built on branch `v1.10`, not live yet: compact frame, tab icon, legal notes):** the left
+  column folds to icons (`kk.rail`); the centre stops at its 1280 look (`--main-max: 718px`) on every page; smaller
+  buttons for a mouse or trackpad (touch keeps the 1.09 sizes); 20px page icons; 22px clan letters; Story's Remove
+  button is 44px on phones as intended; the tab icon is linked under the GitHub Pages path and solid at tab size; the
+  Dark Pack notes cover 1.10. Spec: `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan:
+  `docs/superpowers/plans/2026-12-22-v1.10-compact-frame.md`.
+- [ ] **Owner, for the legal notes:** say where the mark's image (`assets/logo/kindred-mark.png`) came from; send
+  Paradox the draft message in `docs/DARK-PACK-LEGAL-NOTES.md` if you want an answer on the public repo and the domain.
 
 - [x] **1.09 (2026-12-14, layout, margins & neon icon):** one `--gutter` (`36px` desktop, `20px` phone), centred
   `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's attribute and skill
