@@ -551,8 +551,8 @@ test("1.08: chips in order with a spacer, no sideways scroll, and heal refused",
 });
 
 async function assertPowersHeaderInteractive(page: import("@playwright/test").Page, mode: "hover" | "focus") {
-  // Wide enough for the Presence card to pass under the command line (v1.10 moved it left of the line at 1280).
-  await page.setViewportSize({ width: 1600, height: 800 });
+  // At 1200 the Presence card passes under the command line; from 1280 (v1.10) it just clears it.
+  await page.setViewportSize({ width: 1200, height: 800 });
   await withMarguerite(page);
   await go(page, "Powers");
   const presence = main(page).getByRole("region", { name: "Presence" });
