@@ -38,6 +38,15 @@ export function precacheList(outDir, base) {
   return [...new Set(urls)].map((u) => base + u).sort();
 }
 
+/**
+ * Whether the page's HTML links a tab icon at the site's own address. Next.js links src/app/favicon.ico by itself only
+ * at the root, so under a base path the link has to come from the page's metadata (src/app/layout.tsx).
+ */
+export function linksFavicon(html, base) {
+  const icons = (html.match(/<link\b[^>]*>/g) ?? []).filter((tag) => /\brel="(?:shortcut )?icon"/.test(tag));
+  return icons.some((tag) => /\bhref="([^"?#]*)/.exec(tag)?.[1] === `${base}/favicon.ico`);
+}
+
 export function renderWorker(buildId, urls, base) {
   const template = readFileSync(path.join(root, "scripts/sw.template.js"), "utf8");
   return template
@@ -50,6 +59,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const outDir = path.join(root, "out");
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
   const buildId = readFileSync(path.join(root, ".next/BUILD_ID"), "utf8").trim();
+  if (!linksFavicon(readFileSync(path.join(outDir, "index.html"), "utf8"), base)) {
+    throw new Error(`out/index.html has no tab icon link at ${base}/favicon.ico`);
+  }
   const urls = precacheList(outDir, base);
   writeFileSync(path.join(outDir, "sw.js"), renderWorker(buildId, urls, base));
   // GitHub Pages runs Jekyll on plain uploads, which hides folders starting with "_" (like _next).

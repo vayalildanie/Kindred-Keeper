@@ -48,3 +48,10 @@ test("the page links the manifest and sets the theme colour", async ({ page }) =
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
   await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#07080a");
 });
+
+test("the page links a tab icon that exists", async ({ page, request }) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(href).toContain("/favicon.ico");
+  expect((await request.get(href!)).status()).toBe(200);
+});

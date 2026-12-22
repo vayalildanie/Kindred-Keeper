@@ -7,7 +7,11 @@ import "./neon.css";
 export const metadata: Metadata = {
   title: "KindredKeeper",
   description: "Vampire: The Masquerade 5th Edition character sheet — offline, installable.",
-  icons: { apple: [{ url: withBase("/icons/apple-touch-icon-180.png"), sizes: "180x180", type: "image/png" }] },
+  icons: {
+    // Next.js links src/app/favicon.ico by itself only at the root address, so GitHub Pages needs it spelled out.
+    icon: [{ url: withBase("/favicon.ico"), sizes: "16x16 32x32 48x48", type: "image/x-icon" }],
+    apple: [{ url: withBase("/icons/apple-touch-icon-180.png"), sizes: "180x180", type: "image/png" }],
+  },
   appleWebApp: { capable: true, title: "KindredKeeper", statusBarStyle: "black-translucent" },
 };
 

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { precacheList, renderWorker } from "../../../scripts/build-sw.mjs";
+import { linksFavicon, precacheList, renderWorker } from "../../../scripts/build-sw.mjs";
 
 let out: string;
 
@@ -53,5 +53,15 @@ describe("renderWorker", () => {
     expect(sw).toContain('const BASE = "/Kindred-Keeper";');
     expect(sw).toContain('"/Kindred-Keeper/"');
     expect(sw).not.toMatch(/__[A-Z_]+__/);
+  });
+});
+
+describe("linksFavicon", () => {
+  it("needs an icon link at the site's own address", () => {
+    const link = (href: string) => `<head><link rel="icon" href="${href}" type="image/x-icon"/></head>`;
+    expect(linksFavicon(link("/Kindred-Keeper/favicon.ico"), "/Kindred-Keeper")).toBe(true);
+    expect(linksFavicon(link("/favicon.ico?favicon.abc.ico"), "")).toBe(true);
+    expect(linksFavicon(link("/favicon.ico"), "/Kindred-Keeper")).toBe(false);
+    expect(linksFavicon('<link rel="apple-touch-icon" href="/favicon.ico"/>', "")).toBe(false);
   });
 });

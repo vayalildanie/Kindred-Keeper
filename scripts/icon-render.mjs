@@ -19,6 +19,9 @@ export const STYLES = {
   bright: { core: [0xc0, 0x1c, 0x38], glow: [0xe0, 0x2a, 0x48], wide: [0.05, 0.65], tight: [0.012, 0.85] },
 };
 
+/** Which look a favicon picture gets: at tab size the neon outline turns to mush, so 16 and 32px use the solid mark. */
+export const faviconStyle = (size) => (size <= 32 ? "default" : "neon");
+
 /** The mark as a tight-cropped alpha mask: ink is opaque, the light background is exactly transparent. */
 async function markAlpha() {
   const trimmed = await sharp(SOURCE).greyscale().trim({ threshold: 40 }).toBuffer();

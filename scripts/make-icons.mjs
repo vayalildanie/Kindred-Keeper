@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, STYLES } from "./icon-render.mjs";
+import { faviconStyle, render, STYLES } from "./icon-render.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "public/icons");
@@ -16,9 +16,10 @@ writeFileSync(path.join(out, "icon-512.png"), await render(512, 0.66, STYLE));
 writeFileSync(path.join(out, "icon-maskable-512.png"), await render(512, 0.52, STYLE)); // inside the 80% safe circle
 writeFileSync(path.join(out, "apple-touch-icon-180.png"), await render(180, 0.66, STYLE));
 
-// favicon.ico: 16, 32 and 48 px PNGs in one ICO container. Small sizes get a lighter glow and a bigger mark.
+// favicon.ico: 16, 32 and 48 px PNGs in one ICO container. Small sizes get a lighter glow, a bigger mark and
+// the solid look.
 const sizes = [16, 32, 48];
-const images = await Promise.all(sizes.map((s) => render(s, 0.86, STYLE, s < 32 ? 0.35 : 0.6)));
+const images = await Promise.all(sizes.map((s) => render(s, 0.86, STYLES[faviconStyle(s)], s < 32 ? 0.35 : 0.6)));
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(0, 0); // reserved
 header.writeUInt16LE(1, 2); // type: icon
