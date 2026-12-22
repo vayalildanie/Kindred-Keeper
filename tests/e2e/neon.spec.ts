@@ -1024,3 +1024,43 @@ test("a phone-width window ignores the fold (v1.10)", async ({ page }) => {
   }
   expect(await height(page, ".rail button[aria-current]")).toBe(54);
 });
+
+test("unlocked Discipline dots stay inside their cards in a narrow centre (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side columns only");
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Powers");
+  for (const width of [1025, 1044, 1064, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const spill = await page.locator(".card.lit").evaluateAll((cards) =>
+      Math.max(...cards.map((c) => c.querySelector(".dots")!.getBoundingClientRect().right - c.getBoundingClientRect().right)),
+    );
+    expect(spill, String(width)).toBeLessThan(0);
+  }
+});
+
+test("a one-line receipt keeps its roll's name in the narrow receipts column (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side columns only");
+  await page.goto("/");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  for (const roll of ["(14)", "(6)"]) {
+    await input(page).fill(roll);
+    await input(page).press("Enter");
+  }
+  const name = page.locator(".log .mini .mi").first();
+  await expect(name).toHaveText("(14)");
+  expect(await name.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(60);
+  expect(await page.locator(".log").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("folded on a touch screen, a page's name doesn't stay after a tap (v1.10)", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Chromium touch emulation");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Page names" }).tap();
+  const button = nav(page).getByRole("button", { name: "Powers" });
+  await button.tap();
+  await expect(button).toHaveAttribute("aria-current", "page");
+  await page.waitForTimeout(300); // past the label's fade
+  await expect(button.locator(".lb")).toHaveCSS("opacity", "0");
+});

@@ -22,6 +22,8 @@ the Dark Pack.
 - Live version **1.09**; branch `v1.10` has **1.10** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
   shown on More), Story editors built 2026-12-10, layout and icon 2026-12-14, merged on `main` 2026-12-21 (`sheet: 1.05` through `sheet: 1.09` files all open).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
+- Checked 2026-12-22 for v1.10: 73 Vitest files / 1,228 tests, lint 0 errors, types, the root and the Pages builds;
+  Playwright 154 passed, 38 skipped by design; Python 33 passed.
 - Checked 2026-12-10 for v1.09: `npm run check` green (70 Vitest files / 1,208 tests, lint 0 errors, types, build);
   Playwright across desktop, Pixel 7 and iPhone 14 green (132 passed, 9 skipped by design); Python 33 passed. CI: `.github/workflows/ci.yml` runs it all on push and pull request.
 - **Saved characters are test data until 2.0** (owner, 2026-12-03). A format change may remove characters saved by an

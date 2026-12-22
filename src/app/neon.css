@@ -241,9 +241,10 @@ code{font:10.5px var(--mono);color:var(--text)}
 button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .rc-s-b{display:flex;align-items:center;gap:12px;padding:0}
 .rlist>.rc{margin-top:6px}
-.mi{flex:1;min-width:0;font-family:var(--mono);color:var(--mute);text-align:left}
-.mt{gap:2px;flex:none}
-.mt i{width:8px;height:12px;border:1px solid var(--grey);border-radius:2px}
+.mi{flex:1;min-width:60px;font-family:var(--mono);color:var(--mute);text-align:left}
+/* In a narrow receipts column the dice marks give way, never the roll's name */
+.mt{gap:2px;flex:0 1 auto;min-width:0;overflow:hidden}
+.mt i{flex:none;width:8px;height:12px;border:1px solid var(--grey);border-radius:2px}
 .mt i.ok{border-color:#c9ccd4}
 .mt i.h{background:var(--accent);border-color:var(--accent)}
 .mr{flex:none;padding:1px 6px;border:1px solid transparent;border-radius:5px;font-weight:700;font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
@@ -256,7 +257,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.new{animation:none}}
 .pk{display:block;width:100%;min-height:40px;padding:0;background:none;border:0}
 .pk .mini{border:0}
-.dn{gap:14px}
+.dn{gap:14px;flex-wrap:wrap}
 .pips{gap:5px}
 .pips i{width:12px;height:12px;border:1.5px solid var(--pip-border);border-radius:50%}
 .pw,.fxl,.lst,.chars{margin:0;padding:0;list-style:none}
@@ -323,7 +324,8 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .nfold .rail .ic{width:auto}
 /* Hidden with opacity, never display, so screen readers keep the page's name */
 .nfold .rail .lb{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:#0b0c10;color:var(--tube);white-space:nowrap;box-shadow:var(--glow);opacity:0;pointer-events:none;transition:opacity .12s}
-.nfold .rail button:hover .lb,.nfold .rail button:focus-visible .lb{opacity:1}
+.nfold .rail button:focus-visible .lb{opacity:1}
+@media (hover:hover){.nfold .rail button:hover .lb{opacity:1}} /* touch screens keep :hover after a tap */
 }
 @media (min-width:760px) and (max-width:1199px){.app:not(.nfold) .rail .rail-t{align-self:center}}
 /* The clan name needs room under the page buttons; in a short window it hides instead of running into them */
