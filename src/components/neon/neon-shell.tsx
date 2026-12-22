@@ -21,6 +21,7 @@ import { PowersPage } from "./pages/powers-page";
 import { StoryPage } from "./pages/story-page";
 import { MiniReceipt } from "./receipt";
 import { ReceiptList } from "./receipt-list";
+import { useRailOpen } from "./use-rail-open";
 import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
 import { useDiceSymbols } from "./use-dice-symbols";
 import { useReceiptFocus } from "./use-receipt-focus";
@@ -48,6 +49,7 @@ export function NeonShell() {
   const active = useActiveSheet();
   const log = useRollLog(active);
   const receipts = useReceiptsOpen({ spending: active?.spending != null });
+  const rail = useRailOpen();
   const focus = useReceiptFocus(log.entries, receipts.hidden);
   const diceSymbols = useDiceSymbols();
   const lockGuard = useLockGuard(active);
@@ -117,7 +119,7 @@ export function NeonShell() {
       {SHOW_DEV_CLAN_BAR && (
         <DevClanBar value={previewClan} onChange={setPreviewClan} />
       )}
-      <div className={`app${receipts.open ? "" : " rfold"}${diceSymbols.on ? " dsym" : ""}`} style={diceArtVars() as CSSProperties}>
+      <div className={`app${rail.open ? "" : " nfold"}${receipts.open ? "" : " rfold"}${diceSymbols.on ? " dsym" : ""}`} style={diceArtVars() as CSSProperties}>
         <header className="top">
           <h1 className="sr">KindredKeeper</h1>
           <div className="who">
@@ -175,6 +177,16 @@ export function NeonShell() {
         </header>
 
         <nav className="rail" aria-label="Pages">
+          <button
+            type="button"
+            className="rail-t"
+            aria-label="Page names"
+            aria-expanded={rail.open}
+            title={rail.open ? "Hide page names" : "Show page names"}
+            onClick={rail.toggle}
+          >
+            <span aria-hidden="true">{rail.open ? "‹" : "›"}</span>
+          </button>
           {PAGES.map(([key, label, icon]) => (
             <button
               key={key}
@@ -188,7 +200,7 @@ export function NeonShell() {
               <span className="ic" aria-hidden="true">
                 {icon}
               </span>
-              {label}
+              <span className="lb">{label}</span>
             </button>
           ))}
           <RailSign clanKey={clanKey} />

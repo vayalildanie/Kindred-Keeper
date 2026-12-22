@@ -551,6 +551,8 @@ test("1.08: chips in order with a spacer, no sideways scroll, and heal refused",
 });
 
 async function assertPowersHeaderInteractive(page: import("@playwright/test").Page, mode: "hover" | "focus") {
+  // Wide enough for the Presence card to pass under the command line (v1.10 moved it left of the line at 1280).
+  await page.setViewportSize({ width: 1600, height: 800 });
   await withMarguerite(page);
   await go(page, "Powers");
   const presence = main(page).getByRole("region", { name: "Presence" });
@@ -769,7 +771,7 @@ test("every page keeps one margin and a capped width (v1.09)", async ({ page }, 
           const log = document.querySelector(".log")!.getBoundingClientRect();
           return { width: main.width, leftGap: main.left - rail.right, rightGap: log.left - main.right };
         });
-        expect(metrics.width).toBeLessThanOrEqual(1100 + 72);
+        expect(metrics.width).toBeLessThanOrEqual(790); // v1.10: the 1280 look, 718px and its margins
         expect(Math.abs(metrics.leftGap - metrics.rightGap)).toBeLessThanOrEqual(1);
       }
     }
@@ -816,13 +818,13 @@ test("trait columns are three or one, never two (v1.09)", async ({ page }, testI
     document.documentElement.style.fontSize = "";
   });
 
-  // Folded receipts at 1280: .main widens, still 3 columns and capped at 1148px
+  // Folded receipts at 1280: the centre keeps its size (v1.10)
   await page.getByRole("button", { name: /Receipts/ }).click();
   await expect(page.locator(".app")).toHaveClass(/rfold/);
   const foldedCols = await columns();
   expect(foldedCols.map((c) => c.count)).toEqual([3, 3]);
   const mainWidth = await page.locator(".main").evaluate((el) => el.getBoundingClientRect().width);
-  expect(mainWidth).toBeLessThanOrEqual(1172);
+  expect(mainWidth).toBe(790);
 });
 
 const height = (page: Page, selector: string) =>
@@ -871,4 +873,154 @@ test("Story's Remove button is easy to tap on a phone (v1.10)", async ({ page },
   await toggleLock(page);
   await go(page, "Story");
   expect(await height(page, ".rm-btn")).toBeGreaterThanOrEqual(44);
+});
+
+const PAGE_NAMES = ["Core", "Powers", "Story", "Advance", "More"];
+const railWidth = (page: Page) => page.locator(".rail").evaluate((el) => el.getBoundingClientRect().width);
+
+/** Opens the app with each side column open or folded, as this device would remember it. */
+async function openFolded(page: Page, { rail, receipts }: { rail: boolean; receipts: boolean }) {
+  await page.evaluate(
+    ([r, l]) => {
+      localStorage.setItem("kk.rail", r);
+      localStorage.setItem("kk.receipts", l);
+    },
+    [rail ? "closed" : "open", receipts ? "closed" : "open"],
+  );
+  await page.reload();
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+}
+
+/** The centre's content width, and the gaps from it to the side columns (or to the window's edge). */
+const centre = (page: Page) =>
+  page.evaluate(() => {
+    const main = document.querySelector(".main")!;
+    const box = main.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(main).paddingLeft);
+    const log = document.querySelector(".log")!.getBoundingClientRect();
+    const right = log.width > 0 ? log.left : document.documentElement.clientWidth;
+    return {
+      content: box.width - 2 * pad,
+      left: box.left + pad - document.querySelector(".rail")!.getBoundingClientRect().right,
+      right: right - (box.right - pad),
+      log: log.width,
+    };
+  });
+
+test("the left column folds to icons (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side column only");
+  await page.goto("/");
+  const arrow = page.getByRole("button", { name: "Page names" });
+  expect(await railWidth(page)).toBe(160);
+  await arrow.click();
+  expect(await railWidth(page)).toBe(64);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  expect(await railWidth(page)).toBe(64);
+  expect(await height(page, ".rail button[aria-current]")).toBe(36);
+  await arrow.click();
+  expect(await railWidth(page)).toBe(84);
+});
+
+test("folded, a page's name shows on hover and keyboard focus, above the page (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side column only");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Page names" }).click();
+  const button = nav(page).getByRole("button", { name: "Powers" });
+  const label = button.locator(".lb");
+  await expect(label).toHaveCSS("opacity", "0");
+  await button.hover();
+  await expect(label).toHaveCSS("opacity", "1");
+  const onTop = await label.evaluate((el) => {
+    el.style.pointerEvents = "auto";
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    el.style.pointerEvents = "";
+    return hit === el;
+  });
+  expect(onTop).toBe(true);
+  await page.mouse.move(640, 500);
+  await expect(label).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: "Page names" }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  await expect(label).toHaveCSS("opacity", "1");
+});
+
+for (const width of [1280, 1440, 2560]) {
+  test(`the centre keeps its 1280 look at ${width}, whatever is folded (v1.10)`, async ({ page }, testInfo) => {
+    test.skip(isPhone(testInfo), "side columns only");
+    await page.setViewportSize({ width, height: 900 });
+    await withMarguerite(page);
+    for (const rail of [false, true]) {
+      for (const receipts of [false, true]) {
+        await openFolded(page, { rail, receipts });
+        for (const name of PAGE_NAMES) {
+          await go(page, name);
+          const at = `${name}, left ${rail ? "folded" : "open"}, receipts ${receipts ? "folded" : "open"}`;
+          const c = await centre(page);
+          expect(c.content, at).toBe(718);
+          expect(Math.abs(c.left - c.right), at).toBeLessThanOrEqual(1);
+          await expectNoHorizontalScroll(page);
+        }
+      }
+    }
+  });
+}
+
+test("Core keeps its 1280 arrangement down to 1025 and uses one column at 1024 (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side columns only");
+  await withMarguerite(page);
+  await go(page, "Core");
+  const layout = () =>
+    page.evaluate(() => {
+      const width = (s: string) => document.querySelector(s)!.getBoundingClientRect().width;
+      return {
+        columns: getComputedStyle(document.querySelector(".cols")!).gridTemplateColumns.split(" ").length,
+        hungerNarrower: width(".main .grid>.card:nth-child(1)") < width(".main .grid>.card:nth-child(2)") - 10,
+      };
+    });
+  for (const width of [1279, 1240, 1200, 1199, 1100, 1025]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await layout(), String(width)).toEqual({ columns: 3, hungerNarrower: true });
+    await expectNoHorizontalScroll(page);
+  }
+  expect(await centre(page)).toMatchObject({ content: 643, log: 250 });
+  await page.setViewportSize({ width: 1024, height: 800 });
+  expect(await layout()).toEqual({ columns: 1, hungerNarrower: false });
+});
+
+test("the clan name hides in windows too short for it (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side column only");
+  await page.goto("/");
+  const text = TEXT.replace(/^clan: .*$/m, "clan: Ministry"); // the longest name
+  await importFile(page, { name: "ministry.yaml", mimeType: "application/yaml", buffer: Buffer.from(text) });
+  await expect(page.locator("html")).toHaveAttribute("data-clan", "ministry");
+  const sign = page.locator(".sig .mark");
+  for (const [width, h] of [[1280, 640], [1024, 720]]) {
+    await page.setViewportSize({ width, height: h });
+    await expect(sign).toBeVisible();
+    const top = (await sign.boundingBox())!.y;
+    const last = (await nav(page).getByRole("button", { name: "More" }).boundingBox())!;
+    expect(top, `${width}x${h}`).toBeGreaterThanOrEqual(last.y + last.height);
+  }
+  for (const [width, h] of [[1280, 600], [1024, 700]]) {
+    await page.setViewportSize({ width, height: h });
+    await expect(page.locator(".sig")).toBeHidden();
+  }
+});
+
+test("a phone-width window ignores the fold (v1.10)", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("kk.rail", "closed"));
+  await page.reload();
+  await page.setViewportSize({ width: 412, height: 800 });
+  await expect(page.locator(".app")).toHaveClass(/nfold/);
+  await expect(page.locator(".rail-t")).toBeHidden();
+  for (const name of PAGE_NAMES) {
+    const label = nav(page).getByRole("button", { name }).locator(".lb");
+    await expect(label).toBeVisible();
+    await expect(label).toHaveCSS("opacity", "1");
+  }
+  expect(await height(page, ".rail button[aria-current]")).toBe(54);
 });
