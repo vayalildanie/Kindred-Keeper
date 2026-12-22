@@ -1,10 +1,54 @@
 # Dark Pack: what KindredKeeper may include
 
-Source: the Dark Pack Agreement at `paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement`, read in full on 2026-11-24, plus Paradox's Free Content page and its "Assets Update" news post. This is a plain-language reading by a developer's assistant, **not legal advice**. Paradox can change the terms with 30 days' notice and can terminate the licence at any time, so re-read the page before each release.
+Source: the Dark Pack Agreement at `paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement`, read in full on 2026-11-24 and again on 2026-12-22 (no change on any point below; the page carries no date or version), plus Paradox's Free Content page and its "Assets Update" news post. This is a plain-language reading by a developer's assistant, **not legal advice**. Paradox can change the terms with 30 days' notice and can terminate the licence at any time, so re-read the page before each release.
 
 ## Summary
 
 The Dark Pack lets fans use World of Darkness material without asking permission, provided the use is non-commercial, and it lists **"online character generators (including downloadable and mobile apps)"** as a permitted kind of content, with one explicit condition: such apps **must be free and cannot contain in-app purchases or other monetised transactions**. A character creator and keeper for Vampire: The Masquerade (and, under the same licence, other World of Darkness games) therefore fits, as long as it is free to everyone, sells nothing, and shows ads or paywalls to nobody. Voluntary donations for your time and materials (Patreon, Ko-fi and similar) are allowed. In return you must put the **Dark Pack logo** somewhere on the material, include the exact notice "Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.", state that the material is **not official** World of Darkness content, and never remove or alter Paradox's own notices. Paradox owns the copyright in the books, the clans and other factions, named characters and artwork, and owns trademarks in the game and faction names and logos, so clan names, clan symbols and Paradox art are usable only under this licence, which is **personal, non-sublicensable, royalty-free and revocable**. Use of the books is limited to a "reasonable extent" that Paradox alone decides, and copying or publishing any book in full is never reasonable. Practically, the app can hold rules **data** (clan, discipline, merit, flaw and skill names, dot ratings, ids, point costs, formulas such as Health = Stamina + 3) and users' own character text, but should **not reproduce rulebook prose** such as power descriptions, flavour text or tables copied from the books (the power list's short descriptions come from the CC BY-SA Paradox VTM wiki instead, credited; see "Power list"); name the book instead (this project names the book only, never pages), or let users type their own notes. Anything the agreement does not list (for example selling a premium tier, a paid hosted service, merchandise, or publishing books outside Storytellers Vault) is not covered, and Paradox asks you to contact them first.
+
+## Which licence covers what
+
+No single licence can cover the whole site, because not all of it is ours to license.
+
+| Part | Licence | What others may do with it |
+| --- | --- | --- |
+| Original code and docs | MIT (`LICENSE`) | Anything, including selling it, if they keep the copyright line |
+| Paradox's art, logo and game names (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`) | Dark Pack Agreement | Nothing through us. Each person needs their own acceptance of the Dark Pack, for non-commercial use |
+| The power list (`data/powers/` and its generated copy, `src/lib/powers/data.ts`) | CC BY-SA 3.0 | Reuse and adapt it with credit, under the same licence |
+| The app icon | See "App icon" below | Origin unconfirmed, so don't promise anything |
+
+- **MIT lets others sell the code.** It does not let them sell the Paradox material, because we can't pass that on.
+- **Alternative, if the owner would rather nobody sold the code:** a non-commercial licence such as PolyForm
+  Noncommercial. The project would then no longer count as open source, and copies already taken under MIT stay MIT.
+- **Recommendation:** keep MIT, with the table above spelled out in the README, as it is now.
+
+## What the agreement does not mention
+
+Read again for these on 2026-12-22. It says to contact Paradox (social media or the Creators Discord linked on the
+page) about anything it doesn't list.
+
+- **Domain names.** Fan websites are allowed, and nothing forbids a custom domain. Keep Paradox's trademarks
+  ("Vampire", "Masquerade", "World of Darkness", clan names) out of the name, so it can't look official.
+  `kindred-keeper.app` has none of them. "Kindred" is an ordinary English word, though Vampire uses it too. A domain
+  you pay for doesn't make the site commercial; charging visitors would.
+- **Public code repositories.** See "Still open" below.
+- **AI-made content.** Not mentioned either way.
+
+Draft message for the owner to send (nobody has sent it):
+
+> Hi! I make KindredKeeper, a free, non-commercial character keeper for Vampire: The Masquerade 5th Edition, under the
+> Dark Pack. It shows the Dark Pack logo and notice. Two things the agreement doesn't mention: (1) the source code is
+> public on GitHub, and the repository includes symbols traced from your free asset pack, kept in separate folders
+> marked as yours and not open source. Is that all right, or should the art stay out of the repository? (2) I'd like to
+> move the site to its own domain, kindred-keeper.app. Is that name fine with you? Thank you!
+
+## App icon
+
+The source is `assets/logo/kindred-mark.png`; `scripts/icon-render.mjs` draws every icon from it (tab, installed app).
+
+**Origin unconfirmed:** it is based on an image of the mark of Cain. The Dark Pack covers only Paradox's material, so
+confirm the source or redraw it before promoting the site. If it came from a TV series, a game or another artist, that
+owner's permission is needed; if the owner drew it, say so here and move it to the "Original and safe to keep" list.
 
 ## Checklist for this project
 
@@ -12,6 +56,7 @@ The Dark Pack lets fans use World of Darkness material without asking permission
 | --- | --- | --- |
 | Free character creator and keeper, web, PWA or downloadable | Yes | Named in the agreement. Must stay free. |
 | Hosting on GitHub Pages, free | Yes | Non-commercial. |
+| Own domain (`kindred-keeper.app`) | As far as we can tell | Not mentioned in the agreement. The site must stay free. |
 | Donation link (Ko-fi, Patreon) | Yes | For time and materials only. Do not gate features behind it. |
 | In-app purchases, ads, paid tier, paid hosting | No | Needs a separate licence. |
 | Clan, discipline and merit names; dot ratings; ids | Yes | Names are trademarks used under the licence. Keep the notice visible. |
@@ -78,7 +123,7 @@ facts (names, levels, costs, pools, amalgams) stay as they are.
 **Never:** DriveThruRPG or Storytellers Vault material (separate licences), text from wikis or sites without an open
 licence, or anything from sanguinesheet.app / cdarkmoon.
 
-## Paradox material in this repository (checked 2026-12-03, version 1.04)
+## Paradox material in this repository (checked 2026-12-22, version 1.10)
 
 Current use is free, personal and non-commercial, which the Dark Pack covers without asking permission. The art
 comes from Paradox's own free asset pack (made for Dark Pack projects), not from wikis or other apps. The one open
@@ -97,12 +142,12 @@ longer applies. Before that, replace or remove:
 | Discipline symbols (12 SVGs) | `public/discipline-art/` | Traced from Paradox's asset pack (`Vampire Discipline Symbols`; Thaumaturgy stands for Blood Sorcery) by `scripts/trace-discipline-art.mjs`, white parts only. Replace with original art; the Powers page falls back to a plain diamond for any key without a file. |
 | Dark Pack notice and logo | `src/config/site.ts` (`CREDITS.darkPack`), `public/dark-pack/` (official logo), More page, `README.md` | Only valid under the Dark Pack. A commercial product needs a licence from Paradox instead. |
 | Clan, discipline, merit, flaw and other game names | `src/lib/sheet/data/rules.json`, `src/lib/sheet/names.ts`, `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Paradox trademarks, usable only under a licence. |
+| Predator types (18) | `docs/predator-types.yaml`, `src/lib/predators/data.ts` | The names are used under the Dark Pack; the summaries are in our own words. Replace the names. |
 | Power list | `data/powers/` | CC BY-SA allows commercial use, but the power and Discipline names in it are Paradox trademarks. Keep the credit and the share-alike licence. |
 | "Vampire: The Masquerade" in names and descriptions | `src/app/layout.tsx`, `src/app/manifest.ts`, `README.md` | Trademark. |
 
-Original and safe to keep: the code, the Neon Nocturne look and clan colours (`src/lib/clans.ts`), the app icons
-(`public/icons/`, a blood drop from Lucide's ISC-licensed `droplet` path), the YAML format and the own-words guide
-text.
+Original and safe to keep: the code, the Neon Nocturne look and clan colours (`src/lib/clans.ts`), the YAML format and the own-words
+guide text. The app icon is not on this list until its source is confirmed (see "App icon").
 
 **What the app shows today:** the Dark Pack logo and the exact notice plus the "not official" statement
 (`CREDITS.darkPack.text` in `src/config/site.ts`) on the More page; the same notice in `README.md`,
