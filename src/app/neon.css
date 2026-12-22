@@ -15,7 +15,11 @@
 --edge:color-mix(in srgb,var(--accent) 40%,#22242c);--tube:color-mix(in srgb,var(--text) 45%,#fff);
 --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --sign:"Bahnschrift","DIN Alternate","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
---mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--topH:68px;color-scheme:dark}
+--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--topH:68px;color-scheme:dark;
+/* Control sizes (1.10). These suit fingers; the smaller set below is for a mouse or trackpad. On :root, not .app,
+   because the lock reminder dialog is drawn outside .app. Phones override some of them near the end. */
+--h-page:46px;--h-page-tall:62px;--h-btn:40px;--h-step:30px;--h-go:34px;--h-chip:32px;--h-pick:34px;--h-rm:30px}
+@media (min-width:760px) and (pointer:fine){:root{--h-page:36px;--h-page-tall:52px;--h-btn:32px;--h-step:26px;--h-go:28px;--h-chip:28px;--h-pick:28px;--h-rm:26px}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:#07080a radial-gradient(110% 55% at 72% -8%,var(--accent-soft),transparent 62%) no-repeat;color:var(--ink);font:11.25px/1.45 var(--sans);font-variant-numeric:tabular-nums}
@@ -62,22 +66,22 @@ code{font:10.5px var(--mono);color:var(--text)}
 .gl{font:700 15px var(--mono);color:var(--text);text-shadow:var(--glow-text)}
 #kk-cmd{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;outline:0;color:var(--ink);font:11.25px var(--sans)}
 #kk-cmd::placeholder{color:var(--dim)}
-.go{flex:none;height:34px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--text);font-weight:700;font-size:10.5px;letter-spacing:.12em}
+.go{flex:none;height:var(--h-go);padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--text);font-weight:700;font-size:10.5px;letter-spacing:.12em}
 .go.ready,.chip.hot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
 .pal{position:absolute;left:0;right:0;top:calc(100% + 8px);display:none;padding:12px 14px;background:#0b0c10;border:1px solid var(--edge);border-radius:12px;box-shadow:0 14px 30px #000d,var(--glow)}
 .dock:focus-within .pal{display:block}
 .pal-h,.pal-f{margin:0;font-size:10.5px}
 .pal-f{margin-top:12px}
 .chips{gap:6px;margin-top:10px}
-.chip{flex:none;height:32px;padding:0 9px;border:1px solid #33363f;border-radius:999px;background:#111217;color:var(--ink);font-size:10.5px;white-space:nowrap;transition:color .12s}
+.chip{flex:none;height:var(--h-chip);padding:0 9px;border:1px solid #33363f;border-radius:999px;background:#111217;color:var(--ink);font-size:10.5px;white-space:nowrap;transition:color .12s}
 .chip:hover{border-color:var(--accent);color:var(--text)}
 .chip.hot{font-weight:700}
 .chip.sg{font-family:var(--mono)}
 .chip-gap{flex:0 0 100%;height:0}
 .rail{grid-area:rail;position:sticky;top:var(--topH);height:calc(100vh - var(--topH));display:flex;flex-direction:column;gap:6px;padding:18px 12px;border-right:1px solid var(--line)}
-.rail button{gap:12px;width:100%;height:46px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:none;color:var(--mute);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-align:left;transition:color .12s}
+.rail button{gap:12px;width:100%;height:var(--h-page);padding:0 14px;border:1px solid transparent;border-radius:10px;background:none;color:var(--mute);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-align:left;transition:color .12s}
 .rail button:hover{color:var(--ink)}
-.rail .ic{width:22px;font:12.75px var(--sans);text-align:center}
+.rail .ic{width:22px;font:20px/1 var(--sans);text-align:center}
 .rail [aria-current=page]{color:var(--tube);border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--glow);text-shadow:var(--glow-text)}
 .sig{margin-top:auto;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:10.5px;letter-spacing:.42em;color:var(--text);text-shadow:var(--glow-text);opacity:.55}
 .sig-logo{position:relative;display:block;width:var(--lh);height:var(--lw);writing-mode:horizontal-tb;transform:none;opacity:.9}
@@ -109,9 +113,9 @@ code{font:10.5px var(--mono);color:var(--text)}
 .tag{height:20px;padding:0 8px;font-weight:700;font-size:10.5px;letter-spacing:.14em;color:var(--text)}
 .tag.ooc{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
 .tag.later{border-color:var(--grey);color:var(--mute)}
-.btn{min-height:40px;padding:0 16px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:10.5px;letter-spacing:.14em;box-shadow:var(--glow)}
+.btn{min-height:var(--h-btn);padding:0 16px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:10.5px;letter-spacing:.14em;box-shadow:var(--glow)}
 .btn.ghost{background:none;color:var(--text);box-shadow:none}
-.sw{display:inline-flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:none;color:var(--ink);font:700 10.5px var(--sign);font-stretch:condensed;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.sw{display:inline-flex;align-items:center;gap:12px;min-height:var(--h-btn);padding:0;border:0;background:none;color:var(--ink);font:700 10.5px var(--sign);font-stretch:condensed;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .sw-track{position:relative;flex:none;width:44px;height:24px;border:1.5px solid var(--grey);border-radius:12px;background:#0a0b0e;transition:background .15s,border-color .15s}
 .sw-knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
 .sw[aria-checked=true] .sw-track{border-color:var(--accent);background:var(--accent);box-shadow:var(--glow)}
@@ -120,7 +124,7 @@ code{font:10.5px var(--mono);color:var(--text)}
 .acts{gap:8px}
 .lnk{padding:2px 4px;background:none;border:0;color:var(--text);font-size:10.5px;text-decoration:underline;text-underline-offset:3px}
 .step{gap:6px;font-size:10.5px}
-.step button{width:30px;height:30px;padding:0;border:1px solid var(--grey);border-radius:8px;background:#0a0b0e;color:var(--ink);font-size:12.75px;line-height:1}
+.step button{width:var(--h-step);height:var(--h-step);padding:0;border:1px solid var(--grey);border-radius:8px;background:#0a0b0e;color:var(--ink);font-size:12.75px;line-height:1}
 .step b{min-width:16px;text-align:center;color:var(--ink);font-size:11.25px}
 .hun{display:flex;flex-direction:column;gap:14px}
 .hn,.num{display:flex;align-items:flex-end;gap:10px}
@@ -289,7 +293,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 @media (min-width:760px) and (max-width:1199px){
 .app{--logW:280px;grid-template-columns:84px minmax(0,1fr) var(--logW)}
 .rail{padding:14px 8px}
-.rail button{flex-direction:column;justify-content:center;gap:3px;height:62px;padding:0;font-size:10.5px;letter-spacing:.1em;text-align:center}
+.rail button{flex-direction:column;justify-content:center;gap:3px;height:var(--h-page-tall);padding:0;font-size:10.5px;letter-spacing:.1em;text-align:center}
 .rail .ic{width:auto}
 .top{gap:14px;padding:0 14px}
 .who{flex-basis:220px}
@@ -386,7 +390,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 
 /* 1.05 part B: choosing powers and rites, and their cards */
 .choosers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.choosers .btn{min-height:34px;font-size:10.5px}
+.choosers .btn{min-height:var(--h-pick);font-size:10.5px}
 /* Top-aligned, not centred: a tapped choice opens its card below it, and a centred dialog would jump up under the finger. */
 .pick-wrap{position:fixed;inset:0;z-index:60;display:grid;place-items:start center;padding:8vh 16px 16px;background:rgba(0,0,0,.6)}
 .card.pick{width:100%;max-width:540px;max-height:82vh;overflow:auto;background:var(--card)}
@@ -452,5 +456,5 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .pred-hunt{margin:8px 0 0;font-size:13.5px;color:var(--text)}
 .pred-list{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 @media (hover:hover) and (min-width:760px){.pline.pred-dismissed .pcard.shut{display:none}}
+.rm-btn{margin-left:auto;min-height:var(--h-rm);padding:3px 9px;font-size:11.5px}
 @media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn{min-height:44px}}
-.rm-btn{margin-left:auto;min-height:30px;padding:3px 9px;font-size:11.5px}

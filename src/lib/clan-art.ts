@@ -19,7 +19,7 @@ export interface LogoSizeOptions {
 }
 
 /** Width and height in px so the letter body is letterHeight tall, shrunk to fit maxLength if needed. */
-export function logoSize(m: LogoMetrics, { letterHeight = 28, maxLength = 260 }: LogoSizeOptions = {}) {
+export function logoSize(m: LogoMetrics, { letterHeight = 22, maxLength = 260 }: LogoSizeOptions = {}) {
   let height = letterHeight / m.body;
   let width = height * m.aspect;
   if (width > maxLength) {

@@ -824,3 +824,51 @@ test("trait columns are three or one, never two (v1.09)", async ({ page }, testI
   const mainWidth = await page.locator(".main").evaluate((el) => el.getBoundingClientRect().width);
   expect(mainWidth).toBeLessThanOrEqual(1172);
 });
+
+const height = (page: Page, selector: string) =>
+  page.locator(selector).filter({ visible: true }).first().evaluate((el) => el.getBoundingClientRect().height);
+/** A plain main button; the first one on More is a delete button stretched to its row. */
+const LOCK_BUTTON = "main .btn:text-is('Lock editing')";
+const iconSize = (page: Page) => page.locator(".rail .ic").first().evaluate((el) => getComputedStyle(el).fontSize);
+
+test("controls match the smaller text with a mouse (v1.10)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "mouse sizes");
+  await withMarguerite(page);
+  await go(page, "Core");
+  expect(await height(page, ".rail button[aria-current]")).toBe(36);
+  expect(await height(page, ".go")).toBe(28);
+  expect(await height(page, ".step button")).toBe(26);
+  expect(await iconSize(page)).toBe("20px");
+  await input(page).focus();
+  expect(await height(page, ".chip")).toBe(28);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  expect(await height(page, ".rail button[aria-current]")).toBe(52);
+  await go(page, "More");
+  expect(await height(page, LOCK_BUTTON)).toBe(32);
+  expect(await height(page, "main .sw")).toBe(32);
+  await toggleLock(page);
+  await go(page, "Powers");
+  expect(await height(page, ".choosers .btn")).toBe(28);
+  await go(page, "Story");
+  expect(await height(page, ".rm-btn")).toBe(26);
+});
+
+test("touch screens keep their control sizes (v1.10)", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Chromium touch emulation");
+  await page.goto("/");
+  await go(page, "More");
+  expect(await iconSize(page)).toBe("20px");
+  for (const width of [412, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await height(page, LOCK_BUTTON)).toBeGreaterThanOrEqual(40);
+  }
+  expect(await height(page, ".rail button[aria-current]")).toBe(62);
+});
+
+test("Story's Remove button is easy to tap on a phone (v1.10)", async ({ page }, testInfo) => {
+  test.skip(!isPhone(testInfo), "phone tap size");
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Story");
+  expect(await height(page, ".rm-btn")).toBeGreaterThanOrEqual(44);
+});
