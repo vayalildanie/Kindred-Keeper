@@ -77,7 +77,8 @@ traced from Paradox Interactive's official World of Darkness asset pack (and the
 free, non-commercial use only. Clan, predator type and other game names are Paradox's trademarks, used under the same licence.
 The power list in [`data/powers/`](data/powers/) is adapted from the [Paradox VTM wiki](https://vtm.paradoxwikis.com/Disciplines)
 and shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see its README).
-The app icon (`assets/logo/`, `public/icons/`, `src/app/favicon.ico`) is not covered by MIT until its source is confirmed.
+The app icon (`assets/logo/`, `public/icons/`, `src/app/favicon.ico`) is not covered by MIT: its image came
+from seekpng.com, and its artist and licence are not known.
 
 Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with
 permission. All rights reserved. For more information please visit worldofdarkness.com.

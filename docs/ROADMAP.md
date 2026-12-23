@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch `v1.10`, not merged). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-22 (1.10 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -26,7 +26,7 @@ The one task list. Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
 3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
-## Live on `main`: version 1.09 (Story editors and the Powers hover fix; layout entry under Done)
+## Version 1.09 (Story editors and the Powers hover fix; layout entry under Done)
 
 [Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
 
@@ -83,13 +83,14 @@ The one task list. Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch
 
 ## Done
 
-- [x] **1.10 (2026-12-22, built on branch `v1.10`, not live yet: compact frame, tab icon, legal notes):** the left
+- [x] **1.10 (2026-12-22, live: compact frame, tab icon, legal notes):** the left
   column folds to icons (`kk.rail`); the centre stops at its 1280 look (`--main-max: 718px`) on every page; smaller
   buttons for a mouse or trackpad (touch keeps the 1.09 sizes); 20px page icons; 22px clan letters; Story's Remove
   button is 44px on phones as intended; the tab icon is linked under the GitHub Pages path and solid at tab size; the
   Dark Pack notes cover 1.10. Spec: `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan:
   `docs/superpowers/plans/2026-12-22-v1.10-compact-frame.md`.
-- [ ] **Owner, for the legal notes:** say where the mark's image (`assets/logo/kindred-mark.png`) came from; send
+- [ ] **Owner, for the legal notes:** redraw the app icon, or find the artist and licence of its image
+  (`assets/logo/kindred-mark.png`, from seekpng.com, which doesn't say), before promoting the site; send
   Paradox the draft message in `docs/DARK-PACK-LEGAL-NOTES.md` if you want an answer on the public repo and the domain.
 
 - [x] **1.09 (2026-12-14, layout, margins & neon icon):** one `--gutter` (`36px` desktop, `20px` phone), centred

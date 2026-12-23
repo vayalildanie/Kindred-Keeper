@@ -15,7 +15,7 @@ No single licence can cover the whole site, because not all of it is ours to lic
 | Original code and docs | MIT (`LICENSE`) | Anything, including selling it, if they keep the copyright line |
 | Paradox's art, logo and game names (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`) | Dark Pack Agreement | Nothing through us. Each person needs their own acceptance of the Dark Pack, for non-commercial use |
 | The power list (`data/powers/` and its generated copy, `src/lib/powers/data.ts`) | CC BY-SA 3.0 | Reuse and adapt it with credit, under the same licence |
-| The app icon | See "App icon" below | Origin unconfirmed, so don't promise anything |
+| The app icon | None confirmed: the image came from seekpng.com, see "App icon" below | Nothing through us, until its artist or licence is known |
 
 - **MIT lets others sell the code.** It does not let them sell the Paradox material, because we can't pass that on.
 - **Alternative, if the owner would rather nobody sold the code:** a non-commercial licence such as PolyForm
@@ -46,9 +46,19 @@ Draft message for the owner to send (nobody has sent it):
 
 The source is `assets/logo/kindred-mark.png`; `scripts/icon-render.mjs` draws every icon from it (tab, installed app).
 
-**Origin unconfirmed:** it is based on an image of the mark of Cain. The Dark Pack covers only Paradox's material, so
-confirm the source or redraw it before promoting the site. If it came from a TV series, a game or another artist, that
-owner's permission is needed; if the owner drew it, say so here and move it to the "Original and safe to keep" list.
+**Source:** the owner downloaded the image, a mark of Cain, from seekpng.com (said on 2026-12-22; the exact page is not
+recorded). **The artist and the licence are still unknown.** SeekPNG's own pages, read on 2026-12-22, don't settle it:
+
+- Terms (`seekpng.com/iterm/`): "All Images are Copyright to Their Respective Owners!"
+- DMCA page (`/idmca/`): uploads are only *believed* to be public domain or fair use. Nothing says who checked.
+- About page (`/iabout/`): images are for personal and non-commercial projects, and some were collected from around the
+  internet.
+- No page we read mentions embedding, changing or sharing the images, or promises that uploaders own them.
+
+So don't call the icon public domain, and don't put it under MIT. The Dark Pack doesn't cover it either, because it isn't
+Paradox's. The app is free and non-commercial, which fits the About page, but SeekPNG can't give permission for art it
+doesn't own. **Safest fix:** redraw the mark as original art, or find the original artist and their licence, before
+promoting the site. If an owner objects, replace `assets/logo/kindred-mark.png` and run `npm run icons`.
 
 ## Checklist for this project
 

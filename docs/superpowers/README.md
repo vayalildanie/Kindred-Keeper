@@ -22,7 +22,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-09 | `specs/2026-12-09-v1.08-command-key-chips-design.md` (eight-box Command Key, regrouped chips with `clear`, `heal` removed) | `plans/2026-12-09-v1.08-command-key-chips.md` | Done (1.08) |
 | 2026-12-10 | [Story editors and Powers tooltip layering](specs/2026-12-10-v1.09-story-editors-design.md) | [Native TDD plan](plans/2026-12-10-v1.09-story-editors.md) | Done (1.09, live) |
 | 2026-12-14 | (no separate spec) | `plans/2026-12-14-v1.09-layout-margins.md` (margins, trait columns 3 or 1, neon icon) | Done (1.09). The 2026-11-30 character-creation draft was removed (tabled; in git history) |
-| 2026-12-22 | `specs/2026-12-22-v1.10-compact-frame-design.md` (folding left column, centre capped at its 1280 look, control sizes, tab icon, legal notes; look: `docs/mockups/v1.10-look.html`) | `plans/2026-12-22-v1.10-compact-frame.md` | Built on branch `v1.10` |
+| 2026-12-22 | `specs/2026-12-22-v1.10-compact-frame-design.md` (folding left column, centre capped at its 1280 look, control sizes, tab icon, legal notes; look: `docs/mockups/v1.10-look.html`) | `plans/2026-12-22-v1.10-compact-frame.md` | Done (1.10, live) |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;
 they are in git history (for example `git show 2cf62b1:docs/superpowers/plans/2026-11-10-kindredkeeper-ship.md`).

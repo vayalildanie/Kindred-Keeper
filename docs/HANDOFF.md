@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-22 (1.09 live on `main`; 1.10 built on branch `v1.10`, waiting for the owner's go-ahead to merge). Repo:
+Updated 2026-12-22 (1.10 live on `main`, merged 2026-12-22). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,7 +19,7 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Live version **1.09**; branch `v1.10` has **1.10** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
+- Live version **1.10** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as `APP_VERSION` from `src/config/site.ts`,
   shown on More), Story editors built 2026-12-10, layout and icon 2026-12-14, merged on `main` 2026-12-21 (`sheet: 1.05` through `sheet: 1.09` files all open).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-22 for v1.10: 73 Vitest files / 1,228 tests, lint 0 errors, types, the root and the Pages builds;
@@ -87,7 +87,7 @@ the Dark Pack.
   on phones), centred `--main-max: 1100px` on `.main` across every page, and 25% smaller font scale (`10.5px` floor); `.traits` container (`40rem`) makes Core's
   trait columns 3 or 1 (never 2); neon-outline icon (`assets/logo/kindred-mark.png`, `scripts/icon-render.mjs`,
   `npm run icons`). `sheet: 1.05`–`1.09` files all open (`min: "1.05"`).
-- **1.10** (2026-12-22, branch `v1.10`; spec `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan
+- **1.10** (2026-12-22; spec `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan
   `docs/superpowers/plans/2026-12-22-v1.10-compact-frame.md`, approved look `docs/mockups/v1.10-look.html`): folding left column
   (`use-rail-open.ts`, `kk.rail`), the centre capped at its 1280 look (`--main-max: 718px`), control sizes as `--h-*`
   variables (smaller with a mouse, 1.09 sizes on touch), 20px page icons, 22px clan letters, the tab icon linked under
@@ -145,7 +145,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> Version 1.09 is live (1.10 is on branch `v1.10` until merged) at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.10 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.
