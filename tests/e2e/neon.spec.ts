@@ -535,19 +535,31 @@ test("1.07: parenthesized rolls, auto-complete, specialty, inline bs, redo, and 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("1.08: chips in order with a spacer, no sideways scroll, and heal refused", async ({ page }) => {
+test("v1.11: chips in order with a spacer, no sideways scroll, and heal refused", async ({ page }) => {
   await withMarguerite(page);
   await go(page, "Core");
   await input(page).focus();
   const chips = page.getByRole("group", { name: "Quick rolls" }).locator(".chip");
   await expect(chips).toHaveText([
-    "Rouse", "Blood Surge", "Willpower", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
+    "Diff", "Blood Surge", "Willpower", "Rouse", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
     "reroll", "undo", "redo", "clear", "help",
   ]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await input(page).fill("heal 1");
   await input(page).press("Enter");
   await expect(page.getByText("Put dice pools in parentheses, e.g. (dex, stealth)").first()).toBeAttached();
+});
+
+test("lit chips stay readable when pointed at (v1.11)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "needs a mouse");
+  await withMarguerite(page);
+  await input(page).focus();
+  const chip = page.getByRole("group", { name: "Quick rolls" }).getByRole("button", { name: "Diff" });
+  const colour = () => chip.evaluate((e) => getComputedStyle(e).color);
+  const before = await colour();
+  await chip.hover();
+  await page.waitForTimeout(200); // the 0.12s colour fade
+  expect(await colour()).toBe(before);
 });
 
 async function assertPowersHeaderInteractive(page: import("@playwright/test").Page, mode: "hover" | "focus") {

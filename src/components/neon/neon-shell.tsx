@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { useDocumentClan } from "@/components/shell/use-document-clan";
 import { useActiveSheet } from "@/lib/character/use-active-sheet";
 import { withBase } from "@/lib/base-path";
 import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
 import { diceArtVars } from "@/lib/dice-art";
-import { addTrait, planPool, QUICK_POOLS, type PoolPlan } from "@/lib/rules/command";
+import { addDiff, addTrait, diffNumber, planPool, QUICK_POOLS, type PoolPlan } from "@/lib/rules/command";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DiceKey } from "./dice-key";
@@ -92,17 +93,35 @@ export function NeonShell() {
     if (p) flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
   }
 
+  /** Writes the line at once, focuses it, and selects the difficulty's number when asked (typing then replaces it). */
+  function writeCommand(next: string, selectDiff: boolean) {
+    flushSync(() => setCommand(next));
+    const el = inputRef.current;
+    el?.focus({ preventScroll: true });
+    const at = selectDiff ? diffNumber(next) : null;
+    if (at) el?.setSelectionRange(at.start, at.end);
+  }
+
   function addToCommand(name: string) {
     // Unlocked (1.05) there is no command line to add to.
     if (!active?.locked) return;
-    setCommand(addTrait(command, name));
-    inputRef.current?.focus({ preventScroll: true });
+    // A number the Diff chip left selected stays selected, so it can still be typed over after picking traits.
+    const el = inputRef.current;
+    const at = diffNumber(command);
+    const selected = at !== null && el?.selectionStart === at.start && el.selectionEnd === at.end;
+    writeCommand(addTrait(command, name), selected);
+  }
+
+  const withDiff = addDiff(command);
+  function addDifficulty() {
+    if (withDiff !== null) writeCommand(withDiff, true);
   }
 
   const chips: Chip[] = [
-    { label: "Rouse", command: "rouse", hot: true },
+    { label: "Diff", command: "diff", hot: true, dim: withDiff === null, onPress: addDifficulty },
     { label: "Blood Surge", command: "bs", hot: true },
     { label: "Willpower", command: "willpower", hot: true },
+    { label: "Rouse", command: "rouse", hot: true },
     ...QUICK_POOLS.map((p) => ({ label: p, command: p })),
     { label: "reroll", command: "reroll", gapBefore: true },
     { label: "undo", command: "undo" },

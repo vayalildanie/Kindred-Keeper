@@ -204,15 +204,17 @@ describe("CommandBar hints, Blood Surge & Redo chips, and DicePreview surge copy
     expect(log()).toHaveTextContent("Redid bs · Blood Surge +2 waits again");
   });
 
-  it("shows the chips in the v1.08 order: lit play chips and three fixed pools, a spacer, then lowercase housekeeping", () => {
+  it("shows the chips in the v1.11 order: four lit play chips and three fixed pools, a spacer, then lowercase housekeeping", () => {
     render(<NeonShell />);
     const group = quickRolls();
     const names = within(group).getAllByRole("button").map((b) => b.textContent);
     expect(names).toEqual([
-      "Rouse", "Blood Surge", "Willpower", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
+      "Diff", "Blood Surge", "Willpower", "Rouse", "(dex, stealth)", "(int, investigation)", "(cha, persuasion)",
       "reroll", "undo", "redo", "clear", "help",
     ]);
-    for (const n of ["Rouse", "Blood Surge", "Willpower"]) expect(within(group).getByRole("button", { name: n })).toHaveClass("hot");
+    for (const n of ["Diff", "Blood Surge", "Willpower", "Rouse"]) {
+      expect(within(group).getByRole("button", { name: n })).toHaveClass("hot");
+    }
     for (const n of ["(dex, stealth)", "reroll", "undo", "redo", "clear", "help"]) {
       expect(within(group).getByRole("button", { name: n })).not.toHaveClass("hot");
     }
@@ -249,5 +251,54 @@ describe("CommandBar hints, Blood Surge & Redo chips, and DicePreview surge copy
     expect(preview()).toHaveClass("on");
     expect(preview()).toHaveTextContent("Blood Surge +2");
     expect(preview()).not.toHaveTextContent("rolls 1 Rouse check first");
+  });
+});
+
+describe("the Diff chip (v1.11)", () => {
+  const selected = () => input().value.slice(input().selectionStart!, input().selectionEnd!);
+  const diffChip = () => within(quickRolls()).getByRole("button", { name: "Diff" });
+  const tap = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+
+  it("on an empty line it previews, then takes traits and a typed number", async () => {
+    render(<NeonShell />);
+    await userEvent.click(diffChip());
+    expect(input()).toHaveValue("() diff 1");
+    expect(input()).toHaveFocus();
+    expect(selected()).toBe("1");
+    expect(preview()).toHaveClass("on");
+    expect(preview()).toHaveTextContent("0 dice · diff 1");
+    expect(preview()).toHaveTextContent("Tap a skill or attribute to add it to the roll.");
+    await tap("Stealth");
+    await tap("Dexterity");
+    expect(input()).toHaveValue("(stealth, dexterity) diff 1");
+    expect(selected()).toBe("1");
+    await userEvent.keyboard("3");
+    expect(input()).toHaveValue("(stealth, dexterity) diff 3");
+    expect(preview()).toHaveTextContent("5 dice · diff 3");
+  });
+
+  it("raises the number, and never runs the command", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, stealth)");
+    await userEvent.click(diffChip());
+    await userEvent.click(diffChip());
+    expect(input()).toHaveValue("(dex, stealth) diff 2");
+    expect(log()).toHaveTextContent("No receipts yet.");
+  });
+
+  it("is dimmed beside a command that isn't a roll, and keeps the line focused", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "rouse");
+    expect(diffChip()).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(diffChip());
+    expect(input()).toHaveValue("rouse");
+    expect(input()).toHaveFocus();
+  });
+
+  it("running () diff 1 is refused", async () => {
+    render(<NeonShell />);
+    await userEvent.click(diffChip());
+    await userEvent.keyboard("{Enter}");
+    expect(log()).toHaveTextContent("Nothing to roll");
   });
 });

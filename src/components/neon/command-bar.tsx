@@ -21,6 +21,10 @@ export interface Chip {
   hot?: boolean;
   /** Starts the housekeeping group: an aria-hidden spacer is drawn before this chip. */
   gapBefore?: boolean;
+  /** Called instead of running `command` (Diff edits the line being typed). */
+  onPress?: () => void;
+  /** Shown dimmed, and does nothing. Not `disabled`: pressing it must not take the focus and close the pop-up. */
+  dim?: boolean;
 }
 
 export interface CommandBarProps {
@@ -324,7 +328,16 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
           {chips.map((c) => (
             <Fragment key={c.command}>
               {c.gapBefore && <span className="chip-gap" aria-hidden="true" />}
-              <button type="button" className={`chip${c.hot ? " hot" : ""}`} onClick={() => onChip(c.command)}>
+              <button
+                type="button"
+                className={`chip${c.hot ? " hot" : ""}`}
+                aria-disabled={c.dim || undefined}
+                onClick={() => {
+                  if (c.dim) return;
+                  if (c.onPress) c.onPress();
+                  else onChip(c.command);
+                }}
+              >
                 {c.label}
               </button>
             </Fragment>
