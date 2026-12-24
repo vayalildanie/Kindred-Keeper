@@ -7,7 +7,7 @@ describe("logoSize (equal letter height)", () => {
     const a = logoSize({ aspect: 4, body: 0.5 });
     const b = logoSize({ aspect: 4, body: 0.8 });
     expect(a.height * 0.5).toBeCloseTo(b.height * 0.8);
-    expect(a.height * 0.5).toBeCloseTo(22);
+    expect(a.height * 0.5).toBeCloseTo(28);
   });
 
   it("keeps the shape and caps the length", () => {
@@ -18,13 +18,14 @@ describe("logoSize (equal letter height)", () => {
 });
 
 describe("clanLogo", () => {
-  it("gives all 16 clan names the same 22px letters, none capped", () => {
+  it("gives the clan names 28px letters, the 1.09 size, at most 260px long (v1.11)", () => {
     expect(Object.keys(metrics)).toHaveLength(16);
     for (const [key, m] of Object.entries(metrics)) {
       const logo = clanLogo(key)!;
-      expect(logo.height * m.body, key).toBeCloseTo(22);
-      expect(logo.width, key).toBeLessThan(260);
-      expect(logo.height, key).toBeLessThan(48); // fits the 64px folded column
+      if (["ministry", "thin_blood"].includes(key)) expect(logo.width, key).toBeCloseTo(260);
+      else expect(logo.height * m.body, key).toBeCloseTo(28);
+      expect(logo.width, key).toBeLessThanOrEqual(260);
+      expect(logo.height, key).toBeLessThan(58); // fits the 64px folded column
     }
   });
 

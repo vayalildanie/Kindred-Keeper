@@ -1002,24 +1002,36 @@ test("Core keeps its 1280 arrangement down to 1025 and uses one column at 1024 (
   expect(await layout()).toEqual({ columns: 1, hungerNarrower: false });
 });
 
-test("the clan name hides in windows too short for it (v1.10)", async ({ page }, testInfo) => {
+test("the clan name always shows, shrinking before the page buttons do (v1.11)", async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo), "side column only");
   await page.goto("/");
   const text = TEXT.replace(/^clan: .*$/m, "clan: Ministry"); // the longest name
   await importFile(page, { name: "ministry.yaml", mimeType: "application/yaml", buffer: Buffer.from(text) });
   await expect(page.locator("html")).toHaveAttribute("data-clan", "ministry");
   const sign = page.locator(".sig .mark");
-  for (const [width, h] of [[1280, 640], [1024, 720]]) {
-    await page.setViewportSize({ width, height: h });
-    await expect(sign).toBeVisible();
-    const top = (await sign.boundingBox())!.y;
-    const last = (await nav(page).getByRole("button", { name: "More" }).boundingBox())!;
-    expect(top, `${width}x${h}`).toBeGreaterThanOrEqual(last.y + last.height);
+  const more = nav(page).getByRole("button", { name: "More" });
+  for (const [width, height, button] of [[1280, 800, 36], [1280, 600, 36], [1280, 500, 36], [1024, 700, 52], [1024, 500, 52]]) {
+    await page.setViewportSize({ width, height });
+    const s = (await sign.boundingBox())!, m = (await more.boundingBox())!, at = `${width}x${height}`;
+    expect(s.height, at).toBeGreaterThan(70);
+    expect(s.y, at).toBeGreaterThanOrEqual(m.y + m.height);
+    expect(s.y + s.height, at).toBeLessThanOrEqual(height);
+    expect(m.height, at).toBeCloseTo(button, 0);
+    if (height === 800) expect(s.height).toBeCloseTo(260, 0);
   }
-  for (const [width, h] of [[1280, 600], [1024, 700]]) {
-    await page.setViewportSize({ width, height: h });
-    await expect(page.locator(".sig")).toBeHidden();
-  }
+  await page.setViewportSize({ width: 1280, height: 320 });
+  const m = (await more.boundingBox())!;
+  expect(m.y + m.height).toBeLessThanOrEqual(320);
+});
+
+test("a clan the app doesn't know: its sign still hides in a short window (v1.11)", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "side column only");
+  await page.goto("/");
+  const text = TEXT.replace(/^clan: .*$/m, "clan: Salubri Antitribu");
+  await importFile(page, { name: "odd.yaml", mimeType: "application/yaml", buffer: Buffer.from(text) });
+  await expect(page.getByText("Open all night")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(page.getByText("Open all night")).toBeHidden();
 });
 
 test("a phone-width window ignores the fold (v1.10)", async ({ page }) => {

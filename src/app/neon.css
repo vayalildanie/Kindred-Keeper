@@ -89,9 +89,10 @@ code{font:10.5px var(--mono);color:var(--text)}
 .rail .lb{line-height:1}
 .rail .rail-t{display:none}
 .sig{margin-top:auto;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:10.5px;letter-spacing:.42em;color:var(--text);text-shadow:var(--glow-text);opacity:.55}
-.sig-logo{position:relative;display:block;width:var(--lh);height:var(--lw);writing-mode:horizontal-tb;transform:none;opacity:.9}
+/* The clan name gives up its room long before the page buttons do (shrink 1000 against 1), and scales to what is left */
+.sig-logo{position:relative;display:block;flex:0 1000 var(--lw);min-height:0;width:var(--lh);container-type:size;writing-mode:horizontal-tb;transform:none;opacity:.9}
 .sig-logo .mark-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
-.sig-logo .mark{width:var(--lw);height:var(--lh)}
+.sig-logo .mark{width:min(var(--lw),100cqh);height:auto;aspect-ratio:var(--ar)}
 .main{grid-area:main;min-width:0;width:100%;max-width:calc(var(--main-max) + 2 * var(--gutter));margin-inline:auto;padding:var(--gutter) var(--gutter) 60px;container-type:inline-size}
 .ph{gap:6px 14px;margin:0 0 18px}
 .ph p{flex-basis:100%;margin:0;font-size:10.5px}
@@ -330,9 +331,9 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 @media (hover:hover){.nfold .rail button:hover .lb{opacity:1}} /* touch screens keep :hover after a tap */
 }
 @media (min-width:760px) and (max-width:1199px){.app:not(.nfold) .rail .rail-t{align-self:center}}
-/* The clan name needs room under the page buttons; in a short window it hides instead of running into them */
-@media (max-height:639px){.sig{display:none}}
-@media (min-width:760px) and (max-width:1199px) and (max-height:719px){.app:not(.nfold) .sig{display:none}}
+/* The text sign (a clan without a logo) can't shrink; in a short window it hides instead of running into the page buttons */
+@media (max-height:639px){.sig:not(.sig-logo){display:none}}
+@media (min-width:760px) and (max-width:1199px) and (max-height:719px){.app:not(.nfold) .sig:not(.sig-logo){display:none}}
 .pv{position:fixed;left:50%;bottom:24px;z-index:40;box-sizing:border-box;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;background:#0a0b0e;border:1.5px solid var(--accent);border-radius:12px;box-shadow:var(--glow-lg);opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s;pointer-events:none}
 .pv.on{opacity:1;transform:translate(-50%,0)}
 .pv-h{display:flex;justify-content:space-between;gap:14px;font:700 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}

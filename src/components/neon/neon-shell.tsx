@@ -334,7 +334,7 @@ function ClanBadge({ clanKey }: { clanKey: string | null }) {
   );
 }
 
-/** The rail's upright sign: the clan's traced logo lit like the badge, or "Open all night" without one. */
+/** The rail's upright sign: the clan's traced logo lit like the badge (it shrinks in short windows), or "Open all night" without one. */
 function RailSign({ clanKey }: { clanKey: string | null }) {
   const logo = clanLogo(clanKey);
   if (!logo) {
@@ -347,6 +347,7 @@ function RailSign({ clanKey }: { clanKey: string | null }) {
   const size = {
     "--lw": `${logo.width.toFixed(1)}px`,
     "--lh": `${logo.height.toFixed(1)}px`,
+    "--ar": (logo.width / logo.height).toFixed(4),
   } as React.CSSProperties;
   return (
     <span className="sig sig-logo" aria-hidden="true" style={size}>
