@@ -71,7 +71,8 @@ export function NeonShell() {
   const { sheet } = active;
   const hunger = sheet.tracking.hunger;
 
-  const typedPlan = command.trim() ? planPool(command, sheet, log.surge) : null;
+  // Unlocked there is no command line, so nothing typed is about to roll.
+  const typedPlan = active.locked && command.trim() ? planPool(command, sheet, log.surge) : null;
   const plan = typedPlan ?? flash;
 
   /** Wide screens: a folded receipts column comes back when a command runs. Phones keep the fold. */

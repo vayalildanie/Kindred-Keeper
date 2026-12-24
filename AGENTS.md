@@ -167,8 +167,8 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Diff chip:** first of the lit chips, now `Diff`, `Blood Surge`, `Willpower`, `Rouse`. It adds `diff 1` to the typed
     roll, or raises the number, and never runs it (`addDiff`, `diffNumber` in `command.ts`). On an empty line it writes
     `() diff 1`, which "About to roll" previews at 0 dice. The number stays selected while traits are tapped, so typing replaces it.
-  - **Clan names** are back at the 1.09 size (28px letters) and show at every window height: they shrink before the page
-    buttons do. 1.10 hid them in short windows.
+  - **Clan names** are back at the 1.09 size (28px letters) and shrink to fit short windows, before the page
+    buttons do (no room is left below about 350px tall, or 430px with the tall buttons of 760 to 1199px widths). 1.10 hid them in short windows.
   - Lit chips stay readable when pointed at.
   - **Rooms, shared commands and Google login** are research only (`docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`); nothing is built.
 - **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:

@@ -51,6 +51,6 @@ only through its actions.
 - **Diff chip (1.11).** It edits the line (`addDiff`) and never runs it. Dimmed, it uses `aria-disabled`, not `disabled`, so
   pressing it keeps the line focused. Anything that writes the line for the player goes through `writeCommand` in
   `neon-shell.tsx`, which keeps the difficulty's number selected.
-- **Clan name (1.11).** `.sig-logo` never hides beside a page rail: it shrinks before the page buttons do. Only the text
+- **Clan name (1.11).** `.sig-logo` has no hide rule beside a page rail: it shrinks, before the page buttons do, down to nothing. Only the text
   sign of a clan without a logo hides in short windows.
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

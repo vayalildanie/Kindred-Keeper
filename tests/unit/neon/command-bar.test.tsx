@@ -295,6 +295,17 @@ describe("the Diff chip (v1.11)", () => {
     expect(input()).toHaveFocus();
   });
 
+  it("hides the preview while unlocked, when tapping a trait can't add to a roll", async () => {
+    render(<NeonShell />);
+    await userEvent.click(diffChip());
+    expect(preview()).toHaveClass("on");
+    await tap("More");
+    await tap("Lock editing");
+    expect(screen.queryByRole("textbox", { name: "Command line for rolls and commands" })).toBeNull();
+    expect(preview()).not.toHaveClass("on");
+    expect(preview()).not.toHaveTextContent("Tap a skill or attribute");
+  });
+
   it("running () diff 1 is refused", async () => {
     render(<NeonShell />);
     await userEvent.click(diffChip());
