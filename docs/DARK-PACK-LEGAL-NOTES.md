@@ -15,7 +15,7 @@ No single licence can cover the whole site, because not all of it is ours to lic
 | Original code and docs | MIT (`LICENSE`) | Anything, including selling it, if they keep the copyright line |
 | Paradox's art, logo and game names (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`) | Dark Pack Agreement | Nothing through us. Each person needs their own acceptance of the Dark Pack, for non-commercial use |
 | The power list (`data/powers/` and its generated copy, `src/lib/powers/data.ts`) | CC BY-SA 3.0 | Reuse and adapt it with credit, under the same licence |
-| The app icon | None confirmed: the image came from seekpng.com, see "App icon" below | Nothing through us, until its artist or licence is known |
+| The app icon | "Personal Use", as SeekPNG marks the image; see "App icon" below | Nothing through us. The artist is unknown, and it is probably a *Supernatural* design |
 
 - **MIT lets others sell the code.** It does not let them sell the Paradox material, because we can't pass that on.
 - **Alternative, if the owner would rather nobody sold the code:** a non-commercial licence such as PolyForm
@@ -46,19 +46,29 @@ Draft message for the owner to send (nobody has sent it):
 
 The source is `assets/logo/kindred-mark.png`; `scripts/icon-render.mjs` draws every icon from it (tab, installed app).
 
-**Source:** the owner downloaded the image, a mark of Cain, from seekpng.com (said on 2026-12-22; the exact page is not
-recorded). **The artist and the licence are still unknown.** SeekPNG's own pages, read on 2026-12-22, don't settle it:
+**Source:** "Mark Of Cain Vinyl Decal - Supernatural Tattoo Cain Mark" on SeekPNG, downloaded by the owner:
+<https://www.seekpng.com/ipng/u2q8t4q8r5e6a9q8_mark-of-cain-vinyl-decal-supernatural-tattoo-cain/> (read 2026-12-22).
 
-- Terms (`seekpng.com/iterm/`): "All Images are Copyright to Their Respective Owners!"
-- DMCA page (`/idmca/`): uploads are only *believed* to be public domain or fair use. Nothing says who checked.
-- About page (`/iabout/`): images are for personal and non-commercial projects, and some were collected from around the
-  internet.
-- No page we read mentions embedding, changing or sharing the images, or promises that uploaders own them.
+What SeekPNG says:
 
-So don't call the icon public domain, and don't put it under MIT. The Dark Pack doesn't cover it either, because it isn't
-Paradox's. The app is free and non-commercial, which fits the About page, but SeekPNG can't give permission for art it
-doesn't own. **Safest fix:** redraw the mark as original art, or find the original artist and their licence, before
-promoting the site. If an owner objects, replace `assets/logo/kindred-mark.png` and run `npm run icons`.
+- **That page:** the licence is "Personal Use", with no explanation. It also calls the image free to download and share,
+  invites people to embed it in a website or blog, and asks them to credit the source.
+- **About page (`/iabout/`):** images are for personal and non-commercial projects, and some were collected from around
+  the internet.
+- **Terms (`/iterm/`):** "All Images are Copyright to Their Respective Owners!"
+- **DMCA page (`/idmca/`):** uploads are only *believed* to be public domain or fair use.
+- No artist or uploader is named, and no page promises that the uploader owned the image.
+
+What that means:
+
+- **It is not public domain,** and it can't go under MIT, which would allow commercial use.
+- **"Personal Use" is a weak fit for an app icon.** The app is free, but it is published for other people, and the mark
+  is redrawn as the app's own logo. The page invites embedding; it doesn't mention either of those.
+- **The design probably isn't SeekPNG's to license.** The title names the TV series *Supernatural*, so the design may
+  belong to the show's owners or to whoever made the decal. The Dark Pack doesn't help: it covers only Paradox's material.
+
+**Safest fix:** replace it with an original mark that isn't based on this image or the show's design, before promoting
+the site. Put the new drawing at `assets/logo/kindred-mark.png` and run `npm run icons`.
 
 ## Checklist for this project
 

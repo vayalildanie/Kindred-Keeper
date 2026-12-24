@@ -160,7 +160,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     trackpad, the 1.09 sizes on touch screens. Page icons are 20px everywhere; clan names have 22px letters.
   - **Tab icon:** linked in `layout.tsx` (Next.js only links `favicon.ico` by itself at the root address, so GitHub
     Pages showed none); `build-sw.mjs` fails a build without the link. Solid mark at 16 and 32px.
-  - **Legal notes** refreshed: which licence covers what, and the app icon's source (seekpng.com, licence unknown).
+  - **Legal notes** refreshed: which licence covers what, and the app icon's source (SeekPNG, "Personal Use", artist unknown).
 - **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 

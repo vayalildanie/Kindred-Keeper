@@ -89,8 +89,8 @@ The one task list. Updated 2026-12-22 (1.10 live on `main`). Architecture and ru
   button is 44px on phones as intended; the tab icon is linked under the GitHub Pages path and solid at tab size; the
   Dark Pack notes cover 1.10. Spec: `docs/superpowers/specs/2026-12-22-v1.10-compact-frame-design.md`, plan:
   `docs/superpowers/plans/2026-12-22-v1.10-compact-frame.md`.
-- [ ] **Owner, for the legal notes:** redraw the app icon, or find the artist and licence of its image
-  (`assets/logo/kindred-mark.png`, from seekpng.com, which doesn't say), before promoting the site; send
+- [ ] **Owner, for the legal notes:** replace the app icon with an original mark before promoting the site
+  (`assets/logo/kindred-mark.png` is a SeekPNG image marked "Personal Use", probably a *Supernatural* design); send
   Paradox the draft message in `docs/DARK-PACK-LEGAL-NOTES.md` if you want an answer on the public repo and the domain.
 
 - [x] **1.09 (2026-12-14, layout, margins & neon icon):** one `--gutter` (`36px` desktop, `20px` phone), centred

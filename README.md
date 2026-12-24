@@ -78,7 +78,7 @@ free, non-commercial use only. Clan, predator type and other game names are Para
 The power list in [`data/powers/`](data/powers/) is adapted from the [Paradox VTM wiki](https://vtm.paradoxwikis.com/Disciplines)
 and shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (see its README).
 The app icon (`assets/logo/`, `public/icons/`, `src/app/favicon.ico`) is not covered by MIT: its image came
-from seekpng.com, and its artist and licence are not known.
+from [SeekPNG](https://www.seekpng.com/ipng/u2q8t4q8r5e6a9q8_mark-of-cain-vinyl-decal-supernatural-tattoo-cain/), which marks it "Personal Use" and names no artist.
 
 Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with
 permission. All rights reserved. For more information please visit worldofdarkness.com.
