@@ -5,9 +5,11 @@ import {
   ALIASES,
   COMMAND_NAMES,
   HELP_LINES,
+  addDiff,
   addTrait,
   completeAt,
   completeLast,
+  diffNumber,
   parseCommand,
   planPool,
   QUICK_POOLS,
@@ -475,6 +477,54 @@ describe("planPool & inline bs (Review Focus 2 & 5)", () => {
     });
     expect(planPool("(dex, stealth); rouse", sheet)).toBeNull();
     expect(planPool("(3);", sheet)).toBeNull();
+  });
+
+  it("plans an empty pool once it has a difficulty (v1.11)", () => {
+    expect(planPool("() diff 2", sheet, 2)).toEqual({
+      total: 0,
+      normal: 0,
+      hunger: 0,
+      surge: 0,
+      surgeNormal: 0,
+      surgeHunger: 0,
+      inlineSurge: false,
+      parts: [],
+      difficulty: 2,
+      rouse: 0,
+    });
+    expect(planPool("()", sheet)).toBeNull();
+    expect(planPool("() bs", sheet)).toBeNull();
+  });
+});
+
+describe("addDiff and diffNumber (v1.11)", () => {
+  it.each([
+    ["", "() diff 1"],
+    ["()", "() diff 1"],
+    ["(dex, stealth)", "(dex, stealth) diff 1"],
+    ["(dex, stealth", "(dex, stealth) diff 1"],
+    ["(dex, ", "(dex) diff 1"],
+    ["(dex, stealth) bs", "(dex, stealth) bs + diff 1"],
+    ["(dex, stealth) bs +", "(dex, stealth) bs + diff 1"],
+    ["(dex) diff 3", "(dex) diff 4"],
+    ["(dex) diff", "(dex) diff 1"],
+    ["(dex) diff + bs", "(dex) diff 1 + bs"],
+    ["(dex) difficulty 3", "(dex) difficulty 4"],
+    ["(dex) vs 3 + bs", "(dex) vs 4 + bs"],
+    ["rouse; (6)", "rouse; (6) diff 1"],
+    ["rouse;", "rouse; () diff 1"],
+  ])("%j becomes %j", (before, after) => expect(addDiff(before)).toBe(after));
+
+  it.each(["rouse", "dex", "(3); rouse", "rouse (dex)"])("%j can't take a difficulty", (line) => {
+    expect(addDiff(line)).toBeNull();
+  });
+
+  it("diffNumber finds the digits in the whole line", () => {
+    expect(diffNumber("rouse; (6) diff 12 + bs")).toEqual({ start: 16, end: 18 });
+    expect(diffNumber("(dex) difficulty 3")).toEqual({ start: 17, end: 18 });
+    expect(diffNumber("rouse;(6) diff 1")).toEqual({ start: 15, end: 16 });
+    expect(diffNumber("(dex)")).toBeNull();
+    expect(diffNumber("(dex) diff ")).toBeNull();
   });
 });
 

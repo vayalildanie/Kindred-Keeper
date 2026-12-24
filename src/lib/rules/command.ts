@@ -331,16 +331,25 @@ export function splitLast(input: string): { head: string; last: string } {
   return { head: `${input.slice(0, i).trimEnd()}; `, last: input.slice(i + 1).trimStart() };
 }
 
-/** The dice preview for the part being typed (after the last ";"); null when that part is not a valid parenthesised roll. */
+/**
+ * The dice preview for the part being typed (after the last ";"); null when that part is not a valid parenthesised roll.
+ * An empty pool with a difficulty ("() diff 1", what the Diff chip starts with) is a plan with `total: 0`.
+ */
 export function planPool(input: string, sheet: Sheet, surge = 0): PoolPlan | null {
   const last = splitLast(input).last.trim();
   const m = last.match(/^([^()]*)\(([^()]*)\)([^()]*)$/);
   if (!m) return null;
   const cleanInner = /[^,\s]\s*,\s*$/.test(m[2]) ? m[2].replace(/,\s*$/, "") : m[2];
   const cleanAfter = /[^+\s]\s*\+\s*$/.test(m[3]) ? m[3].replace(/\+\s*$/, "") : m[3];
-  const c = parseCommand(`${m[1]}(${cleanInner})${cleanAfter}`, sheet);
+  const empty = cleanInner.trim() === "";
+  const c = parseCommand(`${m[1]}(${empty ? "0" : cleanInner})${cleanAfter}`, sheet);
   if (c === null || c.kind !== "roll") return null;
   if (c.bloodSurge && surge > 0) return null;
+  if (empty) {
+    if (c.difficulty === null) return null;
+    const none = { total: 0, normal: 0, hunger: 0, surge: 0, surgeNormal: 0, surgeHunger: 0, inlineSurge: false, parts: [] };
+    return { ...none, difficulty: c.difficulty, rouse: c.rouse ?? 0 };
+  }
 
   const inlineSurge = Boolean(c.bloodSurge && surge === 0);
   const effectiveSurge = inlineSurge ? surgeDice(sheet.bloodPotency) : surge;
@@ -381,6 +390,40 @@ export function addTrait(command: string, name: string): string {
     return inner ? `${before}(${inner}, ${name})` : `${before}(${name})`;
   }
   return `(${v}, ${name})`;
+}
+
+/** A difficulty written after a pool's ")": the word, then its number if there is one. */
+const DIFFICULTY = /\b(?:difficulty|diff|vs|dc)(?![a-z])(?:\s*(\d+))?/i;
+
+/** Where the digits of the difficulty being typed (after the last ";") sit in `command`; null when there are none. */
+export function diffNumber(command: string): { start: number; end: number } | null {
+  const from = command.lastIndexOf(";") + 1;
+  const close = command.indexOf(")", from);
+  if (close < 0) return null;
+  const m = command.slice(close + 1).match(DIFFICULTY);
+  if (!m || m[1] === undefined) return null;
+  const end = close + 1 + m.index! + m[0].length;
+  return { start: end - m[1].length, end };
+}
+
+/**
+ * The command line after pressing Diff: "" → "() diff 1", "(dex) bs" → "(dex) bs + diff 1", "(dex) diff 3" → "(dex) diff 4".
+ * Works on the part after the last ";"; null when that part is not a parenthesised roll ("rouse").
+ */
+export function addDiff(command: string): string | null {
+  const { head, last } = splitLast(command);
+  const m = (/^\s*\/?\s*$/.test(last) ? `${last.trim()}()` : last).match(/^(\s*\/?\s*)\(([^()]*)\)?([^()]*)$/);
+  if (!m) return null;
+  const pool = `${head}${m[1].trim()}(${m[2].trim().replace(/\s*,$/, "")})`;
+  const after = m[3].trim();
+  const now = diffNumber(`()${after}`);
+  if (now) {
+    const at = { start: now.start - 2, end: now.end - 2 };
+    return `${pool} ${after.slice(0, at.start)}${Number(after.slice(at.start, at.end)) + 1}${after.slice(at.end)}`;
+  }
+  if (DIFFICULTY.test(after)) return `${pool} ${after.replace(DIFFICULTY, "$& 1")}`;
+  const others = after.replace(/\s*\+$/, "");
+  return others ? `${pool} ${others} + diff 1` : `${pool} diff 1`;
 }
 
 /** The reminder a roll carries when the player wrote a Rouse check beside it (owner's rule: never rolled for them). */
