@@ -7,7 +7,7 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 
 | File | What it does |
 | --- | --- |
-| `neon-shell.tsx` | The frame: header with the clan badge (and the "Spending XP · N left" chip while spending; it opens Advance), page rail with the clan logo, the page, the receipts column, and the fixed command chips (three hot play chips `Rouse`, `Blood Surge`, `Willpower`, `QUICK_POOLS`, a `chip-gap` spacer, then lowercase `reroll undo redo clear help`). |
+| `neon-shell.tsx` | The frame: header with the clan badge (and the "Spending XP · N left" chip while spending; it opens Advance), page rail with the clan logo, the page, the receipts column, and the fixed command chips (four hot play chips `Diff`, `Blood Surge`, `Willpower`, `Rouse`, `QUICK_POOLS`, a `chip-gap` spacer, then lowercase `reroll undo redo clear help`). |
 | `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, cursor-aware Tab, 1.07 `(` → `()` auto-pairing, step-over `)`, and live skill auto-expansion on `,` / `)` / space) and the dice toast while typing (numbered dice, Hunger and waiting/inline Blood Surge marks, a Rouse reminder). Unlocked (1.05) the command line gives way to "Unlocked for editing. Lock to roll." and a Lock button. Tapping a trait name on Core adds it inside `(...)` while locked (`addTrait`). |
 | `use-roll-log.ts` | Runs commands for the active character, only while locked (a line with `;` runs each part in turn). 1.05: each command saves its receipt, with its `changes`, in the same text as its change; the receipts shown are the file's, plus `help` and refusals shown for the visit only. `undo`, `reroll`, `willpower` and a waiting Blood Surge all read the file; 1.07 adds a per-character in-memory `redo` stack (`redoReceipt`) invalidated on new commands or external taps/edits. `clear` hides the receipts until a reload. |
 | `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`, and combined inline-Blood-Surge roll receipts show a `.rc-bs` Rouse die strip. Each die carries `data-face` for the dice symbols. |
@@ -48,4 +48,9 @@ only through its actions.
   or `36rem` from 1025px).
 - **Control sizes (1.10).** Use the `--h-*` variables on `:root` in `neon.css`, never a fixed height: a mouse or trackpad
   gets the smaller set, touch screens keep the larger one.
+- **Diff chip (1.11).** It edits the line (`addDiff`) and never runs it. Dimmed, it uses `aria-disabled`, not `disabled`, so
+  pressing it keeps the line focused. Anything that writes the line for the player goes through `writeCommand` in
+  `neon-shell.tsx`, which keeps the difficulty's number selected.
+- **Clan name (1.11).** `.sig-logo` never hides beside a page rail: it shrinks before the page buttons do. Only the text
+  sign of a clan without a logo hides in short windows.
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-22 (1.10 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-24 (1.10 live on `main`; 1.11 on branch `v1.11-diff-chip`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -78,11 +78,19 @@ The one task list. Updated 2026-12-22 (1.10 live on `main`). Architecture and ru
   `NEXT_PUBLIC_BASE_PATH`). Browsers keep characters per address: players must export before the move and import after
   it, and reinstall the app if they installed it. See "What the agreement does not mention" in
   `docs/DARK-PACK-LEGAL-NOTES.md`.
+- [ ] **Rooms, shared commands and Google login (research only, not scheduled):** room codes, a Storyteller running
+  commands on players' characters, a log per player, chat later, on Firebase. Research and the owner's open questions:
+  `docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`.
 - [ ] **Before any monetisation:** replace the Paradox material listed in `docs/DARK-PACK-LEGAL-NOTES.md`
   (`public/clan-art/`, `public/dice-art/`, `public/discipline-art/`, `public/dark-pack/`).
 
 ## Done
 
+- [x] **1.11 (2026-12-24, on branch `v1.11-diff-chip`: Diff chip, clan names):** `Diff` adds or raises a difficulty in the
+  typed roll and previews `() diff 1` before any trait is picked; lit chips run Diff, Blood Surge, Willpower, Rouse and
+  stay readable on hover; clan names are back to 28px letters and shrink in short windows instead of hiding. Spec:
+  `docs/superpowers/specs/2026-12-24-v1.11-diff-chip-clan-names-design.md`, plan:
+  `docs/superpowers/plans/2026-12-24-v1.11-diff-chip-clan-names.md`.
 - [x] **1.10 (2026-12-22, live: compact frame, tab icon, legal notes):** the left
   column folds to icons (`kk.rail`); the centre stops at its 1280 look (`--main-max: 718px`) on every page; smaller
   buttons for a mouse or trackpad (touch keeps the 1.09 sizes); 20px page icons; 22px clan letters; Story's Remove

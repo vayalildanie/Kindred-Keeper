@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.10 live on `main`: compact frame, tab icon, legal notes)
+## What is done (1.10 live on `main`; 1.11 built on branch `v1.11-diff-chip`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -161,6 +161,16 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Tab icon:** linked in `layout.tsx` (Next.js only links `favicon.ico` by itself at the root address, so GitHub
     Pages showed none); `build-sw.mjs` fails a build without the link. Solid mark at 16 and 32px.
   - **Legal notes** refreshed: which licence covers what, and the app icon's source (SeekPNG, "Personal Use", artist unknown).
+- **1.11 (2026-12-24, built on branch `v1.11-diff-chip`):** spec `docs/superpowers/specs/2026-12-24-v1.11-diff-chip-clan-names-design.md`,
+  plan `docs/superpowers/plans/2026-12-24-v1.11-diff-chip-clan-names.md`, approved look `docs/mockups/v1.11-look.html`
+  (`sheet: 1.05`–`1.11` files all open, `min: "1.05"`).
+  - **Diff chip:** first of the lit chips, now `Diff`, `Blood Surge`, `Willpower`, `Rouse`. It adds `diff 1` to the typed
+    roll, or raises the number, and never runs it (`addDiff`, `diffNumber` in `command.ts`). On an empty line it writes
+    `() diff 1`, which "About to roll" previews at 0 dice. The number stays selected while traits are tapped, so typing replaces it.
+  - **Clan names** are back at the 1.09 size (28px letters) and show at every window height: they shrink before the page
+    buttons do. 1.10 hid them in short windows.
+  - Lit chips stay readable when pointed at.
+  - **Rooms, shared commands and Google login** are research only (`docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`); nothing is built.
 - **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 

@@ -3,10 +3,10 @@ import { blankSheetText, disciplinesSection } from "@/lib/sheet/blank";
 import { DISCIPLINES } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 
-describe("blank 1.10 text", () => {
-  test("blank text starts with sheet: 1.10, opens with no warnings and all 12 at 0", () => {
+describe("blank 1.11 text", () => {
+  test("blank text starts with sheet: 1.11, opens with no warnings and all 12 at 0", () => {
     const text = blankSheetText();
-    expect(text.startsWith("sheet: 1.10\n")).toBe(true);
+    expect(text.startsWith("sheet: 1.11\n")).toBe(true);
     const r = readSheet(text);
     expect(r.ok && r.warnings).toEqual([]);
     expect(r.ok && r.sheet.disciplines.map((d) => [d.key, d.dots])).toEqual(DISCIPLINES.map((k) => [k, 0]));

@@ -6,6 +6,10 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
+**Version 1.11.** A new **Diff** chip adds a difficulty to the roll you're typing, even before you pick any traits, and
+the lit chips now run Diff, Blood Surge, Willpower, Rouse. The clan names are back to their larger size and show in
+every window, however short. Character files marked `sheet: 1.05` to `1.11` all open unchanged.
+
 **Version 1.10.** The left column folds down to its icons, and the app remembers your choice on each device. The middle
 of every page keeps a comfortable width on large screens instead of stretching. Buttons are smaller with a mouse and
 stay finger-sized on touch screens, the page icons are bigger, and the browser tab shows the app's icon. Character
