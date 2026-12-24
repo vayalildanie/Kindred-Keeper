@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-24 (1.10 live on `main`; 1.11 built on branch `v1.11-diff-chip`, not merged). Repo:
+Updated 2026-12-24 (1.11 live on `main`, merged 2026-12-24, tag `v1.11`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,7 +19,7 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Live version **1.10**; the branch is **1.11** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
+- Live version **1.11** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-24 for v1.11: 73 Vitest files / 1,253 tests, lint 0 errors, types, the root and the Pages builds;
@@ -94,7 +94,7 @@ the Dark Pack.
   (`use-rail-open.ts`, `kk.rail`), the centre capped at its 1280 look (`--main-max: 718px`), control sizes as `--h-*`
   variables (smaller with a mouse, 1.09 sizes on touch), 20px page icons, 22px clan letters, the tab icon linked under
   the Pages path (a build without the link fails), refreshed legal notes. `sheet: 1.05`–`1.10` files all open.
-- **1.11** (2026-12-24, on branch `v1.11-diff-chip`; spec `docs/superpowers/specs/2026-12-24-v1.11-diff-chip-clan-names-design.md`, plan
+- **1.11** (2026-12-24, live; spec `docs/superpowers/specs/2026-12-24-v1.11-diff-chip-clan-names-design.md`, plan
   `docs/superpowers/plans/2026-12-24-v1.11-diff-chip-clan-names.md`, approved look `docs/mockups/v1.11-look.html`): the Diff chip and the
   new chip order, clan names at 28px letters that shrink instead of hiding, readable lit chips on hover.
   `sheet: 1.05`–`1.11` files all open. The rooms, shared commands and Google login research
@@ -152,8 +152,8 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> Version 1.10 is live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after CI), and 1.11 is
-> built on branch `v1.11-diff-chip`. Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
+> It is at version 1.11 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.
 > Saved characters are test data until 2.0: don't add migrations for old saves.

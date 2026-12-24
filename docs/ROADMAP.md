@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-24 (1.10 live on `main`; 1.11 on branch `v1.11-diff-chip`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-24 (1.11 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -86,7 +86,7 @@ The one task list. Updated 2026-12-24 (1.10 live on `main`; 1.11 on branch `v1.1
 
 ## Done
 
-- [x] **1.11 (2026-12-24, on branch `v1.11-diff-chip`: Diff chip, clan names):** `Diff` adds or raises a difficulty in the
+- [x] **1.11 (2026-12-24, live: Diff chip, clan names):** `Diff` adds or raises a difficulty in the
   typed roll and previews `() diff 1` before any trait is picked; lit chips run Diff, Blood Surge, Willpower, Rouse and
   stay readable on hover; clan names are back to 28px letters and shrink in short windows instead of hiding. Spec:
   `docs/superpowers/specs/2026-12-24-v1.11-diff-chip-clan-names-design.md`, plan:
