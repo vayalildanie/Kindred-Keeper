@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-25 (1.11 live on `main`, tag `v1.11`; 1.12 built on branch `v1.12-odds`, not merged). Repo:
+Updated 2026-12-25 (1.12 live on `main`, merged 2026-12-25). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,7 +19,7 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Live version **1.11**; branch `v1.12-odds` is **1.12** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
+- Live version **1.12** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-25 for v1.12: 78 Vitest files / 1,403 tests, lint 0 errors, types, the root and the Pages builds;
@@ -102,7 +102,7 @@ the Dark Pack.
   new chip order, clan names at 28px letters that shrink instead of hiding, readable lit chips on hover.
   `sheet: 1.05`–`1.11` files all open. The rooms, shared commands and Google login research
   (`docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`) is a document only: don't build it without the owner's go-ahead.
-- **1.12** (2026-12-25, built on branch `v1.12-odds`; spec `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`, plan
+- **1.12** (2026-12-25, live; spec `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`, plan
   `docs/superpowers/plans/2026-12-24-v1.12-odds-willpower-notes.md`, approved look `docs/mockups/v1.12-look.html`): exact odds out of 100
   for rolls with a `diff` (`odds.ts`; "Calculate the odds" in Settings, `kk.odds`), a Willpower preview and a chip that writes the
   suggested dice (`willpower.ts`; highest failed first), Tab and Diff finishing a half-typed `di`, an × that clears the line, Notes
@@ -162,7 +162,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.12 (1.11 live, 1.12 on branch `v1.12-odds` until merged) at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.12 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.

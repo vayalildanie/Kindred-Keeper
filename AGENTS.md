@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.11 live on `main`; 1.12 built on branch `v1.12-odds`)
+## What is done (1.12 live on `main`: odds, Willpower preview, Notes)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -171,7 +171,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     buttons do (no room is left below about 350px tall, or 430px with the tall buttons of 760 to 1199px widths). 1.10 hid them in short windows.
   - Lit chips stay readable when pointed at.
   - **Rooms, shared commands and Google login** are research only (`docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`); nothing is built.
-- **1.12 (2026-12-25, built on branch `v1.12-odds`):** spec `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`,
+- **1.12 (2026-12-25, live):** spec `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`,
   plan `docs/superpowers/plans/2026-12-24-v1.12-odds-willpower-notes.md`, approved look `docs/mockups/v1.12-look.html`
   (`sheet: 1.05`–`1.12` files all open, `min: "1.05"`).
   - **Odds:** with a `diff`, "About to roll" shows the chances out of 100 (success, critical, messy critical, failure,

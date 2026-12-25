@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-25 (1.11 live on `main`; 1.12 built on branch `v1.12-odds`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-25 (1.12 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -86,7 +86,7 @@ The one task list. Updated 2026-12-25 (1.11 live on `main`; 1.12 built on branch
 
 ## Done
 
-- [x] **1.12 (2026-12-25, built on branch `v1.12-odds`: odds, Willpower preview, Notes):** odds out of 100 in "About to
+- [x] **1.12 (2026-12-25, live: odds, Willpower preview, Notes):** odds out of 100 in "About to
   roll" when there's a `diff`, counted exactly, with a "Calculate the odds" switch; a Willpower preview of the dice kept
   and re-rolled, and a chip that writes the suggested dice; Tab and Diff finish a half-typed `di`; an × clears the line;
   Notes keep every blank line and grow to 15 lines, with no button. Spec: `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`,
