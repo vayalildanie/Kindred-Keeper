@@ -10,9 +10,12 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `neon-shell.tsx` | The frame: header with the clan badge (and the "Spending XP · N left" chip while spending; it opens Advance), page rail with the clan logo, the page, the receipts column, and the fixed command chips (four hot play chips `Diff`, `Blood Surge`, `Willpower`, `Rouse`, `QUICK_POOLS`, a `chip-gap` spacer, then lowercase `reroll undo redo clear help`). |
 | `command-bar.tsx`, `dice-preview.tsx` | The command line (Enter, history, cursor-aware Tab, 1.07 `(` → `()` auto-pairing, step-over `)`, and live skill auto-expansion on `,` / `)` / space) and the dice toast while typing (numbered dice, Hunger and waiting/inline Blood Surge marks, a Rouse reminder). Unlocked (1.05) the command line gives way to "Unlocked for editing. Lock to roll." and a Lock button. Tapping a trait name on Core adds it inside `(...)` while locked (`addTrait`). |
 | `use-roll-log.ts` | Runs commands for the active character, only while locked (a line with `;` runs each part in turn). 1.05: each command saves its receipt, with its `changes`, in the same text as its change; the receipts shown are the file's, plus `help` and refusals shown for the visit only. `undo`, `reroll`, `willpower` and a waiting Blood Surge all read the file; 1.07 adds a per-character in-memory `redo` stack (`redoReceipt`) invalidated on new commands or external taps/edits. `clear` hides the receipts until a reload. |
-| `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 5`, and combined inline-Blood-Surge roll receipts show a `.rc-bs` Rouse die strip. Each die carries `data-face` for the dice symbols. |
+| `receipt.tsx` | One receipt; normal dice are numbered for `willpower 2 4 6`, and combined inline-Blood-Surge roll receipts show a `.rc-bs` Rouse die strip. Each die carries `data-face` for the dice symbols. |
 | `receipt-list.tsx`, `use-receipt-focus.ts` | The receipts list: one receipt in focus (shown in full), the rest one-line buttons. Tapping a line focuses it, tapping the open heading dismisses it, and any new command (or `undo`, `clear`) hands focus to the newest. Shared by the side panel and Core's phone block. |
 | `use-dice-symbols.ts` | The Dice Symbols setting (More → Settings), per device (`kk.diceSymbols`). On, `.app` gets `dsym` and the tiles show Dark Pack symbols from `public/dice-art/` (`src/lib/dice-art.ts`). |
+| `use-odds.ts` | 1.12: "Calculate the odds" (More → Settings), per device (`kk.odds`, on unless `"off"`). Off, the preview shows no odds. |
+| `preview-clear.tsx` | 1.12: the × on "About to roll" that clears the command line. Shown only while a mouse is over the preview; not on touch screens. |
+| `use-touch.ts` | 1.12: whether the main pointer is a finger. Notes use it: Enter adds a line on touch screens and finishes elsewhere. |
 | `use-receipts-open.ts` | The receipts fold, remembered per device; `SIDE_COLUMN_PX` (760) is the phone/side-column breakpoint. While spending (1.05) it reads as `hidden`: no receipts on any page, the stored fold untouched. |
 | `use-rail-open.ts` | 1.10: the left column's fold (`kk.rail`), remembered per device like the receipts fold. Folded, `.app` gets `nfold`: icons only, each name shown on hover and keyboard focus and always there for screen readers. Phones ignore it. |
 | `use-include-receipts.ts` | The Include Receipts setting (More → Settings, `kk.includeReceipts`, on unless `"0"`): Export keeps the receipts. |
@@ -51,6 +54,8 @@ only through its actions.
 - **Diff chip (1.11).** It edits the line (`addDiff`) and never runs it. Dimmed, it uses `aria-disabled`, not `disabled`, so
   pressing it keeps the line focused. Anything that writes the line for the player goes through `writeCommand` in
   `neon-shell.tsx`, which keeps the difficulty's number selected.
+- **Willpower chip (1.12).** It writes `willpower` and the suggested dice (`suggestWillpower`), selected, and never runs them. The preview,
+  the chip and the command all use `src/lib/rules/willpower.ts`; don't pick dice anywhere else.
 - **Clan name (1.11).** `.sig-logo` has no hide rule beside a page rail: it shrinks, before the page buttons do, down to nothing. Only the text
   sign of a clan without a logo hides in short windows.
 - Tests: `tests/unit/neon/` (Testing Library, by role and name), browser tests in `tests/e2e/`.

@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.11 live on `main`: Diff chip, clan names)
+## What is done (1.11 live on `main`; 1.12 built on branch `v1.12-odds`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -171,6 +171,20 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     buttons do (no room is left below about 350px tall, or 430px with the tall buttons of 760 to 1199px widths). 1.10 hid them in short windows.
   - Lit chips stay readable when pointed at.
   - **Rooms, shared commands and Google login** are research only (`docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`); nothing is built.
+- **1.12 (2026-12-25, built on branch `v1.12-odds`):** spec `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`,
+  plan `docs/superpowers/plans/2026-12-24-v1.12-odds-willpower-notes.md`, approved look `docs/mockups/v1.12-look.html`
+  (`sheet: 1.05`–`1.12` files all open, `min: "1.05"`).
+  - **Odds:** with a `diff`, "About to roll" shows the chances out of 100 (success, critical, messy critical, failure,
+    bestial failure), counted exactly in `src/lib/rules/odds.ts`, never simulated. More → Settings → "Calculate the
+    odds" turns them off (on by default, per device).
+  - **Willpower preview:** typing `willpower` shows which dice stay and which are re-rolled, with the odds when the
+    last roll had a `diff`, or says why it can't run. The Willpower chip writes the suggested dice, selected, and never
+    runs them: as many normal dice as failed, 3 at most, the highest failed first (before 1.12, the lowest).
+  - **Diff:** Tab or the Diff chip finishes a half-typed `di` as `diff 1`; an earlier command changed with Up keeps the change.
+  - **An × on the preview** clears the command line; it shows only while a mouse is over the preview.
+  - **Notes:** Shift+Enter adds as many lines as you like, Enter finishes (on touch screens Enter adds a line), the box
+    grows from 3 to 15 lines, and the "Insert line break" button is gone. The writer (`setNotes` in `edit.ts`) keeps
+    every blank line, and no longer refuses long notes in a character made from the template.
 - **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 

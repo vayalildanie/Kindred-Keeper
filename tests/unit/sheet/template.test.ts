@@ -35,8 +35,8 @@ describe("template and guide", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
   test.each([
-    ["template", "templates/character.yaml", "1.11"],
-    ["public template", "public/character-template.yaml", "1.11"],
+    ["template", "templates/character.yaml", "1.12"],
+    ["public template", "public/character-template.yaml", "1.12"],
     ["Dracula", "templates/examples/dracula.yaml", "1.05"],
   ])("the %s starts with sheet: %s and lists all 12 Disciplines", (_, f, ver) => {
     const t = readFileSync(join(APP, f), "utf8");

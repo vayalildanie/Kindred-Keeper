@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-24 (1.11 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-25 (1.11 live on `main`; 1.12 built on branch `v1.12-odds`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -86,6 +86,11 @@ The one task list. Updated 2026-12-24 (1.11 live on `main`). Architecture and ru
 
 ## Done
 
+- [x] **1.12 (2026-12-25, built on branch `v1.12-odds`: odds, Willpower preview, Notes):** odds out of 100 in "About to
+  roll" when there's a `diff`, counted exactly, with a "Calculate the odds" switch; a Willpower preview of the dice kept
+  and re-rolled, and a chip that writes the suggested dice; Tab and Diff finish a half-typed `di`; an × clears the line;
+  Notes keep every blank line and grow to 15 lines, with no button. Spec: `docs/superpowers/specs/2026-12-24-v1.12-odds-willpower-notes-design.md`,
+  plan: `docs/superpowers/plans/2026-12-24-v1.12-odds-willpower-notes.md`.
 - [x] **1.11 (2026-12-24, live: Diff chip, clan names):** `Diff` adds or raises a difficulty in the
   typed roll and previews `() diff 1` before any trait is picked; lit chips run Diff, Blood Surge, Willpower, Rouse and
   stay readable on hover; clan names are back to 28px letters and shrink in short windows instead of hiding. Spec:
@@ -212,8 +217,8 @@ The one task list. Updated 2026-12-24 (1.11 live on `main`). Architecture and ru
     it; every new command opens its own. Up and Down stay with the command line.
 - **1.02 (2026-11-30, live):** one squashed commit on `main`; its specs and plans are listed in
   `docs/superpowers/README.md`.
-  - `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the lowest
-    failed ones by default, or picked by the numbers on the receipt (`willpower 2 5`). Refused as **Impaired** when
+  - `willpower` (alias `wp`): 1 superficial Willpower to re-roll up to 3 normal dice, never Hunger dice; the highest
+    failed ones by default (the lowest until 1.12), or picked by the numbers on the receipt (`willpower 2 4 6`). Refused as **Impaired** when
     every Willpower box is damaged, and once per roll. Replaces 1.01's `wp reroll`. `reroll` stays free.
   - `bloodsurge` (alias `bs`): a Rouse die, then dice by Blood Potency added to the next dice-pool roll, marked in the
     preview and on the receipt; safe through `undo`, `reroll` and `willpower`. Spec

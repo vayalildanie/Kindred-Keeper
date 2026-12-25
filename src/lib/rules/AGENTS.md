@@ -23,6 +23,8 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
 | `run-command.ts` | `runCommand`: rolls (including `specialty` and atomic inline `bs`), Rouse checks (one shared `rouseDie`), `bloodsurge`, `mend`, `rest`, `willpower`, Hunger, feeding, damage, stains, Humanity, experience. Returns a receipt and, when a value changed, the new text. |
 | `receipt-entry.ts` | 1.05: between a saved receipt and one on screen. `toReceipt` (a command's result plus its `changes` → a `SavedReceipt`), `toEntry` (back to a screen receipt), `lastRollFrom` and `waitingSurge` (the last roll and a waiting Blood Surge, read from the receipts), `nextNo`, `stamp`. |
+| `odds.ts` | 1.12: a roll's chances, counted exactly over the ten faces, never simulated. `chances(normal, hunger, difficulty, kept)`, `poolOdds` (a typed pool; null without a difficulty), `oddsText` (whole numbers out of 100). Outcomes follow `summarizeRoll`. |
+| `willpower.ts` | 1.12: the one rule for a Willpower re-roll, shared by the command, the preview and the chip. `planWillpower` (the dice, or why it can't run), `previewWillpower` (from typed text), `suggestWillpower` (the line the chip writes, and what to select), `willpowerOdds` (kept dice stay fixed). |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
 | `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
@@ -40,7 +42,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 - `redo`: reverts `undo` via `redoReceipt` in `src/lib/sheet/changes.ts` and the per-character stack in
   `use-roll-log.ts`, restoring the exact undone `SavedReceipt` and dice without re-rolling.
 - A pool's Hunger dice are the character's current Hunger, capped at the pool size.
-- `willpower`: 1 superficial Willpower; re-rolls up to 3 normal dice (the lowest failed ones, or the ones picked
+- `willpower`: 1 superficial Willpower; re-rolls up to 3 normal dice (the highest failed ones, or the ones picked
   by number); never a Hunger die; once per roll; refused as Impaired when every Willpower box is damaged.
 - `reroll` is free: it undoes the last roll and runs the same command again (in the roll log, not here).
 - Rouse check: 1–5 raises Hunger; at Hunger 5 it warns of frenzy instead.
