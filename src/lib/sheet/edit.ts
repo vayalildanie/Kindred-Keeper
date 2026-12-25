@@ -308,8 +308,8 @@ function writeTopScalar(text: string, key: string, value: string, quoted = false
       if (/^[|>]/.test(oldSlice)) {
         const nlIdx = oldSlice.indexOf("\n");
         const firstLine = nlIdx >= 0 ? stripCr(oldSlice.slice(0, nlIdx)) : oldSlice;
-        const hdrMatch = /^[|>][+-]?\d*(.*)$/.exec(firstLine);
-        const headerComment = hdrMatch ? hdrMatch[1] : "";
+        // The sign and the indent digit come in either order: "|-2" or "|2-".
+        const headerComment = /^[|>](?:[+-]\d?|\d[+-]?)?(\s.*)$/.exec(firstLine)?.[1] ?? "";
         let nextVal = /^[|>]/.test(body) ? withHeaderComment(body, headerComment) : body + headerComment;
         end = v.range[0] + nextVal.length;
         // The old block's slice includes its closing line break; the new text's own last one is part of the value.
@@ -336,23 +336,26 @@ function writeTopScalar(text: string, key: string, value: string, quoted = false
   return done(s);
 }
 
-/** Writes top-level `notes:` (added if missing), keeping comments, BOM and EOL. Refuses non-scalar notes. */
-export function setNotes(text: string, value: string): string {
+/** `writeTopScalar`, checked: the file still opens and `key` reads back as exactly `value`. */
+function writeText(text: string, key: string, value: string): string {
   // A readable block where that works; on one quoted line where it wouldn't (indented comments right below, say).
   for (const quoted of [false, true]) {
-    const out = writeTopScalar(text, "notes", value, quoted);
-    const after = readSheet(out);
-    if (after.ok && after.sheet.notes === value) return out;
+    const out = writeTopScalar(text, key, value, quoted);
+    if (!readSheet(out).ok) continue;
+    const written = find(parseDocument(load(out).text, { version: "1.2" }).contents as YAMLMap, key)?.value;
+    if (isScalar(written) && written.value === value) return out;
   }
-  throw new Error("notes can't be edited safely");
+  throw new Error(`${key} can't be edited safely`);
+}
+
+/** Writes top-level `notes:` (added if missing), keeping comments, BOM and EOL. Refuses non-scalar notes. */
+export function setNotes(text: string, value: string): string {
+  return writeText(text, "notes", value);
 }
 
 /** Writes a top-level Story scalar (`concept`, `sire`, `ambition`, `desire`, `predator_type`). */
 export function setStoryText(text: string, field: StoryScalarField, value: string): string {
-  const out = writeTopScalar(text, field, value);
-  const after = readSheet(out);
-  if (!after.ok) throw new Error(`${field} can't be edited safely`);
-  return out;
+  return writeText(text, field, value);
 }
 
 /** Removes a top-level Story scalar key (used by undo when the key was originally absent). */

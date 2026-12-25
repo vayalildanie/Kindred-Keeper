@@ -77,6 +77,26 @@ describe("the Willpower chip writes the dice it suggests (v1.12)", () => {
     expect(chip()).not.toHaveClass("sel");
   });
 
+  it("tapping a trait after a chained Willpower keeps the command before it (final review)", async () => {
+    await rolled();
+    await userEvent.type(input(), "rouse; willpower 2 3");
+    await userEvent.click(screen.getByRole("button", { name: "Stealth" }));
+    expect(input()).toHaveValue("rouse; (stealth)");
+  });
+
+  it("tells screen readers that the chip is ready to run, and why Willpower can't (final review)", async () => {
+    await rolled();
+    expect(chip()).toHaveAttribute("aria-pressed", "false");
+    expect(input()).not.toHaveAttribute("aria-describedby");
+    await userEvent.click(chip());
+    expect(chip()).toHaveAttribute("aria-pressed", "true");
+    expect(input()).not.toHaveAttribute("aria-describedby");
+    await userEvent.keyboard("9");
+    expect(input()).toHaveAccessibleDescription("There is no normal die 9");
+    const rouse = within(screen.getByRole("group", { name: "Quick rolls" })).getByRole("button", { name: "Rouse" });
+    expect(rouse).not.toHaveAttribute("aria-pressed");
+  });
+
   it("replaces a roll that was being typed", async () => {
     await rolled();
     await userEvent.type(input(), "(str");

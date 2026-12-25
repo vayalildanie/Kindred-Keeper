@@ -15,7 +15,7 @@ import { previewWillpower, suggestWillpower, willpowerOdds } from "@/lib/rules/w
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DiceKey } from "./dice-key";
-import { DicePreview } from "./dice-preview";
+import { DicePreview, REFUSAL_ID } from "./dice-preview";
 import { OldFormatNotice } from "./old-format-notice";
 import { PAGES, ReceiptsToggle, type PageKey, type PageProps } from "./page-parts";
 import { AdvancePage } from "./pages/advance-page";
@@ -117,8 +117,7 @@ export function NeonShell() {
     const el = inputRef.current;
     const at = diffNumber(command);
     const selected = at !== null && el?.selectionStart === at.start && el.selectionEnd === at.end;
-    // After "willpower 2 3" a trait can only start a new roll.
-    const next = addTrait(typedWillpower ? "" : command, name);
+    const next = addTrait(command, name);
     writeCommand(next, selected ? diffNumber(next) : null);
   }
 
@@ -182,6 +181,7 @@ export function NeonShell() {
             chips={chips}
             sheet={sheet}
             inputRef={inputRef}
+            describedBy={typedWillpower?.ok === false ? REFUSAL_ID : undefined}
             locked={active.locked}
             onLock={() => lockGuard.guard(() => active.actions.setLocked(true))}
           />

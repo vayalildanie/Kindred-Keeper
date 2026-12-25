@@ -25,7 +25,7 @@ export interface Chip {
   onPress?: () => void;
   /** Shown dimmed, and does nothing. Not `disabled`: pressing it must not take the focus and close the pop-up. */
   dim?: boolean;
-  /** Ringed: the line is this chip's command, and pressing it again runs it (Willpower). */
+  /** Ringed: the line is this chip's command, and pressing it again runs it (Willpower). Read out as a pressed button. */
   on?: boolean;
 }
 
@@ -38,6 +38,8 @@ export interface CommandBarProps {
   chips: Chip[];
   sheet: Sheet;
   inputRef: RefObject<HTMLInputElement | null>;
+  /** Id of the text saying why the typed command can't run, while the pop-up shows one. */
+  describedBy?: string;
   /** Unlocked (1.05): no command line, only a line saying so and a Lock button. */
   locked: boolean;
   onLock(): void;
@@ -176,7 +178,7 @@ function deriveInsertedKey(
   return { start: pos, key: ch };
 }
 
-function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, inputRef }: CommandBarProps) {
+function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, inputRef, describedBy }: CommandBarProps) {
   const [cursor, setCursor] = useState<number | null>(null);
   const draft = useRef("");
   /** What to select once the new value is in the input; `start` equals `end` for a plain cursor. */
@@ -307,6 +309,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
           autoCapitalize="off"
           spellCheck={false}
           aria-label="Command line for rolls and commands"
+          aria-describedby={describedBy}
           placeholder="try: (dex, stealth) diff 3 · bs · rouse · help"
           value={value}
           onChange={handleChange}
@@ -338,6 +341,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
                 type="button"
                 className={`chip${c.hot ? " hot" : ""}${c.on ? " sel" : ""}`}
                 aria-disabled={c.dim || undefined}
+                aria-pressed={c.on}
                 onClick={() => {
                   if (c.dim) return;
                   if (c.onPress) c.onPress();

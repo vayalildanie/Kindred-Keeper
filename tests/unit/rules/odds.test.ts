@@ -99,6 +99,16 @@ describe("oddsText: out of 100", () => {
     ["a part never above its row", o({ success: 0.875, failure: 0.125, bestial: 0.125 }), { success: "88/100", critical: null, messy: null, failure: "12/100", bestial: "12/100" }],
   ])("%s", (_, odds, text) => expect(oddsText(odds)).toEqual(text));
 
+  it("0/100 and 100/100 mean exactly that, however long the odds (final review)", () => {
+    expect(oddsText(chances(30, 0, 1))).toMatchObject({ success: "over 99/100", failure: "under 1/100", bestial: null });
+    expect(oddsText(chances(28, 2, 1))).toMatchObject({ success: "over 99/100", failure: "under 1/100", bestial: "under 1/100" });
+    expect(oddsText(chances(10, 0, 20))).toMatchObject({ success: "under 1/100", critical: "under 1/100", messy: null, failure: "over 99/100" });
+    expect(oddsText(chances(10, 0, 21))).toMatchObject({ success: "0/100", critical: null, failure: "100/100" });
+    // Certain whatever the re-rolled dice show: two kept tens, and a kept Hunger 1 that can't be made good.
+    expect(oddsText(chances(3, 0, 2, [n(10), n(10)]))).toMatchObject({ success: "100/100", critical: "100/100", failure: "0/100" });
+    expect(oddsText(chances(3, 0, 9, [h(1)]))).toMatchObject({ success: "0/100", failure: "100/100", bestial: "100/100" });
+  });
+
   it("success and failure add up to 100, and nothing possible reads 0/100", () => {
     for (let normal = 0; normal <= 8; normal++)
       for (let hunger = 0; hunger <= 5; hunger++)

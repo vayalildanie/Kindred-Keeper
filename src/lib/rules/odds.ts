@@ -108,12 +108,8 @@ export interface OddsText {
   bestial: string | null;
 }
 
-const NONE = 1e-9;
-
-/** "0/100" and "100/100" mean exactly that; anything that near reads "under 1/100" or "over 99/100". */
+/** A chance that is neither impossible nor certain, so never "0/100" or "100/100". */
 function outOf100(p: number): string {
-  if (p < NONE) return "0/100";
-  if (p > 1 - NONE) return "100/100";
   if (p <= 0.005) return "under 1/100";
   if (p >= 0.995) return "over 99/100";
   return `${Math.round(p * 100)}/100`;
@@ -127,19 +123,21 @@ function rest(success: string): string {
 }
 
 export function oddsText(o: Odds): OddsText {
-  const success = outOf100(o.success);
+  // What can't happen is never counted, so it is exactly 0 however long the odds of the rest.
+  const success = o.success === 0 ? "0/100" : o.failure === 0 ? "100/100" : outOf100(o.success);
   const failure = rest(success);
   /** A part never reads higher than its row: 12.5 rounds up, but the row may have been rounded down. */
-  const part = (p: number, row: string) => {
-    if (p < NONE) return null;
+  const part = (p: number, whole: number, row: string) => {
+    if (p === 0) return null;
+    if (p === whole) return row;
     const text = outOf100(p);
     return parseInt(text, 10) > parseInt(row, 10) ? row : text;
   };
   return {
     success,
-    critical: part(o.critical, success),
-    messy: part(o.messy, success),
+    critical: part(o.critical, o.success, success),
+    messy: part(o.messy, o.success, success),
     failure,
-    bestial: part(o.bestial, failure),
+    bestial: part(o.bestial, o.failure, failure),
   };
 }

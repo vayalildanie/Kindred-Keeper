@@ -522,6 +522,10 @@ describe("addDiff and diffNumber (v1.11)", () => {
     ["di", "() diff 1"],
     ["diff", "() diff 1"],
     ["rouse; di", "rouse; () diff 1"],
+    // A half-typed word anywhere among the modifiers, and beside a difficulty (final review).
+    ["(dex) di + bs", "(dex) diff 1 + bs"],
+    ["(dex) bs + d + specialty", "(dex) bs + diff 1 + specialty"],
+    ["(dex) di + diff 2", "(dex) diff 3"],
   ])("%j becomes %j", (before, after) => expect(addDiff(before)).toBe(after));
 
   it.each(["rouse", "dex", "(3); rouse", "rouse (dex)", "d"])("%j can't take a difficulty", (line) => {
@@ -545,6 +549,16 @@ describe("addTrait, quickPools, completeAt and completeLast (v1.07)", () => {
     expect(addTrait("(dexterity) diff 2", "stealth")).toBe("(dexterity, stealth) diff 2");
     expect(addTrait("bs; (dex)", "stealth")).toBe("bs; (dex, stealth)");
     expect(addTrait("rouse;", "stealth")).toBe("rouse; (stealth)");
+  });
+
+  it.each([
+    ["willpower 2 3", "(stealth)"],
+    ["wp", "(stealth)"],
+    ["/WP 2, ", "(stealth)"],
+    ["rouse; willpower 2 3", "rouse; (stealth)"],
+    ["(dex) diff 2; wp", "(dex) diff 2; (stealth)"],
+  ])("after %j a tapped trait starts a new roll (final review)", (line, after) => {
+    expect(addTrait(line, "stealth")).toBe(after);
   });
 
   it("QUICK_POOLS is exactly (dex, stealth), (int, investigation), (cha, persuasion), each a roll (v1.08)", () => {
@@ -592,6 +606,9 @@ describe("addTrait, quickPools, completeAt and completeLast (v1.07)", () => {
     ["(dex) di|", "(dex) diff 1", "1"],
     ["(dex) diff|", "(dex) diff 1", "1"],
     ["(dex) di| + bs", "(dex) diff 1 + bs", "1"],
+    ["(dex) diff 2 + di|", "(dex) diff 2", "2"],
+    ["(dex) di| + diff 2", "(dex) diff 2", "2"],
+    ["rouse; (dex) diff 12 + bs + di|", "rouse; (dex) diff 12 + bs", "12"],
     ["di|", "() diff 1", "1"],
     ["diff|", "() diff 1", "1"],
     ["(3); (dex) di|", "(3); (dex) diff 1", "1"],

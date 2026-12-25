@@ -267,6 +267,19 @@ describe("setStoryText (1.09)", () => {
   });
 });
 
+describe("setStoryText reads back what it wrote (final review, v1.12)", () => {
+  test.each(["|2-", ">2-", "|-2", "|2+", "|2"])("replacing a %s block leaves nothing of its header in the value", (header) => {
+    const start = sheetText(`concept: ${header}   # keep\n  old\nsire: Celeste\n`);
+    for (const value of ["new", "one\ntwo"]) {
+      const out = setStoryText(start, "concept", value);
+      const r = readSheet(out);
+      expect(r.ok && r.sheet.concept).toBe(value);
+      expect(r.ok && r.sheet.sire).toBe("Celeste");
+      expect(out).toContain("   # keep\n");
+    }
+  });
+});
+
 describe("setNotes keeps every blank line (v1.12)", () => {
   const trackingAt = (t: string) => t.slice(t.indexOf("tracking:")).trimEnd();
   const starts: [string, string][] = [
@@ -276,6 +289,9 @@ describe("setNotes keeps every blank line (v1.12)", () => {
     ["block", "notes: |   # keep\n  old\n"],
     ["stripped block", "notes: |-\n  old\n"],
     ["kept block", "notes: |+\n  old\n\n"],
+    ["stripped block, digit first", "notes: |2-   # keep\n  old\n"],
+    ["stripped block, digit last", "notes: |-2   # keep\n  old\n"],
+    ["kept block, digit first", "notes: |2+\n  old\n\n"],
     ["folded block", "notes: >\n  old\n"],
     ["trailing spaces", "notes:     \n"],
   ];

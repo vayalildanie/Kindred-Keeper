@@ -3,7 +3,7 @@
  * and the Willpower chip all ask here, so they can't disagree.
  */
 import type { Sheet, Track } from "@/lib/sheet/types";
-import { expandAlias, parseCommand, splitLast } from "./command";
+import { isWillpowerLine, parseCommand, splitLast } from "./command";
 import { autoPicks, normalIndexes, type Roll } from "./dice";
 import { chances, type Odds } from "./odds";
 
@@ -36,10 +36,8 @@ export function planWillpower(last: Roll | null, track: Track, picks: number[] |
  * ("(dex) diff 2; willpower") there is nothing to show: the roll it would re-roll doesn't exist yet.
  */
 export function previewWillpower(input: string, sheet: Sheet, last: Roll | null): WillpowerPlan | null {
-  if (splitLast(input).head) return null;
-  const line = expandAlias(input).replace(/[\s,]+$/, "");
-  if (!/^\s*\/?willpower(?:[\s,]+\d+)*$/i.test(line)) return null;
-  const c = parseCommand(line, sheet);
+  if (splitLast(input).head || !isWillpowerLine(input)) return null;
+  const c = parseCommand(input.replace(/[\s,]+$/, ""), sheet);
   if (c?.kind === "error") return refuse(c.message);
   return c?.kind === "willpower" ? planWillpower(last, sheet.tracking.willpower, c.picks) : null;
 }

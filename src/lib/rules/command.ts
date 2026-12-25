@@ -368,6 +368,11 @@ export function planPool(input: string, sheet: Sheet, surge = 0): PoolPlan | nul
   };
 }
 
+/** A line that is just a Willpower command, with or without die numbers ("wp", "willpower 2 3,"). */
+export function isWillpowerLine(line: string): boolean {
+  return /^\s*\/?(?:willpower|wp)(?:[\s,]+\d+)*[\s,]*$/i.test(line);
+}
+
 /**
  * The command line after tapping a trait: "" → "(dexterity)", "()" → "(dexterity)",
  * "(dexterity) diff 2" → "(dexterity, stealth) diff 2".
@@ -376,7 +381,8 @@ export function addTrait(command: string, name: string): string {
   const { head, last } = splitLast(command);
   if (head) return head + addTrait(last, name);
   const v = command.trim();
-  if (!v) return `(${name})`;
+  // After "willpower 2 3" a trait can only start a new roll.
+  if (!v || isWillpowerLine(v)) return `(${name})`;
   const open = v.indexOf("(");
   if (open >= 0) {
     const before = v.slice(0, open);
@@ -406,6 +412,21 @@ export function diffNumber(command: string): { start: number; end: number } | nu
   return { start: end - m[1].length, end };
 }
 
+/** Finishes a half-typed "d", "di" or "dif" among a roll's modifiers as "diff"; dropped when the roll has one already. */
+function finishDiff(modifiers: string): string {
+  const half = /(?:^|\s+)(?:d|di|dif)$/i;
+  const parts = modifiers.split("+").map((p) => p.trim());
+  if (!parts.some((p) => half.test(p))) return modifiers;
+  let has = DIFFICULTY.test(modifiers);
+  const done = parts.flatMap((p) => {
+    if (!half.test(p)) return [p];
+    const word = has ? "" : "diff";
+    has = true;
+    return [p.replace(half, ""), word];
+  });
+  return done.filter(Boolean).join(" + ");
+}
+
 /**
  * The command line after pressing Diff: "" → "() diff 1", "(dex) bs" → "(dex) bs + diff 1", "(dex) diff 3" → "(dex) diff 4".
  * A half-typed "diff" is finished: "(dex) di" → "(dex) diff 1". Works on the part after the last ";"; null when that part is not a parenthesised roll ("rouse").
@@ -416,7 +437,7 @@ export function addDiff(command: string): string | null {
   const m = (empty ? `${empty[1]}()` : last).match(/^(\s*\/?\s*)\(([^()]*)\)?([^()]*)$/);
   if (!m) return null;
   const pool = `${head}${m[1].trim()}(${m[2].trim().replace(/\s*,$/, "")})`;
-  const after = m[3].trim().replace(/(?:^|\s*\+\s*|\s+)(?:d|di|dif)$/i, "");
+  const after = finishDiff(m[3].trim());
   const now = diffNumber(`()${after}`);
   if (now) {
     const at = { start: now.start - 2, end: now.end - 2 };
@@ -443,6 +464,15 @@ export interface Completion {
   value: string;
   cursor: number;
   select?: { start: number; end: number };
+}
+
+/** Tab on a second "di" in a roll that has its difficulty: drops the word and selects the number there. Else null. */
+function keepDifficulty(before: string, after: string): Completion | null {
+  const close = before.indexOf(")") + 1;
+  const mods = [before.slice(close).trim().replace(/\s*\+$/, ""), after.trim().replace(/^\+\s*/, "")];
+  const value = `${before.slice(0, close)} ${mods.filter(Boolean).join(" + ")}`;
+  const select = /^\s*\d/.test(after) ? null : diffNumber(value);
+  return select && { value, cursor: select.end, select };
 }
 
 /** `before` ends in "diff": keeps the number that follows, or adds a 1, and selects it. */
@@ -493,7 +523,7 @@ function completeSegmentAt(seg: string, segCursor: number): Completion | null {
     }
     if (!hit) return null;
     const nextBefore = `${before.slice(0, modStart)}${lead}${hit}`;
-    if (hit === "diff") return completeDiff(nextBefore, after);
+    if (hit === "diff") return keepDifficulty(before.slice(0, modStart), after) ?? completeDiff(nextBefore, after);
     return { value: nextBefore + after, cursor: nextBefore.length };
   }
 

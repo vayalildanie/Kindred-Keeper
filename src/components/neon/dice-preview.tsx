@@ -4,6 +4,9 @@ import { oddsText, type Odds } from "@/lib/rules/odds";
 import type { WillpowerPlan } from "@/lib/rules/willpower";
 import { PreviewClear } from "./preview-clear";
 
+/** The line saying why Willpower can't run: the command line points screen readers to it. */
+export const REFUSAL_ID = "kk-cmd-why";
+
 export interface DicePreviewProps {
   /** The roll about to run, or the one that just ran. */
   plan: PoolPlan | null;
@@ -131,7 +134,9 @@ function WillpowerDice({ plan, label }: { plan: WillpowerPlan; label: string }) 
         <div className="pv-h">
           <span>{label}</span> <b>Willpower</b>
         </div>
-        <p className="pv-no">{plan.reason}</p>
+        <p className="pv-no" id={REFUSAL_ID}>
+          {plan.reason}
+        </p>
       </>
     );
   }
