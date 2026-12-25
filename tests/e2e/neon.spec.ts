@@ -1123,3 +1123,31 @@ test("v1.12: the Willpower preview and odds fit the screen", async ({ page }, te
   await expect(preview).toContainText(/Keeping.*Rerolling.*Success \S+.*Failure/);
   await fits();
 });
+
+test("v1.12: the × shows on mouse hover and only it catches clicks", async ({ page }, testInfo) => {
+  test.skip(isPhone(testInfo), "needs a mouse");
+  await withMarguerite(page);
+  await go(page, "Core");
+  await page.mouse.move(5, 5);
+  await input(page).fill("(dex, stealth) diff 3");
+  const preview = page.getByTestId("dice-preview");
+  const x = preview.locator(".pv-x");
+  await expect(preview).toHaveCSS("opacity", "1");
+  await expect(x).toHaveCSS("opacity", "0");
+  await expect(x).toHaveCSS("pointer-events", "none");
+
+  const box = (await preview.boundingBox())!;
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(cx, cy);
+  await expect(x).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.closest(".pv") ?? null, [cx, cy])).toBeNull();
+
+  const b = (await x.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(x).toHaveCSS("opacity", "1");
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(input(page)).toHaveValue("");
+  await expect(input(page)).toBeFocused();
+  await expect(preview).not.toHaveClass(/\bon\b/);
+});

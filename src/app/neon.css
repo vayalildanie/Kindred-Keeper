@@ -345,6 +345,10 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .pv p{margin:0;font-size:10.5px;color:var(--ink)}
 .pv p.safe{color:var(--mute)}
 .pv p.pv-no{margin-top:8px}
+/* The × that clears the line. Unless a mouse is near, it can't be seen or clicked: the page behind stays in reach */
+.pv-x{position:absolute;top:-11px;right:-11px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1.5px solid var(--accent);border-radius:50%;background:#0a0b0e;color:var(--tube);font:700 13px/1 var(--sans);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .12s}
+.pv-x.near{opacity:1;pointer-events:auto}
+.pv-x:hover{background:var(--accent);color:var(--on-accent)}
 /* A Willpower re-roll: the dice that stay, and the ones rolled again */
 .wprow{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:14px;margin:12px 0 4px}
 .wprow .wl{padding-top:9px;font:700 10.5px var(--sans);color:var(--mute)}
@@ -358,7 +362,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .odds .ov{font-size:14px;color:var(--tube);font-variant-numeric:tabular-nums;white-space:nowrap}
 .odds .od{display:flex;flex-wrap:wrap;gap:0 12px}
 .odds .od b{color:var(--ink);font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.pv{transition:none}}
+@media (prefers-reduced-motion:reduce){.pv,.pv-x{transition:none}}
 @media (max-width:759px){
 .pv{bottom:calc(192px + env(safe-area-inset-bottom))}
 .app{--gutter:20px;display:block}

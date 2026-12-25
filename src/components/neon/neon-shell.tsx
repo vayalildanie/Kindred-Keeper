@@ -318,6 +318,7 @@ export function NeonShell() {
           willpower={typedWillpower}
           odds={showOdds ? typedOdds : null}
           label={typedPlan || typedWillpower ? "About to roll" : "Rolling"}
+          onClear={typedPlan || typedWillpower ? () => writeCommand("") : undefined}
         />
         <p className="sr" aria-live="polite">
           {latest?.text ?? ""}

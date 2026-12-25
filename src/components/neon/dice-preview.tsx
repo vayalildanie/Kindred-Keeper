@@ -2,6 +2,7 @@ import { rouseReminder, type PoolPlan } from "@/lib/rules/command";
 import type { Roll } from "@/lib/rules/dice";
 import { oddsText, type Odds } from "@/lib/rules/odds";
 import type { WillpowerPlan } from "@/lib/rules/willpower";
+import { PreviewClear } from "./preview-clear";
 
 export interface DicePreviewProps {
   /** The roll about to run, or the one that just ran. */
@@ -11,6 +12,8 @@ export interface DicePreviewProps {
   /** Null hides them: no difficulty, or "Calculate the odds" is off. */
   odds: Odds | null;
   label: string;
+  /** Empties the command line; gives the pop-up its ×. Left out when nothing is being typed. */
+  onClear?: () => void;
 }
 
 /**
@@ -18,7 +21,7 @@ export interface DicePreviewProps {
  * out) when there is nothing to show. Not a live region: screen readers hear the receipt when the roll runs, not every
  * keystroke. Its dice are always numbers: they carry no `data-face`, so Dice Symbols leaves them alone.
  */
-export function DicePreview({ plan, willpower, odds, label }: DicePreviewProps) {
+export function DicePreview({ plan, willpower, odds, label, onClear }: DicePreviewProps) {
   const shown = willpower !== null || plan !== null;
   return (
     <div className={`pv${shown ? " on" : ""}`} data-testid="dice-preview">
@@ -28,6 +31,7 @@ export function DicePreview({ plan, willpower, odds, label }: DicePreviewProps) 
       {odds && !willpower && plan?.inlineSurge && plan.normal > 0 && plan.hunger < 5 && (
         <p className="safe">Counts the 5 in 10 chance that Hunger rises first.</p>
       )}
+      {shown && onClear && <PreviewClear onClear={onClear} />}
     </div>
   );
 }
