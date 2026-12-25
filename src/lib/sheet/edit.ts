@@ -263,23 +263,34 @@ export function setBloodPotency(text: string, value: number): string {
 }
 
 /** Writes a top-level scalar field (`notes` or Story scalar), keeping comments, BOM and EOL. Refuses non-scalar shapes. */
-function writeTopScalar(text: string, key: string, value: string): string {
+function writeTopScalar(text: string, key: string, value: string, quoted = false): string {
   const s = load(text);
+  // A block's last line breaks count: without one at the end of the file, a blank line there would be lost.
+  if (value.endsWith("\n") && !s.text.endsWith("\n")) s.text += s.eol;
   const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
   const root = doc.contents as YAMLMap;
   const pair = find(root, key);
   const raw = stringify({ k: value }, { lineWidth: 0 });
-  const body = raw.slice(3, -1).replace(/\n/g, s.eol);
+  // The library's block for text that starts with a space or tab doesn't read back, so that text is quoted.
+  const body = quoted || /^\n*[ \t]/.test(value) ? JSON.stringify(value) : raw.slice(3, -1).replace(/\n/g, s.eol);
   const stripCr = (str: string) => (str.endsWith("\r") ? str.slice(0, -1) : str);
   const withHeaderComment = (b: string, comment: string) => {
     if (!comment) return b;
     const nl = b.indexOf("\n");
-    return nl >= 0 ? stripCr(b.slice(0, nl)) + comment + b.slice(nl) : b + comment;
+    return nl >= 0 ? stripCr(b.slice(0, nl)) + comment + s.eol + b.slice(nl + 1) : b + comment;
   };
+  /** A "|+" block (text that ends in blank lines) owns every blank line up to the next section. */
+  const keepsBlanks = /^\|\d*\+/.test(body);
+  /** Where the new value's text ends; its closing line break follows, unless the text already has it. */
+  let end: number;
 
   if (!pair) {
-    const at = sectionSlot(s, root, key);
-    splice(s, at, 0, `${key}: ${body}${s.eol}`);
+    let at = sectionSlot(s, root, key);
+    // Indented comments under the section before (the template's examples) stay with it.
+    at += /^(?:(?:[ \t]*\r?\n)*[ \t]+#[^\n]*\n)*/.exec(s.text.slice(at))![0].length;
+    const line = `${key}: ${body}`;
+    splice(s, at, 0, line + s.eol);
+    end = at + line.length;
   } else {
     const v = pair.value as Node | null;
     if (v && !isScalar(v)) throw new Error(`${key} holds a section, not a value`);
@@ -288,11 +299,10 @@ function writeTopScalar(text: string, key: string, value: string): string {
       const nl = s.text.indexOf("\n", colon + 1);
       const tailEnd = nl >= 0 ? (nl > colon + 1 && s.text[nl - 1] === "\r" ? nl - 1 : nl) : s.text.length;
       const trailing = s.text.slice(colon + 1, tailEnd);
-      if (/^[|>]/.test(body) && trailing.trim()) {
-        splice(s, colon + 1, tailEnd - (colon + 1), ` ${withHeaderComment(body, trailing)}`);
-      } else {
-        splice(s, colon + 1, 0, ` ${body}`);
-      }
+      const isBlock = /^[|>]/.test(body);
+      const nextVal = ` ${isBlock && trailing.trim() ? withHeaderComment(body, trailing) : body}`;
+      splice(s, colon + 1, isBlock ? tailEnd - (colon + 1) : 0, nextVal);
+      end = colon + 1 + nextVal.length;
     } else {
       const oldSlice = s.text.slice(v.range[0], v.range[1]);
       if (/^[|>]/.test(oldSlice)) {
@@ -301,30 +311,40 @@ function writeTopScalar(text: string, key: string, value: string): string {
         const hdrMatch = /^[|>][+-]?\d*(.*)$/.exec(firstLine);
         const headerComment = hdrMatch ? hdrMatch[1] : "";
         let nextVal = /^[|>]/.test(body) ? withHeaderComment(body, headerComment) : body + headerComment;
-        if (oldSlice.endsWith("\n") && !nextVal.endsWith("\n")) nextVal += s.eol;
+        end = v.range[0] + nextVal.length;
+        // The old block's slice includes its closing line break; the new text's own last one is part of the value.
+        if (oldSlice.endsWith("\n")) nextVal += s.eol;
+        // The old "|+" block's blank lines also set the next section apart: one stays.
+        if (/^[|>]\d*\+/.test(oldSlice) && !keepsBlanks && /\n[ \t]*\r?\n$/.test(oldSlice) && v.range[1] < s.text.length) nextVal += s.eol;
         splice(s, v.range[0], v.range[1] - v.range[0], nextVal);
       } else {
         const nl = s.text.indexOf("\n", v.range[1]);
         const tailEnd = nl >= 0 ? (nl > v.range[1] && s.text[nl - 1] === "\r" ? nl - 1 : nl) : s.text.length;
         const trailing = s.text.slice(v.range[1], tailEnd);
-        if (/^[|>]/.test(body) && trailing.trim()) {
-          splice(s, v.range[0], tailEnd - v.range[0], withHeaderComment(body, trailing));
-        } else {
-          splice(s, v.range[0], v.range[1] - v.range[0], body);
-        }
+        const isBlock = /^[|>]/.test(body);
+        const nextVal = isBlock && trailing.trim() ? withHeaderComment(body, trailing) : body;
+        splice(s, v.range[0], (isBlock ? tailEnd : v.range[1]) - v.range[0], nextVal);
+        end = v.range[0] + nextVal.length;
       }
     }
   }
 
+  // Blank lines after a block would be read as part of it: all of them after "|+", and any with spaces after the others.
+  const next = s.text.indexOf("\n", end) + 1;
+  const blank = /^[|>]/.test(body) && next > 0 && /^(?:[ \t]*\r?\n)+/.exec(s.text.slice(next));
+  if (blank) splice(s, next, blank[0].length, keepsBlanks ? "" : blank[0].replace(/[ \t]+/g, ""));
   return done(s);
 }
 
 /** Writes top-level `notes:` (added if missing), keeping comments, BOM and EOL. Refuses non-scalar notes. */
 export function setNotes(text: string, value: string): string {
-  const out = writeTopScalar(text, "notes", value);
-  const after = readSheet(out);
-  if (!after.ok || after.sheet.notes !== value) throw new Error("notes can't be edited safely");
-  return out;
+  // A readable block where that works; on one quoted line where it wouldn't (indented comments right below, say).
+  for (const quoted of [false, true]) {
+    const out = writeTopScalar(text, "notes", value, quoted);
+    const after = readSheet(out);
+    if (after.ok && after.sheet.notes === value) return out;
+  }
+  throw new Error("notes can't be edited safely");
 }
 
 /** Writes a top-level Story scalar (`concept`, `sire`, `ambition`, `desire`, `predator_type`). */

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
@@ -262,5 +264,86 @@ describe("setStoryText (1.09)", () => {
     const multi = setStoryText(clean, "concept", "Line 1\nclan: Ventrue");
     const r = readSheet(multi);
     expect(r.ok && r.sheet.clan.label).toBe("Brujah");
+  });
+});
+
+describe("setNotes keeps every blank line (v1.12)", () => {
+  const trackingAt = (t: string) => t.slice(t.indexOf("tracking:")).trimEnd();
+  const starts: [string, string][] = [
+    ["none", ""],
+    ["empty", "notes:\n"],
+    ["quoted", 'notes: "old"   # keep\n'],
+    ["block", "notes: |   # keep\n  old\n"],
+    ["stripped block", "notes: |-\n  old\n"],
+    ["kept block", "notes: |+\n  old\n\n"],
+    ["folded block", "notes: >\n  old\n"],
+    ["trailing spaces", "notes:     \n"],
+  ];
+  /** What stands between the notes and the next section: YAML counts blank lines there as part of a "|+" block. */
+  const gaps: [string, string][] = [
+    ["no gap", ""],
+    ["a blank line", "\n"],
+    ["two blank lines", "\n\n"],
+    ["a line of spaces", "    \n"],
+    ["a blank line and a comment", "\n# play\n"],
+  ];
+  const read = (text: string) => {
+    const r = readSheet(text);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.sheet.notes;
+  };
+
+  test.each(["\n", "\n\n\n", "a\n", "a\n\n\n", "\n\na", " a\n\n", "  \n", "a: #b\n\n"])("%j, wherever notes sit in the file", (value) => {
+    for (const [name, notes] of starts) {
+      for (const [gapName, gap] of [...gaps, ["last in the file", null] as const]) {
+        const last = gap === null;
+        for (const windows of [false, true]) {
+          const where = `${name}, ${gapName}, ${windows ? "CRLF" : "LF"}`;
+          const tracking = "tracking:\n  hunger: 1\n";
+          const lf = last ? `${base}${tracking}${notes}`.trimEnd() : `${base}${notes}${gap}${tracking}`;
+          const start = windows ? crlf(lf) : lf;
+          const once = setNotes(start, value);
+          expect(read(once), where).toBe(value);
+          expect(read(setNotes(once, `${value}z`)), `${where}, second edit`).toBe(`${value}z`);
+          if (notes.includes("# keep")) expect(once, where).toContain("# keep");
+          if (!last) expect(trackingAt(once), where).toBe(trackingAt(start));
+          else expect(once, where).toContain(windows ? crlf(tracking).trimEnd() : tracking.trimEnd());
+          if (gap?.includes("#")) expect(once, where).toContain("# play");
+          if (windows) expect(once.replace(/\r\n/g, ""), where).not.toContain("\n");
+        }
+      }
+    }
+  });
+
+  test("notes that end in blank lines stay a readable block", () => {
+    expect(setNotes(`${base}notes: old\ntracking:\n  hunger: 1\n`, "a\n\n")).toBe(`${base}notes: |+\n  a\n\ntracking:\n  hunger: 1\n`);
+  });
+
+  test("a filled-in template takes notes on several lines, after the example lines of an empty section", () => {
+    const template = readFileSync(join(process.cwd(), "templates/character.yaml"), "utf8")
+      .replace(/^name: +/m, "name: Ana ")
+      .replace(/^clan: +/m, "clan: Brujah ");
+    const out = setNotes(template, "First\n\nSecond\n\n");
+    expect(read(out)).toBe("First\n\nSecond\n\n");
+    expect(out.replace(/notes: \|\+\r?\n {2}First\r?\n\r?\n {2}Second\r?\n\r?\n/, "")).toBe(template.replace(/(# - Always repay a debt\r?\n)\r?\n/, "$1"));
+  });
+
+  test("indented comments right under notes stay comments: the text is quoted instead", () => {
+    for (const start of ["notes:\n  # what happened\n", "notes: old\n  # what happened\n"]) {
+      const out = setNotes(`${base}${start}tracking:\n  hunger: 1\n`, "a\nb\n\n");
+      expect(out).toBe(`${base}notes: "a\\nb\\n\\n"\n  # what happened\ntracking:\n  hunger: 1\n`);
+      expect(read(out)).toBe("a\nb\n\n");
+    }
+  });
+
+  test("the blank line before the next section is still there after typing through blank lines", () => {
+    const after = "\ntracking:\n  hunger: 1\n";
+    const steps = ["a\n", "a\n\n", "a\n\n\n", "a\n\n\nb"];
+    let text = `${base}notes: a\n${after}`;
+    for (const value of steps) {
+      text = setNotes(text, value);
+      expect(text.endsWith(after), JSON.stringify(value)).toBe(true);
+    }
+    expect(text).toBe(`${base}notes: |-\n  a\n\n\n  b\n${after}`);
   });
 });

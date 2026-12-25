@@ -4,10 +4,15 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { canonicalKey } from "@/lib/sheet/names";
 import { Card, PlainValue } from "./read-only";
+import { useTouch } from "./use-touch";
 
+/** As tall as its text; the stylesheet stops it at 15 lines, and then it scrolls. */
 function fitHeight(el: HTMLTextAreaElement) {
+  const { scrollTop } = el;
   el.style.height = "auto";
-  el.style.height = `${el.scrollHeight}px`;
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  // Measuring at "auto" loses the place in a long note.
+  el.scrollTop = scrollTop;
 }
 
 export function StoryNotes({ active }: { active: ActiveSheet }) {
@@ -15,6 +20,7 @@ export function StoryNotes({ active }: { active: ActiveSheet }) {
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
   const composingRef = useRef(false);
   const widthRef = useRef<number | null>(null);
+  const touch = useTouch();
   const value = sheet.notes ?? "";
 
   useEffect(() => {
@@ -44,24 +50,11 @@ export function StoryNotes({ active }: { active: ActiveSheet }) {
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key !== "Enter" || e.shiftKey) return;
+    // Touch keyboards have no Shift+Enter: there Enter adds a line, and tapping outside finishes.
+    if (e.key !== "Enter" || e.shiftKey || touch) return;
     if (composingRef.current || e.nativeEvent.isComposing) return;
     e.preventDefault();
     e.currentTarget.blur();
-  }
-
-  function insertBreak() {
-    const el = boxRef.current;
-    const start = el?.selectionStart ?? value.length;
-    const end = el?.selectionEnd ?? value.length;
-    const next = value.slice(0, start) + "\n" + value.slice(end);
-    active.actions.setNotes(next);
-    requestAnimationFrame(() => {
-      const target = boxRef.current;
-      if (!target) return;
-      target.focus();
-      target.setSelectionRange(start + 1, start + 1);
-    });
   }
 
   return (
@@ -82,10 +75,11 @@ export function StoryNotes({ active }: { active: ActiveSheet }) {
         }}
       />
       <div className="notes-foot">
-        <p className="hint">Saved as you type. Shift+Enter adds a line; Enter finishes.</p>
-        <button type="button" className="btn" onClick={insertBreak}>
-          Insert line break
-        </button>
+        <p className="hint">
+          {touch
+            ? "Saved as you type. Tap outside the box when you're done."
+            : "Saved as you type. Shift+Enter adds a line; Enter finishes."}
+        </p>
       </div>
     </Card>
   );

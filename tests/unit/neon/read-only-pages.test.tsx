@@ -40,7 +40,7 @@ describe("Story page", () => {
     expect(within(main).getByRole("textbox", { name: "Ambition" })).toBeEnabled();
     expect(within(main).getByRole("textbox", { name: "Desire" })).toBeEnabled();
     expect(within(main).getByRole("combobox", { name: "Predator Type" })).toBeEnabled();
-    expect(within(main).getByRole("button", { name: "Insert line break" })).toBeInTheDocument();
+    expect(within(main).queryByRole("button", { name: "Insert line break" })).toBeNull();
     expect(within(main).getByRole("button", { name: "Clear predator type" })).toBeInTheDocument();
     expect(within(main).getByRole("button", { name: "Remove Beautiful" })).toBeInTheDocument();
     expect(within(main).getByRole("button", { name: "Remove Herd" })).toBeInTheDocument();

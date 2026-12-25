@@ -491,11 +491,10 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 @media (max-width:759px){
   .akey-cols,.ckey-grid{grid-template-columns:minmax(0,1fr)}
   .ckey-sec{padding:10px 12px}
-  .notes-foot .btn{min-height:44px}
 }
-.notes-box{display:block;width:100%;min-height:0;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:#0a0b0e;color:var(--ink);font:inherit;line-height:1.45;resize:none;overflow:hidden}
+.notes-box{display:block;width:100%;min-height:0;max-height:calc(15lh + 22px);padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:#0a0b0e;color:var(--ink);font:inherit;line-height:1.45;resize:none;overflow-y:auto}
 .notes-box:focus{outline:none;border-color:var(--accent);box-shadow:var(--glow)}
-.notes-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.notes-foot{margin-top:8px}
 .notes-foot .hint{margin:0}
 .story-in{display:block;width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--edge);border-radius:8px;background:#0a0b0e;color:var(--ink);font:inherit}
 .story-in:focus{outline:none;border-color:var(--accent);box-shadow:var(--glow)}

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { readSheet } from "@/lib/sheet/read";
 import { loadText, setLocked } from "@/lib/storage/sheets";
@@ -11,6 +11,7 @@ beforeEach(() => {
   localStorage.clear();
   setLocked(true);
 });
+afterEach(() => vi.unstubAllGlobals());
 
 async function openStory() {
   render(<NeonShell />);
@@ -58,18 +59,41 @@ describe("Story Notes journal (1.09)", () => {
     expect(r.ok && r.sheet.notes).toBe("");
   });
 
-  it("provides Insert line break at the selection for touch keyboards", async () => {
+  it.each([
+    ["", "\n\n\n"],
+    ["a", "a\n\n\n"],
+  ])("Shift+Enter three times after %j adds three lines, and they are saved (v1.12)", async (text, expected) => {
     const key = seedMarguerite();
     const main = await openStory();
-    const box = within(main).getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
-
+    const box = within(main).getByRole("textbox", { name: "Notes" });
+    await userEvent.clear(box);
     await userEvent.click(box);
-    await userEvent.keyboard("HelloWorld");
-    box.setSelectionRange(5, 5);
-    await userEvent.click(within(main).getByRole("button", { name: "Insert line break" }));
-    expect(box).toHaveValue("Hello\nWorld");
+    await userEvent.keyboard(`${text}{Shift>}{Enter}{Enter}{Enter}{/Shift}`);
+    expect(box).toHaveValue(expected);
     const r = readSheet(loadText(key)!);
-    expect(r.ok && r.sheet.notes).toBe("Hello\nWorld");
+    expect(r.ok && r.sheet.notes).toBe(expected);
+    expect(within(main).queryByRole("button", { name: "Insert line break" })).toBeNull();
+  });
+
+  it("with a mouse, the hint says how Enter works", async () => {
+    seedMarguerite();
+    const main = await openStory();
+    expect(main).toHaveTextContent("Saved as you type. Shift+Enter adds a line; Enter finishes.");
+  });
+
+  it("on a touch screen Enter adds a line and keeps the box open (v1.12)", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {} }));
+    const key = seedMarguerite();
+    const main = await openStory();
+    const box = within(main).getByRole("textbox", { name: "Notes" });
+    await userEvent.clear(box);
+    await userEvent.click(box);
+    await userEvent.keyboard("a{Enter}{Enter}b");
+    expect(box).toHaveFocus();
+    expect(box).toHaveValue("a\n\nb");
+    expect(main).toHaveTextContent("Saved as you type. Tap outside the box when you're done.");
+    const r = readSheet(loadText(key)!);
+    expect(r.ok && r.sheet.notes).toBe("a\n\nb");
   });
 
   it("is editable in locked, unlocked, and spending modes", async () => {

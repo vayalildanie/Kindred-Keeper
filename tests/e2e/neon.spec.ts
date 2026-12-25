@@ -626,8 +626,37 @@ test("1.09 journal: 3-line minimum, grows with lines and viewport narrowing, shr
   await box.fill("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
   const fiveLines = (await box.boundingBox())!.height;
   expect(fiveLines).toBeGreaterThan(empty.height);
+  const scroll = () => box.evaluate((el) => ({ top: el.scrollTop, view: el.clientHeight, all: el.scrollHeight, line: parseFloat(getComputedStyle(el).lineHeight) }));
+  const five = await scroll();
+  expect(five.all, "no scrollbar while every line fits").toBeLessThanOrEqual(five.view);
 
-  await box.press("Enter");
+  // v1.12: it grows to 15 lines, then scrolls, and the line being typed stays in view.
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `Line ${i + 1}`).join("\n");
+  await box.fill(lines(15));
+  const fifteen = (await box.boundingBox())!.height;
+  expect(fifteen).toBeGreaterThan(fiveLines);
+  const full = await scroll();
+  expect(full.all, "no scrollbar at 15 lines").toBeLessThanOrEqual(full.view);
+  await box.fill(lines(40));
+  expect((await box.boundingBox())!.height).toBeCloseTo(fifteen, 0);
+  await box.press("Control+End");
+  await box.press("Shift+Enter");
+  await box.pressSequentially("the end");
+  const end = await scroll();
+  expect(end.all).toBeGreaterThan(end.view);
+  expect(end.all - (end.top + end.view)).toBeLessThanOrEqual(end.line);
+  await box.fill(lines(5));
+
+  if (isPhone(testInfo)) {
+    await box.press("Control+End");
+    await box.press("Enter");
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue(`${lines(5)}\n`);
+    await box.press("Backspace");
+    await box.blur();
+  } else {
+    await box.press("Enter");
+  }
   await expect(box).not.toBeFocused();
   expect(await box.inputValue()).toBe("Line 1\nLine 2\nLine 3\nLine 4\nLine 5");
 
