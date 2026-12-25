@@ -688,6 +688,11 @@ describe("help menu (v1.07)", () => {
     "redo",
   ])("lists %s", (text) => expect(help).toContain(text));
 
+  it("shows three dice in the Willpower example (v1.12)", () => {
+    expect(help).toContain("willpower 2 4 6");
+    expect(help).not.toContain("willpower 2 5");
+  });
+
   it("states the limits and key behaviors", () => {
     expect(help).toMatch(/mend · mend 3 .*up to 3/);
     expect(help).toMatch(/rest 2 .*exactly 2/);

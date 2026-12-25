@@ -74,12 +74,12 @@ export function normalIndexes(roll: Roll): number[] {
   return roll.dice.flatMap((d, i) => (d.hunger ? [] : [i]));
 }
 
-/** The default Willpower pick: the lowest failed (under 6) normal dice, lowest first, at most 3, as die numbers. */
+/** The default Willpower pick: the highest failed (under 6) normal dice, highest first, at most 3, as die numbers. */
 export function autoPicks(roll: Roll): number[] {
   return normalIndexes(roll)
     .map((at, n) => ({ n: n + 1, value: roll.dice[at].value }))
     .filter((d) => d.value < 6)
-    .sort((a, b) => a.value - b.value)
+    .sort((a, b) => b.value - a.value)
     .slice(0, 3)
     .map((d) => d.n);
 }

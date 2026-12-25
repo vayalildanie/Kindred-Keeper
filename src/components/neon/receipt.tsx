@@ -23,7 +23,7 @@ export function rollResult(e: TimedEntry): { cls: string; word: string } {
 
 const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-/** One die. `n` is its number among the normal dice (for `willpower 2 5`); Hunger dice have none. */
+/** One die. `n` is its number among the normal dice (for `willpower 2 4 6`); Hunger dice have none. */
 function Tile({ d, n }: { d: Die; n?: number }) {
   const cls = ["t", d.hunger && "h", d.surge && "s", d.value >= 6 && "ok", d.value === 10 && "ten", d.hunger && d.value === 1 && "one"].filter(Boolean).join(" ");
   return (

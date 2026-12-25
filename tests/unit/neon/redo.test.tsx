@@ -166,7 +166,7 @@ describe("redo in the roll log (v1.07)", () => {
     await type("willpower");
     expect(tracking().willpower.superficial).toBe(2);
     expect(open()).toHaveTextContent("re-roll of No.0001");
-    expect(newestTiles()).toBe("Normal dice: 1 is 9, 2 is 7, 3 is 10. Hunger dice: 8, 4.");
+    expect(newestTiles()).toBe("Normal dice: 1 is 9, 2 is 10, 3 is 7. Hunger dice: 8, 4.");
 
     await type("undo");
     expect(tracking().willpower.superficial).toBe(1);
@@ -180,7 +180,7 @@ describe("redo in the roll log (v1.07)", () => {
     expect(tracking().willpower.superficial).toBe(2);
     expect(open()).toHaveTextContent("No.0002");
     expect(open()).toHaveTextContent("re-roll of No.0001");
-    expect(newestTiles()).toBe("Normal dice: 1 is 9, 2 is 7, 3 is 10. Hunger dice: 8, 4.");
+    expect(newestTiles()).toBe("Normal dice: 1 is 9, 2 is 10, 3 is 7. Hunger dice: 8, 4.");
   });
 
   describe("invalidation (Review Focus 3)", () => {

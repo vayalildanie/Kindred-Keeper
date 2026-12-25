@@ -177,7 +177,10 @@ describe("More page: Command Key reference card (v1.07)", () => {
 
     expect(section).toHaveTextContent("willpower");
     expect(section).toHaveTextContent("wp");
-    expect(section).toHaveTextContent("willpower 2 5");
+    // Three dice in the example (owner, v1.12): two read as if that were the limit.
+    expect(section).toHaveTextContent("willpower 2 4 6");
+    expect(section).toHaveTextContent("up to 3 failed normal dice");
+    expect(section).not.toHaveTextContent("willpower 2 5");
     expect(section.textContent).toMatch(/1 superficial Willpower/i);
     expect(section.textContent).toMatch(/never.*Hunger dice/i);
     expect(section).toHaveTextContent("!");

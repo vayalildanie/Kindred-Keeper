@@ -74,7 +74,7 @@ export const HELP_LINES: readonly string[] = [
   helpLine("rouse · r · rouse 2", "Rouse check, up to 3 (1-5 raises Hunger)"),
   helpLine("bloodsurge · bs", "Rouse die; +dice by Blood Potency on your next roll (or inline after ))"),
   helpLine("willpower · wp", "spend 1 Willpower: re-roll up to 3 failed normal dice"),
-  helpLine("willpower 2 5", "... or the normal dice numbered 2 and 5 on the receipt"),
+  helpLine("willpower 2 4 6", "... or choose up to 3 normal dice by their numbers on the receipt"),
   helpLine("mend · mend 3", "heal superficial Health with blood, up to 3 Rouse checks"),
   helpLine("mend agg", "3 Rouse checks heal 1 aggravated Health (run it again to mend more)"),
   helpLine("rest · rest 2", "recover superficial Willpower by the higher of Composure or Resolve, or exactly 2"),

@@ -99,10 +99,10 @@ function CommandKeyCard() {
           <div className="ckey-ex">
             <code>willpower</code>
             <code>wp</code>
-            <code>willpower 2 5</code>
+            <code>willpower 2 4 6</code>
           </div>
           <p className="hint">
-            Type <code>willpower</code> (or <code>wp</code>) to auto-pick up to 3 lowest failed normal dice from your latest roll, or <code>willpower 2 5</code> to pick up to 3 specific numbered normal dice.
+            Type <code>willpower</code> (or <code>wp</code>) to re-roll up to 3 failed normal dice from your latest roll (the highest, if more than 3 failed). To choose them yourself, add up to 3 dice numbers: <code>willpower 2 4 6</code> re-rolls three dice, <code>willpower 4</code> only one. The Willpower chip writes the suggested numbers for you, ready to change.
           </p>
           <p className="hint">
             Spending Willpower marks 1 superficial Willpower damage, never touches Hunger dice (marked <code>!</code>), is allowed once per roll, and is refused when Willpower is Impaired (no undamaged boxes left).

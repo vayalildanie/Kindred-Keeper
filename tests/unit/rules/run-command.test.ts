@@ -43,7 +43,7 @@ describe("runCommand", () => {
     expect(r.text).toBeUndefined();
   });
 
-  it("willpower re-rolls the lowest failed normal dice in place and marks 1 superficial Willpower", () => {
+  it("willpower re-rolls the failed normal dice in place and marks 1 superficial Willpower", () => {
     const first = run("(dex, stealth)", { rng: seq(2, 3, 9, 1, 1) });
     const r = run("willpower", { lastRoll: first.entry.roll!, rng: seq(8) });
     expect(r.entry.kind).toBe("roll");
@@ -86,7 +86,7 @@ describe("runCommand", () => {
   it("no failed normal dice: says to pick dice by number", () => {
     const first = run("(dex, stealth)", { rng: seq(9, 8, 7, 1, 1) });
     const r = run("willpower", { lastRoll: first.entry.roll! });
-    expect(r.entry).toMatchObject({ kind: "error", text: "No failed normal dice. Pick dice by number, e.g. willpower 1 2" });
+    expect(r.entry).toMatchObject({ kind: "error", text: "No failed normal dice. Pick dice by number, e.g. willpower 1 2 3" });
     expect(r.text).toBeUndefined();
   });
 
@@ -200,7 +200,7 @@ describe("specialty + Hunger + Willpower execution (Review Focus 4)", () => {
     const first = run("(cha, persuasion) specialty", { text: SPEC_TEXT, rng: seq(2, 5, 6, 7, 8, 9, 4, 3) });
     expect(first.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 5, 2]);
     const auto = run("willpower", { text: SPEC_TEXT, lastRoll: first.entry.roll!, rng: seq(10, 7) });
-    expect(auto.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 7, 10]);
+    expect(auto.entry.roll!.dice.filter((d) => !d.hunger).map((d) => d.value)).toEqual([9, 8, 7, 6, 10, 7]);
     expect(sheetOf(auto.text!).tracking.willpower.superficial).toBe(2);
 
     const picked6 = run("willpower 6", { text: SPEC_TEXT, lastRoll: first.entry.roll!, rng: seq(8) });

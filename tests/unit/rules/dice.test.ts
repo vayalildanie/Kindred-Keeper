@@ -87,8 +87,8 @@ describe("re-rolling normal dice (willpower)", () => {
   it("normalIndexes lists the places of normal dice in display order", () => {
     expect(normalIndexes(roll([reg(9), hun(1), reg(2)]))).toEqual([0, 2]);
   });
-  it("autoPicks takes the lowest failed normal dice, at most 3", () => {
-    expect(autoPicks(start)).toEqual([3, 5, 2]);
+  it("autoPicks takes the highest failed normal dice, at most 3 (v1.12)", () => {
+    expect(autoPicks(start)).toEqual([4, 2, 5]);
   });
   it("autoPicks ignores successes and Hunger dice", () => {
     expect(autoPicks(roll([reg(7), reg(2), hun(1)]))).toEqual([2]);

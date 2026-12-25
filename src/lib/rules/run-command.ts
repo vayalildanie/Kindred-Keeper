@@ -6,7 +6,8 @@ import { setTrack, setTracked } from "@/lib/sheet/edit";
 import type { Sheet, Track } from "@/lib/sheet/types";
 import { mendAmount, surgeDice } from "./blood-surge";
 import { HELP_LINES, rouseReminder, surgePart, type Command } from "./command";
-import { autoPicks, newRoll, normalIndexes, rerollNormal, rollD10, summarizeRoll, type Rng, type Roll } from "./dice";
+import { newRoll, rerollNormal, rollD10, summarizeRoll, type Rng, type Roll } from "./dice";
+import { planWillpower } from "./willpower";
 
 export interface LogEntry {
   id: number;
@@ -78,21 +79,6 @@ function rollEntry(input: string, roll: Roll, parts: string[]): RunResult["entry
   };
 }
 
-/** The dice a Willpower re-roll takes: the player's picks, checked, or the automatic choice. A string is a refusal. */
-function willpowerPicks(roll: Roll, picks: number[] | null): number[] | string {
-  if (normalIndexes(roll).length === 0) return "That roll has no normal dice to re-roll";
-  if (picks === null) {
-    const auto = autoPicks(roll);
-    return auto.length ? auto : "No failed normal dice. Pick dice by number, e.g. willpower 1 2";
-  }
-  const normal = normalIndexes(roll).length;
-  for (const [i, n] of picks.entries()) {
-    if (!Number.isInteger(n) || n < 1 || n > normal) return `There is no normal die ${n}`;
-    if (picks.indexOf(n) !== i) return `Die ${n} is picked twice`;
-  }
-  return picks;
-}
-
 /** One Rouse die: 1-5 raises Hunger by 1; at Hunger 5 it can't rise, and the receipt warns of frenzy instead. */
 function rouseDie(hunger: number, rng: Rng): { die: number; hunger: number; frenzy: boolean } {
   const die = rng();
@@ -162,15 +148,10 @@ export function runCommand(cmd: Command, input: string, ctx: RunContext): RunRes
       // All three need the receipt list, so the roll log (use-roll-log.ts) handles them.
       return error(`"${cmd.kind}" works from the command line`);
     case "willpower": {
-      const last = ctx.lastRoll;
-      if (last === null) return error("Nothing to re-roll yet");
-      if (last.rerolled) return error("That roll already used its Willpower re-roll");
-      const wp = t.willpower;
-      if (wp.superficial + wp.aggravated >= wp.max) return error("Impaired: no undamaged Willpower to spend");
-      const picks = willpowerPicks(last, cmd.picks);
-      if (typeof picks === "string") return error(picks);
-      const roll = rerollNormal(last, picks, rng);
-      return { entry: rollEntry(input, roll, ["Willpower re-roll"]), text: setTrack(text, "willpower", applyDamage(wp, "superficial", 1)) };
+      const plan = planWillpower(ctx.lastRoll, t.willpower, cmd.picks);
+      if (!plan.ok) return error(plan.reason);
+      const roll = rerollNormal(plan.roll, plan.picks, rng);
+      return { entry: rollEntry(input, roll, ["Willpower re-roll"]), text: setTrack(text, "willpower", applyDamage(t.willpower, "superficial", 1)) };
     }
     case "rouse": {
       const dice: number[] = [];
