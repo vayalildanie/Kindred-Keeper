@@ -423,10 +423,13 @@ describe("receipts number the normal dice (v1.02)", () => {
 });
 
 describe("aliases in the app (v1.02)", () => {
-  it("the Willpower chip runs willpower", async () => {
+  it("the Willpower chip writes willpower first; a second press runs it (v1.12)", async () => {
     render(<NeonShell />);
-    await userEvent.click(screen.getByRole("button", { name: "Willpower" }));
     const log = screen.getByRole("complementary", { name: "Roll results" });
+    await userEvent.click(screen.getByRole("button", { name: "Willpower" }));
+    expect(input()).toHaveValue("willpower ");
+    expect(log).toHaveTextContent("No receipts yet.");
+    await userEvent.click(screen.getByRole("button", { name: "Willpower" }));
     expect(log).toHaveTextContent("› willpower");
     expect(log).toHaveTextContent("Nothing to re-roll yet");
   });

@@ -78,6 +78,7 @@ code{font:10.5px var(--mono);color:var(--text)}
 .chip:hover{border-color:var(--accent);color:var(--text)}
 .chip.hot{font-weight:700}
 .chip.hot:hover{color:var(--on-accent)}
+.chip.sel{outline:2px solid var(--tube);outline-offset:2px}
 .chip[aria-disabled=true]{opacity:.45;box-shadow:none;cursor:default}
 .chip.sg{font-family:var(--mono)}
 .chip-gap{flex:0 0 100%;height:0}
@@ -334,7 +335,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 /* The text sign (a clan without a logo) can't shrink; in a short window it hides instead of running into the page buttons */
 @media (max-height:639px){.sig:not(.sig-logo){display:none}}
 @media (min-width:760px) and (max-width:1199px) and (max-height:719px){.app:not(.nfold) .sig:not(.sig-logo){display:none}}
-.pv{position:fixed;left:50%;bottom:24px;z-index:40;box-sizing:border-box;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;background:#0a0b0e;border:1.5px solid var(--accent);border-radius:12px;box-shadow:var(--glow-lg);opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s;pointer-events:none}
+.pv{position:fixed;left:50%;bottom:24px;z-index:40;box-sizing:border-box;width:max-content;min-width:min(330px,calc(100vw - 32px));max-width:min(420px,calc(100vw - 32px));padding:12px 14px;background:#0a0b0e;border:1.5px solid var(--accent);border-radius:12px;box-shadow:var(--glow-lg);opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s;pointer-events:none}
 .pv.on{opacity:1;transform:translate(-50%,0)}
 .pv-h{display:flex;justify-content:space-between;gap:14px;font:700 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .pv-h b{color:var(--tube);text-shadow:var(--glow-text);letter-spacing:.08em}
@@ -343,6 +344,20 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .pv .t.h::after{content:"!";position:absolute;top:-7px;right:-6px;width:15px;height:15px;border-radius:50%;background:#0a0b0e;border:1px solid var(--accent);color:var(--text);font:800 10px/13px var(--sans);text-align:center}
 .pv p{margin:0;font-size:10.5px;color:var(--ink)}
 .pv p.safe{color:var(--mute)}
+.pv p.pv-no{margin-top:8px}
+/* A Willpower re-roll: the dice that stay, and the ones rolled again */
+.wprow{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:14px;margin:12px 0 4px}
+.wprow .wl{padding-top:9px;font:700 10.5px var(--sans);color:var(--mute)}
+.pv .wprow .tiles{margin:0;gap:18px 8px;padding-bottom:14px}
+.pv .wprow .t.keep{color:#fff}
+.pv .wprow .t.keep.h{color:var(--on-accent)}
+.pv .wprow .t.lo{color:#868993}
+.pv .wprow .t.rr{border-color:var(--accent);color:var(--text)}
+.odds{display:grid;grid-template-columns:auto auto 1fr;gap:3px 12px;align-items:baseline;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute)}
+.odds .ol{font-weight:700;color:var(--ink)}
+.odds .ov{font-size:14px;color:var(--tube);font-variant-numeric:tabular-nums;white-space:nowrap}
+.odds .od{display:flex;flex-wrap:wrap;gap:0 12px}
+.odds .od b{color:var(--ink);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.pv{transition:none}}
 @media (max-width:759px){
 .pv{bottom:calc(192px + env(safe-area-inset-bottom))}

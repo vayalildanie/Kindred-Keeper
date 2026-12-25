@@ -1088,3 +1088,38 @@ test("folded on a touch screen, a page's name doesn't stay after a tap (v1.10)",
   await page.waitForTimeout(300); // past the label's fade
   await expect(button.locator(".lb")).toHaveCSS("opacity", "0");
 });
+
+test("v1.12: the Willpower preview and odds fit the screen", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Core");
+  const preview = page.getByTestId("dice-preview");
+  const chip = page.getByRole("group", { name: "Quick rolls" }).getByRole("button", { name: "Willpower" });
+  const fits = async () => {
+    await expect(preview).toHaveClass(/\bon\b/);
+    await expect(preview).toHaveCSS("opacity", "1");
+    const box = (await preview.boundingBox())!, size = page.viewportSize()!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    if (isPhone(testInfo)) expect(box.y + box.height).toBeLessThanOrEqual((await input(page).boundingBox())!.y);
+    await expectNoHorizontalScroll(page);
+  };
+
+  await input(page).fill("(dex, stealth) bs + diff 9");
+  await expect(preview).toContainText("Counts the 5 in 10 chance that Hunger rises first.");
+  await fits();
+
+  await input(page).fill("(dex, stealth) diff 9");
+  await input(page).press("Enter");
+  await input(page).focus();
+  await chip.click();
+  await expect(input(page)).toHaveValue(/^willpower( \d)*\s?$/);
+  await expect(input(page)).toBeFocused();
+  // Real dice: when no normal die failed, the pop-up says so instead.
+  await expect(preview).toContainText(/Rerolling.*Success|No failed normal dice/);
+  await fits();
+  await input(page).fill("willpower 1");
+  await expect(preview).toContainText(/Keeping.*Rerolling.*Success \S+.*Failure/);
+  await fits();
+});

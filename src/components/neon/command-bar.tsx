@@ -21,10 +21,12 @@ export interface Chip {
   hot?: boolean;
   /** Starts the housekeeping group: an aria-hidden spacer is drawn before this chip. */
   gapBefore?: boolean;
-  /** Called instead of running `command` (Diff edits the line being typed). */
+  /** Called instead of running `command` (Diff and Willpower edit the line being typed). */
   onPress?: () => void;
   /** Shown dimmed, and does nothing. Not `disabled`: pressing it must not take the focus and close the pop-up. */
   dim?: boolean;
+  /** Ringed: the line is this chip's command, and pressing it again runs it (Willpower). */
+  on?: boolean;
 }
 
 export interface CommandBarProps {
@@ -334,7 +336,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
               {c.gapBefore && <span className="chip-gap" aria-hidden="true" />}
               <button
                 type="button"
-                className={`chip${c.hot ? " hot" : ""}`}
+                className={`chip${c.hot ? " hot" : ""}${c.on ? " sel" : ""}`}
                 aria-disabled={c.dim || undefined}
                 onClick={() => {
                   if (c.dim) return;

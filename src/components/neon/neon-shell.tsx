@@ -9,6 +9,9 @@ import { clanLogo } from "@/lib/clan-art";
 import { clanCssKey } from "@/lib/clans";
 import { diceArtVars } from "@/lib/dice-art";
 import { addDiff, addTrait, diffNumber, planPool, QUICK_POOLS, type PoolPlan } from "@/lib/rules/command";
+import { poolOdds } from "@/lib/rules/odds";
+import { lastRollFrom } from "@/lib/rules/receipt-entry";
+import { previewWillpower, suggestWillpower, willpowerOdds } from "@/lib/rules/willpower";
 import { CommandBar, type Chip } from "./command-bar";
 import { DevClanBar, SHOW_DEV_CLAN_BAR, clanLabel } from "./dev-clan-bar";
 import { DiceKey } from "./dice-key";
@@ -25,6 +28,7 @@ import { ReceiptList } from "./receipt-list";
 import { useRailOpen } from "./use-rail-open";
 import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
 import { useDiceSymbols } from "./use-dice-symbols";
+import { useOdds } from "./use-odds";
 import { useReceiptFocus } from "./use-receipt-focus";
 import { useRollLog } from "./use-roll-log";
 import { useLockGuard } from "./use-lock-guard";
@@ -53,6 +57,7 @@ export function NeonShell() {
   const rail = useRailOpen();
   const focus = useReceiptFocus(log.entries, receipts.hidden);
   const diceSymbols = useDiceSymbols();
+  const showOdds = useOdds().on;
   const lockGuard = useLockGuard(active);
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
@@ -74,6 +79,9 @@ export function NeonShell() {
   // Unlocked there is no command line, so nothing typed is about to roll.
   const typedPlan = active.locked && command.trim() ? planPool(command, sheet, log.surge) : null;
   const plan = typedPlan ?? flash;
+  const lastRoll = lastRollFrom(sheet.receipts);
+  const typedWillpower = active.locked ? previewWillpower(command, sheet, lastRoll) : null;
+  const typedOdds = typedWillpower ? willpowerOdds(typedWillpower) : typedPlan && poolOdds(typedPlan, hunger);
 
   /** Wide screens: a folded receipts column comes back when a command runs. Phones keep the fold. */
   function runLogged(input: string) {
@@ -94,13 +102,12 @@ export function NeonShell() {
     if (p) flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
   }
 
-  /** Writes the line at once, focuses it, and selects the difficulty's number when asked (typing then replaces it). */
-  function writeCommand(next: string, selectDiff: boolean) {
+  /** Writes the line at once, focuses it, and selects the part given (typing then replaces it). */
+  function writeCommand(next: string, select?: { start: number; end: number } | null) {
     flushSync(() => setCommand(next));
     const el = inputRef.current;
     el?.focus({ preventScroll: true });
-    const at = selectDiff ? diffNumber(next) : null;
-    if (at) el?.setSelectionRange(at.start, at.end);
+    if (select) el?.setSelectionRange(select.start, select.end);
   }
 
   function addToCommand(name: string) {
@@ -110,18 +117,27 @@ export function NeonShell() {
     const el = inputRef.current;
     const at = diffNumber(command);
     const selected = at !== null && el?.selectionStart === at.start && el.selectionEnd === at.end;
-    writeCommand(addTrait(command, name), selected);
+    // After "willpower 2 3" a trait can only start a new roll.
+    const next = addTrait(typedWillpower ? "" : command, name);
+    writeCommand(next, selected ? diffNumber(next) : null);
   }
 
   const withDiff = addDiff(command);
   function addDifficulty() {
-    if (withDiff !== null) writeCommand(withDiff, true);
+    if (withDiff !== null) writeCommand(withDiff, diffNumber(withDiff));
+  }
+
+  /** The first press writes the suggested dice, never rolling (owner, v1.12); the next one runs the line as it stands. */
+  function pressWillpower() {
+    if (typedWillpower) return run(command);
+    const s = suggestWillpower(lastRoll, sheet.tracking.willpower);
+    writeCommand(s.value, s);
   }
 
   const chips: Chip[] = [
     { label: "Diff", command: "diff", hot: true, dim: withDiff === null, onPress: addDifficulty },
     { label: "Blood Surge", command: "bs", hot: true },
-    { label: "Willpower", command: "willpower", hot: true },
+    { label: "Willpower", command: "willpower", hot: true, on: typedWillpower !== null, onPress: pressWillpower },
     { label: "Rouse", command: "rouse", hot: true },
     ...QUICK_POOLS.map((p) => ({ label: p, command: p })),
     { label: "reroll", command: "reroll", gapBefore: true },
@@ -299,7 +315,9 @@ export function NeonShell() {
 
         <DicePreview
           plan={plan}
-          label={typedPlan ? "About to roll" : "Rolling"}
+          willpower={typedWillpower}
+          odds={showOdds ? typedOdds : null}
+          label={typedPlan || typedWillpower ? "About to roll" : "Rolling"}
         />
         <p className="sr" aria-live="polite">
           {latest?.text ?? ""}

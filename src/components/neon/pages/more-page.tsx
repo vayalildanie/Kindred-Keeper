@@ -11,6 +11,7 @@ import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary }
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useDiceSymbols } from "../use-dice-symbols";
+import { useOdds } from "../use-odds";
 import { useIncludeReceipts } from "../use-include-receipts";
 import { useLockGuard } from "../use-lock-guard";
 
@@ -196,6 +197,7 @@ export function MorePage({ active }: PageProps) {
   const [deleting, setDeleting] = useState<SheetSummary | null>(null);
   const lockGuard = useLockGuard(active);
   const diceSymbols = useDiceSymbols();
+  const odds = useOdds();
   const includeReceipts = useIncludeReceipts();
   // No files in or out while spending experience (1.05): the session is one receipt, closed by switching it off.
   const spending = active.spending !== null;
@@ -376,6 +378,17 @@ export function MorePage({ active }: PageProps) {
             {diceSymbols.on
               ? "On: receipts show the dice symbols. Normal dice are black with white symbols; Hunger dice are off-white with red ones. A blank face is a failure."
               : "Off: receipts show each die as its number."}
+          </p>
+          <button type="button" role="switch" aria-checked={odds.on} className="sw" onClick={odds.toggle}>
+            <span className="sw-track" aria-hidden="true">
+              <span className="sw-knob" />
+            </span>
+            Calculate the odds
+          </button>
+          <p className="hint">
+            {odds.on
+              ? "On: About to Roll shows your chances out of 100 when the roll has a difficulty."
+              : "Off: About to Roll shows the dice only."}
           </p>
           <button type="button" role="switch" aria-checked={includeReceipts.on} className="sw" onClick={includeReceipts.toggle}>
             <span className="sw-track" aria-hidden="true">
