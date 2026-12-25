@@ -408,14 +408,15 @@ export function diffNumber(command: string): { start: number; end: number } | nu
 
 /**
  * The command line after pressing Diff: "" → "() diff 1", "(dex) bs" → "(dex) bs + diff 1", "(dex) diff 3" → "(dex) diff 4".
- * Works on the part after the last ";"; null when that part is not a parenthesised roll ("rouse").
+ * A half-typed "diff" is finished: "(dex) di" → "(dex) diff 1". Works on the part after the last ";"; null when that part is not a parenthesised roll ("rouse").
  */
 export function addDiff(command: string): string | null {
   const { head, last } = splitLast(command);
-  const m = (/^\s*\/?\s*$/.test(last) ? `${last.trim()}()` : last).match(/^(\s*\/?\s*)\(([^()]*)\)?([^()]*)$/);
+  const empty = last.match(/^\s*(\/?)\s*(?:di|dif|diff)?\s*$/i);
+  const m = (empty ? `${empty[1]}()` : last).match(/^(\s*\/?\s*)\(([^()]*)\)?([^()]*)$/);
   if (!m) return null;
   const pool = `${head}${m[1].trim()}(${m[2].trim().replace(/\s*,$/, "")})`;
-  const after = m[3].trim();
+  const after = m[3].trim().replace(/(?:^|\s*\+\s*|\s+)(?:d|di|dif)$/i, "");
   const now = diffNumber(`()${after}`);
   if (now) {
     const at = { start: now.start - 2, end: now.end - 2 };
@@ -437,10 +438,22 @@ export const QUICK_POOLS: readonly string[] = ["(dex, stealth)", "(int, investig
 
 const ROLL_MODIFIERS = ["specialty", "diff", "bloodsurge", "rouse"] as const;
 
-function completeSegmentAt(
-  seg: string,
-  segCursor: number,
-): { value: string; cursor: number } | null {
+/** A Tab completion. `select` (v1.12) is the difficulty's number, to be selected so that typing replaces it. */
+export interface Completion {
+  value: string;
+  cursor: number;
+  select?: { start: number; end: number };
+}
+
+/** `before` ends in "diff": keeps the number that follows, or adds a 1, and selects it. */
+function completeDiff(before: string, after: string): Completion {
+  const digits = after.match(/^\s*(\d+)/);
+  const start = before.length + (digits ? digits[0].length - digits[1].length : 1);
+  const end = start + (digits ? digits[1].length : 1);
+  return { value: digits ? before + after : `${before} 1${after}`, cursor: end, select: { start, end } };
+}
+
+function completeSegmentAt(seg: string, segCursor: number): Completion | null {
   const before = seg.slice(0, segCursor);
   const after = seg.slice(segCursor);
   if (/^[a-z0-9_-]/i.test(after)) return null;
@@ -476,10 +489,11 @@ function completeSegmentAt(
       hit = "bloodsurge";
     } else {
       const hits = ROLL_MODIFIERS.filter((m) => m.startsWith(w));
-      if (hits.length === 1 && hits[0] !== w) hit = hits[0];
+      if (hits.length === 1 && (hits[0] !== w || w === "diff")) hit = hits[0];
     }
     if (!hit) return null;
     const nextBefore = `${before.slice(0, modStart)}${lead}${hit}`;
+    if (hit === "diff") return completeDiff(nextBefore, after);
     return { value: nextBefore + after, cursor: nextBefore.length };
   }
 
@@ -487,6 +501,8 @@ function completeSegmentAt(
     const m = before.trim().match(/^\/?([a-z]+)$/i);
     if (!m) return null;
     const word = m[1].toLowerCase();
+    // As the Diff chip does on an empty line. A lone "d" stays "damage".
+    if (/^(?:di|dif|diff)$/.test(word)) return completeDiff("() diff", after);
     if (ALIASES[word] !== undefined) {
       const done = ALIASES[word];
       return { value: done + after, cursor: done.length };
@@ -504,14 +520,14 @@ function completeSegmentAt(
 /**
  * Cursor-aware Tab completion:
  * - Inside `(...)`: completes attributes and skills via `completePoolToken` (never Disciplines).
- * - After `)`: completes `+`-separated roll modifiers (`specialty`, `diff`, `bloodsurge`, `rouse`).
+ * - After `)`: completes `+`-separated roll modifiers (`specialty`, `diff` with its number, `bloodsurge`, `rouse`).
  * - Outside parentheses: completes single-word command `ALIASES` and `COMMAND_NAMES` (never traits).
  */
 export function completeAt(
   input: string,
   sheet: Sheet,
   cursor: number = input.length,
-): { value: string; cursor: number } | null {
+): Completion | null {
   void sheet;
   const pos = Math.max(0, Math.min(input.length, cursor));
   const prevSemi = pos === 0 ? -1 : input.lastIndexOf(";", pos - 1);
@@ -531,6 +547,7 @@ export function completeAt(
   return {
     value: head + done.value + tail,
     cursor: head.length + done.cursor,
+    ...(done.select && { select: { start: head.length + done.select.start, end: head.length + done.select.end } }),
   };
 }
 

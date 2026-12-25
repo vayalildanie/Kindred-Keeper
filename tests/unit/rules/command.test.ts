@@ -513,9 +513,18 @@ describe("addDiff and diffNumber (v1.11)", () => {
     ["(dex) vs 3 + bs", "(dex) vs 4 + bs"],
     ["rouse; (6)", "rouse; (6) diff 1"],
     ["rouse;", "rouse; () diff 1"],
+    // A half-typed "diff" is finished, not kept beside a second one (v1.12).
+    ["(dex) d", "(dex) diff 1"],
+    ["(dex) di", "(dex) diff 1"],
+    ["(dex) dif", "(dex) diff 1"],
+    ["(dex) bs + di", "(dex) bs + diff 1"],
+    ["(dex) bs di", "(dex) bs + diff 1"],
+    ["di", "() diff 1"],
+    ["diff", "() diff 1"],
+    ["rouse; di", "rouse; () diff 1"],
   ])("%j becomes %j", (before, after) => expect(addDiff(before)).toBe(after));
 
-  it.each(["rouse", "dex", "(3); rouse", "rouse (dex)"])("%j can't take a difficulty", (line) => {
+  it.each(["rouse", "dex", "(3); rouse", "rouse (dex)", "d"])("%j can't take a difficulty", (line) => {
     expect(addDiff(line)).toBeNull();
   });
 
@@ -564,8 +573,9 @@ describe("addTrait, quickPools, completeAt and completeLast (v1.07)", () => {
       cursor: 24,
     });
     expect(completeAt("(dex, stealth) bs + di", sheet, 22)).toEqual({
-      value: "(dex, stealth) bs + diff",
-      cursor: 24,
+      value: "(dex, stealth) bs + diff 1",
+      cursor: 26,
+      select: { start: 25, end: 26 },
     });
     expect(completeAt("(dex, stealth) bs", sheet, 17)).toEqual({
       value: "(dex, stealth) bloodsurge",
@@ -575,6 +585,29 @@ describe("addTrait, quickPools, completeAt and completeLast (v1.07)", () => {
       value: "(dex, stealth) rouse",
       cursor: 20,
     });
+  });
+
+  it.each([
+    ["(dex) d|", "(dex) diff 1", "1"],
+    ["(dex) di|", "(dex) diff 1", "1"],
+    ["(dex) diff|", "(dex) diff 1", "1"],
+    ["(dex) di| + bs", "(dex) diff 1 + bs", "1"],
+    ["di|", "() diff 1", "1"],
+    ["diff|", "() diff 1", "1"],
+    ["(3); (dex) di|", "(3); (dex) diff 1", "1"],
+    ["rouse; di|", "rouse; () diff 1", "1"],
+    ["(dex) di| 3", "(dex) diff 3", "3"],
+    ["(dex) di| 12 + bs", "(dex) diff 12 + bs", "12"],
+  ])("Tab at %j writes %j with %j selected (v1.12)", (typed, value, selected) => {
+    const done = completeAt(typed.replace("|", ""), sheet, typed.indexOf("|"))!;
+    expect(done.value).toBe(value);
+    expect(done.value.slice(done.select!.start, done.select!.end)).toBe(selected);
+    expect(done.cursor).toBe(done.select!.end);
+  });
+
+  it("a lone d is still damage, and other completions select nothing", () => {
+    expect(completeAt("d", sheet, 1)).toEqual({ value: "damage", cursor: 6 });
+    expect(completeAt("(dex) spec", sheet, 10)!.select).toBeUndefined();
   });
 
   it("completeAt / completeLast outside ( completes only command aliases and COMMAND_NAMES", () => {

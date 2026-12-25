@@ -313,3 +313,66 @@ describe("the Diff chip (v1.11)", () => {
     expect(log()).toHaveTextContent("Nothing to roll");
   });
 });
+
+describe("a half-typed diff and an edited earlier command (v1.12)", () => {
+  const diffChip = () => within(quickRolls()).getByRole("button", { name: "Diff" });
+
+  it("Tab on a half-typed di writes the number, ready to type over", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, stealth) di{Tab}");
+    expect(input()).toHaveValue("(dex, stealth) diff 1");
+    expect(input()).toHaveFocus();
+    await userEvent.keyboard("3");
+    expect(input()).toHaveValue("(dex, stealth) diff 3");
+  });
+
+  it("Diff finishes a half-typed di, ready to type over", async () => {
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, stealth) di");
+    await userEvent.click(diffChip());
+    expect(input()).toHaveValue("(dex, stealth) diff 1");
+    await userEvent.keyboard("4");
+    expect(input()).toHaveValue("(dex, stealth) diff 4");
+  });
+
+  it.each<[string, () => HTMLElement, string]>([
+    ["Diff", diffChip, "(dex, stealth) diff 3"],
+    ["tapping Strength", () => screen.getAllByRole("button", { name: /^Strength/ })[0], "(dex, stealth, strength) diff 2"],
+  ])("↑ then %s: the changed line is still there after ↑ and ↓", async (_, press, changed) => {
+    dice(8);
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, stealth) diff 2{Enter}");
+    await userEvent.type(input(), "{ArrowUp}");
+    await userEvent.click(press());
+    expect(input()).toHaveValue(changed);
+    await userEvent.type(input(), "{ArrowDown}");
+    expect(input()).toHaveValue(changed);
+    await userEvent.type(input(), "{ArrowUp}");
+    expect(input()).toHaveValue("(dex, stealth) diff 2");
+    await userEvent.type(input(), "{ArrowDown}");
+    expect(input()).toHaveValue(changed);
+  });
+
+  it("↑ and ↓ still walk the earlier commands, back to the line being typed", async () => {
+    dice(8);
+    render(<NeonShell />);
+    await userEvent.type(input(), "(1){Enter}(2){Enter}(3");
+    await userEvent.type(input(), "{ArrowUp}{ArrowUp}");
+    expect(input()).toHaveValue("(1)");
+    await userEvent.type(input(), "{ArrowDown}");
+    expect(input()).toHaveValue("(2)");
+    await userEvent.type(input(), "{ArrowDown}");
+    expect(input()).toHaveValue("(3)");
+  });
+
+  it("reroll and willpower keep the difficulty", async () => {
+    dice(2);
+    render(<NeonShell />);
+    await userEvent.type(input(), "(dex, stealth) diff 3{Enter}");
+    await userEvent.type(input(), "reroll{Enter}");
+    expect(log()).toHaveTextContent(/difficulty 3/i);
+    await userEvent.type(input(), "willpower{Enter}");
+    expect(log()).toHaveTextContent(/re-roll of No\.\d+/);
+    expect(log()).toHaveTextContent(/difficulty 3/i);
+  });
+});

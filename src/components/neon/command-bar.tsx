@@ -177,14 +177,15 @@ function deriveInsertedKey(
 function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, inputRef }: CommandBarProps) {
   const [cursor, setCursor] = useState<number | null>(null);
   const draft = useRef("");
-  const pendingCursor = useRef<number | null>(null);
+  /** What to select once the new value is in the input; `start` equals `end` for a plain cursor. */
+  const pendingCursor = useRef<{ start: number; end: number } | null>(null);
   const handledInKeyDown = useRef(false);
 
   useLayoutEffect(() => {
     const c = pendingCursor.current;
     if (c !== null) {
       pendingCursor.current = null;
-      inputRef.current?.setSelectionRange(c, c);
+      inputRef.current?.setSelectionRange(c.start, c.end);
     }
   }, [value, inputRef]);
 
@@ -198,6 +199,9 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [inputRef]);
+
+  /** Where the player is in the history. An earlier command that was changed (Diff, a tapped trait) is a new line. */
+  const at = cursor !== null && history[cursor] === value ? cursor : null;
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     handledInKeyDown.current = false;
@@ -213,7 +217,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
           if (edit.value === value) {
             e.currentTarget.setSelectionRange(edit.cursor, edit.cursor);
           } else {
-            pendingCursor.current = edit.cursor;
+            pendingCursor.current = { start: edit.cursor, end: edit.cursor };
             onChange(edit.value);
           }
           return;
@@ -230,13 +234,13 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
       onRun(value);
     } else if (e.key === "ArrowUp" && history.length > 0) {
       e.preventDefault();
-      if (cursor === null) draft.current = value;
-      const next = cursor === null ? history.length - 1 : Math.max(0, cursor - 1);
+      if (at === null) draft.current = value;
+      const next = at === null ? history.length - 1 : Math.max(0, at - 1);
       setCursor(next);
       onChange(history[next]);
-    } else if (e.key === "ArrowDown" && cursor !== null) {
+    } else if (e.key === "ArrowDown" && at !== null) {
       e.preventDefault();
-      const next = cursor + 1;
+      const next = at + 1;
       if (next >= history.length) {
         setCursor(null);
         onChange(draft.current);
@@ -245,15 +249,15 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
         onChange(history[next]);
       }
     } else if (e.key === "Tab" && value.trim()) {
-      const at = e.currentTarget.selectionStart ?? value.length;
-      const done = completeAt(value, sheet, at);
+      const done = completeAt(value, sheet, e.currentTarget.selectionStart ?? value.length);
       if (done !== null) {
         e.preventDefault();
         setCursor(null);
+        const select = done.select ?? { start: done.cursor, end: done.cursor };
         if (done.value === value) {
-          e.currentTarget.setSelectionRange(done.cursor, done.cursor);
+          e.currentTarget.setSelectionRange(select.start, select.end);
         } else {
-          pendingCursor.current = done.cursor;
+          pendingCursor.current = select;
           onChange(done.value);
         }
       }
@@ -276,7 +280,7 @@ function CommandLine({ value, onChange, onRun, onChip, history, chips, sheet, in
             e.target.value = edit.value;
             e.target.setSelectionRange(edit.cursor, edit.cursor);
           } else {
-            pendingCursor.current = edit.cursor;
+            pendingCursor.current = { start: edit.cursor, end: edit.cursor };
           }
           onChange(edit.value);
           return;
