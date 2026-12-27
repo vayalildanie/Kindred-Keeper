@@ -72,7 +72,7 @@ export interface Discipline {
   method: string | null;
 }
 
-export type AdvantageSource = "predator" | "clan_curse" | "thin_blood";
+export type AdvantageSource = "predator" | "clan_curse" | "thin_blood" | "play";
 
 export interface Advantage {
   name: string;

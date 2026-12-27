@@ -3,6 +3,7 @@
  * Pure: no React, no storage. The store charges `totalCost(priceChanges(start, now))` while spending is on.
  */
 import { DISCIPLINES, inClanDisciplines } from "@/lib/sheet/names";
+import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import type { Advantage, Clan, Rite, Sheet } from "@/lib/sheet/types";
 
 /** One thing bought. `cost` is null when it can't be priced (a ritual, ceremony or formula with no level). */
@@ -106,18 +107,30 @@ function rites(before: Sheet, after: Sheet): Purchase[] {
   );
 }
 
+/** Each name's dots, summed over the lists: a Mask merit beside a Mask background is one name with both dots. */
+function dotsByName(...lists: Advantage[][]): Map<string, { name: string; dots: number }> {
+  const all = new Map<string, { name: string; dots: number }>();
+  for (const a of lists.flat()) all.set(fold(a.name), { name: all.get(fold(a.name))?.name ?? a.name, dots: (all.get(fold(a.name))?.dots ?? 0) + a.dots });
+  return all;
+}
+
 function advantages(before: Sheet, after: Sheet): Purchase[] {
-  const had = new Map<string, number>();
-  for (const a of [...before.merits, ...before.backgrounds, ...before.loresheets]) had.set(fold(a.name), (had.get(fold(a.name)) ?? 0) + a.dots);
-  return [...after.merits, ...after.backgrounds, ...after.loresheets].flatMap((a: Advantage) => {
-    const from = had.get(fold(a.name)) ?? 0;
-    return raise(a.name, from, a.dots, (a.dots - from) * 3);
+  const had = dotsByName(before.merits, before.backgrounds, before.loresheets);
+  return [...dotsByName(after.merits, after.backgrounds, after.loresheets)].flatMap(([key, { name, dots }]) => {
+    const from = had.get(key)?.dots ?? 0;
+    return raise(name, from, dots, (dots - from) * 3);
   });
+}
+
+/** New flaws are listed so a session shows them, but cost nothing and give nothing back (1.13). */
+function flaws(before: Sheet, after: Sheet): Purchase[] {
+  const had = dotsByName(before.flaws);
+  return [...dotsByName(after.flaws)].flatMap(([key, { name, dots }]) => raise(`Flaw: ${name}`, had.get(key)?.dots ?? 0, dots, 0));
 }
 
 /**
  * What going from `before` to `after` buys, in order: attributes, skills, specialties, Disciplines, rites,
- * Blood Potency, advantages. Lowering, play values, maximums, clan, experience, powers and flaws cost nothing.
+ * Blood Potency, advantages, and flaws (at 0). Lowering, play values, maximums, clan, experience and powers cost nothing.
  * Discipline rates use the clan in `after`.
  */
 export function priceChanges(before: Sheet, after: Sheet): Purchase[] {
@@ -129,5 +142,12 @@ export function priceChanges(before: Sheet, after: Sheet): Purchase[] {
     ...rites(before, after),
     ...raise("Blood Potency", before.bloodPotency, after.bloodPotency, levels(before.bloodPotency, after.bloodPotency, 10)),
     ...advantages(before, after),
+    ...flaws(before, after),
   ];
+}
+
+/** What one more merit, background, loresheet or flaw would add to a session that began at `start` and is at `now`. */
+export function costOfAdding(start: Sheet, now: Sheet, section: AdvantageSection, name: string, dots: number): number {
+  const next = { ...now, [section]: [...now[section], { name, dots, from: null, note: null }] };
+  return totalCost(priceChanges(start, next)) - totalCost(priceChanges(start, now));
 }

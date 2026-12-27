@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRAIT_COSTS, disciplineRate, priceChanges, totalCost } from "@/lib/rules/xp";
+import { TRAIT_COSTS, costOfAdding, disciplineRate, priceChanges, totalCost } from "@/lib/rules/xp";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { resolveClan } from "@/lib/sheet/names";
 import { open } from "../sheet/open";
@@ -98,7 +98,7 @@ describe("priceChanges", () => {
     expect(totalCost(priceChanges(before, after))).toBe(15 + 6 + 3 + 10 + 0 + 20 + 3);
   });
 
-  it("never charged: lowering, play values, maximums, clan, earned, powers, flaws", () => {
+  it("never charged: lowering, play values, maximums, clan, earned, powers, a flaw taken away", () => {
     const str3 = sheet("attributes:\n  strength: 3\n");
     const str2 = sheet("attributes:\n  strength: 2\n");
     const hunger1 = sheet("tracking:\n  hunger: 1\n  health: { max: 9 }\n");
@@ -112,7 +112,7 @@ describe("priceChanges", () => {
     const withMerit = sheet("merits:\n  Beautiful: 2\n");
     const brujah = sheet("");
     const toreadorSheet = sheet("", "Toreador");
-    for (const [a, b] of [[str3, str2], [hunger1, hunger3], [noPower, withPower], [earned10, earned20], [noFlaw, withFlaw], [withFlaw, noFlaw], [withMerit, noFlaw], [brujah, toreadorSheet]]) {
+    for (const [a, b] of [[str3, str2], [hunger1, hunger3], [noPower, withPower], [earned10, earned20], [withFlaw, noFlaw], [withMerit, noFlaw], [brujah, toreadorSheet]]) {
       expect(priceChanges(a, b)).toEqual([]);
     }
   });
@@ -172,4 +172,31 @@ describe("a rite comes free with each new dot (1.05 part B)", () => {
 
   it("powers cost nothing", () =>
     expect(priceChanges(sheet(disciplinesSection({ dominate: "dots: 1" })), sheet(disciplinesSection({ dominate: "dots: 1\npowers:\n  - name: Cloud Memory\n    level: 1" })))).toEqual([]));
+});
+
+describe("advantages and flaws added while spending (1.13)", () => {
+  const mask2 = sheet("backgrounds:\n  Mask: 2\n");
+
+  it("a name is priced by its dots over all three sections", () => {
+    expect(priceChanges(mask2, sheet("merits:\n  Mask: 1\nbackgrounds:\n  Mask: 2\n"))).toEqual([{ label: "Mask 2 → 3", cost: 3 }]);
+    expect(priceChanges(sheet(""), sheet("merits:\n  Mask: 1\nbackgrounds:\n  mask: 2\n"))).toEqual([{ label: "Mask 0 → 3", cost: 9 }]);
+  });
+
+  it("one moved to another section isn't bought", () => expect(priceChanges(mask2, sheet("merits:\n  Mask: 2\n"))).toEqual([]));
+
+  it("a new flaw is listed last, at 0", () => {
+    expect(priceChanges(sheet(""), sheet("flaws:\n  Enemy: 1\n"))).toEqual([{ label: "Flaw: Enemy 0 → 1", cost: 0 }]);
+    expect(priceChanges(sheet(""), sheet("flaws:\n  Enemy: 1\nmerits:\n  Beautiful: 2\n"))).toEqual([
+      { label: "Beautiful 0 → 2", cost: 6 },
+      { label: "Flaw: Enemy 0 → 1", cost: 0 },
+    ]);
+  });
+
+  it("costOfAdding is what the session would pay for one more entry", () => {
+    expect(costOfAdding(mask2, mask2, "merits", "Mask", 1)).toBe(3);
+    expect(costOfAdding(mask2, mask2, "backgrounds", "", 2)).toBe(6);
+    expect(costOfAdding(mask2, mask2, "flaws", "Enemy", 2)).toBe(0);
+    // Taken away earlier in the session and added back: only the extra dot costs.
+    expect(costOfAdding(mask2, sheet(""), "backgrounds", " mask ", 3)).toBe(3);
+  });
 });

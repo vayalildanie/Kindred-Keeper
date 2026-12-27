@@ -133,12 +133,16 @@ function beyond(list: string[], other: string[]): string[] {
   });
 }
 
-export function describeStoryChange(path: string, before: ChangeValue, after: ChangeValue): string {
+/** In words. Names `isNamed` says are already named elsewhere aren't listed as added; "" when that leaves nothing. */
+export function describeStoryChange(path: string, before: ChangeValue, after: ChangeValue, isNamed: (name: string) => boolean = () => false): string {
   if (isSectionPath(path)) {
     const section = path.slice("story.".length) as StorySection;
     const oldNames = namesInSection(before, section);
     const newNames = namesInSection(after, section);
-    const parts = [...beyond(newNames, oldNames).map((n) => `+ ${n}`), ...beyond(oldNames, newNames).map((n) => `− ${n}`)];
+    const added = beyond(newNames, oldNames);
+    const shown = added.filter((n) => !isNamed(n));
+    const parts = [...shown.map((n) => `+ ${n}`), ...beyond(oldNames, newNames).map((n) => `− ${n}`)];
+    if (parts.length === 0 && added.length > 0) return "";
     return `${storyChangeLabel(path)}: ${parts.length > 0 ? parts.join(", ") : "updated"}`;
   }
   return `${storyChangeLabel(path)} ${fmt(before)} → ${fmt(after)}`;

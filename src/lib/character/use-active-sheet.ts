@@ -16,7 +16,7 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
-import { removeAdvantage } from "@/lib/sheet/advantage-edits";
+import { addAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
@@ -70,6 +70,11 @@ export interface SheetActions {
   setStoryField(field: StoryField, value: string): void;
   /** Predator Type (`predator_type`); listed reference name or null to clear, only in ordinary editing for non-Thin-bloods. */
   setPredatorType(name: string | null): void;
+  /**
+   * Adds a merit, background, loresheet or flaw (1.13); only while unlocked or spending. While spending it's charged
+   * (3 per dot, a flaw 0) and marked `from: play`.
+   */
+  addAdvantage(section: AdvantageSection, entry: { name: string; dots: number; note: string }): void;
   /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
   removeAdvantage(section: AdvantageSection, name: string): void;
   /** A Skill's specialties (1.13); only in ordinary unlocked editing, and free. */
@@ -233,8 +238,9 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
   // Powers, rites, removed advantages and flaws, and convictions cost nothing on their own, so priceChanges leaves them out: name them here.
   const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isSectionPath(k)));
-  const picked = Object.keys(lists).length > 0 ? `. ${describeChanges(lists)}` : "";
-  return `${items}. ${totalCost(bought)} spent${picked}`;
+  const isBought = (name: string) => bought.some((b) => b.label.startsWith(`${name} `) || b.label.startsWith(`Flaw: ${name} `));
+  const picked = describeChanges(lists, isBought);
+  return `${items}. ${totalCost(bought)} spent${picked && `. ${picked}`}`;
 }
 
 /**
@@ -373,6 +379,10 @@ function createStore(): Store {
     },
     setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
     editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
+    addAdvantage: (section, entry) => {
+      const from = current().spending === null ? null : "play";
+      build((t) => addAdvantage(t, section, { ...entry, from }));
+    },
     removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
     addSpecialty: (skill, name) => {
       if (current().spending !== null) return;

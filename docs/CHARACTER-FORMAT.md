@@ -192,7 +192,7 @@ flaws:
 ```
 
 - **Merits** are personal strengths, **backgrounds** are things and people they have, **loresheets** tie them to a piece of the setting, and **flaws** are drawbacks. Each is `Name: dots` (1 to 5); the names are yours to choose.
-- For a note, or for dots that came from somewhere else, use the long form with `dots`, and optionally `from` (`predator`, `clan_curse` or `thin_blood`) and `note`.
+- For a note, or for dots that came from somewhere else, use the long form with `dots`, and optionally `from` (`predator`, `clan_curse`, `thin_blood` or `play`) and `note`. The app writes `play` on anything you add while spending experience.
 - New characters usually spend 7 dots on merits, backgrounds and loresheets together, and take 2 dots of flaws. Anything with `from:` doesn't count. The app shows the totals as a guide and never blocks you.
 
 ## Convictions
@@ -217,7 +217,7 @@ notes: |
 
 `notes:` is your play journal, shown at the top of the Story page and editable in every mode (locked, unlocked, and spending XP): **Shift+Enter** adds a line and **Enter** finishes editing (on touch screens Enter adds a line, and tapping outside finishes), and changes save immediately to your YAML file without entering undo history. Structured (map/list) `notes:` from older files stay read-only in the app. Any other section KindredKeeper doesn't know (like `haven:` above) is kept as written and shown on Story.
 
-On Story, **Concept, Sire, Ambition, Desire**, and **Predator Type** (picker restricted to the 18 listed types; imported custom names stay read-only unless replaced or cleared) are editable only in ordinary unlocked editing. **Merits, Backgrounds, Loresheets, and Flaws** can be removed in unlocked or spending mode (with confirmation, no XP cost or refund; add new entries in YAML).
+On Story, **Concept, Sire, Ambition, Desire**, and **Predator Type** (picker restricted to the 18 listed types; imported custom names stay read-only unless replaced or cleared) are editable only in ordinary unlocked editing. **Merits, Backgrounds, Loresheets, and Flaws** can be added and removed in unlocked or spending mode. In ordinary editing both are free. While spending, a new advantage costs 3 XP per dot and a new flaw 0; removing something added in the same session refunds it, and removing anything older gives nothing back.
 
 ## Play tracking
 

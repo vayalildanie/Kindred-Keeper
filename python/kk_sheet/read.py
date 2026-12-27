@@ -81,7 +81,7 @@ CLAN_LABELS = {
     "tzimisce": "Tzimisce", "ventrue": "Ventrue", "caitiff": "Caitiff", "thin_blood": "Thin-blood",
 }
 CLAN_ALIASES = {"the_ministry": "ministry", "followers_of_set": "ministry", "thinblood": "thin_blood"}
-SOURCES = ("predator", "clan_curse", "thin_blood")
+SOURCES = ("predator", "clan_curse", "thin_blood", "play")
 OWN_LIST = {"rituals": "blood_sorcery", "ceremonies": "oblivion", "formulae": "thin_blood_alchemy"}
 ID_PATTERN = re.compile(r"^kk-[0-9a-f]{6}$")
 

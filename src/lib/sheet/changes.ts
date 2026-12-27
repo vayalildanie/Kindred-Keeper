@@ -124,15 +124,17 @@ function listWords(before: Entry[], after: Entry[]): string {
   return parts.length ? parts.join(" ") : "tidied";
 }
 
-export function describeChanges(changes: Changes): string {
+/** `isNamed`: names the caller already shows, left out of the additions (a spending session's purchases). */
+export function describeChanges(changes: Changes, isNamed?: (name: string) => boolean): string {
   return Object.entries(changes)
     .map(([k, [b, a]]) =>
       isStoryPath(k)
-        ? describeStoryChange(k, b, a)
+        ? describeStoryChange(k, b, a, isNamed)
         : Array.isArray(b) || Array.isArray(a)
           ? `${changeLabel(k)}: ${listWords(Array.isArray(b) ? b : [], Array.isArray(a) ? a : [])}`
           : `${changeLabel(k)} ${b} → ${a}`,
     )
+    .filter(Boolean)
     .join(", ");
 }
 

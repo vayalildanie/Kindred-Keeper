@@ -17,6 +17,7 @@ const FROM: Record<NonNullable<Advantage["from"]>, string> = {
   predator: "from predator type",
   clan_curse: "from clan curse",
   thin_blood: "thin-blood",
+  play: "bought with XP",
 };
 
 function Items({

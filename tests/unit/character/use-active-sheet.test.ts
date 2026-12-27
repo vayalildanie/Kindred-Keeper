@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
 import { parseCommand } from "@/lib/rules/command";
 import { runCommand } from "@/lib/rules/run-command";
+import { undoLast } from "@/lib/sheet/changes";
 import { createSheet, getActiveKey, listSheets, loadText, setActiveKey, setLocked } from "@/lib/storage/sheets";
 import { as104 } from "../sheet/open";
 
@@ -711,5 +712,86 @@ describe("specialties and convictions (1.13)", () => {
     const { entry } = runCommand(parseCommand(line, sheet)!, line, { text, sheet, lastRoll: null, rng: () => 7 });
     expect(entry.parts).toEqual(["Academics 1", "Specialty (Research) +1"]);
     expect(entry.roll!.dice).toHaveLength(2);
+  });
+});
+
+describe("adding advantages and flaws (1.13)", () => {
+  const haven = { name: "Haven", dots: 2, note: "" };
+  const enemy = { name: "Stalker", dots: 1, note: "" };
+  function start({ locked = false, spending = false } = {}) {
+    const key = createSheet(MARGUERITE.replace("earned: 15, spent: 15", "earned: 24, spent: 15"));
+    setActiveKey(key);
+    setLocked(locked);
+    const { result, unmount } = renderHook(() => useActiveSheet());
+    const c = () => loaded(result);
+    if (spending) act(() => c().actions.setSpending(true));
+    return { key, c, unmount, spent: () => c().sheet.tracking.experience.spent };
+  }
+
+  it("locked, nothing changes", () => {
+    const { key, c } = start({ locked: true });
+    const before = loadText(key);
+    act(() => c().actions.addAdvantage("backgrounds", haven));
+    expect(loadText(key)).toBe(before);
+  });
+
+  it("ordinary editing: free, and counted as made at creation", () => {
+    const { key, c, spent } = start();
+    act(() => c().actions.addAdvantage("backgrounds", haven));
+    expect(loadText(key)).toContain("  Haven: 2\n");
+    expect(spent()).toBe(15);
+    expect(c().sheet.budgets.advantages.used).toBe(8);
+    expect(receipts(c())[0].result).toBe("Edited while unlocked: Backgrounds: + Haven");
+  });
+
+  it("spending: 3 per dot in the same change, marked from play, and one undo takes both back", () => {
+    const { key, c, spent } = start({ spending: true });
+    const before = loadText(key)!;
+    act(() => c().actions.addAdvantage("backgrounds", { ...haven, note: "Loft" }));
+    expect(loadText(key)).toContain("  Haven: { dots: 2, from: play, note: Loft }\n");
+    expect(spent()).toBe(21);
+    expect(c().sheet.budgets.advantages.used).toBe(6);
+    expect(receipts(c())).toHaveLength(1);
+    expect(receipts(c())[0].result).toBe("Haven 0 → 2 (6 XP). 6 spent");
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+  });
+
+  it("removing what the session added refunds it; removing an older one doesn't, and adding it back higher costs the difference", () => {
+    const { c, spent } = start({ spending: true });
+    act(() => c().actions.addAdvantage("backgrounds", haven));
+    act(() => c().actions.removeAdvantage("backgrounds", "Haven"));
+    expect(spent()).toBe(15);
+    act(() => c().actions.removeAdvantage("backgrounds", "Resources"));
+    expect(spent()).toBe(15);
+    act(() => c().actions.addAdvantage("backgrounds", { name: "Resources", dots: 3, note: "" }));
+    expect(spent()).toBe(18);
+  });
+
+  it("a flaw is free, and the receipt names each thing once", () => {
+    const { c, spent } = start({ spending: true });
+    act(() => c().actions.addAdvantage("flaws", enemy));
+    expect(spent()).toBe(15);
+    expect(receipts(c())[0].result).toBe("Flaw: Stalker 0 → 1 (0 XP). 0 spent");
+    act(() => c().actions.addAdvantage("backgrounds", haven));
+    act(() => c().actions.removeAdvantage("backgrounds", "Herd"));
+    expect(receipts(c())[0].result).toBe("Haven 0 → 2 (6 XP), Flaw: Stalker 0 → 1 (0 XP). 6 spent. Backgrounds: − Herd");
+  });
+
+  it("a reload in the middle of the session keeps the price", () => {
+    const { c, unmount } = start({ spending: true });
+    act(() => c().actions.addAdvantage("backgrounds", haven));
+    unmount();
+    const { result } = renderHook(() => useActiveSheet());
+    expect(loaded(result).spending!.startSpent).toBe(15);
+    act(() => loaded(result).actions.addAdvantage("merits", { name: "Bond Resistance", dots: 1, note: "" }));
+    expect(loaded(result).sheet.tracking.experience.spent).toBe(24);
+  });
+
+  it("a name that's there is refused, with words that say so", () => {
+    const { key, c } = start();
+    const before = loadText(key);
+    act(() => c().actions.addAdvantage("backgrounds", { ...haven, name: "herd" }));
+    expect(loadText(key)).toBe(before);
+    expect(c().editError).not.toBeNull();
   });
 });

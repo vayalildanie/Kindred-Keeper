@@ -7,7 +7,7 @@ import { findPair, keyText, pairs, textOf, type Warn } from "./yaml-nodes";
 
 export type AdvantageSection = "merits" | "backgrounds" | "loresheets" | "flaws";
 
-const SOURCES: readonly AdvantageSource[] = ["predator", "clan_curse", "thin_blood"];
+const SOURCES: readonly AdvantageSource[] = ["predator", "clan_curse", "thin_blood", "play"];
 
 export function readAdvantages(node: unknown, section: AdvantageSection, warn: Warn): Advantage[] {
   return pairs(node).map((p) => {

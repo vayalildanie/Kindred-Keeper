@@ -1,5 +1,5 @@
 /**
- * Adds and removes one specialty or conviction in a character's YAML text (1.13).
+ * Adds and removes one specialty or conviction in a character's YAML text (1.13). `advantage-edits.ts` shares its helpers.
  *
  * Like `edit.ts`, these splice the source, so everything they don't touch stays byte for byte. Each one re-reads its
  * result and refuses it unless the whole sheet reads as before with only that entry changed.
@@ -11,8 +11,6 @@ import { canonicalKey } from "./names";
 import { readSheet } from "./read";
 import type { Conviction, Sheet } from "./types";
 import { findPair, keyText, textOf } from "./yaml-nodes";
-
-type Section = "specialties" | "convictions";
 
 const unsafe = (section: string) => new Error(`${section} can't be edited safely`);
 const fold = (s: string) => s.toLowerCase();
@@ -36,7 +34,7 @@ function sheetOf(text: string): Sheet {
 }
 
 /** The section's pair in a freshly parsed document. */
-function sectionPair(s: Source, section: Section): Pair | undefined {
+function sectionPair(s: Source, section: string): Pair | undefined {
   return findPair(parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents, section);
 }
 
@@ -90,6 +88,22 @@ function addItem(s: Source, seq: YAMLSeq, lines: (indent: string) => string[], f
   else splice(s, range(seq)[0] + 1, 0, flow);
 }
 
+/** Adds `line` ("craft: [Sewing]") to a section of `name: value` lines in any shape, or makes the section. */
+export function addMapEntry(s: Source, section: string, line: string): void {
+  const pair = sectionPair(s, section);
+  if (!pair) {
+    s.text = load(insertSection(s.text, section, `${section}:\n  ${line}\n`)).text;
+  } else if (isBlank(pair.value)) {
+    fillBlank(s, pair, (indent) => [indent + line]);
+  } else if (isMap(pair.value)) {
+    const map = pair.value as YAMLMap;
+    const last = map.items[map.items.length - 1];
+    if (!map.flow) putLines(s, afterPair(s, last), [" ".repeat(columnOf(s.text, range(map.items[0].key)[0])) + line]);
+    else if (last) splice(s, range(last.value ?? last.key)[1], 0, `, ${line}`);
+    else splice(s, range(map)[0] + 1, range(map)[1] - range(map)[0] - 2, ` ${line} `);
+  } else throw unsafe(section);
+}
+
 // ---- Specialties ---------------------------------------------------------------
 
 /** The result, once it reads as `before` with this Skill's specialties set to `list`. */
@@ -109,22 +123,10 @@ export function addSpecialty(text: string, skill: string, name: string): string 
   const owned = before.specialties[key] ?? [];
   if (!value || owned.some((o) => fold(o) === fold(value))) return text;
   const s = load(text);
-  const line = `${key}: [${yamlText(value)}]`;
-  const section = sectionPair(s, "specialties");
-
-  if (!section) s.text = load(insertSection(text, "specialties", `specialties:\n  ${line}\n`)).text;
-  else if (isBlank(section.value)) fillBlank(s, section, (indent) => [indent + line]);
-  else if (!isMap(section.value)) throw unsafe("specialties");
-  else {
-    const map = section.value as YAMLMap;
-    const pair = findPair(map, key);
-    const last = map.items[map.items.length - 1];
-    if (pair) addToSkill(s, pair, value);
-    else if (map.flow) {
-      if (last) splice(s, range(last.value ?? last.key)[1], 0, `, ${line}`);
-      else splice(s, range(map)[0] + 1, range(map)[1] - range(map)[0] - 2, ` ${line} `);
-    } else putLines(s, afterPair(s, last), [" ".repeat(columnOf(s.text, range(map.items[0].key)[0])) + line]);
-  }
+  const section = sectionPair(s, "specialties")?.value;
+  const pair = findPair(section, key);
+  if (pair) addToSkill(s, pair, value);
+  else addMapEntry(s, "specialties", `${key}: [${yamlText(value)}]`);
   return checkedSpecialties(s, before, key, [...owned, value]);
 }
 

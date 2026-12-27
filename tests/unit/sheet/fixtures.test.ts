@@ -9,7 +9,7 @@ const cases = existsSync(ROOT) ? readdirSync(ROOT, { withFileTypes: true }).filt
 const file = (c: string, f: string) => join(ROOT, c, f);
 
 describe("shared YAML fixtures", () => {
-  test("all 25 cases are present", () => expect(cases).toHaveLength(25));
+  test("all 26 cases are present", () => expect(cases).toHaveLength(26));
 
   test.each(cases.filter((c) => !c.endsWith("-version") && !["err-missing-discipline", "err-short-form", "err-no-dots"].includes(c)))("%s is written in the expected format", (c) => {
     const t = readFileSync(file(c, "input.yaml"), "utf8").replace(/^\uFEFF/, "");

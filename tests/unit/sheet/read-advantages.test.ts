@@ -26,6 +26,13 @@ describe("readSheet: advantages, convictions, extras", () => {
     expect(sheet.budgets).toEqual({ advantages: { used: 8, limit: 7 }, flaws: { used: 3, limit: 2 } });
     expect(warnings.map((w) => w.code)).toEqual(["over-budget-advantages", "over-budget-flaws"]);
   });
+  test("from: play is what was added while spending, outside the creation dots (1.13)", () => {
+    const { sheet, warnings } = open("backgrounds:\n  Haven: 5\n  Herd: { dots: 4, from: play }\nflaws:\n  Enemy: { dots: 3, from: Play }\n");
+    expect(sheet.backgrounds[1].from).toBe("play");
+    expect(sheet.budgets).toEqual({ advantages: { used: 5, limit: 7 }, flaws: { used: 0, limit: 2 } });
+    expect(warnings.map((w) => w.code)).not.toContain("over-budget-advantages");
+  });
+
   test("an unknown from: counts as bought, silently", () => {
     const { sheet, warnings } = open("merits:\n  Bling: { dots: 2, from: shop }\n");
     expect(sheet.merits[0].from).toBeNull();
