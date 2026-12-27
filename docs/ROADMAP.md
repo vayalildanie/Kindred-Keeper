@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-27 (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -89,7 +89,7 @@ The one task list. Updated 2026-12-27 (1.12 live on `main`; 1.13 built on branch
 
 ## Done
 
-- [x] **1.13 (2026-12-27, built on branch `v1.13-specialties`: specialties, convictions, advantages and flaws):** a double-click or
+- [x] **1.13 (2026-12-27, live: specialties, convictions, advantages and flaws):** a double-click or
   a hold on a skill opens its specialties while editing; maximum Health and Willpower change only while unlocked or spending;
   convictions with touchstones, advantages and flaws can be added on Story; an advantage bought while spending costs 3 XP per
   dot and is marked `from: play`. Spec: `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`,

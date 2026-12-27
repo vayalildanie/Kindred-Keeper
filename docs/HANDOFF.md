@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-27 (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`, not merged). Repo:
+Updated 2026-12-27 (1.13 live on `main`, merged 2026-12-27). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -19,11 +19,12 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Live version **1.12** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
+- Live version **1.13** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-27 for v1.13 (branch): 84 Vitest files / 1,640 tests, lint 0 errors, types, the root and the Pages builds;
-  Playwright 170 passed, 46 skipped by design; Python 34 passed.
+- Checked 2026-12-27 for v1.13: 84 Vitest files / 1,640 tests, lint 0 errors, types, the root and the Pages builds;
+  Playwright 170 passed, 46 skipped by design; Python 34 passed. GitHub's Linux fonts are a little narrower than
+  Windows', so give a small button a set `min-width` (the pop-up's ✕ was 43px there and stopped the first deploy).
 - Checked 2026-12-25 for v1.12: 78 Vitest files / 1,403 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 160 passed, 44 skipped by design (run at most two workers per browser side by side: nine browsers at once
   timed out on a six-core machine); Python 33 passed.
@@ -109,7 +110,7 @@ the Dark Pack.
   for rolls with a `diff` (`odds.ts`; "Calculate the odds" in Settings, `kk.odds`), a Willpower preview and a chip that writes the
   suggested dice (`willpower.ts`; highest failed first), Tab and Diff finishing a half-typed `di`, an × that clears the line, Notes
   that keep every blank line and grow to 15 lines. `sheet: 1.05`–`1.12` files all open.
-- **1.13** (2026-12-27, built on branch `v1.13-specialties`; spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`, plan
+- **1.13** (2026-12-27, live; spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`, plan
   `docs/superpowers/plans/2026-12-27-v1.13-specialties-convictions.md`, approved look `docs/mockups/v1.13-look.html`): specialties by a
   double-click or a hold on Core (`use-press.ts`, `specialty-picker.tsx`; ordinary editing only, free), suggestions from the owner's
   `docs/skill-specialties.yaml` (`npm run gen:specialties` after a change; a test fails when they differ), maximums fixed while
@@ -170,7 +171,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.12 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 1.13 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.

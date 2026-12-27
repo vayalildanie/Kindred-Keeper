@@ -25,7 +25,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-22 | `specs/2026-12-22-v1.10-compact-frame-design.md` (folding left column, centre capped at its 1280 look, control sizes, tab icon, legal notes; look: `docs/mockups/v1.10-look.html`) | `plans/2026-12-22-v1.10-compact-frame.md` | Done (1.10, live) |
 | 2026-12-24 | `specs/2026-12-24-v1.11-diff-chip-clan-names-design.md` (Diff chip and chip order, clan names at every height; look: `docs/mockups/v1.11-look.html`) | `plans/2026-12-24-v1.11-diff-chip-clan-names.md` | Done (1.11, live) |
 | 2026-12-24 | `specs/2026-12-24-v1.12-odds-willpower-notes-design.md` (odds, Willpower preview and chip, half-typed Diff, × on the preview, Notes; look: `docs/mockups/v1.12-look.html`) | `plans/2026-12-24-v1.12-odds-willpower-notes.md` | Done (1.12, live) |
-| 2026-12-27 | `specs/2026-12-27-v1.13-specialties-convictions-design.md` (specialties on Core, maximums while locked, convictions, advantages and flaws; look: `docs/mockups/v1.13-look.html`) | `plans/2026-12-27-v1.13-specialties-convictions.md` | Built on branch `v1.13-specialties` |
+| 2026-12-27 | `specs/2026-12-27-v1.13-specialties-convictions-design.md` (specialties on Core, maximums while locked, convictions, advantages and flaws; look: `docs/mockups/v1.13-look.html`) | `plans/2026-12-27-v1.13-specialties-convictions.md` | Done (1.13, live) |
 | 2026-12-24 | `specs/2026-12-24-connectivity-rooms-research.md` (rooms, shared commands, Google login on Firebase) | none | Research only; not scheduled |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;

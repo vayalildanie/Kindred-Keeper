@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`)
+## What is done (1.13 live on `main`: specialties, convictions, advantages and flaws)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -185,7 +185,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Notes:** Shift+Enter adds as many lines as you like, Enter finishes (on touch screens Enter adds a line), the box
     grows from 3 to 15 lines, and the "Insert line break" button is gone. The writer (`setNotes` in `edit.ts`) keeps
     every blank line, and no longer refuses long notes in a character made from the template.
-- **1.13 (2026-12-27, built on branch `v1.13-specialties`):** spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`,
+- **1.13 (2026-12-27, live):** spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`,
   plan `docs/superpowers/plans/2026-12-27-v1.13-specialties-convictions.md`, approved look `docs/mockups/v1.13-look.html`
   (`sheet: 1.05`–`1.13` files all open, `min: "1.05"`).
   - **Specialties (Core, ordinary editing only):** a double-click or a press-and-hold on a skill's name opens its specialties: remove,
