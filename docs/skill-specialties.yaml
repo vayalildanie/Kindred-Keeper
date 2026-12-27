@@ -48,3 +48,79 @@ performance:
   - Singing
   - Violin
   - Wind Instruments
+
+# ---- The other 23 Skills: write one specialty per line, after "- " (with a
+# space after the dash). Copy the "  - " line to add more. A Skill left blank
+# simply has no suggestions.
+
+# Physical
+athletics:
+  - 
+
+brawl:
+  - 
+
+drive:
+  - 
+
+firearms:
+  - 
+
+larceny:
+  - 
+
+melee:
+  - 
+
+stealth:
+  - 
+
+survival:
+  - 
+
+# Social
+animal_ken:
+  - 
+
+etiquette:
+  - 
+
+insight:
+  - 
+
+intimidation:
+  - 
+
+leadership:
+  - 
+
+persuasion:
+  - 
+
+streetwise:
+  - 
+
+subterfuge:
+  - 
+
+# Mental
+awareness:
+  - 
+
+finance:
+  - 
+
+investigation:
+  - 
+
+medicine:
+  - 
+
+occult:
+  - 
+
+politics:
+  - 
+
+technology:
+  - 
