@@ -1301,3 +1301,52 @@ test("v1.13: add and remove a conviction with its touchstone", async ({ page }, 
   await page.getByRole("dialog", { name: "Remove this conviction?" }).getByRole("button", { name: "Remove" }).click();
   await expect(card.getByRole("listitem")).toHaveCount(2);
 });
+
+test("v1.13: buy an advantage and take a flaw while spending XP", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const rich = TEXT.replace(/earned: \d+, spent: \d+/, "earned: 24, spent: 15");
+  await importFile(page, { name: "marguerite.yaml", mimeType: "text/yaml", buffer: Buffer.from(rich) });
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+  await toggleLock(page);
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Story");
+  const advantages = main(page).getByRole("region", { name: "Advantages" });
+  const flaws = main(page).getByRole("region", { name: "Flaws" });
+  const long = "H".repeat(60);
+
+  await advantages.getByRole("button", { name: "Add an advantage" }).click();
+  await advantages.getByRole("combobox", { name: "Type" }).selectOption("Background");
+  await advantages.getByRole("textbox", { name: "Name" }).fill(long);
+  await advantages.getByRole("button", { name: "Set Dots to 2" }).click();
+  await expect(advantages.getByRole("status")).toHaveText("Costs 6 XP · 3 left after");
+  if (isPhone(testInfo)) {
+    await expectTapTargets(page, ".add-form input, .add-form select, .add-form .btn", 44);
+    await expectTapTargets(page, ".add-form .dot", 40);
+  }
+  await expectNoHorizontalScroll(page);
+  await advantages.getByRole("button", { name: "Add", exact: true }).click();
+  await flaws.getByRole("button", { name: "Add a flaw" }).click();
+  await flaws.getByRole("textbox", { name: "Name" }).fill("Stalker");
+  await flaws.getByRole("button", { name: "Add", exact: true }).click();
+  await expectNoHorizontalScroll(page);
+  for (const card of [advantages, flaws]) expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("banner")).toContainText("Spending XP · 3 left");
+
+  await go(page, "Advance");
+  const session = main(page).getByRole("region", { name: "This session" });
+  await expect(session.getByRole("listitem")).toHaveText([`${long} 0 → 2 · 6 XP`, "Flaw: Stalker 0 → 1 · 0 XP"]);
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await toggleLock(page);
+  await page.reload();
+  await go(page, "Story");
+  await expect(advantages.getByRole("listitem").filter({ hasText: long })).toContainText("bought with XP");
+  await expect(flaws.getByRole("listitem").filter({ hasText: "Stalker" })).toContainText("gained in play");
+
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(advantages).not.toContainText(long);
+  await expect(flaws).not.toContainText("Stalker");
+  await go(page, "Advance");
+  await expect(main(page).getByRole("region", { name: "Left" })).toContainText("9");
+});

@@ -81,7 +81,7 @@ describe("Advance: spending experience", () => {
     const main = await open("Advance");
     expect(within(main).queryByRole("region", { name: "This session" })).toBeNull();
     await userEvent.click(spendButton());
-    expect(within(screen.getByRole("main")).getByRole("region", { name: "This session" })).toHaveTextContent("Nothing bought yet. Raise a trait on Core or Powers.");
+    expect(within(screen.getByRole("main")).getByRole("region", { name: "This session" })).toHaveTextContent("Nothing bought yet. Raise a trait on Core or Powers, or add an advantage on Story.");
     const after = await raiseStrengthTo3();
     const session = within(after).getByRole("region", { name: "This session" });
     expect(session).toHaveTextContent("Strength 1 → 3 · 25 XP");

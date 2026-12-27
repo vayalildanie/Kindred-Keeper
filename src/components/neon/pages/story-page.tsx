@@ -6,6 +6,7 @@ import type { StoryField } from "@/lib/sheet/edit";
 import { CLANS, canonicalKey } from "@/lib/sheet/names";
 import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import type { Advantage } from "@/lib/sheet/types";
+import { AdvantageForm } from "../advantage-form";
 import { ConvictionsCard } from "../convictions-card";
 import { ConfirmRemove } from "../dialog";
 import { PageHead, type PageProps } from "../page-parts";
@@ -38,7 +39,7 @@ function Items({
         <li key={a.name}>
           <span className="n2">{a.name}</span>
           <Pips value={a.dots} />
-          {a.from && <span className="tag">{FROM[a.from]}</span>}
+          {a.from && <span className="tag">{a.from === "play" && section === "flaws" ? "gained in play" : FROM[a.from]}</span>}
           {a.note && <span className="note">{a.note}</span>}
           {removable && (
             <button type="button" className="btn ghost rm-btn" aria-label={`Remove ${a.name}`} onClick={() => onRemove(section, a.name)}>
@@ -181,7 +182,7 @@ export function StoryPage({ active, drafts }: PageProps) {
         <PredatorTypeCard active={active} />
         <Card
           title="Advantages"
-          file
+          file={active.locked}
           className="s7"
           aside={
             <span className="bud">
@@ -200,10 +201,11 @@ export function StoryPage({ active, drafts }: PageProps) {
               <Items list={sheet.loresheets} section="loresheets" removable={removable} onRemove={askRemove} />
             </>
           )}
+          <AdvantageForm kind="advantage" active={active} drafts={drafts} />
         </Card>
         <Card
           title="Flaws"
-          file
+          file={active.locked}
           className="s5"
           aside={
             <span className="bud">
@@ -213,6 +215,7 @@ export function StoryPage({ active, drafts }: PageProps) {
           }
         >
           <Items list={sheet.flaws} section="flaws" removable={removable} onRemove={askRemove} />
+          <AdvantageForm kind="flaw" active={active} drafts={drafts} />
         </Card>
         {extras.map((x) => (
           <Card key={x.key} title={x.key} file className="s6 ex">

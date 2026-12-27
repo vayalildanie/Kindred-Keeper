@@ -69,7 +69,7 @@ export function AdvancePage({ active }: PageProps) {
         {spending && (
           <Card title="This session" className="s12">
             {bought.length === 0 ? (
-              <p className="hint">Nothing bought yet. Raise a trait on Core or Powers.</p>
+              <p className="hint">Nothing bought yet. Raise a trait on Core or Powers, or add an advantage on Story.</p>
             ) : (
               <>
                 <ul className="lst">

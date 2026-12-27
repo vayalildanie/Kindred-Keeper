@@ -1,8 +1,18 @@
 import { useState } from "react";
+import type { AdvantageSection } from "@/lib/sheet/read-advantages";
+
+export interface AdvantageDraft {
+  section: AdvantageSection;
+  name: string;
+  dots: number;
+  note: string;
+}
 
 /** Text typed into Story's forms and not added yet; null while a form is closed. */
 export interface DraftValues {
   conviction: { conviction: string; touchstone: string } | null;
+  advantage: AdvantageDraft | null;
+  flaw: AdvantageDraft | null;
 }
 
 export interface Drafts {
@@ -10,7 +20,7 @@ export interface Drafts {
   set<K extends keyof DraftValues>(form: K, value: DraftValues[K]): void;
 }
 
-const NONE: DraftValues = { conviction: null };
+const NONE: DraftValues = { conviction: null, advantage: null, flaw: null };
 
 /**
  * 1.13: the forms' text, held by the shell so it outlives the page: the lock is on More, so locking and unlocking
