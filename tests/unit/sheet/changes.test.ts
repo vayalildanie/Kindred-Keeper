@@ -6,6 +6,8 @@ import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
 import { removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTracked, setTrait } from "@/lib/sheet/edit";
 import { diffStory } from "@/lib/sheet/story-changes";
+import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
+import { disciplinesSection } from "@/lib/sheet/blank";
 import { readSheet } from "@/lib/sheet/read";
 import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
 
@@ -319,5 +321,72 @@ describe("redoReceipt", () => {
       writeReceipts(after2, [receipt(1, "edit", { "story.backgrounds": ["=notes: hijacked\n", diff["story.backgrounds"][1]] })]),
     );
     expect(crossSection.ok).toBe(false);
+  });
+});
+
+describe("specialties and convictions in receipts (1.13)", () => {
+  const wrap = (section: string) => `sheet: 1.05\nname: Ana\nclan: Brujah\nskills:\n  craft: 2\n${section}\n${disciplinesSection()}\n# play\ntracking:\n  hunger: 2\n`;
+  const craft = (name: string) => (t: string) => addSpecialty(t, "craft", name);
+  const without = (name: string) => (t: string) => removeSpecialty(t, "craft", name);
+  const add = (c: string, touch = "") => (t: string) => addConviction(t, c, touch);
+  const drop = (i: number) => (t: string) => removeConviction(t, i);
+  const three = "convictions:\n  - conviction: A\n    touchstone: T   # t\n  - B  # b\n  - C\n";
+
+  it.each<[string, string, (t: string) => string]>([
+    ["first specialty, no section", "", craft("Sewing")],
+    ["first specialty, blank section", "specialties:  # c\n  # performance: [Singing]\n", craft("Sewing")],
+    ["one more", "specialties:\n  craft: [Sewing]  # c\n", craft("Carving")],
+    ["an empty list", "specialties:\n  craft: []\n", craft("Carving")],
+    ["a blank skill", "specialties:\n  craft:\n", craft("Carving")],
+    ["without brackets", "specialties:\n  craft: Sewing  # c\n", craft("Carving")],
+    ["dashes", "specialties:\n  craft:\n    - Sewing # c\n", craft("Carving")],
+    ["one-line section", "specialties: { brawl: [Boxing] }\n", craft("Carving")],
+    ["remove one of three", "specialties:\n  craft: [Sewing, Carving, Design]  # c\n", without("Carving")],
+    ["remove the last", "specialties:\n  craft: [Sewing]\n", without("Sewing")],
+    ["first conviction, no section", "", add("A", "T")],
+    ["first conviction, blank section", "convictions:\n  # - Always repay a debt\n", add("A")],
+    ["dashes at the edge", "convictions:\n- A\n", add("B")],
+    ["an empty conviction list", "convictions: []  # c\n", add("B")],
+    ["a one-line conviction list", "convictions: [A]  # c\n", add("B")],
+    ["a single conviction", "convictions: A  # c\n", add("B")],
+    ["remove the first", three, drop(0)],
+    ["remove the second", three, drop(1)],
+    ["remove the third", three, drop(2)],
+    ["two the same", "convictions:\n  - A  # 1\n  - A  # 2\n", drop(1)],
+  ])("undo gives back the text byte for byte, redo the change: %s", (_name, section, change) => {
+    for (const before of [wrap(section), wrap(section).replace(/\n/g, "\r\n")]) {
+      const after = change(before);
+      const text = writeReceipts(after, [receipt(1, "edit", diffStory(before, after))]);
+      const undone = undoLast(text);
+      expect(undone).toMatchObject({ ok: true, text: before });
+      if (undone.ok) expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });
+    }
+  });
+
+  it("works on the last line of a file that doesn't end in a line break", () => {
+    const before = `${wrap("")}convictions:\n  - A`;
+    const after = removeConviction(before, 0);
+    const undone = undoLast(writeReceipts(after, [receipt(1, "edit", diffStory(before, after))]));
+    expect(undone).toMatchObject({ ok: true, text: `${before}\n` });
+    if (undone.ok) expect(redoReceipt(undone.text, undone.undone).ok).toBe(true);
+  });
+
+  it("says what was added and removed", () => {
+    const words = (before: string, change: (t: string) => string) => describeChanges(diffStory(wrap(before), change(wrap(before))));
+    const sewing = "specialties:\n  craft: [Sewing]\n";
+    expect(words("", craft("Sewing"))).toBe("Specialties: + Craft (Sewing)");
+    expect(words(sewing, without("Sewing"))).toBe("Specialties: − Craft (Sewing)");
+    expect(words("", (t) => addSpecialty(t, "animal_ken", "Dogs"))).toBe("Specialties: + Animal Ken (Dogs)");
+    expect(words("", add("Never harm a child", "Ellie"))).toBe("Convictions: + Never harm a child");
+    expect(words("convictions:\n  - Never harm a child\n", drop(0))).toBe("Convictions: − Never harm a child");
+    expect(words("convictions:\n  - A\n  - A\n", drop(1))).toBe("Convictions: − A");
+    expect(words("convictions:\n  - conviction: A\n    touchstone: T\n", (t) => t.replace(": T", ": Ellie"))).toBe("Convictions: updated");
+  });
+
+  it("undo stops when the section was edited since", () => {
+    const before = wrap("convictions:\n  - A\n");
+    const after = addConviction(before, "B", "");
+    const changed = writeReceipts(after.replace("- B", "- C"), [receipt(1, "edit", diffStory(before, after))]);
+    expect(undoLast(changed)).toEqual({ ok: false, message: "Convictions changed since, so `undo` stops here" });
   });
 });

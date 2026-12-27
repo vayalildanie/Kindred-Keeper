@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
+import { parseCommand } from "@/lib/rules/command";
+import { runCommand } from "@/lib/rules/run-command";
 import { createSheet, getActiveKey, listSheets, loadText, setActiveKey, setLocked } from "@/lib/storage/sheets";
 import { as104 } from "../sheet/open";
 
@@ -654,5 +656,60 @@ describe("spending experience (a session)", () => {
     act(() => loaded(result).actions.removeAdvantage("flaws", "Prey Exclusion (Mortals)"));
     expect(loaded(result).sheet.flaws.map((f) => f.name)).toEqual(["Enemy (Rival Singer)"]);
     expect(spent(loaded(result))).toBe(15);
+  });
+});
+
+describe("specialties and convictions (1.13)", () => {
+  it("locked, nothing changes", () => {
+    const key = withMarguerite(true);
+    const { result } = renderHook(() => useActiveSheet());
+    const before = loadText(key);
+    act(() => loaded(result).actions.addSpecialty("academics", "Research"));
+    act(() => loaded(result).actions.removeSpecialty("performance", "Singing"));
+    act(() => loaded(result).actions.addConviction("A", "T"));
+    act(() => loaded(result).actions.removeConviction(0));
+    expect(loadText(key)).toBe(before);
+  });
+
+  it("unlocked, they save and join the editing receipt; undo takes them back", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.addSpecialty("academics", "Research"));
+    act(() => loaded(result).actions.addConviction("Never lie", "Ellie"));
+    const c = loaded(result);
+    expect(c.sheet.specialties.academics).toEqual(["Research"]);
+    expect(c.sheet.convictions.at(-1)).toEqual({ conviction: "Never lie", touchstone: "Ellie" });
+    expect(receipts(c)).toHaveLength(1);
+    expect(receipts(c)[0].result).toBe("Edited while unlocked: Specialties: + Academics (Research), Convictions: + Never lie");
+    act(() => loaded(result).actions.removeSpecialty("academics", "Research"));
+    act(() => loaded(result).actions.removeConviction(2));
+    expect(receipts(loaded(result))).toHaveLength(0);
+  });
+
+  it("spending: specialties stay as they are, convictions change for free", () => {
+    const key = withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.setSpending(true));
+    const before = loadText(key);
+    act(() => loaded(result).actions.addSpecialty("academics", "Research"));
+    act(() => loaded(result).actions.removeSpecialty("performance", "Singing"));
+    expect(loadText(key)).toBe(before);
+    act(() => loaded(result).actions.addConviction("Never lie", ""));
+    const c = loaded(result);
+    expect(c.sheet.convictions).toHaveLength(3);
+    expect(c.sheet.tracking.experience.spent).toBe(15);
+    expect(receipts(c)[0].result).toBe("Spending session, nothing bought: Convictions: + Never lie");
+  });
+
+  it("a new specialty gives its extra die once locked", () => {
+    withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    act(() => loaded(result).actions.addSpecialty("academics", "Research"));
+    act(() => loaded(result).actions.setLocked(true));
+    const { text, sheet } = loaded(result);
+    const line = "(academics) specialty";
+    const { entry } = runCommand(parseCommand(line, sheet)!, line, { text, sheet, lastRoll: null, rng: () => 7 });
+    expect(entry.parts).toEqual(["Academics 1", "Specialty (Research) +1"]);
+    expect(entry.roll!.dice).toHaveLength(2);
   });
 });

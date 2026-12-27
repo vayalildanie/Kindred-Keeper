@@ -43,6 +43,9 @@ const CLAN_ALIASES: Record<string, string> = {
   thinblood: "thin_blood",
 };
 
+/** A key as a label: "animal_ken" → "Animal Ken". */
+export const keyWords = (key: string) => key.split("_").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+
 export function resolveClan(s: string): Clan {
   const k = canonicalKey(s);
   const key = CLAN_ALIASES[k] ?? k;

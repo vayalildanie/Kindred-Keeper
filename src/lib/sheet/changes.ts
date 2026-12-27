@@ -1,11 +1,13 @@
 /**
  * What a receipt changed (path → [before, after]), in words, and how to take it back. Only values the app edits are
  * tracked: Hunger, Humanity and stains, Health and Willpower, experience, attributes, skills, Discipline dots, Blood
- * Potency and the clan; and (1.05 part B) each Discipline's power and rite lists, as whole lists.
+ * Potency and the clan; (1.05 part B) each Discipline's power and rite lists, as whole lists; and Story's fields and
+ * sections (`story-changes.ts`), with the specialties since 1.13.
  */
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
 import { LIST_NAMES, readLists, rebuildDisciplines, type DisciplineEdit, type Entry, type ListName } from "./disciplines-section";
 import { applyStoryChange, describeStoryChange, isStoryPath, storyChangeLabel, storyPreflight } from "./story-changes";
+import { keyWords } from "./names";
 import { readSheet } from "./read";
 import { writeReceipts, type ChangeValue, type Changes, type SavedReceipt } from "./receipts";
 import type { Sheet } from "./types";
@@ -93,7 +95,6 @@ export function mergeChanges(older: Changes, newer: Changes): Changes {
   return out;
 }
 
-const words = (key: string) => key.split("_").map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
 const LABELS: Record<string, string> = {
   hunger: "Hunger",
   "humanity.rating": "Humanity",
@@ -109,10 +110,10 @@ export function changeLabel(path: string): string {
   if (isStoryPath(path)) return storyChangeLabel(path);
   if (path in LABELS) return LABELS[path];
   const [head, key, tail] = path.split(".");
-  if (head === "health" || head === "willpower") return `${words(head)} ${key}`;
-  if (head === "disciplines" && tail === "dots") return words(key);
-  if (head === "disciplines" && isListPath(path)) return `${words(key)} ${tail}`;
-  return words(key ?? head);
+  if (head === "health" || head === "willpower") return `${keyWords(head)} ${key}`;
+  if (head === "disciplines" && tail === "dots") return keyWords(key);
+  if (head === "disciplines" && isListPath(path)) return `${keyWords(key)} ${tail}`;
+  return keyWords(key ?? head);
 }
 
 /** "+ Mesmerize − Compel": names added, then names removed. */

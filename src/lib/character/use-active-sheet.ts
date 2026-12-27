@@ -20,8 +20,9 @@ import { removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
-import { diffStory, isAdvantagePath } from "@/lib/sheet/story-changes";
+import { diffStory, isSectionPath } from "@/lib/sheet/story-changes";
 import { readLists, rebuildDisciplines, type Entry, type ListName } from "@/lib/sheet/disciplines-section";
+import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
 import { canonicalKey } from "@/lib/sheet/names";
 import { findEntry } from "@/lib/powers/list";
 import { PREDATOR_TYPES } from "@/lib/predators/list";
@@ -71,7 +72,13 @@ export interface SheetActions {
   setPredatorType(name: string | null): void;
   /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
   removeAdvantage(section: AdvantageSection, name: string): void;
-  /** Replaces the text (command results); ignored if it does not open. */
+  /** A Skill's specialties (1.13); only in ordinary unlocked editing, and free. */
+  addSpecialty(skill: string, name: string): void;
+  removeSpecialty(skill: string, name: string): void;
+  /** Convictions (1.13), each with its touchstone or none (""); while unlocked, spending included. Always free. */
+  addConviction(conviction: string, touchstone: string): void;
+  /** `index` counts the convictions as the sheet lists them. */
+  removeConviction(index: number): void;
   /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
   applyText(text: string): "saved" | "unsaved" | "refused";
   setLocked(locked: boolean): void;
@@ -224,8 +231,8 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const bought = priceChanges(spending.start, now);
   if (bought.length === 0) return `Spending session, nothing bought: ${describeChanges(changes)}`;
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
-  // Powers, rites, and removed advantages/flaws cost nothing on their own, so priceChanges leaves them out: name them here.
-  const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isAdvantagePath(k)));
+  // Powers, rites, removed advantages and flaws, and convictions cost nothing on their own, so priceChanges leaves them out: name them here.
+  const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isSectionPath(k)));
   const picked = Object.keys(lists).length > 0 ? `. ${describeChanges(lists)}` : "";
   return `${items}. ${totalCost(bought)} spent${picked}`;
 }
@@ -367,6 +374,16 @@ function createStore(): Store {
     setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
     editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
     removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
+    addSpecialty: (skill, name) => {
+      if (current().spending !== null) return;
+      build((t) => addSpecialty(t, skill, name));
+    },
+    removeSpecialty: (skill, name) => {
+      if (current().spending !== null) return;
+      build((t) => removeSpecialty(t, skill, name));
+    },
+    addConviction: (conviction, touchstone) => build((t) => addConviction(t, conviction, touchstone)),
+    removeConviction: (index) => build((t) => removeConviction(t, index)),
     applyText: (text) => {
       if (parsed(text) === null) {
         commit({ ...current(), editError: "That change would leave a file that doesn't open, so nothing changed." });
