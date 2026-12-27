@@ -6,6 +6,8 @@ import type { StoryField } from "@/lib/sheet/edit";
 import { CLANS, canonicalKey } from "@/lib/sheet/names";
 import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import type { Advantage } from "@/lib/sheet/types";
+import { ConvictionsCard } from "../convictions-card";
+import { ConfirmRemove } from "../dialog";
 import { PageHead, type PageProps } from "../page-parts";
 import { PredatorTypeCard } from "../predator-type-card";
 import { Card, FileNotes, Pips, PlainValue } from "../read-only";
@@ -148,7 +150,7 @@ function ClanCard({ active }: Pick<PageProps, "active">) {
   );
 }
 
-export function StoryPage({ active }: PageProps) {
+export function StoryPage({ active, drafts }: PageProps) {
   const { sheet, warnings } = active;
   const { advantages, flaws } = sheet.budgets;
   const removable = !active.locked;
@@ -174,26 +176,7 @@ export function StoryPage({ active }: PageProps) {
         />
         <IdentityField title="Ambition" field="ambition" text={sheet.ambition} className="s4" active={active} />
         <IdentityField title="Desire" field="desire" text={sheet.desire} className="s4" active={active} />
-        <Card title="Convictions" file className="s12">
-          {sheet.convictions.length === 0 ? (
-            <p className="none">No convictions in your file yet.</p>
-          ) : (
-            <ul className="lst">
-              {sheet.convictions.map((c, i) => (
-                <li key={i}>
-                  <span className="n2">{c.conviction}</span>
-                  {c.touchstone ? (
-                    <span>
-                      Touchstone: <b>{c.touchstone}</b>
-                    </span>
-                  ) : (
-                    <span className="none">No touchstone yet</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <ConvictionsCard active={active} drafts={drafts} />
         <PredatorTypeCard active={active} />
         <Card
           title="Advantages"
@@ -238,37 +221,15 @@ export function StoryPage({ active }: PageProps) {
         <FileNotes warnings={warnings} />
       </div>
       {pending && (
-        <div
-          className="pick-wrap"
-          role="presentation"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setPending(null);
+        <ConfirmRemove
+          title={`Remove ${pending.name}?`}
+          detail="This removes the entry from your character file. Undo takes it back."
+          onCancel={() => setPending(null)}
+          onRemove={() => {
+            active.actions.removeAdvantage(pending.section, pending.name);
+            setPending(null);
           }}
-        >
-          <section role="dialog" aria-modal="true" aria-labelledby="rm-adv-title" className="card pick">
-            <div className="ch">
-              <h3 id="rm-adv-title" className="h">
-                Remove {pending.name}?
-              </h3>
-            </div>
-            <p className="hint">This removes the entry from your character file. Undo takes it back.</p>
-            <div className="choosers">
-              <button type="button" className="btn ghost" autoFocus onClick={() => setPending(null)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  active.actions.removeAdvantage(pending.section, pending.name);
-                  setPending(null);
-                }}
-              >
-                Remove
-              </button>
-            </div>
-          </section>
-        </div>
+        />
       )}
     </>
   );

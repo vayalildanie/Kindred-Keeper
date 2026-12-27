@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** The app's pop-up: a titled box over the page, closed with ✕ or Escape. */
 export function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
@@ -27,6 +27,39 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
         </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+/** Asks before something is taken out of the character's file. Cancel has the focus. */
+export function ConfirmRemove(props: { title: string; detail: string; children?: ReactNode; onCancel(): void; onRemove(): void }) {
+  const { title, detail, children, onCancel, onRemove } = props;
+  const id = useId();
+  return (
+    <div
+      className="pick-wrap"
+      role="presentation"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+    >
+      <section role="dialog" aria-modal="true" aria-labelledby={id} className="card pick">
+        <div className="ch">
+          <h3 id={id} className="h">
+            {title}
+          </h3>
+        </div>
+        {children}
+        <p className="hint">{detail}</p>
+        <div className="choosers">
+          <button type="button" className="btn ghost" autoFocus onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="button" className="btn" onClick={onRemove}>
+            Remove
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -684,7 +684,7 @@ test("1.09 predator: creation details float on desktop without blocking header, 
   await withMarguerite(page);
   await go(page, "Story");
   const card = main(page).getByRole("region", { name: "Predator Type" });
-  const conv = main(page).getByRole("region", { name: "Convictions" });
+  const conv = main(page).getByRole("region", { name: "Convictions & Touchstones" });
   const adv = main(page).getByRole("region", { name: "Advantages" });
   expect((await conv.boundingBox())!.y).toBeLessThan((await card.boundingBox())!.y);
   expect((await card.boundingBox())!.y).toBeLessThan((await adv.boundingBox())!.y);
@@ -1275,4 +1275,29 @@ test("v1.13: a finger's hold opens a skill's specialties, a scroll doesn't", asy
   await touch("touchEnd", []);
   await page.waitForTimeout(200);
   await expect(dialog).toContainText("None yet.");
+});
+
+test("v1.13: add and remove a conviction with its touchstone", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Story");
+  const card = main(page).getByRole("region", { name: "Convictions & Touchstones" });
+  await card.getByRole("button", { name: "Add a conviction" }).click();
+  await expect(card.getByRole("textbox", { name: "Conviction" })).toBeFocused();
+  if (isPhone(testInfo)) await expectTapTargets(page, ".add-form input, .add-form button", 44);
+  const long = "N".repeat(120);
+  await card.getByRole("textbox", { name: "Conviction" }).fill(long);
+  await card.getByRole("textbox", { name: "Touchstone (optional)" }).fill("E".repeat(120));
+  await card.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(card.getByRole("listitem")).toHaveCount(3);
+  await expectNoHorizontalScroll(page);
+  expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  if (isPhone(testInfo)) await expectTapTargets(page, ".card > .choosers button, .rm-btn", 44);
+
+  await page.reload();
+  await go(page, "Story");
+  await expect(card.getByRole("listitem").last()).toContainText(`${long}Touchstone: E`);
+  await card.getByRole("button", { name: `Remove ${long}` }).click();
+  await page.getByRole("dialog", { name: "Remove this conviction?" }).getByRole("button", { name: "Remove" }).click();
+  await expect(card.getByRole("listitem")).toHaveCount(2);
 });

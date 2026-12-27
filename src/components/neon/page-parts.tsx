@@ -1,6 +1,7 @@
 import type { ReceiptsOpen } from "./use-receipts-open";
 import type { ReactNode } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
+import type { Drafts } from "./use-drafts";
 import type { ReceiptFocus } from "./use-receipt-focus";
 import type { RollLog } from "./use-roll-log";
 
@@ -27,6 +28,8 @@ export interface PageProps {
   focus: ReceiptFocus;
   /** Whether the Dice Symbols setting is enabled on this device. */
   diceSymbols: boolean;
+  /** Story's half-typed forms, kept while the player is on another page (1.13). */
+  drafts: Drafts;
 }
 
 /** The "Receipts" heading as a fold button; the chevron is hidden from screen readers. */

@@ -32,7 +32,7 @@ describe("Story Predator Type card (1.09)", () => {
       .getAllByRole("heading", { level: 3 })
       .map((h) => h.textContent);
     expect(headings.indexOf("Notes")).toBe(0);
-    const ci = headings.indexOf("Convictions");
+    const ci = headings.indexOf("Convictions & Touchstones");
     const pi = headings.indexOf("Predator Type");
     const ai = headings.indexOf("Advantages");
     const fi = headings.indexOf("Flaws");

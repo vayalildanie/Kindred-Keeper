@@ -27,6 +27,7 @@ import { MiniReceipt } from "./receipt";
 import { ReceiptList } from "./receipt-list";
 import { useRailOpen } from "./use-rail-open";
 import { hasSideColumn, useReceiptsOpen } from "./use-receipts-open";
+import { useDrafts } from "./use-drafts";
 import { useDiceSymbols } from "./use-dice-symbols";
 import { useOdds } from "./use-odds";
 import { useReceiptFocus } from "./use-receipt-focus";
@@ -59,6 +60,7 @@ export function NeonShell() {
   const diceSymbols = useDiceSymbols();
   const showOdds = useOdds().on;
   const lockGuard = useLockGuard(active);
+  const drafts = useDrafts(active?.storageKey ?? null);
   const [page, setPage] = useState<PageKey>("core");
   const [command, setCommand] = useState("");
   const [flash, setFlash] = useState<PoolPlan | null>(null);
@@ -262,6 +264,7 @@ export function NeonShell() {
             receipts={receipts}
             focus={focus}
             diceSymbols={diceSymbols.on}
+            drafts={drafts}
           />
         </main>
 
