@@ -1,0 +1,225 @@
+/**
+ * Adds and removes one specialty or conviction in a character's YAML text (1.13).
+ *
+ * Like `edit.ts`, these splice the source, so everything they don't touch stays byte for byte. Each one re-reads its
+ * result and refuses it unless the whole sheet reads as before with only that entry changed.
+ */
+import { isMap, isScalar, isSeq, parseDocument } from "yaml";
+import type { Node, Pair, YAMLMap, YAMLSeq } from "yaml";
+import { afterLine, afterPair, columnOf, done, insertSection, load, splice, type Source } from "./edit";
+import { canonicalKey } from "./names";
+import { readSheet } from "./read";
+import type { Conviction, Sheet } from "./types";
+import { findPair, keyText, textOf } from "./yaml-nodes";
+
+type Section = "specialties" | "convictions";
+
+const unsafe = (section: string) => new Error(`${section} can't be edited safely`);
+const fold = (s: string) => s.toLowerCase();
+
+/** Typed text on one line: outer spaces trimmed, inner runs of spaces and line breaks made one space. */
+export const tidy = (v: string) => v.trim().replace(/\s+/g, " ");
+
+/** A value as YAML, for any place in the file: as it is where that reads back exactly, else in double quotes. */
+export function yamlText(v: string): string {
+  const doc = parseDocument(`[${v}]`, { version: "1.2" });
+  const list = doc.contents;
+  const one = isSeq(list) && list.items.length === 1 ? list.items[0] : null;
+  const plain = doc.errors.length === 0 && doc.warnings.length === 0 && !doc.comment && isScalar(one) && one.value === v;
+  return plain ? v : JSON.stringify(v);
+}
+
+function sheetOf(text: string): Sheet {
+  const r = readSheet(text);
+  if (!r.ok) throw new Error("This file doesn't open, so it can't be edited");
+  return r.sheet;
+}
+
+/** The section's pair in a freshly parsed document. */
+function sectionPair(s: Source, section: Section): Pair | undefined {
+  return findPair(parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents, section);
+}
+
+const isBlank = (v: unknown) => v === null || v === undefined || (isScalar(v) && v.value === null);
+const range = (n: unknown) => (n as Node).range!;
+const colonOf = (s: Source, pair: Pair) => s.text.indexOf(":", range(pair.key)[1]);
+const lineStart = (s: Source, at: number) => s.text.lastIndexOf("\n", at - 1) + 1;
+
+/** Takes out a written null (`~`), so the value is really blank. */
+function clearNull(s: Source, pair: Pair): void {
+  const v = pair.value as Node | null;
+  if (v?.range && v.range[1] > v.range[0]) splice(s, v.range[0], v.range[1] - v.range[0], "");
+}
+
+/** Writes `lines` at the start of a line, with the file's line endings. */
+const putLines = (s: Source, at: number, lines: string[]) => splice(s, at, 0, lines.map((l) => l + s.eol).join(""));
+
+/** Writes `lines` right under the line a blank section's key is on; comments on and below it stay. */
+function fillBlank(s: Source, pair: Pair, lines: (indent: string) => string[]): void {
+  clearNull(s, pair);
+  putLines(s, afterLine(s, range(pair.key)[1]), lines(" ".repeat(columnOf(s.text, range(pair.key)[0]) + 2)));
+}
+
+/** Removes item `i` of a one-line list or map, with its comma. */
+function cutFlowItem(s: Source, spans: [number, number][], i: number, container: Node): void {
+  if (spans.length === 1) {
+    const [from, to] = [container.range![0] + 1, container.range![1] - 1];
+    splice(s, from, to - from, "");
+  } else if (i === 0) {
+    splice(s, spans[0][0], spans[1][0] - spans[0][0], "");
+  } else {
+    const comma = s.text.indexOf(",", spans[i - 1][1]);
+    splice(s, comma, spans[i][1] - comma, "");
+  }
+}
+
+const itemSpans = (seq: YAMLSeq) => seq.items.map((n): [number, number] => [range(n)[0], range(n)[1]]);
+
+/** Removes item `i` of a list, in either shape. */
+function cutItem(s: Source, seq: YAMLSeq, i: number): void {
+  if (seq.flow) return cutFlowItem(s, itemSpans(seq), i, seq);
+  const from = lineStart(s, range(seq.items[i])[0]);
+  splice(s, from, afterLine(s, range(seq.items[i])[1]) - from, "");
+}
+
+/** Adds one line of text to a list, in either shape. */
+function addItem(s: Source, seq: YAMLSeq, lines: (indent: string) => string[], flow: string): void {
+  const last = seq.items[seq.items.length - 1];
+  if (!seq.flow) return putLines(s, afterLine(s, range(last)[1]), lines(" ".repeat(columnOf(s.text, range(seq)[0]))));
+  if (last) splice(s, range(last)[1], 0, `, ${flow}`);
+  else splice(s, range(seq)[0] + 1, 0, flow);
+}
+
+// ---- Specialties ---------------------------------------------------------------
+
+/** The result, once it reads as `before` with this Skill's specialties set to `list`. */
+function checkedSpecialties(s: Source, before: Sheet, skill: string, list: string[]): string {
+  const text = done(s);
+  const after = readSheet(text);
+  const flat = (sheet: Sheet, all: Record<string, string[]>) =>
+    JSON.stringify({ ...sheet, specialties: Object.entries(all).filter(([, v]) => v.length > 0).sort(([a], [b]) => (a < b ? -1 : 1)) });
+  if (!after.ok || flat(after.sheet, after.sheet.specialties) !== flat(before, { ...before.specialties, [skill]: list })) throw unsafe("specialties");
+  return text;
+}
+
+export function addSpecialty(text: string, skill: string, name: string): string {
+  const value = tidy(name);
+  const key = canonicalKey(skill);
+  const before = sheetOf(text);
+  const owned = before.specialties[key] ?? [];
+  if (!value || owned.some((o) => fold(o) === fold(value))) return text;
+  const s = load(text);
+  const line = `${key}: [${yamlText(value)}]`;
+  const section = sectionPair(s, "specialties");
+
+  if (!section) s.text = load(insertSection(text, "specialties", `specialties:\n  ${line}\n`)).text;
+  else if (isBlank(section.value)) fillBlank(s, section, (indent) => [indent + line]);
+  else if (!isMap(section.value)) throw unsafe("specialties");
+  else {
+    const map = section.value as YAMLMap;
+    const pair = findPair(map, key);
+    const last = map.items[map.items.length - 1];
+    if (pair) addToSkill(s, pair, value);
+    else if (map.flow) {
+      if (last) splice(s, range(last.value ?? last.key)[1], 0, `, ${line}`);
+      else splice(s, range(map)[0] + 1, range(map)[1] - range(map)[0] - 2, ` ${line} `);
+    } else putLines(s, afterPair(s, last), [" ".repeat(columnOf(s.text, range(map.items[0].key)[0])) + line]);
+  }
+  return checkedSpecialties(s, before, key, [...owned, value]);
+}
+
+function addToSkill(s: Source, pair: Pair, value: string): void {
+  const v = pair.value;
+  const item = yamlText(value);
+  if (isBlank(v)) {
+    clearNull(s, pair);
+    splice(s, colonOf(s, pair) + 1, 0, ` [${item}]`);
+  } else if (isSeq(v)) {
+    addItem(s, v, (indent) => [`${indent}- ${item}`], item);
+  } else if (isScalar(v) && !String(v.type).startsWith("BLOCK")) {
+    splice(s, range(v)[0], range(v)[1] - range(v)[0], `[${yamlText(textOf(v) ?? "")}, ${item}]`);
+  } else throw unsafe("specialties");
+}
+
+export function removeSpecialty(text: string, skill: string, name: string): string {
+  const key = canonicalKey(skill);
+  const target = fold(tidy(name));
+  const before = sheetOf(text);
+  const owned = before.specialties[key] ?? [];
+  const at = owned.findIndex((o) => fold(tidy(o)) === target);
+  if (at < 0) throw new Error(`${tidy(name)} isn't in specialties`);
+  const s = load(text);
+  const map = sectionPair(s, "specialties")!.value as YAMLMap;
+  const pair = findPair(map, key)!;
+
+  if (owned.length > 1 && isSeq(pair.value)) {
+    cutItem(s, pair.value, pair.value.items.findIndex((n) => textOf(n) === owned[at]));
+  } else if (map.flow) {
+    const spans = map.items.map((p): [number, number] => [range(p.key)[0], range(p.value ?? p.key)[1]]);
+    cutFlowItem(s, spans, map.items.indexOf(pair), map);
+  } else {
+    const from = lineStart(s, range(pair.key)[0]);
+    splice(s, from, afterPair(s, pair) - from, "");
+  }
+  return checkedSpecialties(s, before, key, owned.filter((_o, i) => i !== at));
+}
+
+// ---- Convictions ---------------------------------------------------------------
+
+function convictionLines({ conviction, touchstone }: Conviction, indent: string): string[] {
+  if (!touchstone) return [`${indent}- ${yamlText(conviction)}`];
+  return [`${indent}- conviction: ${yamlText(conviction)}`, `${indent}  touchstone: ${yamlText(touchstone)}`];
+}
+
+function checkedConvictions(s: Source, before: Sheet, convictions: Conviction[]): string {
+  const text = done(s);
+  const after = readSheet(text);
+  if (!after.ok || JSON.stringify(after.sheet) !== JSON.stringify({ ...before, convictions })) throw unsafe("convictions");
+  return text;
+}
+
+/** Takes out a value that isn't a list with dashes, keeping a comment after it. Refuses when a comment is inside. */
+function clearValue(s: Source, pair: Pair): void {
+  const v = pair.value;
+  const from = colonOf(s, pair) + 1;
+  let to = range(v)[1];
+  while (to > from && /\s/.test(s.text[to - 1])) to--;
+  const old = s.text.slice(from, to);
+  const items = isSeq(v) ? v.items : [v];
+  const extra = items.some((n) => isMap(n) && n.items.some((p) => !["conviction", "touchstone"].includes(canonicalKey(keyText(p)))));
+  if (extra || (old.includes("\n") && old.includes("#"))) throw unsafe("convictions");
+  splice(s, from, to - from, "");
+}
+
+export function addConviction(text: string, conviction: string, touchstone: string): string {
+  const added: Conviction = { conviction: tidy(conviction), touchstone: tidy(touchstone) || null };
+  if (!added.conviction) return text;
+  const before = sheetOf(text);
+  const s = load(text);
+  const pair = sectionPair(s, "convictions");
+  const lines = (indent: string) => convictionLines(added, indent);
+
+  if (!pair) s.text = load(insertSection(text, "convictions", ["convictions:", ...lines("  "), ""].join("\n"))).text;
+  else if (isBlank(pair.value)) fillBlank(s, pair, lines);
+  else if (isSeq(pair.value) && !pair.value.flow) addItem(s, pair.value, lines, "");
+  else {
+    clearValue(s, pair);
+    putLines(s, afterLine(s, colonOf(s, pair)), [...before.convictions, added].flatMap((c) => convictionLines(c, "  ")));
+  }
+  return checkedConvictions(s, before, [...before.convictions, added]);
+}
+
+/** Removes conviction number `index`, counted as the sheet shows them. */
+export function removeConviction(text: string, index: number): string {
+  const before = sheetOf(text);
+  if (!before.convictions[index]) throw new Error("That conviction isn't in the file");
+  const s = load(text);
+  const pair = sectionPair(s, "convictions")!;
+  const list = pair.value;
+  if (isSeq(list)) {
+    // Blank items aren't shown, so the sheet's count skips them.
+    const shown = list.items.map((n, i) => ({ i, text: textOf(isMap(n) ? findPair(n, "conviction")?.value : n) })).filter((x) => x.text !== null);
+    cutItem(s, list, shown[index].i);
+  } else clearValue(s, pair);
+  return checkedConvictions(s, before, before.convictions.filter((_c, i) => i !== index));
+}

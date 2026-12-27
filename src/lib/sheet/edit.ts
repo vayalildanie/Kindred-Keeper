@@ -19,26 +19,26 @@ export type TrackName = "health" | "willpower";
 export type StoryField = "concept" | "sire" | "ambition" | "desire";
 export type StoryScalarField = StoryField | "predator_type";
 
-interface Source {
+export interface Source {
   text: string; // without BOM
   bom: boolean;
   eol: string;
 }
 
-function load(text: string): Source {
+export function load(text: string): Source {
   if (!readSheet(text).ok) throw new Error("This file doesn't open, so it can't be edited");
   const bom = text.startsWith(BOM);
   const body = bom ? text.slice(1) : text;
   return { text: body, bom, eol: body.includes("\r\n") ? "\r\n" : "\n" };
 }
 
-const done = (s: Source) => (s.bom ? BOM : "") + s.text;
+export const done = (s: Source) => (s.bom ? BOM : "") + s.text;
 
-function splice(s: Source, at: number, remove: number, insert: string): void {
+export function splice(s: Source, at: number, remove: number, insert: string): void {
   s.text = s.text.slice(0, at) + insert + s.text.slice(at + remove);
 }
 
-function columnOf(text: string, offset: number): number {
+export function columnOf(text: string, offset: number): number {
   return offset - (text.lastIndexOf("\n", offset - 1) + 1);
 }
 
@@ -55,9 +55,13 @@ const find = (map: YAMLMap, key: string): Pair | undefined =>
   map.items.find((p) => isScalar(p.key) && canonicalKey(String(p.key.value)) === canonicalKey(key));
 
 /** Offset just after the line on which `pair` ends (adds a newline at end of file if needed). */
-function afterPair(s: Source, pair: Pair): number {
+export function afterPair(s: Source, pair: Pair): number {
   const v = pair.value as Node | null;
-  const end = v?.range ? v.range[1] : (pair.key as Node).range![1];
+  return afterLine(s, v?.range ? v.range[1] : (pair.key as Node).range![1]);
+}
+
+/** Offset just after the line that holds `end`, the end of a node (adds a newline at end of file if needed). */
+export function afterLine(s: Source, end: number): number {
   // Block maps, lists and | / > scalars already end at the start of the next line.
   if (end > 0 && s.text[end - 1] === "\n") return end;
   const nl = s.text.indexOf("\n", end);
@@ -92,6 +96,20 @@ function sectionSlot(s: Source, root: YAMLMap, key: string): number {
   }
   if (best) return afterPair(s, best);
   return afterPair(s, root.items[root.items.length - 1]);
+}
+
+/**
+ * Puts a missing top-level section where the template has it. `block` is its whole text, with "\n" line breaks.
+ * Indented comments under the section before (the template's examples) stay with that section.
+ */
+export function insertSection(text: string, key: string, block: string): string {
+  const s = load(text);
+  const root = parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents as YAMLMap;
+  if (root.flow || find(root, key)) throw new Error(`${key} can't be edited safely`);
+  let at = sectionSlot(s, root, key);
+  at += /^(?:(?:[ \t]*\r?\n)*[ \t]+#[^\n]*\n)*/.exec(s.text.slice(at))![0].length;
+  splice(s, at, 0, block.replace(/\n/g, s.eol));
+  return done(s);
 }
 
 /** Sets a value at a canonical key path, creating missing maps and keys. */
