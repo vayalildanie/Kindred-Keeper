@@ -26,7 +26,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 | `odds.ts` | 1.12: a roll's chances, counted exactly over the ten faces, never simulated. `chances(normal, hunger, difficulty, kept)`, `poolOdds` (a typed pool; null without a difficulty), `oddsText` (whole numbers out of 100). Outcomes follow `summarizeRoll`. |
 | `willpower.ts` | 1.12: the one rule for a Willpower re-roll, shared by the command, the preview and the chip. `planWillpower` (the dice, or why it can't run), `previewWillpower` (from typed text), `suggestWillpower` (the line the chip writes, and what to select), `willpowerOdds` (kept dice stay fixed). |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
-| `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
+| `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages, and flaws at 0), `costOfAdding` (1.13: what one more advantage would add to the session), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
 ## Rules as implemented
 
@@ -62,7 +62,8 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 - Experience (spending session, `xp.ts`): every level in between is charged (attribute × 5, skill × 3, Discipline
   × 5 / 6 / 7, Blood Potency × 10); a new specialty 3; a ritual, ceremony or formula level × 3 (none without a
   level); since 1.05 part B, as many new rites as Discipline dots gained are free (the highest levels first,
-  "(free with a dot)"); an advantage 3 per dot. Lowering, powers, flaws, play values, maximums and clan are free.
+  "(free with a dot)"); an advantage 3 per dot, by its name's total over merits, backgrounds and loresheets (1.13), so moving
+  one between them is free. A new flaw is listed at 0 (1.13). Lowering, powers, play values, maximums and clan are free.
 - `;` chains commands (`(3); rouse; dmg 1`). The roll log runs each part in turn from the text the part before left,
   each with its own receipt and undo step; a failing part doesn't stop the rest. `splitLast` gives the preview, Tab
   and a tapped trait the part being typed.

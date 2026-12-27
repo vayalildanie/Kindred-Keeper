@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.12 live on `main`: odds, Willpower preview, Notes)
+## What is done (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -185,7 +185,17 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Notes:** Shift+Enter adds as many lines as you like, Enter finishes (on touch screens Enter adds a line), the box
     grows from 3 to 15 lines, and the "Insert line break" button is gone. The writer (`setNotes` in `edit.ts`) keeps
     every blank line, and no longer refuses long notes in a character made from the template.
-- **Not done yet:** character creation (tabled), editing on Story, Impaired dice penalties, the deferred minor bugs. Full list:
+- **1.13 (2026-12-27, built on branch `v1.13-specialties`):** spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`,
+  plan `docs/superpowers/plans/2026-12-27-v1.13-specialties-convictions.md`, approved look `docs/mockups/v1.13-look.html`
+  (`sheet: 1.05`–`1.13` files all open, `min: "1.05"`).
+  - **Specialties (Core, ordinary editing only):** a double-click or a press-and-hold on a skill's name opens its specialties: remove,
+    pick a suggestion, or type one. Free, even though the V5 table says 3 XP (the owner's call for now). Suggestions come from
+    `docs/skill-specialties.yaml`, which the owner edits by hand; run `npm run gen:specialties` after a change.
+  - **Maximums:** the − / + for maximum Health and Willpower show only while unlocked or spending.
+  - **Convictions & Touchstones (Story):** add and remove in any unlocked mode.
+  - **Advantages and flaws (Story):** add in any unlocked mode. While spending, an advantage costs 3 XP per dot and a flaw 0;
+    each is marked `from: play`, so it doesn't count toward the 7 and 2 creation dots. Removing one bought in the same session refunds it.
+- **Not done yet:** character creation (tabled), charging XP for a specialty, changing an advantage's dots in place, Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

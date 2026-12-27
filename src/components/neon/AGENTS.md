@@ -22,6 +22,11 @@ The Neon Nocturne interface: the frame, the command line, the receipts and the f
 | `pages/*.tsx` | Core (dots, trackers, Hunger, 1.07 Aliases key), Powers (clan card; lit cards for Disciplines with dots, folding "Not learned yet" rows for the rest, the Locked chip; dots and Blood Potency − / + while unlocked; 1.05 part B: a dot asks for its power, "N to choose" and "Add ritual" buttons, cards from the power list), Story (clan chooser), Advance (the "Spend experience" switch, this session's purchases, the trait-cost table), More (characters, import/export, lock, Settings, Dark Pack, 1.08 eight-box Command Key). |
 | `power-picker.tsx`, `power-card.tsx` | 1.05 part B: the dialog a new dot opens (choose its power, then a free ritual, ceremony or formula; while spending an unmet amalgam or prerequisite is disabled, unlocked it is marked), the "which to drop" dialog after a lowered dot, and each sheet entry's card (hover, focus or tap; "not in the list" when the list doesn't have it). Cards show with the class `shut`, never the `hidden` attribute (Tailwind's base layer forces `[hidden]` with `!important`). |
 | `use-lock-guard.tsx` | 1.05 part B: the reminder at Lock (header, More) and at the end of a spending session (Advance): lists every power or rite missing its amalgam or prerequisite (`shortfalls` in `src/lib/powers/qualify.ts`), "Keep editing" or "Lock anyway". It never blocks. |
+| `specialty-picker.tsx` | 1.13: the dialog a double-click or a hold on a skill opens, only in ordinary editing: the skill's specialties, suggestions (`src/lib/specialties/`), and one typed. |
+| `convictions-card.tsx`, `advantage-form.tsx` | 1.13: Story's Convictions & Touchstones card, and the form that adds an advantage or flaw (with its price while spending). |
+| `use-drafts.ts` | 1.13: half-typed text of those forms, kept by the frame so it survives a lock or another page; forgotten on another character. |
+| `use-press.ts` | 1.13: tells a double-click or a hold from a tap, a scroll and a drag. A new press gesture goes through it. |
+| `dialog.tsx` | 1.13: `Dialog` (from `power-picker.tsx`) and `ConfirmRemove`. |
 | `discipline-symbol.tsx` | A Discipline's Dark Pack symbol (`public/discipline-art/`, `src/lib/discipline-art.ts`) as a mask: lit in the clan colour with a glow, or unlit grey; a plain diamond for a Storyteller's own. |
 | `dev-clan-bar.tsx`, `old-format-notice.tsx`, `page-parts.tsx`, `read-only.tsx` | Dev-only clan preview, the notice for characters saved before 1.04 (download each as YAML, then remove, asking first), shared bits. The notice stays until 2.0: saved characters are test data until then (`docs/ROADMAP.md`, Decisions). |
 
@@ -33,7 +38,7 @@ only through its actions.
 ## Rules that bite
 
 - **The lock.** The app opens locked (1.05), and an import locks it. Play values (Hunger, damage, Humanity, stains,
-  Rouse, Feed) always change and save. Build values (dots, maximums, experience, Blood Potency, clan) change only
+  Rouse, Feed) always change and save. Build values (dots, maximums, specialties, convictions, advantages, experience, Blood Potency, clan) change only
   while unlocked; the store's `build()` enforces it too. A new editable value must pick a side. Commands run only
   while locked.
 - **Spending.** While "Spend experience" is on, `build()` also rewrites `experience.spent` in the same edit (one tap,

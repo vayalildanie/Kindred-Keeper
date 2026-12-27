@@ -6,6 +6,10 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
+**Version 1.13.** While a character is unlocked, double-click or hold a skill on Core to add or remove its specialties,
+and add convictions with their touchstones, advantages and flaws on Story. While you spend XP, a new advantage costs 3 XP
+per dot. Character files marked `sheet: 1.05` to `1.13` all open unchanged.
+
 **Version 1.12.** Give a roll a difficulty and the preview now shows its odds out of 100: success, failure, criticals,
 messy criticals and bestial failures (switch it off under More → Settings). Willpower gets a preview too, showing which
 dice stay and which are re-rolled. Notes take as many blank lines as you like and grow as you write. Character files marked

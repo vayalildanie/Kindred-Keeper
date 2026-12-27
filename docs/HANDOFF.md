@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-25 (1.12 live on `main`, merged 2026-12-25). Repo:
+Updated 2026-12-27 (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`, not merged). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -22,6 +22,8 @@ the Dark Pack.
 - Live version **1.12** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
+- Checked 2026-12-27 for v1.13 (branch): 84 Vitest files / 1,620 tests, lint 0 errors, types, the root and the Pages builds;
+  Playwright 170 passed, 46 skipped by design; Python 34 passed.
 - Checked 2026-12-25 for v1.12: 78 Vitest files / 1,403 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 160 passed, 44 skipped by design (run at most two workers per browser side by side: nine browsers at once
   timed out on a six-core machine); Python 33 passed.
@@ -107,6 +109,12 @@ the Dark Pack.
   for rolls with a `diff` (`odds.ts`; "Calculate the odds" in Settings, `kk.odds`), a Willpower preview and a chip that writes the
   suggested dice (`willpower.ts`; highest failed first), Tab and Diff finishing a half-typed `di`, an × that clears the line, Notes
   that keep every blank line and grow to 15 lines. `sheet: 1.05`–`1.12` files all open.
+- **1.13** (2026-12-27, built on branch `v1.13-specialties`; spec `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`, plan
+  `docs/superpowers/plans/2026-12-27-v1.13-specialties-convictions.md`, approved look `docs/mockups/v1.13-look.html`): specialties by a
+  double-click or a hold on Core (`use-press.ts`, `specialty-picker.tsx`; ordinary editing only, free), suggestions from the owner's
+  `docs/skill-specialties.yaml` (`npm run gen:specialties` after a change; a test fails when they differ), maximums fixed while
+  locked, Convictions & Touchstones and advantages and flaws added on Story (`list-edits.ts`, `advantage-edits.ts`), `from: play` on
+  anything added while spending. `sheet: 1.05`–`1.13` files all open. A real iPhone hold is still to be tried by the owner.
 - Next: see `docs/ROADMAP.md` (character creation is tabled).
 
 ## Carry-forward notes

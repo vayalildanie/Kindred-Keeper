@@ -97,7 +97,7 @@ specialties:
   persuasion: [Seduction, Bargaining]
 ```
 
-A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets.
+A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets. In the app, unlock the character and double-click (or press and hold) the skill's name on Core to add or remove them; that's free.
 
 ## Disciplines
 
@@ -204,7 +204,7 @@ convictions:
   - Always repay a debt
 ```
 
-Convictions are the one to three personal rules the character holds on to. Each is usually anchored by a **touchstone**, a living person who reminds them why. A conviction without a touchstone yet is written as a single line.
+Convictions are the one to three personal rules the character holds on to. Each is usually anchored by a **touchstone**, a living person who reminds them why. A conviction without a touchstone yet is written as a single line. In the app, unlock the character and use **Add a conviction** or **Remove** on Story.
 
 ## Your own sections and Notes
 

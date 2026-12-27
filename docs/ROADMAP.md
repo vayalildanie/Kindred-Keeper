@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-25 (1.12 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-27 (1.12 live on `main`; 1.13 built on branch `v1.13-specialties`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -52,15 +52,18 @@ The one task list. Updated 2026-12-25 (1.12 live on `main`). Architecture and ru
   - Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
     also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
 
-- [ ] **Editing on Powers and Story:** disciplines, merits, backgrounds, flaws, convictions, touchstones. Powers is
+- [ ] **Editing on Powers:** disciplines. (Story's merits, backgrounds, loresheets, flaws, convictions and touchstones
+  can be added and removed since 1.13.) Powers is
   staged (spec `docs/superpowers/specs/2026-12-01-powers-page-stage1-design.md`): stage 1 done (1.04); stage 2
   adds, changes and removes powers, rituals, ceremonies and formulae; stage 3 adds and removes whole Disciplines.
   Owner decisions (2026-12-02), not yet designed: stage 2 may rebuild the `disciplines:` section (option B) as long
   as editing is controlled and the file stays clean, keeping same-line comments; it builds on the fixed 1.04 shape
   (all 12 listed, ritual, ceremony and formula levels). Experience is charged by the spending session (Done), never
   blocking.
-- [ ] **Editors that spending already prices:** specialties, merits, backgrounds and loresheets, rituals, ceremonies
-  and formulae (their costs are in `xp.ts`; they're charged as soon as they can be edited).
+- [ ] **Charge XP for a specialty while spending** (3 each, already priced in `xp.ts`). Since 1.13 specialties change only in
+  ordinary editing, for free, as the owner chose for now.
+- [ ] **Change an advantage's dots in place** (today: remove it and add it again; within one spending session only the
+  difference is charged).
 - [ ] **Left from 1.03, Willpower and Health:** Impaired dice penalties (today Core only shows an "Impaired" tag and
   `willpower` refuses when Impaired; no roll loses dice); optional aliases for `mend` and `rest`. (`mend agg` and
   `rest agg` shipped in 1.03.)
@@ -86,6 +89,11 @@ The one task list. Updated 2026-12-25 (1.12 live on `main`). Architecture and ru
 
 ## Done
 
+- [x] **1.13 (2026-12-27, built on branch `v1.13-specialties`: specialties, convictions, advantages and flaws):** a double-click or
+  a hold on a skill opens its specialties while editing; maximum Health and Willpower change only while unlocked or spending;
+  convictions with touchstones, advantages and flaws can be added on Story; an advantage bought while spending costs 3 XP per
+  dot and is marked `from: play`. Spec: `docs/superpowers/specs/2026-12-27-v1.13-specialties-convictions-design.md`,
+  plan: `docs/superpowers/plans/2026-12-27-v1.13-specialties-convictions.md`.
 - [x] **1.12 (2026-12-25, live: odds, Willpower preview, Notes):** odds out of 100 in "About to
   roll" when there's a `diff`, counted exactly, with a "Calculate the odds" switch; a Willpower preview of the dice kept
   and re-rolled, and a chip that writes the suggested dice; Tab and Diff finish a half-typed `di`; an × clears the line;
