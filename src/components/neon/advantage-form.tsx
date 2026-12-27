@@ -79,8 +79,7 @@ export function AdvantageForm({ kind, active, drafts }: { kind: "advantage" | "f
           name.current?.focus();
           return;
         }
-        actions.addAdvantage(draft.section, { name: draft.name, dots: draft.dots, note: draft.note });
-        close();
+        if (actions.addAdvantage(draft.section, { name: draft.name, dots: draft.dots, note: draft.note })) close();
       }}
     >
       {kind === "advantage" && (

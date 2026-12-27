@@ -22,7 +22,7 @@ the Dark Pack.
 - Live version **1.12** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-27 for v1.13 (branch): 84 Vitest files / 1,620 tests, lint 0 errors, types, the root and the Pages builds;
+- Checked 2026-12-27 for v1.13 (branch): 84 Vitest files / 1,640 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 170 passed, 46 skipped by design; Python 34 passed.
 - Checked 2026-12-25 for v1.12: 78 Vitest files / 1,403 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 160 passed, 44 skipped by design (run at most two workers per browser side by side: nine browsers at once

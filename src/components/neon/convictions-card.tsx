@@ -60,8 +60,7 @@ export function ConvictionsCard({ active, drafts }: { active: ActiveSheet; draft
           onSubmit={(e) => {
             e.preventDefault();
             if (!draft.conviction.trim()) return first.current?.focus();
-            actions.addConviction(draft.conviction, draft.touchstone);
-            drafts.set("conviction", null);
+            if (actions.addConviction(draft.conviction, draft.touchstone)) drafts.set("conviction", null);
           }}
         >
           <label>

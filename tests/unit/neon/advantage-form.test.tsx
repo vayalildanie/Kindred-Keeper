@@ -125,6 +125,20 @@ describe("adding advantages and flaws on Story (1.13)", () => {
     expect(session).toHaveTextContent("Total 6 XP");
   });
 
+  it("an add the file can't take keeps the form and its text, and says so", async () => {
+    localStorage.clear();
+    setLocked(false);
+    key = seedMarguerite(MARGUERITE.replace(/^merits:\n(?: .*\n)+/m, "merits:\n  - Beautiful\n"));
+    const before = loadText(key);
+    await story();
+    await press("Advantages", "Add an advantage");
+    await userEvent.type(field("Advantages", "Name"), "Iron Gullet");
+    await press("Advantages", "Add");
+    expect(loadText(key)).toBe(before);
+    expect(field("Advantages", "Name")).toHaveValue("Iron Gullet");
+    expect(screen.getByText(/^Can't change/)).toBeInTheDocument();
+  });
+
   it("overspending goes ahead", async () => {
     await story({ spending: true });
     await press("Advantages", "Add an advantage");

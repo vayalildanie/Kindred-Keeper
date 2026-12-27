@@ -74,14 +74,14 @@ export interface SheetActions {
    * Adds a merit, background, loresheet or flaw (1.13); only while unlocked or spending. While spending it's charged
    * (3 per dot, a flaw 0) and marked `from: play`.
    */
-  addAdvantage(section: AdvantageSection, entry: { name: string; dots: number; note: string }): void;
+  addAdvantage(section: AdvantageSection, entry: { name: string; dots: number; note: string }): boolean;
   /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
   removeAdvantage(section: AdvantageSection, name: string): void;
   /** A Skill's specialties (1.13); only in ordinary unlocked editing, and free. */
-  addSpecialty(skill: string, name: string): void;
+  addSpecialty(skill: string, name: string): boolean;
   removeSpecialty(skill: string, name: string): void;
   /** Convictions (1.13), each with its touchstone or none (""); while unlocked, spending included. Always free. */
-  addConviction(conviction: string, touchstone: string): void;
+  addConviction(conviction: string, touchstone: string): boolean;
   /** `index` counts the convictions as the sheet lists them. */
   removeConviction(index: number): void;
   /** Replaces the whole text (commands, undo). "refused" when it wouldn't open: nothing changes and `editError` says why. */
@@ -293,17 +293,18 @@ function createStore(): Store {
     for (const l of listeners) l();
   }
 
-  /** Changes the text and records the change as a receipt, in the same edit. */
-  function edit(change: (text: string, sheet: Sheet) => string) {
+  /** Changes the text and records the change as a receipt, in the same edit. False when the file can't take it. */
+  function edit(change: (text: string, sheet: Sheet) => string): boolean {
     const s = current();
     let next: string;
     try {
       next = recorded(s, change(s.text, s.sheet));
     } catch (e) {
       commit({ ...s, editError: editErrorMessage(e) });
-      return;
+      return false;
     }
     commit({ ...persist(s, next), editError: null });
+    return true;
   }
 
   /** Writes the active character with any open receipt closed (a lock, the spending switch, another character). */
@@ -317,11 +318,11 @@ function createStore(): Store {
    * A build value: ignored while locked. While spending, the same edit also writes `spent` as the session's start
    * plus the price of start → the new sheet, so one change (and one receipt) holds the raise and its cost.
    */
-  function build(change: (text: string, sheet: Sheet) => string) {
+  function build(change: (text: string, sheet: Sheet) => string): boolean {
     const { locked, spending } = current();
-    if (locked) return;
+    if (locked) return false;
     if (spending === null) return edit(change);
-    edit((text, sheet) => {
+    return edit((text, sheet) => {
       const next = change(text, sheet);
       const r = readSheet(next);
       if (!r.ok) return next;
@@ -381,12 +382,12 @@ function createStore(): Store {
     editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
     addAdvantage: (section, entry) => {
       const from = current().spending === null ? null : "play";
-      build((t) => addAdvantage(t, section, { ...entry, from }));
+      return build((t) => addAdvantage(t, section, { ...entry, from }));
     },
     removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
     addSpecialty: (skill, name) => {
-      if (current().spending !== null) return;
-      build((t) => addSpecialty(t, skill, name));
+      if (current().spending !== null) return false;
+      return build((t) => addSpecialty(t, skill, name));
     },
     removeSpecialty: (skill, name) => {
       if (current().spending !== null) return;

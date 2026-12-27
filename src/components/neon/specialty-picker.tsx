@@ -72,8 +72,7 @@ export function SpecialtyPicker({ skill, active, onClose }: { skill: string; act
         className="own"
         onSubmit={(e) => {
           e.preventDefault();
-          active.actions.addSpecialty(skill, typed);
-          setTyped("");
+          if (active.actions.addSpecialty(skill, typed)) setTyped("");
         }}
       >
         <input ref={input} className="story-in" type="text" aria-label="Your own specialty" value={typed} onChange={(e) => setTyped(e.target.value)} />

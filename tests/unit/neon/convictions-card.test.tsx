@@ -136,4 +136,20 @@ describe("Convictions & Touchstones (1.13)", () => {
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove" }));
     expect(saved()).toEqual([THEO]);
   });
+
+  it("an add the file can't take keeps the form and its text", async () => {
+    localStorage.clear();
+    setLocked(false);
+    key = seedMarguerite(MARGUERITE.replace(/^convictions:\n(?: .*\n)+/m, "convictions: [\n  A, # mine\n  B\n  ]\n"));
+    const before = loadText(key);
+    await story();
+    await press("Add a conviction");
+    await userEvent.type(conviction(), "Never lie");
+    await userEvent.type(touchstone(), "Ellie");
+    await press("Add");
+    expect(loadText(key)).toBe(before);
+    expect(conviction()).toHaveValue("Never lie");
+    expect(touchstone()).toHaveValue("Ellie");
+    expect(screen.getByText(/^Can't change/)).toBeInTheDocument();
+  });
 });

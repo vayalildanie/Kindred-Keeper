@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { disciplinesSection } from "@/lib/sheet/blank";
+import { addAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
 import { readSheet } from "@/lib/sheet/read";
 import type { Sheet } from "@/lib/sheet/types";
@@ -130,4 +131,30 @@ describe("specialties and convictions, whatever is typed (1.13)", () => {
     expect(() => removeSpecialty(wrap(""), "craft", "Carving")).toThrow("Carving isn't in specialties");
     expect(() => removeConviction(wrap("convictions:\n  - A\n"), 1)).toThrow("That conviction isn't in the file");
   });
+});
+
+describe("a list over several lines keeps its comments (1.13 review)", () => {
+  const head = "sheet: 1.05\nname: Ana\nclan: Brujah\nskills:\n  craft: 2\n";
+  const file = (section: string) => `${head}${section}\n${disciplinesSection()}`;
+  const craft = file("specialties:\n  craft: [\n      Sewing, # s\n      # about carving\n      Carving, # c\n      Design # d, really\n    ]\n");
+
+  it.each(["Sewing", "Carving", "Design"])("removing %s is refused rather than losing a comment", (name) =>
+    expect(() => removeSpecialty(craft, "craft", name)).toThrow("specialties can't be edited safely"));
+
+  it("a conviction and an only entry too", () => {
+    expect(() => removeConviction(file("convictions: [\n  A, # a\n  B # b\n  ]\n"), 1)).toThrow("convictions can't be edited safely");
+    expect(() => removeConviction(file("convictions: [\n  # only\n  A\n  ]\n"), 0)).toThrow("convictions can't be edited safely");
+  });
+
+  it("advantages: removing, and adding to an empty one", () => {
+    const both = file("backgrounds: {\n  Herd: 1, # h\n  Haven: 2 # loft\n  }\n");
+    for (const name of ["Herd", "Haven"]) expect(() => removeAdvantage(both, "backgrounds", name)).toThrow("backgrounds can't be edited safely");
+    const empty = file("backgrounds: {\n  # none yet\n  }\n");
+    expect(() => addAdvantage(empty, "backgrounds", { name: "Haven", dots: 2, note: "", from: null })).toThrow("backgrounds can't be edited safely");
+  });
+
+  it("without comments it still works", () =>
+    expect(removeSpecialty(file("specialties:\n  craft: [\n      Sewing,\n      Carving,\n    ]\n"), "craft", "Carving")).toBe(
+      file("specialties:\n  craft: [\n      Sewing,\n    ]\n"),
+    ));
 });

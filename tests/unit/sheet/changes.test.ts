@@ -353,10 +353,38 @@ describe("specialties and convictions in receipts (1.13)", () => {
     ["remove the second", three, drop(1)],
     ["remove the third", three, drop(2)],
     ["two the same", "convictions:\n  - A  # 1\n  - A  # 2\n", drop(1)],
+    ["remove the only one, under a comment", "convictions:\n  # my rules\n  - A\n", drop(0)],
+    ["remove the last, under a comment", "convictions:\n  - A\n\n  # the hard one\n  - B\n\n  # after\n", drop(1)],
+    ["remove one under an unindented comment", "convictions:\n- A\n# the hard one\n- B\n", drop(1)],
+    ["remove the last skill, under a comment", "specialties:\n  craft: [Sewing]\n  # from my sire\n  brawl: [Boxing]\n", (t) => removeSpecialty(t, "brawl", "Boxing")],
+    ["remove the last of a skill's list, under a comment", "specialties:\n  craft:\n    - Sewing\n    # new\n    - Carving\n", without("Carving")],
+    ["remove the last background, under a comment", "backgrounds:\n  Herd: 1\n  # the loft\n  Haven: 2\n", (t) => removeAdvantage(t, "backgrounds", "Haven")],
+    ["add under a trailing comment", "convictions:\n  - A\n  # after\n", add("B")],
   ])("undo gives back the text byte for byte, redo the change: %s", (_name, section, change) => {
     for (const before of [wrap(section), wrap(section).replace(/\n/g, "\r\n")]) {
       const after = change(before);
       const text = writeReceipts(after, [receipt(1, "edit", diffStory(before, after))]);
+      const undone = undoLast(text);
+      expect(undone).toMatchObject({ ok: true, text: before });
+      if (undone.ok) expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });
+    }
+  });
+
+  it.each<[string, string, ((t: string) => string)[]]>([
+    ["remove, then add another", "convictions:\n  # my rules\n  - A\n", [drop(0), add("B")]],
+    ["remove both", "convictions:\n  # one\n  - A\n  # two\n  - B\n", [drop(1), drop(0)]],
+    ["remove, add, remove", "convictions:\n  - A\n  # two\n  - B\n", [drop(1), add("C"), drop(0)]],
+    ["add, then remove an older one", "convictions:\n  # one\n  - A\n", [add("B"), drop(0), drop(0)]],
+  ])("one undo takes back a whole stretch around comments: %s", (_name, section, steps) => {
+    for (const before of [wrap(section), wrap(section).replace(/\n/g, "\r\n")]) {
+      let after = before;
+      let changes = {};
+      for (const step of steps) {
+        const next = step(after);
+        changes = mergeChanges(changes, diffStory(after, next));
+        after = next;
+      }
+      const text = writeReceipts(after, [receipt(1, "edit", changes)]);
       const undone = undoLast(text);
       expect(undone).toMatchObject({ ok: true, text: before });
       if (undone.ok) expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });

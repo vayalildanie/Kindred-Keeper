@@ -37,8 +37,7 @@ const LABELS: Record<StoryScalarField | StorySection, string> = {
 };
 
 function parseRoot(text: string): YAMLMap | null {
-  const source = text.startsWith(BOM) ? text.slice(1) : text;
-  const doc = parseDocument(source, { version: "1.2", uniqueKeys: true });
+  const doc = parseDocument(withoutBom(text), { version: "1.2", uniqueKeys: true });
   return isMap(doc.contents) ? doc.contents : null;
 }
 
@@ -67,12 +66,47 @@ function boundedSectionRange(body: string, section: StorySection): [number, numb
   return [lineStart, afterPair(body, pair)];
 }
 
-/** `"absent"`, or `"="` and the section's own lines, always ending in a line break. */
-function boundedSectionSource(text: string, section: StorySection): string {
-  const body = text.startsWith(BOM) ? text.slice(1) : text;
-  const range = boundedSectionRange(body, section);
-  if (!range) return "absent";
-  return `=${body.slice(range[0], range[1]).replace(/\r\n/g, "\n").replace(/([^\n])$/, "$1\n")}`;
+const withoutBom = (text: string) => (text.startsWith(BOM) ? text.slice(1) : text);
+const lf = (text: string) => text.replace(/\r\n/g, "\n");
+/** Lines as a snapshot holds them, always ending in a line break. */
+const snapshot = (lines: string) => `=${lf(lines).replace(/([^\n])$/, "$1\n")}`;
+
+/**
+ * A section before and after a change: `"absent"`, or `"="` and its own lines. Removing the last entry leaves the
+ * comments above it behind the section's end, so the shorter side takes those lines in too: both snapshots then stop
+ * at the same place in the file, and undo doesn't write the comments twice.
+ */
+function sectionChange(beforeText: string, afterText: string, section: StorySection): [string, string] {
+  const [a, b] = [beforeText, afterText].map((text) => {
+    const body = withoutBom(text);
+    const range = boundedSectionRange(body, section);
+    if (!range) return { own: "absent", loose: null };
+    return { own: snapshot(body.slice(...range)), loose: lf(/^(?:[ \t]*(?:#[^\n]*)?\n|[ \t]*\r\n)*/.exec(body.slice(range[1]))![0]) };
+  });
+  if (a.own === b.own || a.loose === null || b.loose === null) return [a.own, b.own];
+  const extra = (one: string, other: string) => (one.endsWith(other) ? one.slice(0, one.length - other.length) : "");
+  return [a.own + extra(a.loose, b.loose), b.own + extra(b.loose, a.loose)];
+}
+
+/** Where a snapshot stands in the text; null when the section reads differently, or has gained lines, since. */
+function snapshotRange(body: string, section: StorySection, expected: string): [number, number] | null {
+  const own = boundedSectionRange(body, section);
+  if (!own) return null;
+  let end = own[0];
+  for (let lines = expected.split("\n").length - 1; lines > 0; lines--) {
+    const nl = body.indexOf("\n", end);
+    end = nl < 0 ? body.length : nl + 1;
+  }
+  return end >= own[1] && snapshot(body.slice(own[0], end)) === expected ? [own[0], end] : null;
+}
+
+/** Two changes to one section as one. The snapshots between them may stop at different lines, so the shorter follows the longer. */
+export function joinSectionChanges([start, mid]: [ChangeValue, ChangeValue], [mid2, end]: [ChangeValue, ChangeValue]): [ChangeValue, ChangeValue] {
+  if (![start, mid, mid2, end].every((v) => typeof v === "string" && v.startsWith("="))) return [start, end];
+  const [m, m2] = [String(mid), String(mid2)];
+  if (m.startsWith(m2)) return [start, end + m.slice(m2.length)];
+  if (m2.startsWith(m)) return [start + m2.slice(m.length), end];
+  return [start, end];
 }
 
 /** Physical scalar state in YAML: `"absent"`, `"blank"`, or `"=" + value` (never derived from clan). */
@@ -156,8 +190,7 @@ export function diffStory(beforeText: string, afterText: string): Changes {
     if (a !== null && b !== null && a !== b) out[`story.${field}`] = [a, b];
   }
   for (const section of STORY_SECTIONS) {
-    const a = boundedSectionSource(beforeText, section);
-    const b = boundedSectionSource(afterText, section);
+    const [a, b] = sectionChange(beforeText, afterText, section);
     if (a !== b) out[`story.${section}`] = [a, b];
   }
   return out;
@@ -167,8 +200,9 @@ export function storyPreflight(text: string, path: string, expected: ChangeValue
   if (!isStoryPath(path) || typeof expected !== "string") return `${storyChangeLabel(path)} changed since, so \`${dir}\` stops here`;
   if (isSectionPath(path)) {
     const section = path.slice("story.".length) as StorySection;
-    const now = boundedSectionSource(text, section);
-    if (now !== expected) return `${storyChangeLabel(path)} changed since, so \`${dir}\` stops here`;
+    const body = withoutBom(text);
+    const same = expected === "absent" ? boundedSectionRange(body, section) === null : snapshotRange(body, section, expected) !== null;
+    if (!same) return `${storyChangeLabel(path)} changed since, so \`${dir}\` stops here`;
     return null;
   }
   const field = path.slice("story.".length) as StoryScalarField;
@@ -179,13 +213,14 @@ export function storyPreflight(text: string, path: string, expected: ChangeValue
   return null;
 }
 
-export function applyStoryChange(text: string, path: string, value: ChangeValue): string {
+/** Writes a change's `value` over `now`, the value `storyPreflight` found there. */
+export function applyStoryChange(text: string, path: string, value: ChangeValue, now: ChangeValue): string {
   if (!isStoryPath(path) || typeof value !== "string") throw new Error(`Unknown story change ${path}`);
   if (isSectionPath(path)) {
     const section = path.slice("story.".length) as StorySection;
     const bom = text.startsWith(BOM);
-    const body = bom ? text.slice(1) : text;
-    const range = boundedSectionRange(body, section);
+    const body = withoutBom(text);
+    const range = now === "absent" ? null : snapshotRange(body, section, String(now));
     const replaced = (range: [number, number], insert: string) => {
       const out = (bom ? BOM : "") + body.slice(0, range[0]) + insert + body.slice(range[1]);
       if (!readSheet(out).ok) throw new Error(`${section} replay produced an invalid sheet`);

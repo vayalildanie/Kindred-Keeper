@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
 import { loadText } from "@/lib/storage/sheets";
-import { seedMarguerite } from "./helpers";
+import { MARGUERITE, seedMarguerite } from "./helpers";
 
 // The owner keeps adding to the real list, so these tests bring their own.
 vi.mock("@/lib/specialties/data", () => ({
@@ -116,5 +116,16 @@ describe("the specialties pop-up on Core (1.13)", () => {
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(skill("Craft")).toHaveFocus();
+  });
+
+  it("an add the file can't take keeps what was typed", async () => {
+    localStorage.removeItem("kk.sheet.index");
+    key = seedMarguerite(MARGUERITE.replace("  performance: [Singing]\n", "  performance: [Singing]\n  craft: {}\n"));
+    const before = loadText(key);
+    await open("Craft");
+    await userEvent.type(box(), "Glass");
+    await press("Add");
+    expect(loadText(key)).toBe(before);
+    expect(box()).toHaveValue("Glass");
   });
 });

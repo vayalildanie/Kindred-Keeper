@@ -13,6 +13,13 @@ import type { Conviction, Sheet } from "./types";
 import { findPair, keyText, textOf } from "./yaml-nodes";
 
 const unsafe = (section: string) => new Error(`${section} can't be edited safely`);
+
+/** Cuts text out of a list or map written over several lines, unless a comment would go with it. */
+function cut(s: Source, section: string, from: number, to: number): void {
+  const old = s.text.slice(from, to);
+  if (old.includes("\n") && old.includes("#")) throw unsafe(section);
+  splice(s, from, to - from, "");
+}
 const fold = (s: string) => s.toLowerCase();
 
 /** Typed text on one line: outer spaces trimmed, inner runs of spaces and line breaks made one space. */
@@ -34,7 +41,7 @@ function sheetOf(text: string): Sheet {
 }
 
 /** The section's pair in a freshly parsed document. */
-function sectionPair(s: Source, section: string): Pair | undefined {
+export function sectionPair(s: Source, section: string): Pair | undefined {
   return findPair(parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents, section);
 }
 
@@ -58,26 +65,34 @@ function fillBlank(s: Source, pair: Pair, lines: (indent: string) => string[]): 
   putLines(s, afterLine(s, range(pair.key)[1]), lines(" ".repeat(columnOf(s.text, range(pair.key)[0]) + 2)));
 }
 
-/** Removes item `i` of a one-line list or map, with its comma. */
-function cutFlowItem(s: Source, spans: [number, number][], i: number, container: Node): void {
+/** Removes item `i` of a list or map in brackets, with its comma. */
+function cutFlowItem(s: Source, section: string, spans: [number, number][], i: number, container: Node): void {
   if (spans.length === 1) {
-    const [from, to] = [container.range![0] + 1, container.range![1] - 1];
-    splice(s, from, to - from, "");
+    cut(s, section, container.range![0] + 1, container.range![1] - 1);
   } else if (i === 0) {
-    splice(s, spans[0][0], spans[1][0] - spans[0][0], "");
+    cut(s, section, spans[0][0], spans[1][0]);
   } else {
-    const comma = s.text.indexOf(",", spans[i - 1][1]);
-    splice(s, comma, spans[i][1] - comma, "");
+    cut(s, section, s.text.indexOf(",", spans[i - 1][1]), spans[i][1]);
   }
 }
 
 const itemSpans = (seq: YAMLSeq) => seq.items.map((n): [number, number] => [range(n)[0], range(n)[1]]);
 
 /** Removes item `i` of a list, in either shape. */
-function cutItem(s: Source, seq: YAMLSeq, i: number): void {
-  if (seq.flow) return cutFlowItem(s, itemSpans(seq), i, seq);
+function cutItem(s: Source, section: string, seq: YAMLSeq, i: number): void {
+  if (seq.flow) return cutFlowItem(s, section, itemSpans(seq), i, seq);
   const from = lineStart(s, range(seq.items[i])[0]);
   splice(s, from, afterLine(s, range(seq.items[i])[1]) - from, "");
+}
+
+/** Removes one entry of a map, in either shape. */
+export function cutMapEntry(s: Source, section: string, map: YAMLMap, pair: Pair): void {
+  if (map.flow) {
+    const spans = map.items.map((p): [number, number] => [range(p.key)[0], range(p.value ?? p.key)[1]]);
+    return cutFlowItem(s, section, spans, map.items.indexOf(pair), map);
+  }
+  const from = lineStart(s, range(pair.key)[0]);
+  splice(s, from, afterPair(s, pair) - from, "");
 }
 
 /** Adds one line of text to a list, in either shape. */
@@ -100,7 +115,10 @@ export function addMapEntry(s: Source, section: string, line: string): void {
     const last = map.items[map.items.length - 1];
     if (!map.flow) putLines(s, afterPair(s, last), [" ".repeat(columnOf(s.text, range(map.items[0].key)[0])) + line]);
     else if (last) splice(s, range(last.value ?? last.key)[1], 0, `, ${line}`);
-    else splice(s, range(map)[0] + 1, range(map)[1] - range(map)[0] - 2, ` ${line} `);
+    else {
+      cut(s, section, range(map)[0] + 1, range(map)[1] - 1);
+      splice(s, range(map)[0] + 1, 0, ` ${line} `);
+    }
   } else throw unsafe(section);
 }
 
@@ -155,14 +173,8 @@ export function removeSpecialty(text: string, skill: string, name: string): stri
   const pair = findPair(map, key)!;
 
   if (owned.length > 1 && isSeq(pair.value)) {
-    cutItem(s, pair.value, pair.value.items.findIndex((n) => textOf(n) === owned[at]));
-  } else if (map.flow) {
-    const spans = map.items.map((p): [number, number] => [range(p.key)[0], range(p.value ?? p.key)[1]]);
-    cutFlowItem(s, spans, map.items.indexOf(pair), map);
-  } else {
-    const from = lineStart(s, range(pair.key)[0]);
-    splice(s, from, afterPair(s, pair) - from, "");
-  }
+    cutItem(s, "specialties", pair.value, pair.value.items.findIndex((n) => textOf(n) === owned[at]));
+  } else cutMapEntry(s, "specialties", map, pair);
   return checkedSpecialties(s, before, key, owned.filter((_o, i) => i !== at));
 }
 
@@ -186,11 +198,10 @@ function clearValue(s: Source, pair: Pair): void {
   const from = colonOf(s, pair) + 1;
   let to = range(v)[1];
   while (to > from && /\s/.test(s.text[to - 1])) to--;
-  const old = s.text.slice(from, to);
   const items = isSeq(v) ? v.items : [v];
   const extra = items.some((n) => isMap(n) && n.items.some((p) => !["conviction", "touchstone"].includes(canonicalKey(keyText(p)))));
-  if (extra || (old.includes("\n") && old.includes("#"))) throw unsafe("convictions");
-  splice(s, from, to - from, "");
+  if (extra) throw unsafe("convictions");
+  cut(s, "convictions", from, to);
 }
 
 export function addConviction(text: string, conviction: string, touchstone: string): string {
@@ -221,7 +232,7 @@ export function removeConviction(text: string, index: number): string {
   if (isSeq(list)) {
     // Blank items aren't shown, so the sheet's count skips them.
     const shown = list.items.map((n, i) => ({ i, text: textOf(isMap(n) ? findPair(n, "conviction")?.value : n) })).filter((x) => x.text !== null);
-    cutItem(s, list, shown[index].i);
+    cutItem(s, "convictions", list, shown[index].i);
   } else clearValue(s, pair);
   return checkedConvictions(s, before, before.convictions.filter((_c, i) => i !== index));
 }

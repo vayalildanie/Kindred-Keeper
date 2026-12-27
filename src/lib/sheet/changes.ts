@@ -6,7 +6,7 @@
  */
 import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
 import { LIST_NAMES, readLists, rebuildDisciplines, type DisciplineEdit, type Entry, type ListName } from "./disciplines-section";
-import { applyStoryChange, describeStoryChange, isStoryPath, storyChangeLabel, storyPreflight } from "./story-changes";
+import { applyStoryChange, describeStoryChange, isSectionPath, isStoryPath, joinSectionChanges, storyChangeLabel, storyPreflight } from "./story-changes";
 import { keyWords } from "./names";
 import { readSheet } from "./read";
 import { writeReceipts, type ChangeValue, type Changes, type SavedReceipt } from "./receipts";
@@ -88,9 +88,9 @@ const isListPath = (path: string) => {
 export function mergeChanges(older: Changes, newer: Changes): Changes {
   const out: Changes = { ...older };
   for (const [k, [b, a]] of Object.entries(newer)) {
-    const start = k in older ? older[k][0] : b;
-    if (sameValue(start, a)) delete out[k];
-    else out[k] = [start, a];
+    const [start, end] = !(k in older) ? [b, a] : isSectionPath(k) ? joinSectionChanges(older[k], [b, a]) : [older[k][0], a];
+    if (sameValue(start, end)) delete out[k];
+    else out[k] = [start, end];
   }
   return out;
 }
@@ -187,7 +187,7 @@ function applyReceiptChanges(
   let out = text;
   try {
     for (const [path, [before, after]] of changes) {
-      if (isStoryPath(path)) out = applyStoryChange(out, path, dir === "undo" ? before : after);
+      if (isStoryPath(path)) out = dir === "undo" ? applyStoryChange(out, path, before, after) : applyStoryChange(out, path, after, before);
       else if (!isListPath(path)) out = setPath(out, path, dir === "undo" ? before : after);
     }
     // Every list changes in one rebuild of the disciplines section.
