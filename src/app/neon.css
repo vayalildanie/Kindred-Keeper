@@ -158,6 +158,8 @@ code{font:10.5px var(--mono);color:var(--text)}
 .tn{flex:1;min-width:0;padding:4px 0;overflow-wrap:anywhere;background:none;border:0;font-size:10.5px;text-align:left}
 .tn:hover{color:var(--text)}
 .tn small{display:block;font-size:10.5px;color:var(--text)}
+/* 1.13: a skill's name opens its specialties on a double-click or a hold, so neither selects text or opens a phone's menu. */
+.tn.edit{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dots{flex:none}
 .dot{display:grid;place-items:center;width:22px;height:28px;padding:0;background:none;border:0}
 .dot::before{content:"";width:11px;height:11px;border-radius:50%;border:1.5px solid var(--pip-border)}
@@ -505,4 +507,12 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .pred-list{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 @media (hover:hover) and (min-width:760px){.pline.pred-dismissed .pcard.shut{display:none}}
 .rm-btn{margin-left:auto;min-height:var(--h-rm);padding:3px 9px;font-size:11.5px}
-@media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn{min-height:44px}}
+/* The specialties pop-up (1.13). */
+.sugg,.own{display:flex;flex-wrap:wrap;gap:8px}
+.sugg{margin:8px 0 4px}
+.sugg .btn{min-height:var(--h-pick);font-size:10.5px}
+.own{margin-top:8px}
+.own .story-in{flex:1 1 180px;width:auto}
+.pick .lst{margin:4px 0 8px}
+.pick .sub{margin-top:14px}
+@media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn,.sugg .btn,.own .btn,.own .story-in,.pick .ch .btn{min-height:44px}.own .story-in{font-size:16px}}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { ATTRIBUTES, SKILLS } from "@/lib/sheet/names";
 import type { Sheet } from "@/lib/sheet/types";
 import { ATTRIBUTE_ALIASES, SKILL_ALIASES, type TraitAliasEntry } from "@/lib/rules/aliases";
@@ -10,27 +10,33 @@ import { DiceKey } from "../dice-key";
 import { MiniReceipt } from "../receipt";
 import { ReceiptList } from "../receipt-list";
 import { Dots, PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
+import { SpecialtyPicker } from "../specialty-picker";
+import { usePress } from "../use-press";
 
 const title = (key: string) => key.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const FIVE = [1, 2, 3, 4, 5];
 
-function Stepper(props: { label: string; name: string; value: number; disabled?: boolean; onChange(next: number): void }) {
-  const { label, name, value, disabled, onChange } = props;
+/** A value between − and +; `fixed` shows the value alone (1.13: the maximums while locked). */
+function Stepper(props: { label: string; name: string; value: number; fixed?: boolean; onChange(next: number): void }) {
+  const { label, name, value, fixed, onChange } = props;
+  const shown = (
+    <span>
+      {label} <b>{value}</b>
+    </span>
+  );
+  if (fixed) return <div className="step">{shown}</div>;
   return (
     <div className="step">
-      <button type="button" aria-label={`Lower ${name}`} disabled={disabled} onClick={() => onChange(value - 1)}>
+      <button type="button" aria-label={`Lower ${name}`} onClick={() => onChange(value - 1)}>
         −
       </button>
-      <span>
-        {label} <b>{value}</b>
-      </span>
-      <button type="button" aria-label={`Raise ${name}`} disabled={disabled} onClick={() => onChange(value + 1)}>
+      {shown}
+      <button type="button" aria-label={`Raise ${name}`} onClick={() => onChange(value + 1)}>
         +
       </button>
     </div>
   );
 }
-
 
 function TrackCard({ track, label, active, locked }: { track: "health" | "willpower"; label: string; active: PageProps["active"]; locked: boolean }) {
   const t = active.sheet.tracking[track];
@@ -46,7 +52,7 @@ function TrackCard({ track, label, active, locked }: { track: "health" | "willpo
       <div className="ch">
         <h3 className="h">{label}</h3>
         {damage >= t.max && <span className="tag ooc">Impaired</span>}
-        <Stepper label="max" name={`${label} max`} value={t.max} disabled={locked} onChange={(m) => active.actions.setTrackMax(track, m)} />
+        <Stepper label="max" name={`${label} max`} value={t.max} fixed={locked} onChange={(m) => active.actions.setTrackMax(track, m)} />
       </div>
       <div className="trow">
         <div className="num">
@@ -77,9 +83,11 @@ function TrackCard({ track, label, active, locked }: { track: "health" | "willpo
       {t.formula !== t.max && (
         <p className="fx">
           Formula says {t.formula}.{" "}
-          <button type="button" className="lnk" disabled={locked} onClick={() => active.actions.setTrackMax(track, t.formula)}>
-            Use {t.formula}
-          </button>
+          {!locked && (
+            <button type="button" className="lnk" onClick={() => active.actions.setTrackMax(track, t.formula)}>
+              Use {t.formula}
+            </button>
+          )}
         </p>
       )}
     </section>
@@ -193,8 +201,26 @@ function AliasesCard() {
   );
 }
 
-function TraitCard(props: { title: string; note: string; group: "attributes" | "skills"; keys: readonly string[] } & PageProps & { locked: boolean }) {
-  const { active, locked, group, keys, addToCommand } = props;
+/** A trait's name. Locked, a click adds it to the roll; with `onEdit`, a double-click or a hold opens its specialties. */
+function TraitName({ id, name, spec, onAdd, onEdit }: { id: string; name: string; spec?: string[]; onAdd(): void; onEdit?: () => void }) {
+  const press = usePress(() => onEdit?.());
+  const how = onEdit
+    ? ({ ...press, className: "tn edit", title: "Double-click or hold to edit specialties", "aria-haspopup": "dialog" } as const)
+    : { onClick: onAdd, className: "tn", title: "Add to the roll" };
+  return (
+    <button type="button" id={id} {...how}>
+      {name}
+      {spec && <small>{spec.join(", ")}</small>}
+    </button>
+  );
+}
+
+const traitId = (key: string) => `trait-${key}`;
+
+function TraitCard(
+  props: { title: string; note: string; group: "attributes" | "skills"; keys: readonly string[]; onEdit?(key: string): void } & PageProps & { locked: boolean },
+) {
+  const { active, locked, group, keys, addToCommand, onEdit } = props;
   const sheet: Sheet = active.sheet;
   const values = sheet[group];
   return (
@@ -212,10 +238,13 @@ function TraitCard(props: { title: string; note: string; group: "attributes" | "
               const spec = sheet.specialties[k];
               return (
                 <div key={k} className="tr">
-                  <button type="button" className="tn" title="Add to the roll" onClick={() => addToCommand(k.replace(/_/g, " "))}>
-                    {name}
-                    {spec && <small>{spec.join(", ")}</small>}
-                  </button>
+                  <TraitName
+                    id={traitId(k)}
+                    name={name}
+                    spec={spec}
+                    onAdd={() => addToCommand(k.replace(/_/g, " "))}
+                    onEdit={onEdit && (() => onEdit(k))}
+                  />
                   <Dots name={name} value={values[k]} disabled={locked} onChange={(v) => active.actions.setTrait(group, k, v)} />
                 </div>
               );
@@ -230,12 +259,15 @@ function TraitCard(props: { title: string; note: string; group: "attributes" | "
 export function CorePage(props: PageProps) {
   const { active, log, runCommand, receipts, focus } = props;
   const locked = active.locked;
+  // Specialties change only in ordinary editing (1.13).
+  const editing = !locked && active.spending === null;
+  const [skill, setSkill] = useState<string | null>(null);
   const h = active.sheet.tracking.hunger;
   const latest = log.entries[0];
 
   return (
     <>
-      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : "Unlocked: tap to change dots, maximums and trackers. Lock to roll."} />
+      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : `Unlocked: tap to change dots, maximums and trackers. ${editing ? "Double-click or hold a skill to edit its specialties. " : ""}Lock to roll.`} />
       {/* Phones only (hidden by CSS on wider screens, where the side panel shows the receipts). */}
       <section className={`latest${receipts.open ? "" : " folded"}`} aria-label="Latest receipts">
         <div className="lh">
@@ -291,9 +323,20 @@ export function CorePage(props: PageProps) {
         <TrackCard track="willpower" label="Willpower" active={active} locked={locked} />
         <HumanityCard active={active} />
         <TraitCard {...props} locked={locked} title="Attributes" note="9 attributes" group="attributes" keys={ATTRIBUTES} />
-        <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} />
+        <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} onEdit={editing ? setSkill : undefined} />
         <AliasesCard />
       </div>
+      {editing && skill !== null && (
+        <SpecialtyPicker
+          key={skill}
+          skill={skill}
+          active={active}
+          onClose={() => {
+            setSkill(null);
+            document.getElementById(traitId(skill))?.focus();
+          }}
+        />
+      )}
     </>
   );
 }

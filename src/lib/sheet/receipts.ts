@@ -15,7 +15,8 @@ export type ChangeValue = number | string | Entry[];
  * Path → [before, after]. Paths: "hunger", "humanity.rating", "humanity.stains", "experience.earned",
  * "experience.spent", "health.superficial|aggravated|max", "willpower.superficial|aggravated|max",
  * "attributes.<key>", "skills.<key>", "disciplines.<key>.dots", "blood_potency", "clan", and (1.05 part B)
- * "disciplines.<key>.powers|rituals|ceremonies|formulae", whose values are whole lists.
+ * "disciplines.<key>.powers|rituals|ceremonies|formulae", whose values are whole lists. "story.<field>" and "story.<section>"
+ * (`story-changes.ts`; since 1.13 also "story.specialties" and "story.convictions") hold the text itself.
  */
 export type Changes = Record<string, [ChangeValue, ChangeValue]>;
 

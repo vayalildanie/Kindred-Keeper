@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { findEntry, type ListKind } from "@/lib/powers/list";
 import { choicesFor } from "@/lib/powers/qualify";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import type { ListName } from "@/lib/sheet/disciplines-section";
 import type { Sheet } from "@/lib/sheet/types";
+import { Dialog } from "./dialog";
 import { PowerCard } from "./power-card";
 
 /** What the Powers page is asking: a power or rite to pick, or one to drop. `then` follows it (a rite after a power). */
@@ -16,34 +17,6 @@ export type Ask =
 
 export const LIST_OF_KIND: Record<ListKind, ListName> = { power: "powers", ritual: "rituals", ceremony: "ceremonies", formula: "formulae" };
 const KIND_OF_LIST: Record<ListName, ListKind> = { powers: "power", rituals: "ritual", ceremonies: "ceremony", formulae: "formula" };
-
-function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
-  }, [title]);
-  return (
-    <div className="pick-wrap">
-      <div
-        ref={box}
-        role="dialog"
-        aria-label={title}
-        className="card pick"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onClose();
-        }}
-      >
-        <div className="ch">
-          <h3 className="h">{title}</h3>
-          <button type="button" className="btn ghost" aria-label="Close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 function pickTitle(ask: Extract<Ask, { mode: "pick" }>, label: string, limited: boolean): string {
   const level = limited ? ` (level ${ask.maxLevel} or below)` : "";

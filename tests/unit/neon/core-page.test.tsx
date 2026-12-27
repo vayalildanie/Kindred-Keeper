@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NeonShell } from "@/components/neon/neon-shell";
-import { loadText, setLocked } from "@/lib/storage/sheets";
+import { loadText, saveText, setLocked } from "@/lib/storage/sheets";
 import { seedMarguerite } from "./helpers";
 
 let key: string;
@@ -67,12 +67,45 @@ describe("Core page", () => {
     expect(screen.getByRole("textbox", { name: "Command line for rolls and commands" })).toHaveValue("(stealth, dexterity)");
   });
 
-  it("locked (v1.01): dots, maximums and the formula link are disabled", async () => {
+  it("locked (v1.01): dots are disabled", async () => {
     setLocked(true);
     render(<NeonShell />);
-    const fixed = within(page()).getAllByRole("button").filter((b) => /^(Set (?!Hunger)|Lower .* max|Raise .* max|Lower Health max|Raise Health max)/.test(b.getAttribute("aria-label") ?? ""));
+    const fixed = within(page()).getAllByRole("button").filter((b) => /^Set (?!Hunger)/.test(b.getAttribute("aria-label") ?? ""));
     expect(fixed.length).toBeGreaterThan(40);
     for (const b of fixed) expect(b).toBeDisabled();
+  });
+
+  it("the maximums' buttons show only while unlocked, spending included (1.13)", async () => {
+    saveText(key, loadText(key)!.replace("health:    { max: 5", "health:    { max: 6"));
+    setLocked(true);
+    render(<NeonShell />);
+    const names = ["Raise Health max", "Lower Health max", "Raise Willpower max", "Lower Willpower max", "Use 5"];
+    const shown = () => names.filter((name) => within(page()).queryByRole("button", { name }) !== null);
+    const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }));
+    const always = () => {
+      for (const name of ["Raise Humanity", "Lower Humanity", "Raise stains", "Lower stains"]) expect(within(page()).getByRole("button", { name })).toBeEnabled();
+    };
+    expect(shown()).toEqual([]);
+    expect(page()).toHaveTextContent("max 6");
+    expect(page()).toHaveTextContent("max 5");
+    expect(page()).toHaveTextContent("Formula says 5.");
+    always();
+
+    await go("More");
+    await userEvent.click(within(page()).getByRole("button", { name: "Lock editing" }));
+    await go("Core");
+    expect(shown()).toEqual(names);
+    expect(page()).toHaveTextContent(
+      "Unlocked: tap to change dots, maximums and trackers. Double-click or hold a skill to edit its specialties. Lock to roll.",
+    );
+    always();
+
+    await go("Advance");
+    await userEvent.click(within(page()).getByRole("button", { name: "Spend experience" }));
+    await go("Core");
+    expect(shown()).toEqual(names);
+    expect(page()).toHaveTextContent("Unlocked: tap to change dots, maximums and trackers. Lock to roll.");
+    always();
   });
 
   it("locked (v1.01): Hunger, damage boxes, Humanity, stains, Rouse and Feed still change and save", async () => {

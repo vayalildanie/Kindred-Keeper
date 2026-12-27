@@ -1180,3 +1180,99 @@ test("v1.12: the × shows on mouse hover and only it catches clicks", async ({ p
   await expect(input(page)).toBeFocused();
   await expect(preview).not.toHaveClass(/\bon\b/);
 });
+
+test("v1.13: a double-click or a hold opens a skill's specialties", async ({ page }, testInfo) => {
+  const phone = isPhone(testInfo);
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Core");
+  const skill = (name: string) => page.locator(".tn.edit", { hasText: name });
+  const dialog = page.getByRole("dialog");
+
+  // One click isn't enough; two are.
+  const performance = skill("Performance");
+  await performance.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(450);
+  await performance.click();
+  await page.waitForTimeout(450);
+  await expect(dialog).toHaveCount(0);
+  if (phone) {
+    await performance.tap();
+    await performance.tap();
+  } else await performance.dblclick();
+  await expect(dialog).toHaveAccessibleName("Performance specialties");
+
+  const box = (await dialog.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+  await expectNoHorizontalScroll(page);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  if (phone) await expectTapTargets(page, "[role=dialog] button, [role=dialog] input", 44);
+
+  // One suggestion (any that needs no finishing) and one typed.
+  const suggestion = dialog.locator(".sugg button").filter({ hasNotText: "(specific" }).first();
+  const name = (await suggestion.textContent())!;
+  await suggestion.click();
+  await dialog.getByRole("textbox", { name: "Your own specialty" }).fill("Shadow puppets: Rome");
+  await dialog.getByRole("textbox", { name: "Your own specialty" }).press("Enter");
+  await expect(dialog.locator(".lst li")).toHaveCount(3);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(performance).toContainText(`Singing, ${name}, Shadow puppets: Rome`);
+  await page.reload();
+  await go(page, "Core");
+  await expect(performance).toContainText(`Singing, ${name}, Shadow puppets: Rome`);
+
+  // A hold opens it too, and letting go presses nothing.
+  const craft = skill("Craft");
+  await craft.scrollIntoViewIfNeeded();
+  const at = (await craft.boundingBox())!;
+  await page.mouse.move(at.x + 20, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(600);
+  await expect(dialog).toHaveAccessibleName("Craft specialties");
+  await page.mouse.up();
+  await expect(dialog).toContainText("None yet.");
+  await dialog.getByRole("button", { name: "Close" }).click();
+
+  // Moving away during a press (a scroll, a drag) opens nothing.
+  await page.mouse.move(at.x + 20, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 20, at.y + at.height / 2 + 30, { steps: 4 });
+  await page.waitForTimeout(600);
+  await page.mouse.up();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("v1.13: a finger's hold opens a skill's specialties, a scroll doesn't", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "Chromium touch events");
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Core");
+  const craft = page.locator(".tn.edit", { hasText: "Craft" });
+  await craft.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const at = (await craft.boundingBox())!;
+  const x = at.x + 20;
+  const y = at.y + at.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", points: { x: number; y: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  const dialog = page.getByRole("dialog");
+
+  const before = await page.evaluate(() => scrollY);
+  await touch("touchStart", [{ x, y }]);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", [{ x, y: y - i * 12 }]);
+  await page.waitForTimeout(600);
+  await touch("touchEnd", []);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  await expect(dialog).toHaveCount(0);
+
+  await craft.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await touch("touchStart", [{ x, y }]);
+  await page.waitForTimeout(650);
+  await expect(dialog).toHaveAccessibleName("Craft specialties");
+  await touch("touchEnd", []);
+  await page.waitForTimeout(200);
+  await expect(dialog).toContainText("None yet.");
+});
