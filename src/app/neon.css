@@ -522,4 +522,4 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .add-form select{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:#0a0b0e;color:var(--ink);font:inherit}
 .add-form .cost{margin:0;font-size:10.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 @media (max-width:759px){.add-form .story-in,.add-form select{min-height:44px;font-size:16px}.card>.choosers .btn,.add-form .btn{min-height:44px}}
-@media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn,.sugg .btn,.own .btn,.own .story-in,.pick .ch .btn{min-height:44px}.own .story-in{font-size:16px}}
+@media (max-width:759px){.pred-pick .btn,.pred-name,.rm-btn,.sugg .btn,.own .btn,.own .story-in,.pick .ch .btn{min-height:44px}.own .story-in{font-size:16px}.pick .ch .btn{min-width:44px}}

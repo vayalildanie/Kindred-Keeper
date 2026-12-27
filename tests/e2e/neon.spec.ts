@@ -1209,7 +1209,11 @@ test("v1.13: a double-click or a hold opens a skill's specialties", async ({ pag
   expect(box.y + box.height).toBeLessThanOrEqual(view.height);
   await expectNoHorizontalScroll(page);
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
-  if (phone) await expectTapTargets(page, "[role=dialog] button, [role=dialog] input", 44);
+  if (phone) {
+    await expectTapTargets(page, "[role=dialog] button, [role=dialog] input", 44);
+    // The × is narrower in some systems' fonts (43px wide on Linux), so its width is set, not left to the font.
+    await expect(dialog.getByRole("button", { name: "Close" })).toHaveCSS("min-width", "44px");
+  }
 
   // One suggestion (any that needs no finishing) and one typed.
   const suggestion = dialog.locator(".sugg button").filter({ hasNotText: "(specific" }).first();
