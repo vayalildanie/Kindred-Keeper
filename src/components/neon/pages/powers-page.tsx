@@ -1,17 +1,19 @@
 import { useId, useState } from "react";
 import { dropWithDot } from "@/lib/character/session-picks";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
+import { disciplineRollName } from "@/lib/rules/aliases";
 import { LIST_FOR, type ListKind } from "@/lib/powers/list";
 import { missingForSheetItem, toChoose } from "@/lib/powers/qualify";
 import { bloodPotencyLimits, ordinal } from "@/lib/sheet/limits";
 import { DISCIPLINES, RULES, inClanDisciplines } from "@/lib/sheet/names";
 import type { Clan, Discipline, Power, Rite, Sheet } from "@/lib/sheet/types";
 import { AskDialog, EntryLine, type Ask } from "../power-picker";
-import { Dots, EDIT_HINT, PageHead, type PageProps } from "../page-parts";
+import { Dots, PageHead, type PageProps } from "../page-parts";
 import { GenerationCard } from "../generation-card";
 import { DisciplineSymbol } from "../discipline-symbol";
 import { Card, FileNotes, Pips } from "../read-only";
 
+const LOCKED_HINT = "Tap a Discipline's name to add its dots to the roll.";
 const UNLOCKED_HINT = "Tap the dots to change a Discipline: each new dot asks for its power. Tap a power to see its card.";
 
 const RITE_KIND: Record<string, Exclude<ListKind, "power">> = { blood_sorcery: "ritual", oblivion: "ceremony", thin_blood_alchemy: "formula" };
@@ -125,9 +127,9 @@ function Written({ d, sheet }: { d: Discipline; sheet: Sheet }) {
   );
 }
 
-/** "1 dot unnamed" / "N dots unnamed": dots with no power named yet; null when every dot has one. */
+/** "1 dot unnamed" / "N dots unnamed": dots with no power (for alchemy, no formula) named yet; null when every dot has one. */
 function unnamed(d: Discipline): string | null {
-  const n = d.dots - d.powers.length;
+  const n = d.dots - (d.key === "thin_blood_alchemy" ? d.formulae : d.powers).length;
   return n <= 0 ? null : n === 1 ? "1 dot unnamed" : `${n} dots unnamed`;
 }
 
@@ -157,14 +159,22 @@ function Choosers({ d, sheet, spending, onAsk }: { d: Discipline; sheet: Sheet; 
   );
 }
 
-/** A Discipline with dots: lit symbol, count, pips (dots while unlocked), and what's written under it. */
-function DisciplineCard(props: { d: Discipline; sheet: Sheet; locked: boolean; spending: boolean; onDots(v: number): void; onAsk(a: Ask): void }) {
-  const { d, sheet, locked, spending, onDots, onAsk } = props;
+/** A Discipline with dots: its name (locked, a tap adds it to the roll), lit symbol, count, pips (dots while unlocked), and what's written under it. */
+function DisciplineCard(props: { d: Discipline; sheet: Sheet; locked: boolean; spending: boolean; onDots(v: number): void; onAsk(a: Ask): void; onAdd(name: string): void }) {
+  const { d, sheet, locked, spending, onDots, onAsk, onAdd } = props;
   const clan = sheet.clan;
   const status = clanStatus(d, clan);
   const count = unnamed(d);
+  const roll = locked ? disciplineRollName(d, sheet) : null;
+  const name = roll ? (
+    <button type="button" className="dadd" title="Add to the roll" onClick={() => onAdd(roll)}>
+      {d.label}
+    </button>
+  ) : (
+    d.label
+  );
   return (
-    <Card title={d.label} className="lit s4" aside={count && <span className="hint">{count}</span>}>
+    <Card title={name} className="lit s4" aside={count && <span className="hint">{count}</span>}>
       <div className="dn">
         <DisciplineSymbol disc={d.key} lit />
         <b className="big">{d.dots}</b>
@@ -247,7 +257,7 @@ function dotTap(active: ActiveSheet, d: Discipline, v: number): Ask | null {
   return riteAsk ?? null;
 }
 
-export function PowersPage({ active }: PageProps) {
+export function PowersPage({ active, addToCommand }: PageProps) {
   const { sheet, warnings, locked } = active;
   const limits = bloodPotencyLimits(sheet);
   const top = locked ? null : atTheTop(sheet);
@@ -269,7 +279,7 @@ export function PowersPage({ active }: PageProps) {
   );
   return (
     <>
-      <PageHead title="Powers" sub={locked ? EDIT_HINT : UNLOCKED_HINT} locked={locked} />
+      <PageHead title="Powers" sub={locked ? LOCKED_HINT : UNLOCKED_HINT} locked={locked} />
       <div className="grid">
         <ClanCard clan={sheet.clan} />
         <Card
@@ -300,7 +310,7 @@ export function PowersPage({ active }: PageProps) {
         </Card>
         <GenerationCard active={active} />
         {lit.map((d) => (
-          <DisciplineCard key={d.key} d={d} sheet={sheet} locked={locked} spending={active.spending !== null} onDots={(v) => onDots(d, v)} onAsk={setAsk} />
+          <DisciplineCard key={d.key} d={d} sheet={sheet} locked={locked} spending={active.spending !== null} onDots={(v) => onDots(d, v)} onAsk={setAsk} onAdd={addToCommand} />
         ))}
         {lit.length === 0 && (
           <Card title="Disciplines" className="s8">

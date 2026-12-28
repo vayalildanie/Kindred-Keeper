@@ -5,6 +5,7 @@ import {
   ATTRIBUTE_ALIASES,
   SKILL_ALIASES,
   completePoolToken,
+  disciplineRollName,
   expandSkillToken,
   resolvePoolTrait,
 } from "@/lib/rules/aliases";
@@ -268,5 +269,23 @@ describe("completePoolToken", () => {
     for (const bad of ["per", "st", "in", "at", "s", "", "   ", "+2"]) {
       expect(completePoolToken(bad)).toBeNull();
     }
+  });
+});
+
+describe("disciplineRollName: what a tap on a Discipline writes (1.14)", () => {
+  const homemade = (label: string, key: string) => {
+    const d = { ...sheet.disciplines[0], key, label, dots: 2 };
+    return disciplineRollName(d, { ...sheet, disciplines: [...sheet.disciplines, d] });
+  };
+  it("the name in small letters, as the roll line reads it", () => {
+    const of = (key: string) => disciplineRollName(sheet.disciplines.find((d) => d.key === key)!, sheet);
+    expect(of("presence")).toBe("presence");
+    expect(of("blood_sorcery")).toBe("blood sorcery");
+    expect(of("thin_blood_alchemy")).toBe("thin-blood alchemy");
+    expect(homemade("Bardo", "bardo")).toBe("bardo");
+  });
+  it("null when the roll line would read something else", () => {
+    expect(homemade("Awareness", "awareness")).toBeNull();
+    for (const label of ["Fire, Walk", "Fire (Walk)", "Fire + Walk", "Fire; Walk"]) expect(homemade(label, "fire_walk")).toBeNull();
   });
 });

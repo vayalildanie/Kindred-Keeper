@@ -129,16 +129,16 @@ describe("Powers page: unlocked and locked", () => {
     expect(screen.getByRole("complementary", { name: "Roll results" })).toHaveTextContent("Undid editing");
   });
 
-  it("locked: no reminder, only the 8 fold buttons and the powers' cards, the export hint", async () => {
+  it("locked: no reminder, only the 8 fold buttons, the powers' cards and the names, the roll hint", async () => {
     setLocked(true);
     const main = await powers();
     expect(main).not.toHaveTextContent("Not one of");
-    // 1.05 part B: besides the 8 folds, the only buttons open the cards of powers in the list.
+    // 1.05 part B: besides the 8 folds, the only buttons open the cards of powers in the list, and (1.14) add a Discipline to the roll.
     const buttons = within(main).queryAllByRole("button");
     expect(buttons.filter((b) => b.classList.contains("drow-b"))).toHaveLength(8);
-    expect(buttons.filter((b) => !b.classList.contains("drow-b")).every((b) => b.classList.contains("pname"))).toBe(true);
+    expect(buttons.filter((b) => !b.classList.contains("drow-b")).every((b) => b.classList.contains("pname") || b.classList.contains("dadd"))).toBe(true);
     expect(within(main).queryAllByRole("button", { name: /^Set / })).toEqual([]);
-    expect(main).toHaveTextContent("To change these: Export, edit in a text editor, Import.");
+    expect(main).toHaveTextContent("Tap a Discipline's name to add its dots to the roll.");
   });
 });
 describe("Powers page: Blood Potency", () => {
@@ -258,5 +258,53 @@ describe("Powers page: a first dot from a dimmed row (unlocked)", () => {
     const main = await powers();
     expect(within(main).queryByText("From your file")).toBeNull();
     expect(main.querySelectorAll(".file")).toHaveLength(0);
+  });
+});
+
+describe("Powers page: a Discipline's name joins the roll (1.14)", () => {
+  const line = () => screen.getByRole("textbox", { name: "Command line for rolls and commands" });
+  const name = (main: HTMLElement, label: string) => within(card(main, label)).queryByRole("button", { name: label });
+
+  it("locked: a tap adds it, and Powers stays the page", async () => {
+    setLocked(true);
+    const main = await powers();
+    expect(name(main, "Presence")).toHaveAttribute("title", "Add to the roll");
+    await userEvent.click(name(main, "Presence")!);
+    expect(line()).toHaveValue("(presence)");
+    // Presence 2, and no more.
+    expect(screen.getByTestId("dice-preview").querySelectorAll("[data-testid^=die-]")).toHaveLength(2);
+    await userEvent.click(name(main, "Auspex")!);
+    expect(line()).toHaveValue("(presence, auspex)");
+    expect(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Powers" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("joins what is typed already", async () => {
+    setLocked(true);
+    const main = await powers();
+    await userEvent.type(line(), "(charisma)");
+    await userEvent.click(name(main, "Presence")!);
+    expect(line()).toHaveValue("(charisma, presence)");
+  });
+
+  it("a name the roll line can't read, and every name while unlocked, is plain text", async () => {
+    setLocked(true);
+    const main = await powers(MARGUERITE.replace("  thin_blood_alchemy:", "  Awareness:\n    dots: 1\n  thin_blood_alchemy:"));
+    expect(card(main, "Awareness")).toBeInTheDocument();
+    expect(name(main, "Awareness")).toBeNull();
+    cleanup();
+    setLocked(false);
+    expect(name(await powers(), "Presence")).toBeNull();
+  });
+
+  it.each([
+    [["Far Reach", "Haze", "Envelop"], null],
+    [["Far Reach"], "2 dots unnamed"],
+  ])("Thin-blood Alchemy 3 counts its formulae: %j", async (formulae, says) => {
+    const from = MARGUERITE.indexOf("  thin_blood_alchemy:");
+    const block = MARGUERITE.slice(from).replace(/dots: 0/, "dots: 3").replace(/formulae: \[\]/, `formulae: [${formulae.join(", ")}]`);
+    const alchemy = card(await powers(MARGUERITE.slice(0, from) + block), "Thin-blood Alchemy");
+    expect(alchemy).toHaveTextContent("Far Reach");
+    if (says) expect(alchemy).toHaveTextContent(says);
+    else expect(alchemy).not.toHaveTextContent("unnamed");
   });
 });

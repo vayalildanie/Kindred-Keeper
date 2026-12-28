@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import type { Warning } from "@/lib/sheet/types";
 
 /** A card whose heading names it as a region (so pages are navigable by heading). */
-export function Card({ title, className = "", file, aside, children }: { title: string; className?: string; file?: boolean; aside?: ReactNode; children: ReactNode }) {
+export function Card({ title, className = "", file, aside, children }: { title: ReactNode; className?: string; file?: boolean; aside?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
     <section className={`card ${file ? "file " : ""}${className}`} aria-labelledby={id}>

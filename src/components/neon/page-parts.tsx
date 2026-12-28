@@ -44,8 +44,6 @@ export function ReceiptsToggle({ open, toggle }: Pick<PageProps["receipts"], "op
   );
 }
 
-export const EDIT_HINT = "To change these: Export, edit in a text editor, Import.";
-
 /** The page heading: a neon sign, an optional "From your file" ribbon, and a line of help. */
 export function PageHead({ title, sub, file, locked }: { title: string; sub: ReactNode; file?: boolean; locked?: boolean }) {
   return (

@@ -3,7 +3,7 @@
  * live skill auto-expansion, and Tab completion inside parenthesized pools (v1.07).
  */
 import { ATTRIBUTES, DISCIPLINES, SKILLS, canonicalKey } from "@/lib/sheet/names";
-import type { Sheet } from "@/lib/sheet/types";
+import type { Discipline, Sheet } from "@/lib/sheet/types";
 
 export interface TraitAliasEntry {
   key: string;
@@ -181,4 +181,12 @@ export function completePoolToken(raw: string): string | null {
   }
 
   return null;
+}
+
+/** What a tap on a Discipline's name writes in the roll line (1.14); null when the line would read something else. */
+export function disciplineRollName(d: Discipline, sheet: Sheet): string | null {
+  if (/[,()+;]/.test(d.label)) return null;
+  const name = d.label.toLowerCase();
+  const read = resolvePoolTrait(name, sheet);
+  return read.ok && read.trait.kind === "discipline" && read.trait.key === d.key ? name : null;
 }
