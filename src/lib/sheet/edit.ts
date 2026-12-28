@@ -113,7 +113,7 @@ export function insertSection(text: string, key: string, block: string): string 
 }
 
 /** Sets a value at a canonical key path, creating missing maps and keys. */
-function setPath(s: Source, path: string[], value: string): void {
+export function writePath(s: Source, path: string[], value: string): void {
   const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
   let map = doc.contents as YAMLMap;
   for (let i = 0; i < path.length; i++) {
@@ -192,20 +192,20 @@ function writtenNumber(text: string, path: string[]): number | undefined {
 
 export function setTracked(text: string, field: TrackedField, value: number): string {
   const s = load(text);
-  setPath(s, ["tracking", ...field.split(".")], String(value));
+  writePath(s, ["tracking", ...field.split(".")], String(value));
   return done(s);
 }
 
 export function setTrack(text: string, track: TrackName, counts: { superficial: number; aggravated: number }): string {
   const s = load(text);
-  setPath(s, ["tracking", track, "superficial"], String(counts.superficial));
-  setPath(s, ["tracking", track, "aggravated"], String(counts.aggravated));
+  writePath(s, ["tracking", track, "superficial"], String(counts.superficial));
+  writePath(s, ["tracking", track, "aggravated"], String(counts.aggravated));
   return done(s);
 }
 
 export function setTrackMax(text: string, track: TrackName, max: number): string {
   const s = load(text);
-  setPath(s, ["tracking", track, "max"], String(max));
+  writePath(s, ["tracking", track, "max"], String(max));
   return done(s);
 }
 
@@ -218,7 +218,7 @@ export function setTrait(text: string, group: "attributes" | "skills", key: stri
   if (!before.ok) throw new Error("This file doesn't open, so it can't be edited");
   const s = load(text);
   const k = canonicalKey(key);
-  setPath(s, [group, k], String(value));
+  writePath(s, [group, k], String(value));
 
   if (group === "attributes") {
     const after = { ...before.sheet.attributes, [k]: value };
@@ -226,7 +226,7 @@ export function setTrait(text: string, group: "attributes" | "skills", key: stri
       const old = formula(before.sheet.attributes);
       const next = formula(after);
       if (old === next) return;
-      if (writtenNumber(s.text, ["tracking", track, "max"]) === old) setPath(s, ["tracking", track, "max"], String(next));
+      if (writtenNumber(s.text, ["tracking", track, "max"]) === old) writePath(s, ["tracking", track, "max"], String(next));
     };
     if (k === "stamina") follow("health", healthFormula);
     if (k === "composure" || k === "resolve") follow("willpower", willpowerFormula);
@@ -250,7 +250,7 @@ export function setDisciplineDots(text: string, key: string, dots: number): stri
   // 1.04: a file only opens when every Discipline is a section with a dots: line, so only that line changes.
   if (!isMap(pair.value)) throw new Error(`disciplines.${k} isn't in the long form`);
   const s = load(text);
-  setPath(s, ["disciplines", k, "dots"], String(dots));
+  writePath(s, ["disciplines", k, "dots"], String(dots));
   const out = done(s);
 
   // Guard: the new text must read as the old sheet with only this Discipline's dots changed.
@@ -263,7 +263,7 @@ export function setDisciplineDots(text: string, key: string, dots: number): stri
 /** Writes the clan name (a label such as "Banu Haqim"), keeping any comment on the line. */
 export function setClan(text: string, label: string): string {
   const s = load(text);
-  setPath(s, ["clan"], label);
+  writePath(s, ["clan"], label);
   return done(s);
 }
 
@@ -273,7 +273,7 @@ export function setClan(text: string, label: string): string {
  */
 export function setBloodPotency(text: string, value: number): string {
   const s = load(text);
-  setPath(s, ["blood_potency"], String(value));
+  writePath(s, ["blood_potency"], String(value));
   const out = done(s);
   const after = readSheet(out);
   if (!after.ok || after.sheet.bloodPotency !== value) throw new Error("blood_potency can't be edited safely");
@@ -286,7 +286,7 @@ export function setBloodPotency(text: string, value: number): string {
  */
 export function setGeneration(text: string, value: number | null): string {
   const s = load(text);
-  if (value !== null) setPath(s, ["generation"], String(value));
+  if (value !== null) writePath(s, ["generation"], String(value));
   else {
     const pair = find(parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents as YAMLMap, "generation");
     if (!pair) return text;
@@ -437,7 +437,7 @@ export function writeId(text: string, id: string): string {
     // A non-text id (a list or map): replace the whole value.
     replaceValue(s, idPair, ` ${id}`);
   } else {
-    setPath(s, ["tracking", "id"], id);
+    writePath(s, ["tracking", "id"], id);
   }
   return done(s);
 }

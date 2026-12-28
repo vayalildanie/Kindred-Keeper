@@ -144,11 +144,26 @@ const fmt = (v: ChangeValue) => {
   return v.startsWith("=") ? v.slice(1) || "(none)" : v;
 };
 
+const isAdvantages = (section: StorySection): section is AdvantageSection => section !== "specialties" && section !== "convictions";
+
+/** A snapshot's section, parsed. */
+function sectionIn(raw: ChangeValue, section: StorySection): Pair | undefined {
+  if (typeof raw !== "string" || !raw.startsWith("=")) return undefined;
+  return findPair(parseDocument(raw.slice(1), { version: "1.2" }).contents, section);
+}
+
+/** Entries on both sides whose dots changed (1.14). */
+function dotChanges(before: ChangeValue, after: ChangeValue, section: AdvantageSection): { name: string; from: number; to: number }[] {
+  const read = (raw: ChangeValue) => readAdvantages(sectionIn(raw, section)?.value, section, () => {});
+  const had = new Map(read(before).map((a) => [a.name, a.dots]));
+  return read(after).flatMap(({ name, dots: to }) => {
+    const from = had.get(name);
+    return from === undefined || from === to ? [] : [{ name, from, to }];
+  });
+}
+
 function namesInSection(raw: ChangeValue, section: StorySection): string[] {
-  if (typeof raw !== "string" || !raw.startsWith("=")) return [];
-  const doc = parseDocument(raw.slice(1), { version: "1.2" });
-  if (!isMap(doc.contents)) return [];
-  const pair = findPair(doc.contents, section);
+  const pair = sectionIn(raw, section);
   if (!pair) return [];
   if (section === "specialties") {
     return pairs(pair.value).flatMap((p) => textList(p.value).map((name) => `${keyWords(canonicalKey(keyText(p)))} (${name})`));
@@ -167,7 +182,7 @@ function beyond(list: string[], other: string[]): string[] {
   });
 }
 
-/** In words. Names `isNamed` says are already named elsewhere aren't listed as added; "" when that leaves nothing. */
+/** In words. Names `isNamed` says are already named elsewhere aren't listed as added or raised; "" when that leaves nothing. */
 export function describeStoryChange(path: string, before: ChangeValue, after: ChangeValue, isNamed: (name: string) => boolean = () => false): string {
   if (isSectionPath(path)) {
     const section = path.slice("story.".length) as StorySection;
@@ -175,8 +190,14 @@ export function describeStoryChange(path: string, before: ChangeValue, after: Ch
     const newNames = namesInSection(after, section);
     const added = beyond(newNames, oldNames);
     const shown = added.filter((n) => !isNamed(n));
-    const parts = [...shown.map((n) => `+ ${n}`), ...beyond(oldNames, newNames).map((n) => `− ${n}`)];
-    if (parts.length === 0 && added.length > 0) return "";
+    const dots = isAdvantages(section) ? dotChanges(before, after, section) : [];
+    const shownDots = dots.filter((d) => d.to < d.from || !isNamed(d.name));
+    const parts = [
+      ...shown.map((n) => `+ ${n}`),
+      ...beyond(oldNames, newNames).map((n) => `− ${n}`),
+      ...shownDots.map((d) => `${d.name} ${d.from} → ${d.to}`),
+    ];
+    if (parts.length === 0 && added.length + dots.length > 0) return "";
     return `${storyChangeLabel(path)}: ${parts.length > 0 ? parts.join(", ") : "updated"}`;
   }
   return `${storyChangeLabel(path)} ${fmt(before)} → ${fmt(after)}`;

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { addAdvantage, removeAdvantage, type NewAdvantage } from "@/lib/sheet/advantage-edits";
+import { addAdvantage, editAdvantage, removeAdvantage, type NewAdvantage } from "@/lib/sheet/advantage-edits";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { redoReceipt, undoLast } from "@/lib/sheet/changes";
 import { readSheet } from "@/lib/sheet/read";
@@ -145,5 +145,68 @@ describe("addAdvantage, whatever is typed (1.13)", () => {
     const undone = undoLast(text);
     expect(undone).toMatchObject({ ok: true, text: before });
     if (undone.ok) expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });
+  });
+});
+
+describe("editAdvantage (1.14)", () => {
+  const list = (t: string, section: "backgrounds" | "flaws" | "merits" = "backgrounds") => {
+    const r = readSheet(t);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.sheet[section];
+  };
+  const crlf = (t: string) => t.replace(/\n/g, "\r\n");
+
+  test.each([
+    ["short", "  Haven: 2 # by the river\n", "  Haven: 4 # by the river\n"],
+    ["one line", "  Haven: { dots: 2, from: predator, note: x }  # c\n", "  Haven: { dots: 4, from: predator, note: x }  # c\n"],
+    ["a block", "  Haven:\n    # mine\n    dots: 2   # c\n    custom: 1\n", "  Haven:\n    # mine\n    dots: 4   # c\n    custom: 1\n"],
+    ["blank", "  Haven:   # ask\n", "  Haven: 4   # ask\n"],
+  ])("dots, %s: only the number changes", (_shape, from, to) => {
+    const at = (body: string) => wrap(`backgrounds:\n  # above\n  Herd: 1\n${body}  Mask: 1\n`);
+    expect(editAdvantage(at(from), "backgrounds", "Haven", { dots: 4 })).toBe(at(to));
+    expect(editAdvantage(crlf(at(from)), "backgrounds", " haven", { dots: 4 })).toBe(crlf(at(to)));
+  });
+
+  test("a section on one line", () => {
+    const at = (n: number, name = "Haven") => wrap(`backgrounds: { Herd: 1, ${name}: ${n}, Mask: 1 }\n`);
+    expect(editAdvantage(at(2), "backgrounds", "Haven", { dots: 3 })).toBe(at(3));
+    expect(editAdvantage(at(2), "backgrounds", "Haven", { name: "Loft" })).toBe(at(2, "Loft"));
+  });
+
+  test("dots stay from 1 to 6", () => {
+    const t = wrap("backgrounds:\n  Haven: 2\n");
+    expect(list(editAdvantage(t, "backgrounds", "Haven", { dots: 0 }))[0].dots).toBe(1);
+    expect(list(editAdvantage(t, "backgrounds", "Haven", { dots: 9 }))[0].dots).toBe(6);
+  });
+
+  test("a name keeps its dots, note, origin, comments and place", () => {
+    const at = (name: string) => wrap(`backgrounds:\n  Herd: 1\n  ${name}: { dots: 2, from: predator, note: x }  # c\n  Mask: 1\n`);
+    expect(editAdvantage(at("Haven"), "backgrounds", "Haven", { name: "  Safe   House " })).toBe(at("Safe House"));
+    expect(editAdvantage(crlf(at("Haven")), "backgrounds", "Haven", { name: "Safe House" })).toBe(crlf(at("Safe House")));
+    expect(editAdvantage(at("haven"), "backgrounds", "haven", { name: "Haven" })).toBe(at("Haven"));
+    const both = editAdvantage(at("Haven"), "backgrounds", "Haven", { name: "Loft", dots: 5 });
+    expect(list(both)[1]).toEqual({ name: "Loft", dots: 5, from: "predator", note: "x" });
+  });
+
+  test.each(["Enemy: the Sheriff", "#1 fan", "yes", "13", "Ana's \"friend\"", "a, b"])("the name %s reads back exactly", (name) => {
+    const once = editAdvantage(wrap("flaws:\n  Enemy: 1\n"), "flaws", "Enemy", { name });
+    expect(list(once, "flaws")).toEqual([{ name, dots: 1, from: null, note: null }]);
+    const again = editAdvantage(once, "flaws", name, { name: "Enemy", dots: 2 });
+    expect(list(again, "flaws")).toEqual([{ name: "Enemy", dots: 2, from: null, note: null }]);
+  });
+
+  test("refuses a blank name, a taken one, one that's there twice, and one that isn't there", () => {
+    const t = wrap("merits:\n  Mask: 1\nbackgrounds:\n  Haven: 2\n  Herd: 1\n");
+    expect(() => editAdvantage(t, "backgrounds", "Haven", { name: "  " })).toThrow("An advantage needs a name");
+    expect(() => editAdvantage(t, "backgrounds", "Haven", { name: "HERD" })).toThrow("HERD is already in backgrounds");
+    expect(list(editAdvantage(t, "backgrounds", "Haven", { name: "Mask" }))[0].name).toBe("Mask");
+    expect(() => editAdvantage(t, "backgrounds", "Loft", { dots: 2 })).toThrow("Loft isn't in backgrounds");
+    expect(() => editAdvantage(t, "flaws", "Loft", { dots: 2 })).toThrow("Loft isn't in flaws");
+    expect(() => editAdvantage(wrap("backgrounds:\n  Haven: 2\n  haven: 1\n"), "backgrounds", "Haven", { dots: 3 })).toThrow("more than once");
+  });
+
+  test("addAdvantage takes from: thin_blood (1.14)", () => {
+    const t = addAdvantage(wrap(""), "merits", { name: "Day Drinker", dots: 1, note: "", from: "thin_blood" });
+    expect(list(t, "merits")).toEqual([{ name: "Day Drinker", dots: 1, from: "thin_blood", note: null }]);
   });
 });

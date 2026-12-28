@@ -151,3 +151,11 @@ export function costOfAdding(start: Sheet, now: Sheet, section: AdvantageSection
   const next = { ...now, [section]: [...now[section], { name, dots, from: null, note: null }] };
   return totalCost(priceChanges(start, next)) - totalCost(priceChanges(start, now));
 }
+
+/** One entry's dots at the session's start (0 when it's new) and now, and what that difference has cost (1.14). */
+export function costOfEntry(start: Sheet, now: Sheet, section: AdvantageSection, name: string): { from: number; to: number; cost: number } {
+  const dotsIn = (s: Sheet) => s[section].find((a) => fold(a.name) === fold(name))?.dots ?? 0;
+  const from = dotsIn(start);
+  const back = { ...now, [section]: now[section].map((a) => (fold(a.name) === fold(name) ? { ...a, dots: from } : a)) };
+  return { from, to: dotsIn(now), cost: Math.max(0, totalCost(priceChanges(start, now)) - totalCost(priceChanges(start, back))) };
+}

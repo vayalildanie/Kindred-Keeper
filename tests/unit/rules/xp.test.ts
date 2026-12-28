@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRAIT_COSTS, costOfAdding, disciplineRate, priceChanges, totalCost } from "@/lib/rules/xp";
+import { TRAIT_COSTS, costOfAdding, costOfEntry, disciplineRate, priceChanges, totalCost } from "@/lib/rules/xp";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { resolveClan } from "@/lib/sheet/names";
 import { open } from "../sheet/open";
@@ -198,5 +198,21 @@ describe("advantages and flaws added while spending (1.13)", () => {
     expect(costOfAdding(mask2, mask2, "flaws", "Enemy", 2)).toBe(0);
     // Taken away earlier in the session and added back: only the extra dot costs.
     expect(costOfAdding(mask2, sheet(""), "backgrounds", " mask ", 3)).toBe(3);
+  });
+});
+
+describe("costOfEntry: what one entry has cost this session (1.14)", () => {
+  const haven = (n: number) => sheet(`backgrounds:\n  Haven: ${n}\n`);
+  it("counts from its dots at the start, or 0 when it's new", () => {
+    expect(costOfEntry(haven(2), haven(4), "backgrounds", "Haven")).toEqual({ from: 2, to: 4, cost: 6 });
+    expect(costOfEntry(sheet(""), haven(2), "backgrounds", "haven")).toEqual({ from: 0, to: 2, cost: 6 });
+    expect(costOfEntry(haven(2), haven(1), "backgrounds", "Haven")).toEqual({ from: 2, to: 1, cost: 0 });
+  });
+  it("the same name in another list isn't counted in", () => {
+    const mask = (merit: number) => sheet(`merits:\n  Mask: ${merit}\nbackgrounds:\n  Mask: 3\n`);
+    expect(costOfEntry(mask(1), mask(2), "merits", "Mask")).toEqual({ from: 1, to: 2, cost: 3 });
+  });
+  it("a flaw costs nothing", () => {
+    expect(costOfEntry(sheet("flaws:\n  Enemy: 1\n"), sheet("flaws:\n  Enemy: 3\n"), "flaws", "Enemy")).toEqual({ from: 1, to: 3, cost: 0 });
   });
 });

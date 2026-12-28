@@ -16,7 +16,7 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
-import { addAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
+import { addAdvantage, editAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { setBloodPotency, setClan, setDisciplineDots, setGeneration, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
@@ -78,9 +78,15 @@ export interface SheetActions {
   setPredatorType(name: string | null): void;
   /**
    * Adds a merit, background, loresheet or flaw (1.13); only while unlocked or spending. While spending it's charged
-   * (3 per dot, a flaw 0) and marked `from: play`.
+   * (3 per dot, a flaw 0) and marked `from: play`. `thinBlood` (1.14) marks a thin-blood's own merit or flaw, in
+   * ordinary editing.
    */
-  addAdvantage(section: AdvantageSection, entry: { name: string; dots: number; note: string }): boolean;
+  addAdvantage(section: AdvantageSection, entry: { name: string; dots: number; note: string; thinBlood?: boolean }): boolean;
+  /**
+   * Changes one entry's dots (1 to 6) or name in place (1.14); only while unlocked. While spending, dots are charged
+   * like new ones and the name can't change. False when nothing could change.
+   */
+  editAdvantage(section: AdvantageSection, name: string, change: { name?: string; dots?: number }): boolean;
   /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
   removeAdvantage(section: AdvantageSection, name: string): void;
   /** A Skill's specialties (1.13); only in ordinary unlocked editing, and free. */
@@ -253,7 +259,8 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
   // Powers, rites, removed advantages and flaws, and convictions cost nothing on their own, so priceChanges leaves them out: name them here.
   const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isSectionPath(k)));
-  const isBought = (name: string) => bought.some((b) => b.label.startsWith(`${name} `) || b.label.startsWith(`Flaw: ${name} `));
+  const names = new Set(bought.map((b) => b.label.replace(/^Flaw: /, "").replace(/ \d+ → \d+$/, "").toLowerCase()));
+  const isBought = (name: string) => names.has(name.toLowerCase());
   const picked = describeChanges(lists, isBought);
   return `${items}. ${totalCost(bought)} spent${picked && `. ${picked}`}`;
 }
@@ -410,9 +417,14 @@ function createStore(): Store {
     },
     setDisciplineDots: (key, dots) => build((t) => setDisciplineDots(t, key, clamp(dots, 0, 5))),
     editDiscipline: (key, change) => build((t) => changeDiscipline(t, key, change)),
-    addAdvantage: (section, entry) => {
-      const from = current().spending === null ? null : "play";
+    addAdvantage: (section, { thinBlood, ...entry }) => {
+      const { spending, sheet } = current();
+      const from = spending !== null ? "play" : thinBlood && sheet.clan.kind === "thin-blood" ? "thin_blood" : null;
       return build((t) => addAdvantage(t, section, { ...entry, from }));
+    },
+    editAdvantage: (section, name, change) => {
+      if (change.name !== undefined && current().spending !== null) return false;
+      return build((t) => editAdvantage(t, section, name, change));
     },
     removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
     addSpecialty: (skill, name) => {

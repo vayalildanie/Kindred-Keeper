@@ -900,3 +900,96 @@ describe("generation and Blood Potency limits (1.14)", () => {
     expect([now()[1], spent()]).toEqual([4, 15 + 40]);
   });
 });
+
+describe("changing an advantage or flaw (1.14)", () => {
+  // Marguerite: Resources 2, Herd 1 (from predator), Enemy (Rival Singer) 1; 15 of 60 XP spent.
+  function start({ locked = false, spending = false, clan = "Toreador" } = {}) {
+    const key = createSheet(MARGUERITE.replace("earned: 15, spent: 15", "earned: 60, spent: 15").replace("clan: Toreador", `clan: ${clan}`));
+    setActiveKey(key);
+    setLocked(locked);
+    const { result } = renderHook(() => useActiveSheet());
+    const c = () => loaded(result);
+    if (spending) act(() => c().actions.setSpending(true));
+    const change = (...args: Parameters<ActiveSheet["actions"]["editAdvantage"]>) => {
+      let ok = false;
+      act(() => void (ok = c().actions.editAdvantage(...args)));
+      return ok;
+    };
+    return { key, c, change, spent: () => c().sheet.tracking.experience.spent, result: () => receipts(c()).at(-1)?.result };
+  }
+
+  it("locked: false, and nothing changes", () => {
+    const { key, change } = start({ locked: true });
+    const before = loadText(key);
+    expect(change("backgrounds", "Resources", { dots: 3 })).toBe(false);
+    expect(loadText(key)).toBe(before);
+  });
+
+  it("editing: dots and names are free, and one undo takes both back", () => {
+    const { key, c, change, spent, result } = start();
+    const before = loadText(key)!;
+    expect(change("backgrounds", "Resources", { dots: 6 })).toBe(true);
+    expect(change("backgrounds", "Resources", { name: "Old Money" })).toBe(true);
+    expect(c().sheet.backgrounds.find((b) => b.name === "Old Money")?.dots).toBe(6);
+    expect(spent()).toBe(15);
+    expect(result()).toBe("Edited while unlocked: Backgrounds: + Old Money, − Resources");
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+  });
+
+  it("a taken name is refused and says so", () => {
+    const { key, c, change } = start();
+    const before = loadText(key);
+    expect(change("backgrounds", "Resources", { name: "herd" })).toBe(false);
+    expect(loadText(key)).toBe(before);
+    expect(c().editError).not.toBeNull();
+  });
+
+  it("spending: raising charges and keeps where it came from; one undo takes dots and experience back", () => {
+    const { key, c, change, spent, result } = start({ spending: true });
+    const before = loadText(key)!;
+    expect(change("backgrounds", "Herd", { dots: 3 })).toBe(true);
+    expect(c().sheet.backgrounds.find((b) => b.name === "Herd")).toMatchObject({ dots: 3, from: "predator" });
+    expect(spent()).toBe(21);
+    expect(result()).toBe("Herd 1 → 3 (6 XP). 6 spent");
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+  });
+
+  it("spending: lowering gives back only what this session paid", () => {
+    const { change, spent, result } = start({ spending: true });
+    change("backgrounds", "Resources", { dots: 4 });
+    change("backgrounds", "Resources", { dots: 3 });
+    expect(spent()).toBe(18);
+    change("backgrounds", "Resources", { dots: 1 });
+    expect(spent()).toBe(15);
+    expect(result()).toBe("Spending session, nothing bought: Backgrounds: Resources 2 → 1");
+    change("merits", "Beautiful", { dots: 3 });
+    expect(result()).toBe("Beautiful 2 → 3 (3 XP). 3 spent. Backgrounds: Resources 2 → 1");
+  });
+
+  it("spending: a flaw is free, and a name can't change", () => {
+    const { key, change, spent } = start({ spending: true });
+    change("flaws", "Enemy (Rival Singer)", { dots: 3 });
+    expect(spent()).toBe(15);
+    const before = loadText(key);
+    expect(change("backgrounds", "Resources", { name: "Old Money", dots: 5 })).toBe(false);
+    expect(loadText(key)).toBe(before);
+  });
+
+  it("a short name bought beside a longer one is still told apart", () => {
+    const { c, change, result } = start({ spending: true });
+    act(() => void c().actions.addAdvantage("merits", { name: "Beautiful Voice", dots: 1, note: "" }));
+    act(() => void c().actions.addAdvantage("loresheets", { name: "Beautiful", dots: 1, note: "" }));
+    change("merits", "Beautiful", { dots: 1 });
+    expect(result()).toBe("Beautiful Voice 0 → 1 (3 XP). 3 spent. Merits: Beautiful 2 → 1, Loresheets: + Beautiful");
+  });
+
+  it.each([
+    ["Thin-blood", false, "thin_blood"],
+    ["Toreador", false, null],
+    ["Thin-blood", true, "play"],
+  ])("a thin-blood merit, %s, spending %s: from %s", (clan, spending, from) => {
+    const { c } = start({ clan, spending });
+    act(() => void c().actions.addAdvantage("merits", { name: "Day Drinker", dots: 1, note: "", thinBlood: true }));
+    expect(c().sheet.merits.at(-1)).toEqual({ name: "Day Drinker", dots: 1, from, note: null });
+  });
+});

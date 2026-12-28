@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { describeChanges, diffLists, diffSheets, mergeChanges, redoReceipt, undoLast } from "@/lib/sheet/changes";
 import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
-import { removeAdvantage } from "@/lib/sheet/advantage-edits";
+import { editAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
 import { setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTracked, setTrait } from "@/lib/sheet/edit";
 import { diffStory } from "@/lib/sheet/story-changes";
 import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
@@ -360,6 +360,8 @@ describe("specialties and convictions in receipts (1.13)", () => {
     ["remove the last of a skill's list, under a comment", "specialties:\n  craft:\n    - Sewing\n    # new\n    - Carving\n", without("Carving")],
     ["remove the last background, under a comment", "backgrounds:\n  Herd: 1\n  # the loft\n  Haven: 2\n", (t) => removeAdvantage(t, "backgrounds", "Haven")],
     ["add under a trailing comment", "convictions:\n  - A\n  # after\n", add("B")],
+    ["dots", "backgrounds:\n  Haven: 2  # c\n  Herd: 1\n", (t) => editAdvantage(t, "backgrounds", "Haven", { dots: 4 })],
+    ["a name", "backgrounds:\n  # the loft\n  Haven: { dots: 2, note: x }  # c\n", (t) => editAdvantage(t, "backgrounds", "Haven", { name: "Safe: House" })],
   ])("undo gives back the text byte for byte, redo the change: %s", (_name, section, change) => {
     for (const before of [wrap(section), wrap(section).replace(/\n/g, "\r\n")]) {
       const after = change(before);
@@ -416,5 +418,21 @@ describe("specialties and convictions in receipts (1.13)", () => {
     const after = addConviction(before, "B", "");
     const changed = writeReceipts(after.replace("- B", "- C"), [receipt(1, "edit", diffStory(before, after))]);
     expect(undoLast(changed)).toEqual({ ok: false, message: "Convictions changed since, so `undo` stops here" });
+  });
+});
+
+describe("a changed advantage in words (1.14)", () => {
+  const at = (body: string) => `sheet: 1.05\nname: Ana\nclan: Brujah\n${body}${disciplinesSection()}`;
+  const start = at("backgrounds:\n  Haven: 2\n  Herd: 3\n");
+  const words = (after: string, isNamed?: (n: string) => boolean) => describeChanges(diffStory(start, after), isNamed);
+
+  it("dots, up and down, and a new name", () => {
+    expect(words(editAdvantage(start, "backgrounds", "Haven", { dots: 3 }))).toBe("Backgrounds: Haven 2 → 3");
+    expect(words(editAdvantage(start, "backgrounds", "Herd", { dots: 2 }))).toBe("Backgrounds: Herd 3 → 2");
+    expect(words(editAdvantage(start, "backgrounds", "Haven", { name: "Safe House" }))).toBe("Backgrounds: + Safe House, − Haven");
+  });
+  it("a raise that is named already is left out; a lowering never is", () => {
+    expect(words(editAdvantage(start, "backgrounds", "Haven", { dots: 3 }), () => true)).toBe("");
+    expect(words(editAdvantage(start, "backgrounds", "Herd", { dots: 2 }), () => true)).toBe("Backgrounds: Herd 3 → 2");
   });
 });
