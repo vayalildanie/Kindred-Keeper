@@ -3,10 +3,12 @@ import { dropWithDot } from "@/lib/character/session-picks";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { LIST_FOR, type ListKind } from "@/lib/powers/list";
 import { missingForSheetItem, toChoose } from "@/lib/powers/qualify";
+import { bloodPotencyLimits, ordinal } from "@/lib/sheet/limits";
 import { DISCIPLINES, RULES, inClanDisciplines } from "@/lib/sheet/names";
 import type { Clan, Discipline, Power, Rite, Sheet } from "@/lib/sheet/types";
 import { AskDialog, EntryLine, type Ask } from "../power-picker";
 import { Dots, EDIT_HINT, PageHead, type PageProps } from "../page-parts";
+import { GenerationCard } from "../generation-card";
 import { DisciplineSymbol } from "../discipline-symbol";
 import { Card, FileNotes, Pips } from "../read-only";
 
@@ -36,6 +38,13 @@ function clanStatus(d: Discipline, clan: Clan): "in" | "out" | null {
   if (clan.kind === "caitiff" || clan.kind === "custom" || !DISCIPLINES.includes(d.key)) return null;
   if (clan.kind === "thin-blood") return d.key === "thin_blood_alchemy" ? "in" : "out";
   return inClanDisciplines(clan).includes(d.key) ? "in" : "out";
+}
+
+/** Why Blood Potency can't go higher, at the top of its range; null anywhere else, and when nothing limits it. */
+function atTheTop({ clan, generation, bloodPotency }: Sheet): string | null {
+  if (bloodPotency !== bloodPotencyLimits({ clan, generation }).max) return null;
+  if (clan.kind === "thin-blood") return "Thin-bloods stay at 0.";
+  return generation === null ? null : `${bloodPotency} is the most for ${ordinal(generation)} generation.`;
 }
 
 /** Own-words summary of what the clan means for Disciplines (never a rule the app enforces). */
@@ -240,6 +249,8 @@ function dotTap(active: ActiveSheet, d: Discipline, v: number): Ask | null {
 
 export function PowersPage({ active }: PageProps) {
   const { sheet, warnings, locked } = active;
+  const limits = bloodPotencyLimits(sheet);
+  const top = locked ? null : atTheTop(sheet);
   const [ask, setAsk] = useState<Ask | null>(null);
   const onDots = (d: Discipline, v: number) => setAsk(dotTap(active, d, v));
   const baseId = useId();
@@ -267,10 +278,10 @@ export function PowersPage({ active }: PageProps) {
           aside={
             !locked && (
               <div className="step">
-                <button type="button" aria-label="Lower Blood Potency" onClick={() => active.actions.setBloodPotency(sheet.bloodPotency - 1)}>
+                <button type="button" aria-label="Lower Blood Potency" disabled={sheet.bloodPotency <= limits.min} onClick={() => active.actions.setBloodPotency(sheet.bloodPotency - 1)}>
                   −
                 </button>
-                <button type="button" aria-label="Raise Blood Potency" onClick={() => active.actions.setBloodPotency(sheet.bloodPotency + 1)}>
+                <button type="button" aria-label="Raise Blood Potency" disabled={sheet.bloodPotency >= limits.max} onClick={() => active.actions.setBloodPotency(sheet.bloodPotency + 1)}>
                   +
                 </button>
               </div>
@@ -280,12 +291,14 @@ export function PowersPage({ active }: PageProps) {
           <b className="huge" style={{ display: "block", marginTop: 14 }}>
             {sheet.bloodPotency}
           </b>
+          {top && <p className="hint">{top}</p>}
           <ul className="fxl">
             {bloodPotencyEffects(sheet.bloodPotency).map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ul>
         </Card>
+        <GenerationCard active={active} />
         {lit.map((d) => (
           <DisciplineCard key={d.key} d={d} sheet={sheet} locked={locked} spending={active.spending !== null} onDots={(v) => onDots(d, v)} onAsk={setAsk} />
         ))}

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
+import { ensureId, newId, setBloodPotency, setClan, setDisciplineDots, setGeneration, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { readSheet } from "@/lib/sheet/read";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { as104, sheetText } from "./open";
@@ -361,5 +361,34 @@ describe("setNotes keeps every blank line (v1.12)", () => {
       expect(text.endsWith(after), JSON.stringify(value)).toBe(true);
     }
     expect(text).toBe(`${base}notes: |-\n  a\n\n\n  b\n${after}`);
+  });
+});
+
+describe("setGeneration (1.14)", () => {
+  const gen = (t: string) => {
+    const r = readSheet(t);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.sheet.generation;
+  };
+  test("replaces the number and keeps its comment", () => {
+    const t = as104("name: A\nclan: Brujah\ngeneration: 12   # by my sire\n");
+    expect(setGeneration(t, 10)).toBe(t.replace("12", "10"));
+    expect(setGeneration(crlf(t), 10)).toBe(crlf(t.replace("12", "10")));
+  });
+  test("fills a blank line, and adds a missing one after the clan", () => {
+    const t = as104("name: A\nclan: Brujah\ngeneration:   # ask\nsire: Bo\n");
+    expect(setGeneration(t, 13)).toBe(t.replace("generation:", "generation: 13"));
+    const none = as104("name: A\nclan: Brujah\nsire: Bo\n");
+    expect(setGeneration(none, 13)).toBe(none.replace("sire:", "generation: 13\nsire:"));
+  });
+  test("null blanks it and keeps the line and its comment", () => {
+    const t = as104("name: A\nclan: Brujah\ngeneration: 12   # by my sire\nsire: Bo\n");
+    expect(setGeneration(t, null)).toBe(t.replace("generation: 12", "generation:"));
+    expect(gen(setGeneration(crlf(t), null))).toBeNull();
+    const none = as104("name: A\nclan: Brujah\n");
+    expect(setGeneration(none, null)).toBe(none);
+  });
+  test("a generation written as a section is refused", () => {
+    expect(() => setGeneration(as104("name: A\nclan: Brujah\ngeneration:\n  number: 12\n"), 10)).toThrow("generation holds a section");
   });
 });

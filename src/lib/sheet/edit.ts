@@ -280,6 +280,27 @@ export function setBloodPotency(text: string, value: number): string {
   return out;
 }
 
+/**
+ * Writes top-level `generation:` (added if missing), keeping any comment on the line; null blanks the number and keeps
+ * the line. Throws when the result doesn't read back as that generation.
+ */
+export function setGeneration(text: string, value: number | null): string {
+  const s = load(text);
+  if (value !== null) setPath(s, ["generation"], String(value));
+  else {
+    const pair = find(parseDocument(s.text, { version: "1.2", uniqueKeys: true }).contents as YAMLMap, "generation");
+    if (!pair) return text;
+    const v = pair.value as Node | null;
+    if (v && !isScalar(v)) throw new Error("generation holds a section, not a value");
+    const colon = s.text.indexOf(":", (pair.key as Node).range![1]);
+    if (v?.range && v.range[1] > v.range[0]) splice(s, colon + 1, v.range[1] - colon - 1, "");
+  }
+  const out = done(s);
+  const after = readSheet(out);
+  if (!after.ok || after.sheet.generation !== value) throw new Error("generation can't be edited safely");
+  return out;
+}
+
 /** Writes a top-level scalar field (`notes` or Story scalar), keeping comments, BOM and EOL. Refuses non-scalar shapes. */
 function writeTopScalar(text: string, key: string, value: string, quoted = false): string {
   const s = load(text);

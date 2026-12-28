@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STARTER_TEXT, useActiveSheet, type ActiveSheet } from "@/lib/character/use-active-sheet";
 import { parseCommand } from "@/lib/rules/command";
 import { runCommand } from "@/lib/rules/run-command";
-import { undoLast } from "@/lib/sheet/changes";
+import { redoReceipt, undoLast } from "@/lib/sheet/changes";
+import { readSheet } from "@/lib/sheet/read";
 import { createSheet, getActiveKey, listSheets, loadText, setActiveKey, setLocked } from "@/lib/storage/sheets";
 import { as104 } from "../sheet/open";
 
@@ -331,13 +332,13 @@ describe("setBloodPotency in the store", () => {
     expect(loaded(result).sheet.bloodPotency).toBe(3);
   });
 
-  it("clamps to 0-10", () => {
+  it("clamps to the generation's range (12th: 1 to 3)", () => {
     withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setBloodPotency(12));
-    expect(loaded(result).sheet.bloodPotency).toBe(10);
+    expect(loaded(result).sheet.bloodPotency).toBe(3);
     act(() => loaded(result).actions.setBloodPotency(-1));
-    expect(loaded(result).sheet.bloodPotency).toBe(0);
+    expect(loaded(result).sheet.bloodPotency).toBe(1);
   });
 
   it("locked: nothing changes", () => {
@@ -791,5 +792,111 @@ describe("adding advantages and flaws (1.13)", () => {
     act(() => c().actions.addAdvantage("backgrounds", { ...haven, name: "herd" }));
     expect(loadText(key)).toBe(before);
     expect(c().editError).not.toBeNull();
+  });
+});
+
+describe("generation and Blood Potency limits (1.14)", () => {
+  /** Marguerite is 12th generation with Blood Potency 1. */
+  function start(from: { gen?: string; bp?: string; clan?: string; locked?: boolean; spending?: boolean } = {}) {
+    let text = MARGUERITE.replace("generation: 12", `generation:${from.gen === undefined ? " 12" : from.gen && ` ${from.gen}`}`);
+    text = text.replace("blood_potency: 1", `blood_potency: ${from.bp ?? "1"}`).replace("clan: Toreador", `clan: ${from.clan ?? "Toreador"}`);
+    const key = createSheet(text.replace(/earned: \d+/, "earned: 200"));
+    setActiveKey(key);
+    setLocked(from.locked ?? false);
+    const hook = renderHook(() => useActiveSheet());
+    const c = () => loaded(hook.result);
+    if (from.spending) act(() => c().actions.setSpending(true));
+    const now = () => [c().sheet.generation, c().sheet.bloodPotency];
+    return { key, c, now, unmount: hook.unmount };
+  }
+
+  it("a new generation moves Blood Potency into range in the same change, and one undo takes both back", () => {
+    const { key, c, now } = start({ bp: "3" });
+    const before = loadText(key)!;
+    act(() => c().actions.setGeneration(14));
+    expect(now()).toEqual([14, 0]);
+    expect(receipts(c())).toHaveLength(1);
+    expect(receipts(c())[0].result).toBe("Edited while unlocked: Generation 12 → 14, Blood Potency 3 → 0");
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+  });
+
+  it("a first generation can be undone and redone, a reload in between", () => {
+    const { key, c, now, unmount } = start({ gen: "" });
+    act(() => c().actions.setGeneration(8));
+    expect(now()).toEqual([8, 2]);
+    expect(receipts(c())[0].changes).toEqual({ generation: ["not set", 8], blood_potency: [1, 2] });
+    unmount();
+    const again = loaded(renderHook(() => useActiveSheet()).result);
+    expect([again.sheet.generation, again.sheet.bloodPotency]).toEqual([8, 2]);
+    const back = undoLast(loadText(key)!);
+    if (!back.ok) throw new Error(back.message);
+    const old = readSheet(back.text);
+    expect(old.ok && [old.sheet.generation, old.sheet.bloodPotency]).toEqual([null, 1]);
+    const redone = redoReceipt(back.text, back.undone);
+    if (!redone.ok) throw new Error(redone.message);
+    const r = readSheet(redone.text);
+    expect(r.ok && [r.sheet.generation, r.sheet.bloodPotency]).toEqual([8, 2]);
+  });
+
+  it("back to not set leaves Blood Potency alone", () => {
+    const { c, now } = start({ bp: "3" });
+    act(() => c().actions.setGeneration(null));
+    expect(now()).toEqual([null, 3]);
+  });
+
+  it.each([["locked", { locked: true }], ["spending", { spending: true }]])("%s: the generation stays", (_, how) => {
+    const { c, now } = start(how);
+    act(() => c().actions.setGeneration(8));
+    expect(now()).toEqual([12, 1]);
+  });
+
+  it("only real generations, and 14th to 16th for a thin-blood", () => {
+    const a = start();
+    for (const g of [3, 17, 9.5]) act(() => a.c().actions.setGeneration(g));
+    expect(a.now()).toEqual([12, 1]);
+    localStorage.clear();
+    const b = start({ clan: "Thin-blood", gen: "14", bp: "0" });
+    act(() => b.c().actions.setGeneration(13));
+    expect(b.now()).toEqual([14, 0]);
+    act(() => b.c().actions.setGeneration(15));
+    expect(b.now()).toEqual([15, 0]);
+  });
+
+  it.each([
+    ["10", "4", 5, 4], ["10", "1", 0, 1], ["", "10", 11, 10],
+    // Outside the limits, only toward them.
+    ["13", "5", 6, 5], ["13", "5", 4, 4], ["8", "1", 0, 1], ["8", "1", 2, 2],
+  ])("generation %s, Blood Potency %s: set to %i gives %i", (gen, bp, to, result) => {
+    const { c, now } = start({ gen, bp });
+    act(() => c().actions.setBloodPotency(to));
+    expect(now()[1]).toBe(result);
+  });
+
+  it("a thin-blood's Blood Potency only goes down", () => {
+    const { c, now } = start({ clan: "Thin-blood", gen: "15", bp: "2" });
+    act(() => c().actions.setBloodPotency(3));
+    expect(now()[1]).toBe(2);
+    act(() => c().actions.setBloodPotency(1));
+    expect(now()[1]).toBe(1);
+  });
+
+  it("becoming a thin-blood sets Blood Potency to 0 in the same change; leaving changes only the clan", () => {
+    const { key, c, now } = start({ bp: "3" });
+    const before = loadText(key)!;
+    act(() => c().actions.setClan("Thin-blood"));
+    expect(now()).toEqual([12, 0]);
+    expect(receipts(c())).toHaveLength(1);
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+    act(() => c().actions.setClan("Brujah"));
+    expect(now()).toEqual([12, 0]);
+  });
+
+  it("spending: charged up to the limit and no further", () => {
+    const { c, now } = start({ gen: "10", bp: "3", spending: true });
+    const spent = () => c().sheet.tracking.experience.spent;
+    act(() => c().actions.setBloodPotency(4));
+    expect([now()[1], spent()]).toEqual([4, 15 + 40]);
+    act(() => c().actions.setBloodPotency(5));
+    expect([now()[1], spent()]).toEqual([4, 15 + 40]);
   });
 });

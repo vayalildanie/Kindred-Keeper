@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import type { StoryField } from "@/lib/sheet/edit";
 import { CLANS, canonicalKey } from "@/lib/sheet/names";
@@ -99,14 +99,12 @@ function IdentityField({
   text,
   className,
   active,
-  extra,
 }: {
   title: string;
   field: StoryField;
   text: string | null;
   className: string;
   active: ActiveSheet;
-  extra?: ReactNode;
 }) {
   const editable = !active.locked && active.spending === null;
   return (
@@ -118,7 +116,6 @@ function IdentityField({
       ) : (
         <p className="q none">Not in your file.</p>
       )}
-      {extra}
     </Card>
   );
 }
@@ -162,7 +159,6 @@ export function StoryPage({ active, drafts }: PageProps) {
   const removable = !active.locked;
   const [pending, setPending] = useState<{ section: AdvantageSection; name: string } | null>(null);
   const askRemove = (section: AdvantageSection, name: string) => setPending({ section, name });
-  const facts = sheet.generation !== null ? `Generation ${sheet.generation}` : "";
   const structuredNotes = sheet.notes === null ? sheet.extras.find((x) => canonicalKey(x.key) === "notes") : undefined;
   const extras = structuredNotes ? sheet.extras.filter((x) => x !== structuredNotes) : sheet.extras;
   return (
@@ -172,14 +168,7 @@ export function StoryPage({ active, drafts }: PageProps) {
         <StoryNotes active={active} />
         <IdentityField title="Concept" field="concept" text={sheet.concept} className="s8 lg" active={active} />
         <ClanCard active={active} />
-        <IdentityField
-          title="Sire"
-          field="sire"
-          text={sheet.sire}
-          className="s4"
-          active={active}
-          extra={facts ? <p className="hint">{facts}</p> : undefined}
-        />
+        <IdentityField title="Sire" field="sire" text={sheet.sire} className="s4" active={active} />
         <IdentityField title="Ambition" field="ambition" text={sheet.ambition} className="s4" active={active} />
         <IdentityField title="Desire" field="desire" text={sheet.desire} className="s4" active={active} />
         <ConvictionsCard active={active} drafts={drafts} />

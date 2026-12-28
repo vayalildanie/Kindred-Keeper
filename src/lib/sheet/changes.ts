@@ -1,10 +1,10 @@
 /**
  * What a receipt changed (path → [before, after]), in words, and how to take it back. Only values the app edits are
- * tracked: Hunger, Humanity and stains, Health and Willpower, experience, attributes, skills, Discipline dots, Blood
- * Potency and the clan; (1.05 part B) each Discipline's power and rite lists, as whole lists; and Story's fields and
+ * tracked: Hunger, Humanity and stains, Health and Willpower, experience, attributes, skills, Discipline dots,
+ * generation, Blood Potency and the clan; (1.05 part B) each Discipline's power and rite lists, as whole lists; and Story's fields and
  * sections (`story-changes.ts`), with the specialties since 1.13.
  */
-import { setBloodPotency, setClan, setDisciplineDots, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
+import { setBloodPotency, setClan, setDisciplineDots, setGeneration, setTrack, setTrackMax, setTrait, setTracked, type TrackedField } from "./edit";
 import { LIST_NAMES, readLists, rebuildDisciplines, type DisciplineEdit, type Entry, type ListName } from "./disciplines-section";
 import { applyStoryChange, describeStoryChange, isSectionPath, isStoryPath, joinSectionChanges, storyChangeLabel, storyPreflight } from "./story-changes";
 import { keyWords } from "./names";
@@ -14,6 +14,8 @@ import type { Sheet } from "./types";
 
 const TRACKED: readonly TrackedField[] = ["hunger", "humanity.rating", "humanity.stains", "experience.earned", "experience.spent"];
 const TRACKS = ["health", "willpower"] as const;
+/** A receipt holds numbers and text, so a blank generation is written in words. */
+const NOT_SET = "not set";
 const PARTS = ["superficial", "aggravated", "max"] as const;
 
 /** Every tracked value of a sheet, by path. */
@@ -24,6 +26,7 @@ function valuesOf(s: Sheet): Record<string, ChangeValue> {
     "humanity.stains": s.tracking.humanity.stains,
     "experience.earned": s.tracking.experience.earned,
     "experience.spent": s.tracking.experience.spent,
+    generation: s.generation ?? NOT_SET,
     blood_potency: s.bloodPotency,
     clan: s.clan.label,
   };
@@ -101,6 +104,7 @@ const LABELS: Record<string, string> = {
   "humanity.stains": "Stains",
   "experience.earned": "Experience",
   "experience.spent": "Spent",
+  generation: "Generation",
   blood_potency: "Blood Potency",
   clan: "Clan",
 };
@@ -142,6 +146,7 @@ export function describeChanges(changes: Changes, isNamed?: (name: string) => bo
 function setPath(text: string, path: string, value: ChangeValue): string {
   if ((TRACKED as readonly string[]).includes(path)) return setTracked(text, path as TrackedField, Number(value));
   if (path === "clan") return setClan(text, String(value));
+  if (path === "generation") return setGeneration(text, value === NOT_SET ? null : Number(value));
   if (path === "blood_potency") return setBloodPotency(text, Number(value));
   const [head, key, tail] = path.split(".");
   if (head === "health" || head === "willpower") {

@@ -17,11 +17,12 @@
 import { useState, useSyncExternalStore } from "react";
 import { blankSheetText } from "@/lib/sheet/blank";
 import { addAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
-import { setBloodPotency, setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
+import { setBloodPotency, setClan, setDisciplineDots, setGeneration, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait, type StoryField, type TrackName } from "@/lib/sheet/edit";
 import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
 import { diffStory, isSectionPath } from "@/lib/sheet/story-changes";
 import { readLists, rebuildDisciplines, type Entry, type ListName } from "@/lib/sheet/disciplines-section";
+import { GENERATIONS, THIN_BLOOD_GENERATIONS, bloodPotencyLimits } from "@/lib/sheet/limits";
 import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
 import { canonicalKey } from "@/lib/sheet/names";
 import { findEntry } from "@/lib/powers/list";
@@ -60,9 +61,14 @@ export interface SheetActions {
    * section. Added names are written from the power list (`name`, `level`, and `requires` for an amalgam).
    */
   editDiscipline(key: string, edit: DisciplineChange): void;
-  /** Writes `clan:` (a label such as "Brujah"); only while unlocked. */
+  /** Writes `clan:` (a label such as "Brujah"); only in ordinary editing. Thin-blood sets Blood Potency to 0 too. */
   setClan(label: string): void;
-  /** Blood Potency, 0 to 10; only while unlocked. */
+  /**
+   * 1.14: 4 to 16 (a thin-blood 14 to 16), or null for not set; only in ordinary editing. Blood Potency moves into the
+   * new range in the same change.
+   */
+  setGeneration(value: number | null): void;
+  /** Blood Potency, within what the generation allows; only while unlocked. From outside, only toward it. */
   setBloodPotency(value: number): void;
   /** Play journal `notes:`; editable in all modes, saved immediately outside receipts/XP history. */
   setNotes(value: string): void;
@@ -141,6 +147,15 @@ function changeDiscipline(text: string, key: string, change: DisciplineChange): 
     next[list] = [...cur, ...names.filter((n) => !cur.some((e) => e.name === n)).map(entryFor)];
   }
   return rebuildDisciplines(text, { [k]: { ...(change.dots !== undefined ? { dots: clamp(change.dots, 0, 5) } : {}), lists: next } }, levelOf);
+}
+
+/** The text with Blood Potency moved to the nearest value the clan and generation in it allow. */
+function withinLimits(text: string): string {
+  const r = readSheet(text);
+  if (!r.ok) return text;
+  const { min, max } = bloodPotencyLimits(r.sheet);
+  const allowed = clamp(r.sheet.bloodPotency, min, max);
+  return allowed === r.sheet.bloodPotency ? text : setBloodPotency(text, allowed);
 }
 
 export interface Spending {
@@ -351,7 +366,11 @@ function createStore(): Store {
     setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
     setClan: (label) => {
       if (current().spending !== null) return;
-      build((t) => setClan(t, label));
+      build((t) => {
+        const next = setClan(t, label);
+        const r = readSheet(next);
+        return r.ok && r.sheet.clan.kind === "thin-blood" ? withinLimits(next) : next;
+      });
     },
     setStoryField: (field, value) => {
       if (current().spending !== null) return;
@@ -366,7 +385,18 @@ function createStore(): Store {
       }
       build((t) => setStoryText(t, "predator_type", name ?? ""));
     },
-    setBloodPotency: (value) => build((t) => setBloodPotency(t, clamp(value, 0, 10))),
+    setGeneration: (value) => {
+      const s = current();
+      const choices = s.sheet.clan.kind === "thin-blood" ? THIN_BLOOD_GENERATIONS : GENERATIONS;
+      if (s.spending !== null || (value !== null && !choices.includes(value))) return;
+      build((t) => withinLimits(setGeneration(t, value)));
+    },
+    setBloodPotency: (value) =>
+      build((t, sheet) => {
+        const { min, max } = bloodPotencyLimits(sheet);
+        const now = sheet.bloodPotency;
+        return setBloodPotency(t, clamp(value, Math.min(min, now), Math.max(max, now)));
+      }),
     setNotes: (value) => {
       const s = current();
       let next: string;

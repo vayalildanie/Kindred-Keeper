@@ -42,7 +42,9 @@ describe("Story Predator Type card (1.09)", () => {
     expect(fi).toBe(ai + 1);
 
     const sire = within(main).getByRole("region", { name: "Sire" });
-    expect(sire).toHaveTextContent("Generation 12");
+    // 1.14: generation has its own card on Powers; the header still shows it.
+    expect(sire).not.toHaveTextContent("Generation");
+    expect(screen.getByRole("banner")).toHaveTextContent("Gen 12");
     expect(sire).not.toHaveTextContent("Predator:");
   });
 

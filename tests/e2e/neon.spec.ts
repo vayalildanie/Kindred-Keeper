@@ -1354,3 +1354,24 @@ test("v1.13: buy an advantage and take a flaw while spending XP", async ({ page 
   await go(page, "Advance");
   await expect(main(page).getByRole("region", { name: "Left" })).toContainText("9");
 });
+
+test("v1.14: a generation sets the Blood Potency limits, and undo takes both back", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await toggleLock(page);
+  await go(page, "Powers");
+  const generation = main(page).getByRole("region", { name: "Generation" });
+  const potency = main(page).getByRole("region", { name: "Blood Potency" });
+  await generation.getByRole("combobox", { name: "Generation" }).selectOption("8");
+  await expect(generation).toContainText("Blood Potency 2 to 6");
+  await expect(potency.locator(".huge")).toHaveText("2");
+  await expect(potency.getByRole("button", { name: "Lower Blood Potency" })).toBeDisabled();
+  if (isPhone(testInfo)) await expectTapTargets(page, ".gen select", 44);
+  await expectNoHorizontalScroll(page);
+  await toggleLock(page);
+  await page.reload();
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await go(page, "Powers");
+  await expect(generation).toContainText("12th");
+  await expect(potency.locator(".huge")).toHaveText("1");
+});
