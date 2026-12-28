@@ -700,6 +700,11 @@ test("1.09 predator: creation details float on desktop without blocking header, 
     await expect(details.getByRole("listitem").first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(details).toBeHidden();
+    await trigger.blur();
+    // 1.14: the description is on the name's line, but only the name opens the reference.
+    const line = (await card.locator(".pred-line").boundingBox())!;
+    await page.mouse.move(line.x + line.width / 2, line.y + 6);
+    await expect(details).toBeHidden();
     await trigger.hover();
     await expect(details).toBeVisible();
     await trigger.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 80));
@@ -709,6 +714,8 @@ test("1.09 predator: creation details float on desktop without blocking header, 
   } else {
     await trigger.click();
     await expect(details).toBeVisible();
+    const line = (await card.locator(".pred-line").boundingBox())!;
+    expect((await details.boundingBox())!.y).toBeGreaterThanOrEqual(line.y + line.height);
     await main(page).getByRole("heading", { name: "Story" }).hover();
     await expect(details).toBeVisible();
     await trigger.click();

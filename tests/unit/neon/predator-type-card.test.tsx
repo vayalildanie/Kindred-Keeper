@@ -67,6 +67,16 @@ describe("Story Predator Type card (1.09)", () => {
     }
   });
 
+  it("the description follows the name in one line, with Hunting under it and the reference apart (1.14)", async () => {
+    seedMarguerite();
+    const card = within(await openStory()).getByRole("region", { name: "Predator Type" });
+    const line = within(card).getByRole("button", { name: "Siren" }).closest("p")!;
+    expect(line.textContent).toMatch(/^Siren: Uses the promise of intimacy as cover for feeding\./);
+    expect(line).not.toContainElement(within(card).getByRole("region", { name: "Creation reference — not applied" }));
+    expect(line.compareDocumentPosition(within(card).getByText("Hunting:")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(card).getAllByText(/Uses the promise of intimacy/)).toHaveLength(1);
+  });
+
   it("groups the reference by specialty, Discipline, advantages, flaws, Humanity and other, hiding empty groups", async () => {
     const all = ["Specialty (choose one)", "Discipline (one dot, choose one)", "Advantages", "Flaws", "Humanity", "Other", "Notes"];
     for (const [name, expected] of [

@@ -80,31 +80,34 @@ export function PredatorTypeCard({ active }: { active: ActiveSheet }) {
 
       {matched && (
         <>
-          <div className={`pline${dismissed ? " pred-dismissed" : ""}`}>
-            <button
-              type="button"
-              className="pname pred-name"
-              aria-expanded={open}
-              aria-controls={detailsId}
-              onClick={() => {
-                setDismissed(false);
-                setOpen((v) => !v);
-              }}
-              onMouseEnter={() => setDismissed(false)}
-              onFocus={() => setDismissed(false)}
-              onBlur={() => {
-                setOpen(false);
-                setDismissed(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
+          <div className={`pline pred${dismissed ? " pred-dismissed" : ""}`}>
+            <p className="pred-line">
+              <button
+                type="button"
+                className="pname pred-name"
+                aria-expanded={open}
+                aria-controls={detailsId}
+                onClick={() => {
+                  setDismissed(false);
+                  setOpen((v) => !v);
+                }}
+                onMouseEnter={() => setDismissed(false)}
+                onFocus={() => setDismissed(false)}
+                onBlur={() => {
                   setOpen(false);
-                  setDismissed(true);
-                }
-              }}
-            >
-              {matched.name}
-            </button>
+                  setDismissed(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setOpen(false);
+                    setDismissed(true);
+                  }
+                }}
+              >
+                {matched.name}
+              </button>
+              : {matched.description}
+            </p>
             <section
               id={detailsId}
               aria-label="Creation reference — not applied"
@@ -123,7 +126,6 @@ export function PredatorTypeCard({ active }: { active: ActiveSheet }) {
               ))}
             </section>
           </div>
-          <p className="q">{matched.description}</p>
           <p className="pred-hunt">
             <b>Hunting:</b>{" "}
             {matched.hunting_rolls.length > 0 ? (
