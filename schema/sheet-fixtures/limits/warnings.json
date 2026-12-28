@@ -1,0 +1,33 @@
+[
+  {
+    "code": "too-many-specialties",
+    "path": [
+      "specialties",
+      "stealth"
+    ],
+    "line": 12
+  },
+  {
+    "code": "specialty-no-dots",
+    "path": [
+      "specialties",
+      "drive"
+    ],
+    "line": 13
+  },
+  {
+    "code": "blood-potency-range",
+    "path": [
+      "blood_potency"
+    ],
+    "line": 5
+  },
+  {
+    "code": "out-of-range",
+    "path": [
+      "backgrounds",
+      "Resources"
+    ],
+    "line": 16
+  }
+]

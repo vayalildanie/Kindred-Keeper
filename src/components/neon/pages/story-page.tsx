@@ -152,9 +152,13 @@ function ClanCard({ active }: Pick<PageProps, "active">) {
   );
 }
 
+/** Every dot on a card, wherever it came from (1.14: no creation limits). */
+const totalDots = (...lists: Advantage[][]) => lists.flat().reduce((n, a) => n + a.dots, 0);
+
 export function StoryPage({ active, drafts }: PageProps) {
   const { sheet, warnings } = active;
-  const { advantages, flaws } = sheet.budgets;
+  const advantageDots = totalDots(sheet.merits, sheet.backgrounds, sheet.loresheets);
+  const flawDots = totalDots(sheet.flaws);
   const removable = !active.locked;
   const [pending, setPending] = useState<{ section: AdvantageSection; name: string } | null>(null);
   const askRemove = (section: AdvantageSection, name: string) => setPending({ section, name });
@@ -186,8 +190,8 @@ export function StoryPage({ active, drafts }: PageProps) {
           className="s7"
           aside={
             <span className="bud">
-              {advantages.used}
-              <small> of {advantages.limit} pts</small>
+              {advantageDots}
+              <small> {advantageDots === 1 ? "dot" : "dots"}</small>
             </span>
           }
         >
@@ -209,8 +213,8 @@ export function StoryPage({ active, drafts }: PageProps) {
           className="s5"
           aside={
             <span className="bud">
-              {flaws.used}
-              <small> of {flaws.limit} pts</small>
+              {flawDots}
+              <small> {flawDots === 1 ? "dot" : "dots"}</small>
             </span>
           }
         >

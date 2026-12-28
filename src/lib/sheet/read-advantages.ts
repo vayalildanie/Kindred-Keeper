@@ -1,6 +1,6 @@
-/** Merits, backgrounds, loresheets, flaws, their budgets, and convictions. */
+/** Merits, backgrounds, loresheets, flaws and convictions. */
 import { isMap, isSeq } from "yaml";
-import { RULES } from "./names";
+import { ADVANTAGE_DOTS_MAX } from "./limits";
 import { dotValue } from "./numbers";
 import type { Advantage, AdvantageSource, Conviction, Sheet } from "./types";
 import { findPair, keyText, pairs, textOf, type Warn } from "./yaml-nodes";
@@ -12,35 +12,20 @@ const SOURCES: readonly AdvantageSource[] = ["predator", "clan_curse", "thin_blo
 export function readAdvantages(node: unknown, section: AdvantageSection, warn: Warn): Advantage[] {
   return pairs(node).map((p) => {
     const name = keyText(p).trim();
-    if (!isMap(p.value)) return { name, dots: dotValue(p.value, 0, 1, 5, [section, name], warn), from: null, note: null };
+    if (!isMap(p.value)) return { name, dots: dotValue(p.value, 0, 1, ADVANTAGE_DOTS_MAX, [section, name], warn), from: null, note: null };
     const v = (k: string) => findPair(p.value, k)?.value;
     const from = textOf(v("from"))?.toLowerCase().replace(/[\s-]+/g, "_") ?? null;
     return {
       name,
-      dots: dotValue(v("dots"), 0, 1, 5, [section, name, "dots"], warn),
-      // An unknown origin counts as bought: the safe reading for the budget.
+      dots: dotValue(v("dots"), 0, 1, ADVANTAGE_DOTS_MAX, [section, name, "dots"], warn),
       from: SOURCES.includes(from as AdvantageSource) ? (from as AdvantageSource) : null,
       note: textOf(v("note")),
     };
   });
 }
 
-const bought = (list: Advantage[]) => list.filter((a) => a.from === null).reduce((n, a) => n + a.dots, 0);
-
-export function budgets(sheet: Pick<Sheet, AdvantageSection | "clan">, warn: Warn): Sheet["budgets"] {
-  const advantages = { used: bought(sheet.merits) + bought(sheet.backgrounds) + bought(sheet.loresheets), limit: RULES.budgets.advantages };
-  const flaws = { used: bought(sheet.flaws), limit: RULES.budgets.flaws };
-  if (advantages.used > advantages.limit) {
-    warn("over-budget-advantages", ["merits"], null, `Advantages use ${advantages.used} of ${advantages.limit} creation dots (guidance only)`);
-  }
-  if (flaws.used > flaws.limit) {
-    warn("over-budget-flaws", ["flaws"], null, `Flaws use ${flaws.used} of ${flaws.limit} creation dots (guidance only)`);
-  }
-  if (sheet.clan.kind === "thin-blood") checkThinBlood(sheet, warn);
-  return { advantages, flaws };
-}
-
-function checkThinBlood(sheet: Pick<Sheet, "merits" | "flaws" | "clan">, warn: Warn): void {
+/** A note when a thin-blood's merits and flaws of their own don't match in number. */
+export function checkThinBlood(sheet: Pick<Sheet, "merits" | "flaws">, warn: Warn): void {
   const count = (list: Advantage[]) => list.filter((a) => a.from === "thin_blood").length;
   const merits = count(sheet.merits);
   const flaws = count(sheet.flaws);

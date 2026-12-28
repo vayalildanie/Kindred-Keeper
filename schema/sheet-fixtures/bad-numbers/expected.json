@@ -7,7 +7,7 @@
   },
   "predatorType": null,
   "generation": 16,
-  "bloodPotency": 1,
+  "bloodPotency": 0,
   "sire": null,
   "concept": null,
   "ambition": null,
@@ -225,15 +225,5 @@
     "id": null
   },
   "extras": [],
-  "budgets": {
-    "advantages": {
-      "used": 0,
-      "limit": 7
-    },
-    "flaws": {
-      "used": 0,
-      "limit": 2
-    }
-  },
   "receipts": []
 }

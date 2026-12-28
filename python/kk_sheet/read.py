@@ -81,6 +81,7 @@ CLAN_LABELS = {
     "tzimisce": "Tzimisce", "ventrue": "Ventrue", "caitiff": "Caitiff", "thin_blood": "Thin-blood",
 }
 CLAN_ALIASES = {"the_ministry": "ministry", "followers_of_set": "ministry", "thinblood": "thin_blood"}
+ADVANTAGE_DOTS_MAX = RULES["advantageDotsMax"]
 SOURCES = ("predator", "clan_curse", "thin_blood", "play")
 OWN_LIST = {"rituals": "blood_sorcery", "ceremonies": "oblivion", "formulae": "thin_blood_alchemy"}
 ID_PATTERN = re.compile(r"^kk-[0-9a-f]{6}$")
@@ -293,7 +294,8 @@ def read_sheet(source: str) -> dict:
     for s in ("merits", "backgrounds", "loresheets", "flaws"):
         sheet[s] = _advantages(r, get(root, s), s)
     sheet["convictions"] = _convictions(r, root)
-    sheet["budgets"] = _budgets(r, sheet)
+    if clan["kind"] == "thin-blood":
+        _check_thin_blood(r, sheet)
     sheet["tracking"] = _tracking(r, get(root, "tracking"), sheet["attributes"])
     sheet["receipts"] = _receipts(r, root)
     notes_hit = find(root, "notes")
@@ -345,13 +347,25 @@ def _traits(r: Reader, root: dict, sheet: dict, extras: list) -> None:
             if not items:
                 continue
             specialties[key] = items
-            if not skills.get(key):
+            holds = RULES["specialtiesAnyDots"].get(key, skills.get(key, 0))
+            if holds == 0:
                 r.warn("specialty-no-dots", ["specialties", key], Where(sm, raw, True), "skill has no dots")
+            elif len(items) > holds:
+                r.warn("too-many-specialties", ["specialties", key], Where(sm, raw, True), "more specialties than it holds")
+
+    generation = r.opt_int(get(root, "generation"), 4, 16, ["generation"], at(root, "generation"))
+    lo, hi = (0, 0) if thin else RULES["generation"].get(str(generation), (0, 10))
+    # One nobody wrote is 1 (thin-blood 0), or the nearest the generation allows.
+    potency = r.dot(get(root, "blood_potency"), min(hi, max(lo, 1)), 0, 10, ["blood_potency"], at(root, "blood_potency"))
+    if thin and generation is not None and generation < 14:
+        r.warn("thin-blood-generation", ["generation"], at(root, "generation"), "thin-bloods are 14th to 16th")
+    if not lo <= potency <= hi:
+        r.warn("blood-potency-range", ["blood_potency"], at(root, "blood_potency"), "outside what the generation allows")
 
     sheet.update({
         "predatorType": predator,
-        "generation": r.opt_int(get(root, "generation"), 4, 16, ["generation"], at(root, "generation")),
-        "bloodPotency": r.dot(get(root, "blood_potency"), 0 if thin else 1, 0, 10, ["blood_potency"], at(root, "blood_potency")),
+        "generation": generation,
+        "bloodPotency": potency,
         "sire": text(get(root, "sire")),
         "concept": text(get(root, "concept")),
         "ambition": text(get(root, "ambition")),
@@ -491,34 +505,25 @@ def _advantages(r: Reader, m: Any, section: str) -> list[dict]:
     for raw, v in m.items():
         name = str(raw).strip()
         if not isinstance(v, dict):
-            out.append({"name": name, "dots": r.dot(v, 0, 1, 5, [section, name], Where(m, raw)), "from": None, "note": None})
+            out.append({"name": name, "dots": r.dot(v, 0, 1, ADVANTAGE_DOTS_MAX, [section, name], Where(m, raw)), "from": None, "note": None})
             continue
         src = text(get(v, "from"))
         src = re.sub(r"[\s-]+", "_", src.lower()) if src else None
         out.append({
             "name": name,
-            "dots": r.dot(get(v, "dots"), 0, 1, 5, [section, name, "dots"], at(v, "dots")),
+            "dots": r.dot(get(v, "dots"), 0, 1, ADVANTAGE_DOTS_MAX, [section, name, "dots"], at(v, "dots")),
             "from": src if src in SOURCES else None,
             "note": text(get(v, "note")),
         })
     return out
 
 
-def _budgets(r: Reader, sheet: dict) -> dict:
-    def bought(lst: list) -> int:
-        return sum(a["dots"] for a in lst if a["from"] is None)
+def _check_thin_blood(r: Reader, sheet: dict) -> None:
+    def count(lst: list) -> int:
+        return sum(1 for a in lst if a["from"] == "thin_blood")
 
-    adv = {"used": bought(sheet["merits"]) + bought(sheet["backgrounds"]) + bought(sheet["loresheets"]), "limit": RULES["budgets"]["advantages"]}
-    fl = {"used": bought(sheet["flaws"]), "limit": RULES["budgets"]["flaws"]}
-    if adv["used"] > adv["limit"]:
-        r.warn("over-budget-advantages", ["merits"], NOWHERE, "over budget")
-    if fl["used"] > fl["limit"]:
-        r.warn("over-budget-flaws", ["flaws"], NOWHERE, "over budget")
-    if sheet["clan"]["kind"] == "thin-blood":
-        count = lambda lst: sum(1 for a in lst if a["from"] == "thin_blood")  # noqa: E731
-        if count(sheet["merits"]) != count(sheet["flaws"]):
-            r.warn("thin-blood-mismatch", ["merits"], NOWHERE, "thin-blood merits and flaws differ")
-    return {"advantages": adv, "flaws": fl}
+    if count(sheet["merits"]) != count(sheet["flaws"]):
+        r.warn("thin-blood-mismatch", ["merits"], NOWHERE, "thin-blood merits and flaws differ")
 
 
 def _convictions(r: Reader, root: dict) -> list[dict]:

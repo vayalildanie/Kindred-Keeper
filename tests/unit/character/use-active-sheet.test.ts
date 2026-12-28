@@ -735,12 +735,11 @@ describe("adding advantages and flaws (1.13)", () => {
     expect(loadText(key)).toBe(before);
   });
 
-  it("ordinary editing: free, and counted as made at creation", () => {
+  it("ordinary editing: free", () => {
     const { key, c, spent } = start();
     act(() => c().actions.addAdvantage("backgrounds", haven));
     expect(loadText(key)).toContain("  Haven: 2\n");
     expect(spent()).toBe(15);
-    expect(c().sheet.budgets.advantages.used).toBe(8);
     expect(receipts(c())[0].result).toBe("Edited while unlocked: Backgrounds: + Haven");
   });
 
@@ -750,7 +749,6 @@ describe("adding advantages and flaws (1.13)", () => {
     act(() => c().actions.addAdvantage("backgrounds", { ...haven, note: "Loft" }));
     expect(loadText(key)).toContain("  Haven: { dots: 2, from: play, note: Loft }\n");
     expect(spent()).toBe(21);
-    expect(c().sheet.budgets.advantages.used).toBe(6);
     expect(receipts(c())).toHaveLength(1);
     expect(receipts(c())[0].result).toBe("Haven 0 → 2 (6 XP). 6 spent");
     expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });

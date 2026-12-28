@@ -1,0 +1,31 @@
+sheet: 1.05
+name: Too Potent
+clan: Thin-blood
+generation: 12
+blood_potency: 2
+
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0

@@ -126,8 +126,8 @@ describe("addAdvantage, whatever is typed (1.13)", () => {
     }
   });
 
-  test("tidies spaces and keeps dots from 1 to 5", () => {
-    expect(back(add(wrap(""), "  My \n haven ", { dots: 9, note: "  a  b " }))).toEqual([{ name: "My haven", dots: 5, from: null, note: "a b" }]);
+  test("tidies spaces and keeps dots from 1 to 6", () => {
+    expect(back(add(wrap(""), "  My \n haven ", { dots: 9, note: "  a  b " }))).toEqual([{ name: "My haven", dots: 6, from: null, note: "a b" }]);
     expect(back(add(wrap(""), "Haven", { dots: 0 }))).toMatchObject([{ dots: 1 }]);
   });
 

@@ -1,5 +1,6 @@
 /** Identity fields, attributes, skills and specialties. */
-import { ATTRIBUTES, SKILLS, canonicalKey } from "./names";
+import { THIN_BLOOD_GENERATIONS, bloodPotencyLimits, limitsText, ordinal, specialtyLimit } from "./limits";
+import { ATTRIBUTES, SKILLS, canonicalKey, keyWords } from "./names";
 import { dotValue, optionalInt } from "./numbers";
 import type { Sheet } from "./types";
 import { findPair, keyText, pairs, plain, textList, textOf, type Warn } from "./yaml-nodes";
@@ -44,13 +45,32 @@ export function readTraits(root: unknown, sheet: Pick<Sheet, "clan">, warn: Warn
     const list = textList(p.value);
     if (list.length === 0) continue;
     specialties[key] = list;
-    if (!skills[key]) warn("specialty-no-dots", ["specialties", key], p.key, `Specialty in ${keyText(p)}, which has no dots`);
+    const holds = specialtyLimit(key, skills[key] ?? 0);
+    if (holds === 0) warn("specialty-no-dots", ["specialties", key], p.key, `Specialty in ${keyText(p)}, which has no dots`);
+    else if (list.length > holds) {
+      warn("too-many-specialties", ["specialties", key], p.key, `${keyWords(key)} has ${list.length} specialties but holds ${holds}; kept as written`);
+    }
+  }
+
+  const generation = optionalInt(value("generation"), 4, 16, ["generation"], warn);
+  const limits = bloodPotencyLimits({ clan: sheet.clan, generation });
+  // One nobody wrote is 1 (thin-blood 0), or the nearest the generation allows.
+  const usual = Math.min(limits.max, Math.max(limits.min, 1));
+  const bloodPotency = dotValue(value("blood_potency"), usual, 0, 10, ["blood_potency"], warn);
+  if (thin && generation !== null && !THIN_BLOOD_GENERATIONS.includes(generation)) {
+    warn("thin-blood-generation", ["generation"], value("generation"), `Thin-bloods are 14th to 16th generation; ${generation} is kept as written`);
+  }
+  if (bloodPotency < limits.min || bloodPotency > limits.max) {
+    const message = thin
+      ? `Thin-bloods have Blood Potency 0; ${bloodPotency} is kept as written`
+      : `Blood Potency ${bloodPotency} is outside what ${ordinal(generation!)} generation allows (${limitsText(limits)}); kept as written`;
+    warn("blood-potency-range", ["blood_potency"], value("blood_potency"), message);
   }
 
   return {
     predatorType,
-    generation: optionalInt(value("generation"), 4, 16, ["generation"], warn),
-    bloodPotency: dotValue(value("blood_potency"), thin ? 0 : 1, 0, 10, ["blood_potency"], warn),
+    generation,
+    bloodPotency,
     sire: textOf(value("sire")),
     concept: textOf(value("concept")),
     ambition: textOf(value("ambition")),

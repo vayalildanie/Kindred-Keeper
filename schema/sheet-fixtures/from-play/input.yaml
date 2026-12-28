@@ -1,7 +1,7 @@
 sheet: 1.05
 name: Haven Holder
 clan: Ventrue
-# Added while spending XP (1.13): from: play, so the 7 and 2 creation dots don't count it.
+# Added while spending XP (1.13): marked from: play.
 merits:
   Beautiful: 2
 backgrounds:

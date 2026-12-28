@@ -739,7 +739,7 @@ test("1.09 remove entry: unlock and spend can remove with confirmation and undo"
   await go(page, "Story");
   await main(page).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" }).click();
   await page.getByRole("dialog", { name: "Remove Prey Exclusion (Mortals)?" }).getByRole("button", { name: "Remove" }).click();
-  await expect(main(page).getByRole("region", { name: "Flaws" })).toContainText("1 of 2");
+  await expect(main(page).getByRole("region", { name: "Flaws" })).toContainText("1 dot");
   await expect(page.getByRole("banner")).toContainText("Spending XP · 0 left");
 
   await toggleLock(page);

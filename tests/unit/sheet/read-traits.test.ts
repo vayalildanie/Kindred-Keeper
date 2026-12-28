@@ -38,7 +38,7 @@ describe("readSheet: identity and traits", () => {
     expect(sheet.extras).toContainEqual({ key: "attributes.luck", value: 3 });
   });
   test("specialties: list or single text; 0-dot skill warns", () => {
-    const { sheet, warnings } = open("skills:\n  occult: 1\nspecialties:\n  occult: [Ghosts, Grimoires]\n  Animal Ken: Dogs\n");
+    const { sheet, warnings } = open("skills:\n  occult: 2\nspecialties:\n  occult: [Ghosts, Grimoires]\n  Animal Ken: Dogs\n");
     expect(sheet.specialties).toEqual({ occult: ["Ghosts", "Grimoires"], animal_ken: ["Dogs"] });
     expect(warnings.map((w) => [w.code, w.line])).toEqual([["specialty-no-dots", 8]]);
   });
@@ -70,5 +70,43 @@ describe("readSheet: identity and traits", () => {
     const r = open("predator_type: Alleycat\n", "Thin-blood");
     expect(r.sheet.predatorType).toBeNull();
     expect(r.warnings[0].code).toBe("predator-thin-blood");
+  });
+
+  const notes = (body: string, clan?: string) => open(body, clan).warnings.map((w) => [w.code, w.path.join("."), w.line, w.message]);
+  test("Blood Potency outside the generation is kept, with a note (1.14)", () => {
+    expect(open("generation: 13\nblood_potency: 5\n").sheet.bloodPotency).toBe(5);
+    expect(notes("generation: 13\nblood_potency: 5\n")).toEqual([
+      ["blood-potency-range", "blood_potency", 5, "Blood Potency 5 is outside what 13th generation allows (1 to 3); kept as written"],
+    ]);
+    expect(notes("generation: 8\nblood_potency: 1\n")[0][3]).toBe("Blood Potency 1 is outside what 8th generation allows (2 to 6); kept as written");
+    expect(notes("generation: 14\nblood_potency: 1\n")[0][3]).toBe("Blood Potency 1 is outside what 14th generation allows (0); kept as written");
+    expect(notes("blood_potency: 9\n")).toEqual([]);
+  });
+  test("a thin-blood with Blood Potency, or a low generation, gets one note for each (1.14)", () => {
+    const r = open("generation: 12\nblood_potency: 2\n", "Thin-blood");
+    expect(r.sheet).toMatchObject({ generation: 12, bloodPotency: 2 });
+    expect(notes("generation: 12\nblood_potency: 2\n", "Thin-blood")).toEqual([
+      ["thin-blood-generation", "generation", 4, "Thin-bloods are 14th to 16th generation; 12 is kept as written"],
+      ["blood-potency-range", "blood_potency", 5, "Thin-bloods have Blood Potency 0; 2 is kept as written"],
+    ]);
+    expect(notes("generation: 15\nblood_potency: 0\n", "Thin-blood")).toEqual([]);
+  });
+  test("a Blood Potency nobody wrote is the nearest to 1 the generation allows, with no note (1.14)", () => {
+    for (const [gen, bp] of [[8, 2], [4, 5], [12, 1], [15, 0]]) {
+      const r = open(`generation: ${gen}\nblood_potency:\n`);
+      expect([r.sheet.bloodPotency, r.warnings]).toEqual([bp, []]);
+    }
+    expect(open("generation: 8\n").sheet.bloodPotency).toBe(2);
+  });
+  test("one specialty per dot, Craft up to 5 (1.14)", () => {
+    const body = (skills: string, specs: string) => `skills:\n  ${skills}\nspecialties:\n  ${specs}\n`;
+    expect(open(body("stealth: 1", "stealth: [Crowds, Woods]")).sheet.specialties.stealth).toEqual(["Crowds", "Woods"]);
+    expect(notes(body("stealth: 1", "stealth: [Crowds, Woods]"))).toEqual([
+      ["too-many-specialties", "specialties.stealth", 7, "Stealth has 2 specialties but holds 1; kept as written"],
+    ]);
+    expect(notes(body("animal_ken: 2", "animal_ken: [a, b, c]"))[0][3]).toBe("Animal Ken has 3 specialties but holds 2; kept as written");
+    expect(notes(body("craft: 0", "craft: [Sewing, Carving]"))).toEqual([]);
+    expect(notes(body("craft: 0", "craft: [a, b, c, d, e, f]"))[0][3]).toBe("Craft has 6 specialties but holds 5; kept as written");
+    expect(notes(body("stealth: 0", "stealth: [Crowds, Woods]")).map((n) => n[0])).toEqual(["specialty-no-dots"]);
   });
 });

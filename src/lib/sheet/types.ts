@@ -13,10 +13,11 @@ export type WarningCode =
   | "too-many-powers"
   | "misplaced-list"
   | "rite-level-high"
-  | "over-budget-advantages"
-  | "over-budget-flaws"
   | "thin-blood-mismatch"
   | "specialty-no-dots"
+  | "too-many-specialties"
+  | "blood-potency-range"
+  | "thin-blood-generation"
   | "too-many-convictions"
   | "max-differs"
   | "xp-overspent"
@@ -103,11 +104,6 @@ export interface Tracking {
   id: string | null;
 }
 
-export interface Budget {
-  used: number;
-  limit: number;
-}
-
 export interface Sheet {
   name: string;
   clan: Clan;
@@ -130,7 +126,6 @@ export interface Sheet {
   convictions: Conviction[];
   tracking: Tracking;
   extras: { key: string; value: unknown }[];
-  budgets: { advantages: Budget; flaws: Budget };
   /** The character's receipts (format 1.05), newest last. */
   receipts: SavedReceipt[];
 }

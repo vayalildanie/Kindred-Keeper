@@ -1,0 +1,16 @@
+[
+  {
+    "code": "thin-blood-generation",
+    "path": [
+      "generation"
+    ],
+    "line": 4
+  },
+  {
+    "code": "blood-potency-range",
+    "path": [
+      "blood_potency"
+    ],
+    "line": 5
+  }
+]

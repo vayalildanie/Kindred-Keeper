@@ -1,13 +1,13 @@
 {
-  "name": "Rich",
+  "name": "Eighth",
   "clan": {
-    "label": "Ventrue",
-    "key": "ventrue",
+    "label": "Tremere",
+    "key": "tremere",
     "kind": "clan"
   },
   "predatorType": null,
-  "generation": null,
-  "bloodPotency": 1,
+  "generation": 8,
+  "bloodPotency": 2,
   "sire": null,
   "concept": null,
   "ambition": null,
@@ -70,7 +70,7 @@
       "key": "auspex",
       "label": "Auspex",
       "dots": 0,
-      "outOfClan": true,
+      "outOfClan": false,
       "powers": [],
       "rituals": [],
       "ceremonies": [],
@@ -81,7 +81,7 @@
       "key": "blood_sorcery",
       "label": "Blood Sorcery",
       "dots": 0,
-      "outOfClan": true,
+      "outOfClan": false,
       "powers": [],
       "rituals": [],
       "ceremonies": [],
@@ -114,7 +114,7 @@
       "key": "fortitude",
       "label": "Fortitude",
       "dots": 0,
-      "outOfClan": false,
+      "outOfClan": true,
       "powers": [],
       "rituals": [],
       "ceremonies": [],
@@ -158,7 +158,7 @@
       "key": "presence",
       "label": "Presence",
       "dots": 0,
-      "outOfClan": false,
+      "outOfClan": true,
       "powers": [],
       "rituals": [],
       "ceremonies": [],
@@ -188,61 +188,11 @@
       "method": null
     }
   ],
-  "merits": [
-    {
-      "name": "Beautiful",
-      "dots": 3,
-      "from": null,
-      "note": null
-    }
-  ],
-  "backgrounds": [
-    {
-      "name": "Resources",
-      "dots": 5,
-      "from": null,
-      "note": null
-    },
-    {
-      "name": "Herd",
-      "dots": 2,
-      "from": "predator",
-      "note": null
-    }
-  ],
+  "merits": [],
+  "backgrounds": [],
   "loresheets": [],
-  "flaws": [
-    {
-      "name": "Enemy",
-      "dots": 2,
-      "from": null,
-      "note": null
-    },
-    {
-      "name": "Hunted",
-      "dots": 1,
-      "from": null,
-      "note": null
-    }
-  ],
-  "convictions": [
-    {
-      "conviction": "A",
-      "touchstone": null
-    },
-    {
-      "conviction": "B",
-      "touchstone": null
-    },
-    {
-      "conviction": "C",
-      "touchstone": null
-    },
-    {
-      "conviction": "D",
-      "touchstone": null
-    }
-  ],
+  "flaws": [],
+  "convictions": [],
   "tracking": {
     "hunger": 1,
     "health": {
@@ -268,15 +218,5 @@
     "id": null
   },
   "extras": [],
-  "budgets": {
-    "advantages": {
-      "used": 8,
-      "limit": 7
-    },
-    "flaws": {
-      "used": 3,
-      "limit": 2
-    }
-  },
   "receipts": []
 }

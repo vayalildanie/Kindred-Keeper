@@ -6,7 +6,7 @@
 import { LineCounter, isMap, isScalar, parseDocument } from "yaml";
 import type { YAMLMap } from "yaml";
 import { ATTRIBUTES, SKILLS, canonicalKey, resolveClan } from "./names";
-import { budgets, readAdvantages, readConvictions } from "./read-advantages";
+import { checkThinBlood, readAdvantages, readConvictions } from "./read-advantages";
 import { disciplinesError, readDisciplines } from "./read-disciplines";
 import { versionError } from "./version";
 import { readTracking } from "./read-tracking";
@@ -120,7 +120,6 @@ export function readSheet(text: string): ReadResult {
       id: null,
     },
     extras: [],
-    budgets: { advantages: { used: 0, limit: 7 }, flaws: { used: 0, limit: 2 } },
     receipts: [],
   };
   Object.assign(sheet, readTraits(root, sheet, warn));
@@ -136,7 +135,7 @@ export function readSheet(text: string): ReadResult {
   sheet.disciplines = readDisciplines(section("disciplines"), clan, warn);
   for (const s of ["merits", "backgrounds", "loresheets", "flaws"] as const) sheet[s] = readAdvantages(section(s), s, warn);
   sheet.convictions = readConvictions(section("convictions"), warn);
-  sheet.budgets = budgets(sheet, warn);
+  if (clan.kind === "thin-blood") checkThinBlood(sheet, warn);
   sheet.tracking = readTracking(section("tracking"), sheet.attributes, warn);
   sheet.receipts = readReceipts(section("receipts"), warn);
   const notesPair = findPair(root, "notes");

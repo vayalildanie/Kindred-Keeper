@@ -299,15 +299,5 @@
     "id": "kk-7f3a2c"
   },
   "extras": [],
-  "budgets": {
-    "advantages": {
-      "used": 6,
-      "limit": 7
-    },
-    "flaws": {
-      "used": 2,
-      "limit": 2
-    }
-  },
   "receipts": []
 }

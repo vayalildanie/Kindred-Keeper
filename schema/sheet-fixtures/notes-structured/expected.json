@@ -228,15 +228,5 @@
       }
     }
   ],
-  "budgets": {
-    "advantages": {
-      "used": 0,
-      "limit": 7
-    },
-    "flaws": {
-      "used": 0,
-      "limit": 2
-    }
-  },
   "receipts": []
 }

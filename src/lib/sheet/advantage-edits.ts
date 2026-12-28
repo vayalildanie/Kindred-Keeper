@@ -1,5 +1,6 @@
 import { isMap } from "yaml";
 import { done, load } from "./edit";
+import { ADVANTAGE_DOTS_MAX } from "./limits";
 import { addMapEntry, cutMapEntry, sectionPair, tidy, yamlText } from "./list-edits";
 import { readSheet } from "./read";
 import type { AdvantageSection } from "./read-advantages";
@@ -33,7 +34,7 @@ export interface NewAdvantage {
   dots: number;
   /** "" for none. */
   note: string;
-  /** "play" for one added while spending experience: it doesn't count toward the creation dots. */
+  /** "play" for one added while spending experience. */
   from: "play" | null;
 }
 
@@ -46,7 +47,7 @@ export function addAdvantage(text: string, section: AdvantageSection, entry: New
   if (!before.ok) throw new Error("This file doesn't open, so it can't be edited");
   const name = tidy(entry.name);
   const note = tidy(entry.note) || null;
-  const dots = Math.min(5, Math.max(1, Math.round(entry.dots)));
+  const dots = Math.min(ADVANTAGE_DOTS_MAX, Math.max(1, Math.round(entry.dots)));
   const { from } = entry;
   if (!name) throw new Error("An advantage needs a name");
   if (before.sheet[section].some((a) => a.name.toLowerCase() === name.toLowerCase())) throw new Error(`${name} is already in ${section}`);
@@ -57,9 +58,7 @@ export function addAdvantage(text: string, section: AdvantageSection, entry: New
   const out = done(s);
 
   const after = readSheet(out);
-  // The creation totals follow from the entries, so they aren't compared.
-  const same = (sheet: typeof before.sheet) => JSON.stringify({ ...sheet, budgets: null });
   const expected = { ...before.sheet, [section]: [...before.sheet[section], { name, dots, from, note }] };
-  if (!after.ok || same(after.sheet) !== same(expected)) throw new Error(`${section} can't be edited safely`);
+  if (!after.ok || JSON.stringify(after.sheet) !== JSON.stringify(expected)) throw new Error(`${section} can't be edited safely`);
   return out;
 }

@@ -251,15 +251,5 @@
     "id": null
   },
   "extras": [],
-  "budgets": {
-    "advantages": {
-      "used": 7,
-      "limit": 7
-    },
-    "flaws": {
-      "used": 2,
-      "limit": 2
-    }
-  },
   "receipts": []
 }

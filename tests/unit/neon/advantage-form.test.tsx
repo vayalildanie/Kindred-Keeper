@@ -116,9 +116,9 @@ describe("adding advantages and flaws on Story (1.13)", () => {
 
     expect(screen.getByRole("banner")).toHaveTextContent("Spending XP · 3 left");
     expect(card("Advantages")).toHaveTextContent("bought with XP");
-    expect(card("Advantages")).toHaveTextContent("6 of 7 pts");
+    expect(card("Advantages")).toHaveTextContent("9 dots");
     expect(card("Flaws")).toHaveTextContent("gained in play");
-    expect(card("Flaws")).toHaveTextContent("2 of 2 pts");
+    expect(card("Flaws")).toHaveTextContent("3 dots");
     await go("Advance");
     const session = within(page()).getByRole("region", { name: "This session" });
     expect(within(session).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Haven 0 → 2 · 6 XP", "Flaw: Enemy (the Sheriff) 0 → 1 · 0 XP"]);

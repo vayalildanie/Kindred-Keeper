@@ -23,14 +23,15 @@ async function open(pageName: string) {
 }
 
 describe("Story page", () => {
-  it("shows the story, convictions, advantages with origins and budgets", async () => {
+  it("shows the story, convictions, advantages with origins and totals", async () => {
     seedMarguerite();
     const main = await open("Story");
     expect(within(main).getByRole("textbox", { name: "Concept" })).toHaveValue("Torch singer who never left the stage");
     expect(main).toHaveTextContent("Theo, my old pianist");
     expect(main).toHaveTextContent("No touchstone yet");
-    expect(within(main).getByRole("region", { name: "Advantages" })).toHaveTextContent("6 of 7");
-    expect(within(main).getByRole("region", { name: "Flaws" })).toHaveTextContent("2 of 2");
+    expect(within(main).getByRole("region", { name: "Advantages" })).toHaveTextContent("7 dots");
+    expect(within(main).getByRole("region", { name: "Flaws" })).toHaveTextContent("2 dots");
+    expect(main).not.toHaveTextContent(/of [27] pts/);
     expect(main).toHaveTextContent("from predator type");
     expect(main).toHaveTextContent("Notes save as you type. Unlock editing to change character details.");
     expect(within(main).getByRole("textbox", { name: "Notes" })).toBeEnabled();
@@ -47,7 +48,7 @@ describe("Story page", () => {
     expect(within(main).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" })).toBeInTheDocument();
   });
 
-  it("locked Story has no Remove buttons; unlocked Remove confirms before deleting and updates budgets", async () => {
+  it("locked Story has no Remove buttons; unlocked Remove confirms before deleting and updates the total", async () => {
     setLocked(true);
     seedMarguerite();
     const main = await open("Story");
@@ -65,21 +66,21 @@ describe("Story page", () => {
     await userEvent.click(within(dlg).getByRole("button", { name: "Cancel" }));
     expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("Herd");
 
-    // Remove granted Herd -> bought budget stays 6 of 7
+    // Every dot counts, wherever it came from (1.14): Herd's 1 goes
     await userEvent.click(within(story).getByRole("button", { name: "Remove Herd" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Herd?" })).getByRole("button", { name: "Remove" }));
     expect(within(story).getByRole("region", { name: "Advantages" })).not.toHaveTextContent("Herd");
-    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("6 of 7");
+    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("6 dots");
 
-    // Remove bought Beautiful (2 dots) -> budget drops to 4 of 7
+    // Remove bought Beautiful (2 dots) -> 4 left
     await userEvent.click(within(story).getByRole("button", { name: "Remove Beautiful" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Beautiful?" })).getByRole("button", { name: "Remove" }));
-    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("4 of 7");
+    expect(within(story).getByRole("region", { name: "Advantages" })).toHaveTextContent("4 dots");
 
-    // Remove Prey Exclusion (Mortals) (1 dot) -> Flaws drops to 1 of 2
+    // Remove Prey Exclusion (Mortals) (1 dot) -> 1 left
     await userEvent.click(within(story).getByRole("button", { name: "Remove Prey Exclusion (Mortals)" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Remove Prey Exclusion (Mortals)?" })).getByRole("button", { name: "Remove" }));
-    expect(within(story).getByRole("region", { name: "Flaws" })).toHaveTextContent("1 of 2");
+    expect(within(story).getByRole("region", { name: "Flaws" })).toHaveTextContent("1 dot");
   });
 
   it("shows extra sections as written", async () => {

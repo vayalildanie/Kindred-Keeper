@@ -19,24 +19,30 @@ describe("readSheet: advantages, convictions, extras", () => {
     expect(sheet.loresheets[0].name).toBe("Week of Nightmares");
     expect(sheet.flaws[0]).toEqual({ name: "Prey Exclusion (Mortals)", dots: 1, from: "predator", note: null });
   });
-  test("budgets skip from: items and warn when over", () => {
+  test("any number of advantage and flaw dots opens without a note (1.14)", () => {
     const { sheet, warnings } = open(
-      "merits:\n  Iron Gullet: 3\nbackgrounds:\n  Resources: 5\n  Herd: { dots: 2, from: predator }\nflaws:\n  Prey Exclusion: 3\n",
+      "merits:\n  Iron Gullet: 5\nbackgrounds:\n  Resources: 5\n  Herd: { dots: 2, from: predator }\nflaws:\n  Prey Exclusion: 5\n",
     );
-    expect(sheet.budgets).toEqual({ advantages: { used: 8, limit: 7 }, flaws: { used: 3, limit: 2 } });
-    expect(warnings.map((w) => w.code)).toEqual(["over-budget-advantages", "over-budget-flaws"]);
+    expect(sheet).not.toHaveProperty("budgets");
+    expect(warnings).toEqual([]);
   });
-  test("from: play is what was added while spending, outside the creation dots (1.13)", () => {
-    const { sheet, warnings } = open("backgrounds:\n  Haven: 5\n  Herd: { dots: 4, from: play }\nflaws:\n  Enemy: { dots: 3, from: Play }\n");
-    expect(sheet.backgrounds[1].from).toBe("play");
-    expect(sheet.budgets).toEqual({ advantages: { used: 5, limit: 7 }, flaws: { used: 0, limit: 2 } });
-    expect(warnings.map((w) => w.code)).not.toContain("over-budget-advantages");
+  test("dots go to 6 (1.14)", () => {
+    expect(open("backgrounds:\n  Haven: 6\nflaws:\n  Enemy: { dots: 6 }\n")).toMatchObject({
+      sheet: { backgrounds: [{ dots: 6 }], flaws: [{ dots: 6 }] },
+      warnings: [],
+    });
+    const over = open("backgrounds:\n  Haven: 7\n");
+    expect(over.sheet.backgrounds[0].dots).toBe(6);
+    expect(over.warnings.map((w) => w.code)).toEqual(["out-of-range"]);
+  });
+  test("from: play is what was added while spending (1.13)", () => {
+    const { sheet } = open("backgrounds:\n  Herd: { dots: 4, from: play }\nflaws:\n  Enemy: { dots: 3, from: Play }\n");
+    expect([sheet.backgrounds[0].from, sheet.flaws[0].from]).toEqual(["play", "play"]);
   });
 
-  test("an unknown from: counts as bought, silently", () => {
+  test("an unknown from: is dropped, silently", () => {
     const { sheet, warnings } = open("merits:\n  Bling: { dots: 2, from: shop }\n");
     expect(sheet.merits[0].from).toBeNull();
-    expect(sheet.budgets.advantages.used).toBe(2);
     expect(warnings).toEqual([]);
   });
   test("thin-blood merit and flaw counts must match", () => {
