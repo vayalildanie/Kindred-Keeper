@@ -1,6 +1,8 @@
 import type { ReceiptsOpen } from "./use-receipts-open";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
+import { ADVANTAGE_DOTS_MAX } from "@/lib/sheet/limits";
+import { OwnDots, dotsText } from "./read-only";
 import type { Drafts } from "./use-drafts";
 import type { ReceiptFocus } from "./use-receipt-focus";
 import type { RollLog } from "./use-roll-log";
@@ -73,5 +75,29 @@ export function Dots({ name, value, disabled, onChange }: { name: string; value:
         />
       ))}
     </span>
+  );
+}
+
+/** − and + around the dots held, for an advantage or flaw (1.14): 1 to 6. */
+export function DotStepper({ value, onChange }: { value: number; onChange(v: number): void }) {
+  const fewer = useRef<HTMLButtonElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const step = (v: number) => {
+    // The pressed button is about to be disabled, which would drop the keyboard's place.
+    if (v >= ADVANTAGE_DOTS_MAX) fewer.current?.focus();
+    else if (v <= 1) more.current?.focus();
+    onChange(v);
+  };
+  return (
+    <div className="dot-step">
+      <button ref={fewer} type="button" aria-label="Fewer dots" disabled={value <= 1} onClick={() => step(value - 1)}>
+        −
+      </button>
+      <OwnDots value={value} />
+      <button ref={more} type="button" aria-label="More dots" disabled={value >= ADVANTAGE_DOTS_MAX} onClick={() => step(value + 1)}>
+        +
+      </button>
+      {value > 0 && <span className="hint">{value >= ADVANTAGE_DOTS_MAX ? `${dotsText(value)}, the most` : dotsText(value)}</span>}
+    </div>
   );
 }

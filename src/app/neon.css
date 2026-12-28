@@ -536,3 +536,15 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .dadd:hover{color:var(--tube);text-decoration:underline;text-underline-offset:4px}
 .dadd:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 @media (max-width:759px){.dadd,.card .rtg{min-height:44px}.dadd{min-width:44px}}
+button.advn{padding:4px 0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button.advn:hover{color:var(--text)}
+button.advn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.own-dots{flex-wrap:wrap}
+.dot-step{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.dot-step button{width:var(--h-step);height:var(--h-step);padding:0;border:1px solid var(--grey);border-radius:8px;background:#0a0b0e;color:var(--ink);font-size:12.75px;line-height:1;cursor:pointer}
+.dot-step button:disabled{opacity:.35;cursor:default}
+.dot-step .own-dots,.dot-step .own-none{min-width:97px}
+.dot-step .hint{margin:0}
+.pick .cost{margin:8px 0 0;font-size:11px;color:var(--text);overflow-wrap:anywhere}
+.pick .q{margin:0;overflow-wrap:anywhere}
+@media (max-width:759px){button.advn{min-height:44px;min-width:44px}.dot-step button{width:44px;height:44px}}

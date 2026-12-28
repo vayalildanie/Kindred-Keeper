@@ -6,6 +6,8 @@ export interface AdvantageDraft {
   name: string;
   dots: number;
   note: string;
+  /** A thin-blood's own merit or flaw (1.14). Outside ordinary editing of a thin-blood it counts as an ordinary one. */
+  thinBlood: boolean;
 }
 
 /** Text typed into Story's forms and not added yet; null while a form is closed. */

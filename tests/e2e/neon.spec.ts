@@ -1322,11 +1322,11 @@ test("v1.13: buy an advantage and take a flaw while spending XP", async ({ page 
   await advantages.getByRole("button", { name: "Add an advantage" }).click();
   await advantages.getByRole("combobox", { name: "Type" }).selectOption("Background");
   await advantages.getByRole("textbox", { name: "Name" }).fill(long);
-  await advantages.getByRole("button", { name: "Set Dots to 2" }).click();
+  await advantages.getByRole("button", { name: "More dots" }).click();
   await expect(advantages.getByRole("status")).toHaveText("Costs 6 XP · 3 left after");
   if (isPhone(testInfo)) {
     await expectTapTargets(page, ".add-form input, .add-form select, .add-form .btn", 44);
-    await expectTapTargets(page, ".add-form .dot", 40);
+    await expectTapTargets(page, ".add-form .dot-step button", 44);
   }
   await expectNoHorizontalScroll(page);
   await advantages.getByRole("button", { name: "Add", exact: true }).click();
@@ -1398,4 +1398,53 @@ test("v1.14: a tap on a Discipline's name joins the roll, and the reference card
     await expect(heading).toHaveAttribute("aria-expanded", "false");
     await expectNoHorizontalScroll(page);
   }
+});
+
+test("v1.14: change an advantage's name and dots, then its dots while spending", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const rich = TEXT.replace(/earned: \d+, spent: \d+/, "earned: 24, spent: 15");
+  await importFile(page, { name: "marguerite.yaml", mimeType: "text/yaml", buffer: Buffer.from(rich) });
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+  await toggleLock(page);
+  await go(page, "Story");
+  const long = "H".repeat(60);
+  const dialog = page.getByRole("dialog", { name: "Edit Background" });
+  const name = (n: string) => main(page).getByRole("button", { name: n, exact: true });
+
+  await name("Resources").dblclick();
+  await dialog.getByRole("textbox", { name: "Name" }).fill(long);
+  await dialog.getByRole("button", { name: "Save name" }).click();
+  await dialog.getByRole("button", { name: "More dots" }).click();
+  await expect(dialog.getByRole("img", { name: "3 dots" })).toBeVisible();
+  if (isPhone(testInfo)) await expectTapTargets(page, ".pick .dot-step button, .pick .btn, .pick .story-in", 44);
+  await expectNoHorizontalScroll(page);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(name(long)).toBeFocused();
+  if (isPhone(testInfo)) await expectTapTargets(page, ".advn", 44);
+  await expectNoHorizontalScroll(page);
+
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Story");
+  await name(long).dblclick();
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await dialog.getByRole("button", { name: "More dots" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("3 → 6 dots costs 9 XP · 0 XP left");
+  await expect(dialog).toContainText("6 dots, the most");
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await toggleLock(page);
+  await page.reload();
+
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await go(page, "Story");
+  const row = main(page).getByRole("listitem").filter({ hasText: long });
+  await expect(row.getByRole("img", { name: "3 dots" })).toBeVisible();
+  await input(page).fill("undo");
+  await input(page).press("Enter");
+  await expect(main(page).getByRole("listitem").filter({ hasText: "Resources" }).getByRole("img", { name: "2 dots" })).toBeVisible();
 });

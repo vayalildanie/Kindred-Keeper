@@ -33,7 +33,7 @@ describe("Story page", () => {
     expect(within(main).getByRole("region", { name: "Flaws" })).toHaveTextContent("2 dots");
     expect(main).not.toHaveTextContent(/of [27] pts/);
     expect(main).toHaveTextContent("from predator type");
-    expect(main).toHaveTextContent("Notes save as you type. Unlock editing to change character details.");
+    expect(main).toHaveTextContent("Double-click or hold an advantage or flaw to change its name or dots.");
     expect(within(main).getByRole("textbox", { name: "Notes" })).toBeEnabled();
     expect(within(main).getByRole("combobox", { name: "Clan" })).toBeEnabled();
     expect(within(main).getByRole("textbox", { name: "Concept" })).toBeEnabled();

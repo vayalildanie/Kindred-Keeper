@@ -6,51 +6,15 @@ import type { StoryField } from "@/lib/sheet/edit";
 import { CLANS, canonicalKey } from "@/lib/sheet/names";
 import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import type { Advantage } from "@/lib/sheet/types";
+import { AdvantageEditor } from "../advantage-editor";
 import { AdvantageForm } from "../advantage-form";
+import { AdvantageList, entryId } from "../advantage-list";
 import { ConvictionsCard } from "../convictions-card";
 import { ConfirmRemove } from "../dialog";
 import { PageHead, type PageProps } from "../page-parts";
 import { PredatorTypeCard } from "../predator-type-card";
-import { Card, FileNotes, Pips, PlainValue } from "../read-only";
+import { Card, FileNotes, PlainValue } from "../read-only";
 import { StoryNotes } from "../story-notes";
-
-const FROM: Record<NonNullable<Advantage["from"]>, string> = {
-  predator: "from predator type",
-  clan_curse: "from clan curse",
-  thin_blood: "thin-blood",
-  play: "bought with XP",
-};
-
-function Items({
-  list,
-  section,
-  removable,
-  onRemove,
-}: {
-  list: Advantage[];
-  section: AdvantageSection;
-  removable: boolean;
-  onRemove: (section: AdvantageSection, name: string) => void;
-}) {
-  if (list.length === 0) return <p className="none">None in your file.</p>;
-  return (
-    <ul className="lst">
-      {list.map((a) => (
-        <li key={a.name}>
-          <span className="n2">{a.name}</span>
-          <Pips value={a.dots} />
-          {a.from && <span className="tag">{a.from === "play" && section === "flaws" ? "gained in play" : FROM[a.from]}</span>}
-          {a.note && <span className="note">{a.note}</span>}
-          {removable && (
-            <button type="button" className="btn ghost rm-btn" aria-label={`Remove ${a.name}`} onClick={() => onRemove(section, a.name)}>
-              Remove
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function IdentityInput({
   title,
@@ -156,14 +120,19 @@ export function StoryPage({ active, drafts }: PageProps) {
   const { sheet, warnings } = active;
   const advantageDots = totalDots(sheet.merits, sheet.backgrounds, sheet.loresheets);
   const flawDots = totalDots(sheet.flaws);
-  const removable = !active.locked;
+  const editable = !active.locked;
+  const [editing, setEditing] = useState<{ section: AdvantageSection; name: string } | null>(null);
+  const edit = (section: AdvantageSection, name: string) => setEditing({ section, name });
+  const help = active.locked
+    ? "Notes save as you type. Unlock editing to change character details."
+    : `Double-click or hold an advantage or flaw to change its ${active.spending ? "dots" : "name or dots"}.`;
   const [pending, setPending] = useState<{ section: AdvantageSection; name: string } | null>(null);
   const askRemove = (section: AdvantageSection, name: string) => setPending({ section, name });
   const structuredNotes = sheet.notes === null ? sheet.extras.find((x) => canonicalKey(x.key) === "notes") : undefined;
   const extras = structuredNotes ? sheet.extras.filter((x) => x !== structuredNotes) : sheet.extras;
   return (
     <>
-      <PageHead title="Story" sub="Notes save as you type. Unlock editing to change character details." file />
+      <PageHead title="Story" sub={help} file />
       <div className="grid">
         <StoryNotes active={active} />
         <IdentityField title="Concept" field="concept" text={sheet.concept} className="s8 lg" active={active} />
@@ -185,13 +154,13 @@ export function StoryPage({ active, drafts }: PageProps) {
           }
         >
           <h4 className="sub">Merits</h4>
-          <Items list={sheet.merits} section="merits" removable={removable} onRemove={askRemove} />
+          <AdvantageList list={sheet.merits} section="merits" editable={editable} onEdit={edit} onRemove={askRemove} />
           <h4 className="sub">Backgrounds</h4>
-          <Items list={sheet.backgrounds} section="backgrounds" removable={removable} onRemove={askRemove} />
+          <AdvantageList list={sheet.backgrounds} section="backgrounds" editable={editable} onEdit={edit} onRemove={askRemove} />
           {sheet.loresheets.length > 0 && (
             <>
               <h4 className="sub">Loresheets</h4>
-              <Items list={sheet.loresheets} section="loresheets" removable={removable} onRemove={askRemove} />
+              <AdvantageList list={sheet.loresheets} section="loresheets" editable={editable} onEdit={edit} onRemove={askRemove} />
             </>
           )}
           <AdvantageForm kind="advantage" active={active} drafts={drafts} />
@@ -207,7 +176,7 @@ export function StoryPage({ active, drafts }: PageProps) {
             </span>
           }
         >
-          <Items list={sheet.flaws} section="flaws" removable={removable} onRemove={askRemove} />
+          <AdvantageList list={sheet.flaws} section="flaws" editable={editable} onEdit={edit} onRemove={askRemove} />
           <AdvantageForm kind="flaw" active={active} drafts={drafts} />
         </Card>
         {extras.map((x) => (
@@ -217,6 +186,17 @@ export function StoryPage({ active, drafts }: PageProps) {
         ))}
         <FileNotes warnings={warnings} />
       </div>
+      {editing && editable && (
+        <AdvantageEditor
+          {...editing}
+          active={active}
+          onRenamed={(name) => setEditing({ ...editing, name })}
+          onClose={() => {
+            setEditing(null);
+            document.getElementById(entryId(editing.section, editing.name))?.focus();
+          }}
+        />
+      )}
       {pending && (
         <ConfirmRemove
           title={`Remove ${pending.name}?`}

@@ -27,6 +27,20 @@ export function Pips({ value, of = 5 }: { value: number; of?: number }) {
   );
 }
 
+export const dotsText = (n: number) => `${n} ${n === 1 ? "dot" : "dots"}`;
+
+/** Only the dots held, for what isn't counted out of 5: advantages and flaws (1.14). */
+export function OwnDots({ value }: { value: number }) {
+  if (value === 0) return <span className="hint own-none">0 dots</span>;
+  return (
+    <span className="pips own-dots" role="img" aria-label={dotsText(value)}>
+      {Array.from({ length: value }, (_, i) => (
+        <i key={i} className="on" />
+      ))}
+    </span>
+  );
+}
+
 /** Anything the reader warned about, in plain words. Nothing when there are no warnings. */
 export function FileNotes({ warnings }: { warnings: Warning[] }) {
   if (warnings.length === 0) return null;

@@ -6,19 +6,26 @@ import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { costOfAdding } from "@/lib/rules/xp";
 import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import { tidy } from "@/lib/sheet/list-edits";
-import { Dots } from "./page-parts";
+import { DotStepper } from "./page-parts";
 import type { AdvantageDraft, Drafts } from "./use-drafts";
 
-const TYPES: readonly (readonly [AdvantageSection, string])[] = [
-  ["merits", "Merit"],
-  ["backgrounds", "Background"],
-  ["loresheets", "Loresheet"],
-];
-
 const COPY = {
-  advantage: { open: "Add an advantage", section: "merits", example: "Haven" },
-  flaw: { open: "Add a flaw", section: "flaws", example: "Enemy (the Sheriff)" },
+  advantage: {
+    open: "Add an advantage",
+    section: "merits",
+    example: "Haven",
+    types: [
+      ["merits", "Merit"],
+      ["backgrounds", "Background"],
+      ["loresheets", "Loresheet"],
+    ],
+    thinBlood: "Thin-blood merit",
+  },
+  flaw: { open: "Add a flaw", section: "flaws", example: "Enemy (the Sheriff)", types: [["flaws", "Flaw"]], thinBlood: "Thin-blood flaw" },
 } as const;
+
+/** The Type of a thin-blood's own merit or flaw (1.14), which the file keeps with the rest of its section. */
+const THIN_BLOOD = "thin_blood";
 
 /** "Costs 6 XP · 3 left after": what adding the draft would do to the session. */
 function priceLine({ sheet, spending }: ActiveSheet, draft: AdvantageDraft): string | null {
@@ -38,6 +45,8 @@ export function AdvantageForm({ kind, active, drafts }: { kind: "advantage" | "f
   const name = useRef<HTMLInputElement>(null);
   /** The name Add last refused; the message goes once the name or type changes. */
   const [refused, setRefused] = useState<string | null>(null);
+  // 1.14: offered in ordinary editing only; bought with XP, one is an ordinary merit.
+  const offersThinBlood = sheet.clan.kind === "thin-blood" && active.spending === null;
   if (locked) return null;
 
   if (!draft) {
@@ -47,7 +56,7 @@ export function AdvantageForm({ kind, active, drafts }: { kind: "advantage" | "f
           type="button"
           className="btn"
           onClick={() => {
-            flushSync(() => drafts.set(kind, { section: copy.section, name: "", dots: 1, note: "" }));
+            flushSync(() => drafts.set(kind, { section: copy.section, name: "", dots: 1, note: "", thinBlood: false }));
             name.current?.focus();
           }}
         >
@@ -79,18 +88,25 @@ export function AdvantageForm({ kind, active, drafts }: { kind: "advantage" | "f
           name.current?.focus();
           return;
         }
-        if (actions.addAdvantage(draft.section, { name: draft.name, dots: draft.dots, note: draft.note })) close();
+        if (actions.addAdvantage(draft.section, { name: draft.name, dots: draft.dots, note: draft.note, thinBlood: draft.thinBlood })) close();
       }}
     >
-      {kind === "advantage" && (
+      {(kind === "advantage" || offersThinBlood) && (
         <label>
           Type
-          <select value={draft.section} onChange={(e) => change({ section: e.target.value as AdvantageSection })}>
-            {TYPES.map(([section, label]) => (
+          <select
+            value={draft.thinBlood && offersThinBlood ? THIN_BLOOD : draft.section}
+            onChange={(e) => {
+              const thinBlood = e.target.value === THIN_BLOOD;
+              change({ section: thinBlood ? copy.section : (e.target.value as AdvantageSection), thinBlood });
+            }}
+          >
+            {copy.types.map(([section, label]) => (
               <option key={section} value={section}>
                 {label}
               </option>
             ))}
+            {offersThinBlood && <option value={THIN_BLOOD}>{copy.thinBlood}</option>}
           </select>
         </label>
       )}
@@ -105,7 +121,7 @@ export function AdvantageForm({ kind, active, drafts }: { kind: "advantage" | "f
       )}
       <div className="dl">
         <span>Dots</span>
-        <Dots name="Dots" value={draft.dots} disabled={false} onChange={(dots) => change({ dots: Math.max(1, dots) })} />
+        <DotStepper value={draft.dots} onChange={(dots) => change({ dots })} />
       </div>
       <label>
         Note (optional)

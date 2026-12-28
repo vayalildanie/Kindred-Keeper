@@ -18,6 +18,7 @@ const go = (name: string) => userEvent.click(within(screen.getByRole("navigation
 const card = (name: "Advantages" | "Flaws") => within(page()).getByRole("region", { name });
 const press = (where: "Advantages" | "Flaws", name: string) => userEvent.click(within(card(where)).getByRole("button", { name }));
 const field = (where: "Advantages" | "Flaws", name: string) => within(card(where)).getByRole("textbox", { name });
+const formDots = (where: "Advantages" | "Flaws") => card(where).querySelector(".dot-step .own-dots")!.getAttribute("aria-label");
 const NOTE = "Note (optional)";
 
 async function story({ spending = false } = {}) {
@@ -51,12 +52,10 @@ describe("adding advantages and flaws on Story (1.13)", () => {
     await story();
     await press("Advantages", "Add an advantage");
     expect(field("Advantages", "Name")).toHaveFocus();
-    expect(within(card("Advantages")).getByRole("group", { name: "Dots: 1 of 5" })).toBeInTheDocument();
-    await press("Advantages", "Dots 1, tap to lower");
-    expect(within(card("Advantages")).getByRole("group", { name: "Dots: 1 of 5" })).toBeInTheDocument();
+    expect(within(card("Advantages")).getByRole("button", { name: "Fewer dots" })).toBeDisabled();
     await userEvent.selectOptions(within(card("Advantages")).getByRole("combobox", { name: "Type" }), "Background");
     await userEvent.type(field("Advantages", "Name"), "Haven");
-    await press("Advantages", "Set Dots to 2");
+    await press("Advantages", "More dots");
     await userEvent.type(field("Advantages", NOTE), "Loft");
     expect(card("Advantages")).not.toHaveTextContent("XP");
     await press("Advantages", "Add");
@@ -100,9 +99,9 @@ describe("adding advantages and flaws on Story (1.13)", () => {
     await press("Advantages", "Add an advantage");
     await userEvent.selectOptions(within(card("Advantages")).getByRole("combobox", { name: "Type" }), "Background");
     await userEvent.type(field("Advantages", "Name"), "Haven");
-    await press("Advantages", "Set Dots to 4");
+    for (let i = 0; i < 3; i++) await press("Advantages", "More dots");
     expect(within(card("Advantages")).getByRole("status")).toHaveTextContent("Costs 12 XP · 3 over after");
-    await press("Advantages", "Set Dots to 2");
+    for (let i = 0; i < 2; i++) await press("Advantages", "Fewer dots");
     expect(within(card("Advantages")).getByRole("status")).toHaveTextContent("Costs 6 XP · 3 left after");
     await press("Flaws", "Add a flaw");
     expect(within(card("Flaws")).getByRole("status")).toHaveTextContent("Flaws cost no XP and give none back.");
@@ -111,7 +110,7 @@ describe("adding advantages and flaws on Story (1.13)", () => {
 
     // The other form's text is untouched.
     expect(field("Advantages", "Name")).toHaveValue("Haven");
-    expect(within(card("Advantages")).getByRole("group", { name: "Dots: 2 of 5" })).toBeInTheDocument();
+    expect(formDots("Advantages")).toBe("2 dots");
     await press("Advantages", "Add");
 
     expect(screen.getByRole("banner")).toHaveTextContent("Spending XP · 3 left");
@@ -143,7 +142,7 @@ describe("adding advantages and flaws on Story (1.13)", () => {
     await story({ spending: true });
     await press("Advantages", "Add an advantage");
     await userEvent.type(field("Advantages", "Name"), "Haven");
-    await press("Advantages", "Set Dots to 4");
+    for (let i = 0; i < 3; i++) await press("Advantages", "More dots");
     await press("Advantages", "Add");
     expect(screen.getByRole("banner")).toHaveTextContent("Spending XP · 3 over");
   });
@@ -169,5 +168,68 @@ describe("adding advantages and flaws on Story (1.13)", () => {
     await userEvent.click(within(page()).getByRole("button", { name: /^Other One/ }));
     await go("Story");
     expect(within(card("Advantages")).queryByRole("textbox")).toBeNull();
+  });
+});
+
+describe("thin-blood merits and flaws, and up to 6 dots (1.14)", () => {
+  const seed = (clan: string) => {
+    localStorage.clear();
+    setLocked(false);
+    key = seedMarguerite(MARGUERITE.replace("earned: 15, spent: 15", "earned: 24, spent: 15").replace("clan: Toreador", `clan: ${clan}`));
+  };
+  const type = (where: "Advantages" | "Flaws") => within(card(where)).queryByRole<HTMLSelectElement>("combobox", { name: "Type" });
+  const types = (where: "Advantages" | "Flaws") => [...(type(where)?.options ?? [])].map((o) => o.text);
+
+  it("the form goes to 6 dots", async () => {
+    await story();
+    await press("Advantages", "Add an advantage");
+    await userEvent.type(field("Advantages", "Name"), "Haven");
+    for (let i = 0; i < 5; i++) await press("Advantages", "More dots");
+    expect(within(card("Advantages")).getByRole("button", { name: "More dots" })).toBeDisabled();
+    expect(card("Advantages")).toHaveTextContent("6 dots, the most");
+    await press("Advantages", "Add");
+    expect(loadText(key)).toContain("  Haven: 6\n");
+  });
+
+  it("a thin-blood in editing can add their own, tagged thin-blood", async () => {
+    seed("Thin-blood");
+    await story();
+    await press("Advantages", "Add an advantage");
+    expect(types("Advantages")).toEqual(["Merit", "Background", "Loresheet", "Thin-blood merit"]);
+    await userEvent.selectOptions(type("Advantages")!, "Thin-blood merit");
+    expect(type("Advantages")!.selectedOptions[0].text).toBe("Thin-blood merit");
+    await userEvent.type(field("Advantages", "Name"), "Day Drinker{Enter}");
+    expect(loadText(key)).toContain("  Day Drinker: { dots: 1, from: thin_blood }\n");
+    expect(within(page()).getByRole("button", { name: "Day Drinker" }).closest("li")).toHaveTextContent("thin-blood");
+    await press("Flaws", "Add a flaw");
+    expect(types("Flaws")).toEqual(["Flaw", "Thin-blood flaw"]);
+    await userEvent.selectOptions(type("Flaws")!, "Thin-blood flaw");
+    await userEvent.type(field("Flaws", "Name"), "Baby Teeth{Enter}");
+    expect(loadText(key)).toContain("  Baby Teeth: { dots: 1, from: thin_blood }\n");
+  });
+
+  it("nobody else sees them, nor a thin-blood who is spending", async () => {
+    await story();
+    await press("Advantages", "Add an advantage");
+    expect(types("Advantages")).toEqual(["Merit", "Background", "Loresheet"]);
+    await press("Flaws", "Add a flaw");
+    expect(type("Flaws")).toBeNull();
+  });
+
+  it("a draft started in editing and added while spending is an ordinary merit, and charged", async () => {
+    seed("Thin-blood");
+    await story();
+    await press("Advantages", "Add an advantage");
+    await userEvent.selectOptions(type("Advantages")!, "Thin-blood merit");
+    await userEvent.type(field("Advantages", "Name"), "Day Drinker");
+    await go("Advance");
+    await userEvent.click(within(page()).getByRole("button", { name: "Spend experience" }));
+    await go("Story");
+    expect(types("Advantages")).toEqual(["Merit", "Background", "Loresheet"]);
+    expect(type("Advantages")!.selectedOptions[0].text).toBe("Merit");
+    expect(within(card("Advantages")).getByRole("status")).toHaveTextContent("Costs 3 XP · 6 left after");
+    await press("Advantages", "Add");
+    expect(loadText(key)).toContain("  Day Drinker: { dots: 1, from: play }\n");
+    expect(within(page()).getByRole("button", { name: "Day Drinker" }).closest("li")).toHaveTextContent("bought with XP");
   });
 });
