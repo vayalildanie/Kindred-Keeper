@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { specialtyLimit } from "@/lib/sheet/limits";
 import { DISCIPLINES } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
 import { sheetText } from "./open";
@@ -58,5 +59,28 @@ describe("template and guide", () => {
       const r = readSheet(t);
       expect(r.ok, b).toBe(true);
     }
+  });
+});
+
+describe("templates/examples/danny-v.yaml: a thin-blood (1.14)", () => {
+  const read = () => {
+    const r = readSheet(readFileSync("templates/examples/danny-v.yaml", "utf8"));
+    if (!r.ok) throw new Error(r.error.message);
+    return r;
+  };
+  test("opens with no notes, as a new character every time", () => {
+    const { sheet, warnings } = read();
+    expect(warnings).toEqual([]);
+    expect(sheet).toMatchObject({ clan: { kind: "thin-blood" }, generation: 15, bloodPotency: 0, predatorType: null });
+    expect(sheet.tracking.id).toBeNull();
+    expect(sheet.tracking.experience).toEqual({ earned: 90, spent: 37 });
+  });
+  test("has Alchemy 3 with five formulae, and specialties within the limits", () => {
+    const { sheet } = read();
+    const alchemy = sheet.disciplines.find((d) => d.key === "thin_blood_alchemy")!;
+    expect(alchemy).toMatchObject({ dots: 3, method: "Athanor Corporis" });
+    expect(alchemy.formulae.map((f) => [f.name, f.level])).toEqual([["Far Reach", 1], ["Haze", 1], ["Envelop", 2], ["Defractionate", 3], ["Profane Hieros Gamos", 3]]);
+    for (const [skill, names] of Object.entries(sheet.specialties)) expect(names.length).toBeLessThanOrEqual(specialtyLimit(skill, sheet.skills[skill]));
+    expect([...sheet.merits, ...sheet.flaws].map((a) => [a.dots, a.from])).toEqual(Array(4).fill([1, "thin_blood"]));
   });
 });

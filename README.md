@@ -57,7 +57,7 @@ files are your copy; import and export are YAML only.
 | `src/lib/storage/`, `src/lib/character/` | Browser storage, import/export, and the one hook the screens use |
 | `src/components/neon/` | The Neon Nocturne screens, command bar, receipts and undo stack |
 | `templates/character.yaml`, `docs/CHARACTER-FORMAT.md` | Character template and the guide for writing one |
-| `templates/examples/dracula.yaml` | A filled-in sample character to compare with the template (`dracula-xp-test.yaml`: one with experience to spend) |
+| `templates/examples/dracula.yaml` | A filled-in sample character to compare with the template (`dracula-xp-test.yaml`: one with experience to spend; `danny-v.yaml`: a thin-blood alchemist) |
 | `docs/DISCIPLINE-POWERS-CONTEXT.md` | Rules and notes for the power list |
 | `data/powers/` | The power list: Discipline powers, rituals, ceremonies and formulae for the Powers tab (CC BY-SA 3.0) |
 | `schema/sheet-fixtures/` | Shared YAML test cases (read by TypeScript and Python) |

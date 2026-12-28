@@ -1,0 +1,132 @@
+sheet: 1.05
+# KindredKeeper test character: Danny V, a thin-blood of the 15th generation who cooks alchemy.
+# Made up for trying a thin-blood: Blood Potency always 0, no predator type, Thin-blood Alchemy with five formulae,
+# and his own thin-blood merits and flaws. Import it from More → Import .yaml.
+# It has no id line on purpose, so it always imports as a new character.
+#
+# Experience: 90 earned, 37 spent, so 53 left to spend. The 37 is:
+#   - Thin-blood Alchemy 1 → 2 (10) and 2 → 3 (15). The first dot comes from the Thin-blood Alchemist merit.
+#   - Haze (3) and Profane Hieros Gamos (9). The other three formulae came free, one with each dot.
+
+# ---- Who they are -----------------------------------------------------------
+name: Danny V
+clan: Thin-blood
+predator_type:                  # thin-bloods have none
+generation: 15                  # 14, 15 or 16 for a thin-blood
+blood_potency: 0                # always 0 for a thin-blood
+sire: Never caught his name
+concept: Night-shift lab tech selling miracles out of a van
+ambition: Brew something the elders have to pay for
+desire: Get his van back from the impound lot
+
+# ---- Attributes: 1 to 5 dots each -------------------------------------------
+attributes:
+  strength: 1
+  dexterity: 2
+  stamina: 2
+  charisma: 3
+  manipulation: 3
+  composure: 2
+  intelligence: 4
+  wits: 3
+  resolve: 2
+
+# ---- Skills: 0 to 5 dots ------------------------------------------------------
+skills:
+  athletics: 1
+  brawl: 1
+  craft: 1
+  drive: 2
+  firearms: 0
+  larceny: 1
+  melee: 0
+  stealth: 2
+  survival: 0
+  animal_ken: 0
+  etiquette: 0
+  insight: 2
+  intimidation: 0
+  leadership: 0
+  performance: 1
+  persuasion: 3
+  streetwise: 2
+  subterfuge: 2
+  academics: 1
+  awareness: 2
+  finance: 0
+  investigation: 2
+  medicine: 1
+  occult: 0
+  politics: 0
+  science: 3
+  technology: 2
+
+# ---- Specialties: one per dot --------------------------------------------------
+specialties:
+  science: [Chemistry]
+
+# ---- Disciplines: every one listed, dots 0 when not learned -------------------
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 3
+    method: Athanor Corporis
+    formulae:
+      - name: Far Reach
+        level: 1
+      - name: Haze
+        level: 1
+      - name: Envelop
+        level: 2
+      - name: Defractionate
+        level: 3
+      - name: Profane Hieros Gamos
+        level: 3
+
+# ---- Advantages and flaws: 1 to 6 dots each -------------------------------------
+merits:
+  Thin-blood Alchemist: { dots: 1, from: thin_blood }
+  Day Drinker: { dots: 1, from: thin_blood }
+backgrounds:
+  Contacts: 2
+loresheets: {}
+flaws:
+  Baby Teeth: { dots: 1, from: thin_blood }
+  Mortal Frailty: { dots: 1, from: thin_blood }
+
+# ---- Convictions ----------------------------------------------------------------
+convictions:
+  - conviction: Never test a batch on someone who can't say no
+    touchstone: Rosa, who runs the all-night pharmacy
+
+# ---- Play tracking ------------------------------------------------------------------
+# Health max = Stamina 2 + 3 = 5. Willpower max = Composure 2 + Resolve 2 = 4.
+tracking:
+  hunger: 1
+  health:    { max: 5, superficial: 0, aggravated: 0 }
+  willpower: { max: 4, superficial: 0, aggravated: 0 }
+  humanity:  { rating: 7, stains: 0 }
+  experience: { earned: 90, spent: 37 }
