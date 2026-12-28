@@ -22,7 +22,7 @@ the Dark Pack.
 - Live version **1.13**; **1.14** is built on branch `predator-type-fields` (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-28 for v1.14: 88 Vitest files / 1,788 tests, lint 0 errors, types, the root and the Pages builds;
+- Checked 2026-12-28 for v1.14: 88 Vitest files / 1,792 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 182 passed, 46 skipped by design; Python 37 passed. Run the browser projects one after the other with nothing
   beside them: side by side, WebKit clicks timed out on a machine short of memory.
 - Checked 2026-12-27 for v1.13: 84 Vitest files / 1,640 tests, lint 0 errors, types, the root and the Pages builds;

@@ -158,12 +158,15 @@ function changeDiscipline(text: string, key: string, change: DisciplineChange): 
   return rebuildDisciplines(text, { [k]: { ...(change.dots !== undefined ? { dots: clamp(change.dots, 0, 5) } : {}), lists: next } }, levelOf);
 }
 
-/** The text with Blood Potency moved to the nearest value the clan and generation in it allow. */
-function withinLimits(text: string): string {
+/**
+ * The text with Blood Potency at the value nearest to `was` that the clan and generation in it allow. `was` is what
+ * the sheet showed before the change: a blank line already reads as the new generation's default.
+ */
+function withinLimits(text: string, was: number): string {
   const r = readSheet(text);
   if (!r.ok) return text;
   const { min, max } = bloodPotencyLimits(r.sheet);
-  const allowed = clamp(r.sheet.bloodPotency, min, max);
+  const allowed = clamp(was, min, max);
   return allowed === r.sheet.bloodPotency ? text : setBloodPotency(text, allowed);
 }
 
@@ -376,10 +379,10 @@ function createStore(): Store {
     setXpEarned: (earned) => build((t) => setTracked(t, "experience.earned", clamp(earned, 0, 9999))),
     setClan: (label) => {
       if (current().spending !== null) return;
-      build((t) => {
+      build((t, sheet) => {
         const next = setClan(t, label);
         const r = readSheet(next);
-        return r.ok && r.sheet.clan.kind === "thin-blood" ? withinLimits(next) : next;
+        return r.ok && r.sheet.clan.kind === "thin-blood" ? withinLimits(next, sheet.bloodPotency) : next;
       });
     },
     setStoryField: (field, value) => {
@@ -399,7 +402,7 @@ function createStore(): Store {
       const s = current();
       const choices = s.sheet.clan.kind === "thin-blood" ? THIN_BLOOD_GENERATIONS : GENERATIONS;
       if (s.spending !== null || (value !== null && !choices.includes(value))) return;
-      build((t) => withinLimits(setGeneration(t, value)));
+      build((t, sheet) => withinLimits(setGeneration(t, value), sheet.bloodPotency));
     },
     setBloodPotency: (value) =>
       build((t, sheet) => {

@@ -840,6 +840,21 @@ describe("generation and Blood Potency limits (1.14)", () => {
     expect(now()).toEqual([null, 3]);
   });
 
+  it.each([
+    ["8", 2, null, 2],
+    ["4", 5, 13, 3],
+    ["13", 1, 9, 2],
+    ["8", 2, 10, 2],
+  ])("a blank Blood Potency line, generation %s (shows %i) to %s: %i, the nearest allowed to what was shown", (gen, shown, to, result) => {
+    const { key, c, now } = start({ gen, bp: "" });
+    expect(now()).toEqual([Number(gen), shown]);
+    act(() => c().actions.setGeneration(to));
+    expect(now()).toEqual([to, result]);
+    const back = undoLast(loadText(key)!);
+    const old = back.ok && readSheet(back.text);
+    expect(old && old.ok && [old.sheet.generation, old.sheet.bloodPotency]).toEqual([Number(gen), shown]);
+  });
+
   it.each([["locked", { locked: true }], ["spending", { spending: true }]])("%s: the generation stays", (_, how) => {
     const { c, now } = start(how);
     act(() => c().actions.setGeneration(8));
