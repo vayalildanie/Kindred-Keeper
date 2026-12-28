@@ -517,8 +517,8 @@ test("1.07: parenthesized rolls, auto-complete, specialty, inline bs, redo, and 
   expect(await rc.locator(".tiles[role=img]").getAttribute("aria-label")).toBe(diceLabel);
   expect(await rc.locator(".rc-txt").textContent()).toBe(textBeforeUndo);
 
-  // Core bottom Aliases card is visible with zero horizontal overflow.
-  const aliases = main(page).getByRole("region", { name: "Aliases" });
+  // Core bottom Command Shortcuts card is visible with zero horizontal overflow.
+  const aliases = main(page).getByRole("region", { name: "Command Shortcuts" });
   await aliases.scrollIntoViewIfNeeded();
   await expect(aliases).toBeVisible();
   await expect(aliases).toContainText("pers");
@@ -1374,4 +1374,28 @@ test("v1.14: a generation sets the Blood Potency limits, and undo takes both bac
   await go(page, "Powers");
   await expect(generation).toContainText("12th");
   await expect(potency.locator(".huge")).toHaveText("1");
+});
+
+test("v1.14: a tap on a Discipline's name joins the roll, and the reference cards stay folded", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Powers");
+  await main(page).getByRole("button", { name: "Presence", exact: true }).click();
+  await expect(input(page)).toHaveValue("(presence)");
+  await main(page).getByRole("button", { name: "Auspex", exact: true }).click();
+  await expect(input(page)).toHaveValue("(presence, auspex)");
+  await expect(nav(page).getByRole("button", { name: "Powers" })).toHaveAttribute("aria-current", "page");
+  if (isPhone(testInfo)) await expectTapTargets(page, ".dadd", 44);
+  await expectNoHorizontalScroll(page);
+  await input(page).fill("");
+
+  for (const [name, on] of [["Command Shortcuts", "Core"], ["Command Key", "More"]]) {
+    await go(page, on);
+    const heading = main(page).getByRole("region", { name }).getByRole("button", { name });
+    await heading.click();
+    await expect(heading).toHaveAttribute("aria-expanded", "false");
+    await page.reload();
+    await go(page, on);
+    await expect(heading).toHaveAttribute("aria-expanded", "false");
+    await expectNoHorizontalScroll(page);
+  }
 });

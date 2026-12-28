@@ -20,7 +20,7 @@ async function openMore() {
   return main();
 }
 
-describe("Core page: Aliases reference card and mobile empty-receipt hint (v1.07)", () => {
+describe("Core page: Command Shortcuts reference card and mobile empty-receipt hint (v1.07)", () => {
   it("updates the mobile empty-receipt card hint to v1.07 syntax", () => {
     render(<NeonShell />);
     const latest = within(main()).getByRole("region", { name: "Latest receipts" });
@@ -28,18 +28,21 @@ describe("Core page: Aliases reference card and mobile empty-receipt hint (v1.07
     expect(latest).not.toHaveTextContent("dex + stealth");
   });
 
-  it("renders the Aliases card at the very bottom of Core (directly after Skills)", () => {
+  it("renders the Command Shortcuts card at the very bottom of Core (directly after Skills)", () => {
     render(<NeonShell />);
     const skills = within(main()).getByRole("heading", { name: "Skills" }).closest("section");
-    const aliases = within(main()).getByRole("region", { name: "Aliases" });
+    const aliases = within(main()).getByRole("region", { name: "Command Shortcuts" });
     expect(skills).not.toBeNull();
     expect(skills!.nextElementSibling).toBe(aliases);
     expect(aliases.nextElementSibling).toBeNull();
+    // 1.14: its old name is gone.
+    expect(main()).not.toHaveTextContent("Aliases");
+    expect(aliases).toHaveTextContent("for typing inside (pool)");
   });
 
   it("lists all 9 ATTRIBUTE_ALIASES grouped Physical / Social / Mental and explains 3-letter attribute rules", () => {
     render(<NeonShell />);
-    const aliases = within(main()).getByRole("region", { name: "Aliases" });
+    const aliases = within(main()).getByRole("region", { name: "Command Shortcuts" });
 
     expect(ATTRIBUTE_ALIASES).toHaveLength(9);
     for (const entry of ATTRIBUTE_ALIASES) {
@@ -55,7 +58,7 @@ describe("Core page: Aliases reference card and mobile empty-receipt hint (v1.07
 
   it("lists all 27 SKILL_ALIASES (including 4-letter prefixes) grouped Physical / Social / Mental and explains skill auto-completion", () => {
     render(<NeonShell />);
-    const aliases = within(main()).getByRole("region", { name: "Aliases" });
+    const aliases = within(main()).getByRole("region", { name: "Command Shortcuts" });
 
     expect(SKILL_ALIASES).toHaveLength(27);
     for (const entry of SKILL_ALIASES) {
@@ -80,11 +83,12 @@ describe("Core page: Aliases reference card and mobile empty-receipt hint (v1.07
 
   it("clearly states that Disciplines are never auto-completed and must be typed out explicitly", () => {
     render(<NeonShell />);
-    const aliases = within(main()).getByRole("region", { name: "Aliases" });
+    const aliases = within(main()).getByRole("region", { name: "Command Shortcuts" });
     expect(aliases.textContent).toMatch(/Disciplines/i);
     expect(aliases.textContent).toMatch(/never auto-completed/i);
     expect(aliases).toHaveTextContent("dominate");
     expect(aliases).toHaveTextContent("blood sorcery");
+    expect(aliases).toHaveTextContent(/or tap a Discipline's name on Powers\.$/);
   });
 });
 

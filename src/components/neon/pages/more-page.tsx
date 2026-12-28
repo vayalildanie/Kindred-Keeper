@@ -8,6 +8,7 @@ import { STARTER_TEXT } from "@/lib/character/use-active-sheet";
 import { downloadText } from "@/lib/download";
 import { answerRenamed, exportFile, importText, type ImportResult, type PendingRename } from "@/lib/storage/import-file";
 import { StorageError, createSheet, listSheets, removeSheet, type SheetSummary } from "@/lib/storage/sheets";
+import { FoldCard } from "../fold-card";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useDiceSymbols } from "../use-dice-symbols";
@@ -46,7 +47,7 @@ function CommandSection({ title, children }: { title: string; children: React.Re
 
 function CommandKeyCard() {
   return (
-    <Card title="Command Key" className="s12 ckey">
+    <FoldCard title="Command Key" hint="every command, with examples" storageKey="kk.commandKey" className="s12 ckey">
       <div className="ckey-grid">
         <CommandSection title="Dice Rolling">
           <div className="ckey-ex">
@@ -186,7 +187,7 @@ function CommandKeyCard() {
           </p>
         </CommandSection>
       </div>
-    </Card>
+    </FoldCard>
   );
 }
 
