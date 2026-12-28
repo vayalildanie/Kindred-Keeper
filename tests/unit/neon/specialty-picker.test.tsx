@@ -29,13 +29,23 @@ async function open(name: string) {
   return dialog();
 }
 
+const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }));
+async function openSpending(name: string) {
+  render(<NeonShell />);
+  await go("Advance");
+  await userEvent.click(within(page()).getByRole("button", { name: "Spend experience" }));
+  await go("Core");
+  await userEvent.dblClick(skill(name));
+  return dialog();
+}
+
 describe("the specialties pop-up on Core (1.13)", () => {
   it("a double-click opens it, with its three parts", async () => {
     const d = await open("Craft");
     expect(d).toHaveAccessibleName("Craft specialties");
     expect(within(d).getAllByRole("heading").map((h) => h.textContent)).toEqual(["Craft specialties", "Yours", "Suggested", "Your own"]);
     expect(d).toHaveTextContent("None yet.");
-    expect(d).toHaveTextContent("Craft has no dots yet.");
+    expect(d).toHaveTextContent("0 of 5. Craft isn't limited by its dots.");
   });
 
   it("the skill's name says so", () => {
@@ -54,14 +64,10 @@ describe("the specialties pop-up on Core (1.13)", () => {
     expect(screen.getByRole("textbox", { name: "Command line for rolls and commands" })).toHaveValue("(craft, craft)");
   });
 
-  it("while spending, a double-click opens nothing", async () => {
-    render(<NeonShell />);
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Advance" }));
-    await userEvent.click(within(page()).getByRole("button", { name: "Spend experience" }));
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Core" }));
-    expect(page()).not.toHaveTextContent("Double-click");
-    await userEvent.dblClick(skill("Craft"));
-    expect(screen.queryByRole("dialog")).toBeNull();
+  it("while spending, a double-click opens it too (1.14)", async () => {
+    await openSpending("Craft");
+    expect(page()).toHaveTextContent("Double-click or hold a skill to edit its specialties.");
+    expect(dialog()).toHaveAccessibleName("Craft specialties");
   });
 
   it("a suggestion is saved, moves to Yours and keeps the dialog open; Remove puts it back", async () => {
@@ -127,5 +133,65 @@ describe("the specialties pop-up on Core (1.13)", () => {
     await press("Add");
     expect(loadText(key)).toBe(before);
     expect(box()).toHaveValue("Glass");
+  });
+});
+
+describe("limits and prices in the pop-up (1.14)", () => {
+  const add = (name: string) => userEvent.type(box(), `${name}{Enter}`);
+  const button = (name: string) => within(dialog()).getByRole("button", { name });
+  const rich = () => {
+    localStorage.removeItem("kk.sheet.index");
+    key = seedMarguerite(MARGUERITE.replace("earned: 15, spent: 15", "earned: 45, spent: 15").replace("  academics: 1\n", "  academics: 2\n"));
+  };
+
+  it("counts, and at the limit only Remove works", async () => {
+    await open("Stealth");
+    await add("Crowds");
+    expect(dialog()).toHaveTextContent("1 of 2. One specialty per dot.");
+    expect(within(dialog()).queryByRole("status")).toBeNull();
+    await add("Woods");
+    expect(dialog()).toHaveTextContent("2 of 2. Stealth holds one specialty per dot; raise it to add another.");
+    expect(box()).toBeDisabled();
+    expect(button("Add")).toBeDisabled();
+    expect(button("Remove Woods")).toBeEnabled();
+    await press("Remove Woods");
+    expect(box()).toBeEnabled();
+  });
+
+  it("suggestions are off at the limit", async () => {
+    await open("Academics");
+    await press("Research");
+    expect(button("History (specific field or period)")).toBeDisabled();
+  });
+
+  it("a skill without a dot holds none; Craft holds five", async () => {
+    await open("Drive");
+    await press("Close");
+    await userEvent.click(within(page()).getByRole("button", { name: "Drive 1, tap to lower" }));
+    await userEvent.dblClick(skill("Drive"));
+    expect(dialog()).toHaveTextContent("Drive has no dots yet, so it can't hold a specialty.");
+    expect(box()).toBeDisabled();
+    await press("Close");
+    await userEvent.dblClick(skill("Craft"));
+    await add("Glass");
+    expect(dialog()).toHaveTextContent("1 of 5. Craft isn't limited by its dots.");
+  });
+
+  it("spending: what the next one costs and what's left, gone at the limit", async () => {
+    rich();
+    await openSpending("Academics");
+    const price = () => within(dialog()).getByRole("status").textContent;
+    expect(price()).toBe("The first Academics specialty is free · 30 XP left");
+    await press("Research");
+    expect(price()).toBe("The next one costs 3 XP · 30 XP left");
+    await add("Law");
+    expect(within(dialog()).queryByRole("status")).toBeNull();
+    expect(screen.getByRole("banner")).toHaveTextContent("Spending XP · 27 left");
+  });
+
+  it("spending more than there is goes ahead and says so", async () => {
+    await openSpending("Stealth");
+    await add("Crowds");
+    expect(within(dialog()).getByRole("status")).toHaveTextContent("The next one costs 3 XP · 3 XP over");
   });
 });

@@ -688,14 +688,10 @@ describe("specialties and convictions (1.13)", () => {
     expect(receipts(loaded(result))).toHaveLength(0);
   });
 
-  it("spending: specialties stay as they are, convictions change for free", () => {
-    const key = withMarguerite();
+  it("spending: convictions change for free", () => {
+    withMarguerite();
     const { result } = renderHook(() => useActiveSheet());
     act(() => loaded(result).actions.setSpending(true));
-    const before = loadText(key);
-    act(() => loaded(result).actions.addSpecialty("academics", "Research"));
-    act(() => loaded(result).actions.removeSpecialty("performance", "Singing"));
-    expect(loadText(key)).toBe(before);
     act(() => loaded(result).actions.addConviction("Never lie", ""));
     const c = loaded(result);
     expect(c.sheet.convictions).toHaveLength(3);
@@ -991,5 +987,84 @@ describe("changing an advantage or flaw (1.14)", () => {
     const { c } = start({ clan, spending });
     act(() => void c().actions.addAdvantage("merits", { name: "Day Drinker", dots: 1, note: "", thinBlood: true }));
     expect(c().sheet.merits.at(-1)).toEqual({ name: "Day Drinker", dots: 1, from, note: null });
+  });
+});
+
+describe("specialty limits and prices in the store (1.14)", () => {
+  // Marguerite: Academics 1, Stealth 2, Craft 0, Performance 3 with Singing; 15 XP spent.
+  function start({ locked = false, spending = false } = {}, text = MARGUERITE) {
+    const key = createSheet(text.replace("earned: 15, spent: 15", "earned: 60, spent: 15"));
+    setActiveKey(key);
+    setLocked(locked);
+    const { result } = renderHook(() => useActiveSheet());
+    const c = () => loaded(result);
+    if (spending) act(() => c().actions.setSpending(true));
+    const add = (skill: string, name: string) => {
+      let ok = false;
+      act(() => void (ok = c().actions.addSpecialty(skill, name)));
+      return ok;
+    };
+    const remove = (skill: string, name: string) => act(() => c().actions.removeSpecialty(skill, name));
+    return { key, c, add, remove, spent: () => c().sheet.tracking.experience.spent, result: () => receipts(c()).at(-1)?.result };
+  }
+
+  it("one per dot, and none without a dot", () => {
+    const { key, add } = start();
+    expect(add("stealth", "Crowds")).toBe(true);
+    expect(add("stealth", "Woods")).toBe(true);
+    const before = loadText(key);
+    expect(add("stealth", "Shadows")).toBe(false);
+    expect(add("science", "Physics")).toBe(false);
+    expect(loadText(key)).toBe(before);
+  });
+
+  it("Craft takes 5 without a dot", () => {
+    const { c, add } = start();
+    expect(["A", "B", "C", "D", "E", "F"].map((n) => add("Craft", n))).toEqual([true, true, true, true, true, false]);
+    expect(c().sheet.specialties.craft).toHaveLength(5);
+  });
+
+  it("lowering a skill keeps both with a note; removing still works", () => {
+    const { c, add, remove } = start();
+    add("stealth", "Crowds");
+    add("stealth", "Woods");
+    act(() => c().actions.setTrait("skills", "stealth", 1));
+    expect(c().sheet.specialties.stealth).toEqual(["Crowds", "Woods"]);
+    expect(c().warnings.map((w) => w.message)).toContain("Stealth has 2 specialties but holds 1; kept as written");
+    remove("stealth", "Crowds");
+    expect(c().sheet.specialties.stealth).toEqual(["Woods"]);
+    expect(c().warnings.map((w) => w.code)).not.toContain("too-many-specialties");
+  });
+
+  it("spending: charged in the same change, named once, and one undo takes both back", () => {
+    const { key, add, spent, result } = start({ spending: true });
+    const before = loadText(key)!;
+    add("stealth", "Crowds");
+    expect(spent()).toBe(18);
+    expect(result()).toBe("Specialty: Stealth (Crowds) (3 XP). 3 spent");
+    expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
+  });
+
+  it("spending: the first Academics one is free; removing gives back only what this session paid", () => {
+    const { add, remove, spent, result } = start({ spending: true });
+    add("academics", "Poetry");
+    expect(spent()).toBe(15);
+    expect(result()).toBe("Specialty: Academics (Poetry) (free first one) (0 XP). 0 spent");
+    add("stealth", "Crowds");
+    remove("stealth", "Crowds");
+    expect(spent()).toBe(15);
+    remove("performance", "Singing");
+    expect(spent()).toBe(15);
+    expect(result()).toBe("Specialty: Academics (Poetry) (free first one) (0 XP). 0 spent. Specialties: − Performance (Singing)");
+    add("performance", "Dance");
+    expect(spent()).toBe(18);
+  });
+
+  it("locked: nothing changes", () => {
+    const { key, add, remove } = start({ locked: true });
+    const before = loadText(key);
+    expect(add("stealth", "Crowds")).toBe(false);
+    remove("performance", "Singing");
+    expect(loadText(key)).toBe(before);
   });
 });

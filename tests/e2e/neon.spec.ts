@@ -1448,3 +1448,29 @@ test("v1.14: change an advantage's name and dots, then its dots while spending",
   await input(page).press("Enter");
   await expect(main(page).getByRole("listitem").filter({ hasText: "Resources" }).getByRole("img", { name: "2 dots" })).toBeVisible();
 });
+
+test("v1.14: a free first specialty, then a paid one", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const rich = TEXT.replace(/earned: \d+, spent: \d+/, "earned: 45, spent: 15").replace("  academics: 1", "  academics: 2");
+  await importFile(page, { name: "marguerite.yaml", mimeType: "text/yaml", buffer: Buffer.from(rich) });
+  await expect(page.getByRole("banner")).toContainText("Marguerite Vale");
+  await toggleLock(page);
+  await go(page, "Advance");
+  await main(page).getByRole("button", { name: "Spend experience" }).click();
+  await go(page, "Core");
+  const dialog = page.getByRole("dialog", { name: "Academics specialties" });
+  await main(page).getByRole("button", { name: /^Academics/ }).first().dblclick();
+  const box = dialog.getByRole("textbox", { name: "Your own specialty" });
+  await expect(dialog.getByRole("status")).toHaveText("The first Academics specialty is free · 30 XP left");
+  await box.fill("Poetry");
+  await box.press("Enter");
+  await expect(page.getByRole("banner")).toContainText("Spending XP · 30 left");
+  await expect(dialog.getByRole("status")).toHaveText("The next one costs 3 XP · 30 XP left");
+  await box.fill("Law");
+  await box.press("Enter");
+  await expect(page.getByRole("banner")).toContainText("Spending XP · 27 left");
+  await expect(dialog).toContainText("2 of 2. Academics holds one specialty per dot; raise it to add another.");
+  await expect(box).toBeDisabled();
+  if (isPhone(testInfo)) await expectTapTargets(page, ".pick .rm-btn", 44);
+  await expectNoHorizontalScroll(page);
+});

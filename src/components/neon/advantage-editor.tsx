@@ -8,18 +8,15 @@ import type { AdvantageSection } from "@/lib/sheet/read-advantages";
 import type { Sheet } from "@/lib/sheet/types";
 import { originText } from "./advantage-list";
 import { Dialog } from "./dialog";
-import { DotStepper } from "./page-parts";
+import { DotStepper, xpLeft } from "./page-parts";
 
 const KIND: Record<AdvantageSection, string> = { merits: "Merit", backgrounds: "Background", loresheets: "Loresheet", flaws: "Flaw" };
 
 /** What this entry has cost in the session, and what is left. */
 function priceLine(sheet: Sheet, spending: Spending, section: AdvantageSection, name: string): string {
-  const { earned, spent } = sheet.tracking.experience;
-  const left = earned - spent;
-  const rest = left < 0 ? `${-left} XP over` : `${left} XP left`;
-  if (section === "flaws") return `Flaws cost no XP and give none back. · ${rest}`;
+  if (section === "flaws") return `Flaws cost no XP and give none back. · ${xpLeft(sheet)}`;
   const { from, to, cost } = costOfEntry(spending.start, sheet, section, name);
-  return `${to > from ? `${from} → ${to} dots costs ${cost} XP` : "3 XP for each new dot"} · ${rest}`;
+  return `${to > from ? `${from} → ${to} dots costs ${cost} XP` : "3 XP for each new dot"} · ${xpLeft(sheet)}`;
 }
 
 /** 1.14: one advantage or flaw: its dots, saved as they change, and in ordinary editing its name. */

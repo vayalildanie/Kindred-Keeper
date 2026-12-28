@@ -104,7 +104,7 @@ describe("Core page", () => {
     await userEvent.click(within(page()).getByRole("button", { name: "Spend experience" }));
     await go("Core");
     expect(shown()).toEqual(names);
-    expect(page()).toHaveTextContent("Unlocked: tap to change dots, maximums and trackers. Lock to roll.");
+    expect(page()).toHaveTextContent("Unlocked: tap to change dots, maximums and trackers. Double-click or hold a skill to edit its specialties. Lock to roll.");
     always();
   });
 

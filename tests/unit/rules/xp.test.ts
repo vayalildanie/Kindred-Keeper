@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRAIT_COSTS, costOfAdding, costOfEntry, disciplineRate, priceChanges, totalCost } from "@/lib/rules/xp";
+import { TRAIT_COSTS, costOfAdding, costOfEntry, disciplineRate, nextSpecialtyCost, priceChanges, totalCost } from "@/lib/rules/xp";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { resolveClan } from "@/lib/sheet/names";
 import { open } from "../sheet/open";
@@ -134,6 +134,7 @@ describe("TRAIT_COSTS", () => {
   it("TRAIT_COSTS lists the eleven rows, ceremonies flagged", () => {
     expect(TRAIT_COSTS).toHaveLength(11);
     expect(TRAIT_COSTS.find((r) => r.trait === "Oblivion ceremony")?.note).toBe("not in the core table; priced like rituals");
+    expect(TRAIT_COSTS.find((r) => r.trait === "New specialty")?.note).toBe("the first in Academics, Craft, Performance and Science is free once the skill has a dot");
   });
 });
 
@@ -214,5 +215,36 @@ describe("costOfEntry: what one entry has cost this session (1.14)", () => {
   });
   it("a flaw costs nothing", () => {
     expect(costOfEntry(sheet("flaws:\n  Enemy: 1\n"), sheet("flaws:\n  Enemy: 3\n"), "flaws", "Enemy")).toEqual({ from: 1, to: 3, cost: 0 });
+  });
+});
+
+describe("specialties: a free first one in four skills (1.14)", () => {
+  const with_ = (skill: string, dots: number, ...names: string[]) =>
+    sheet(`skills:\n  ${skill}: ${dots}\n${names.length ? `specialties:\n  ${skill}: [${names.join(", ")}]\n` : ""}`);
+  const bought = (a: ReturnType<typeof sheet>, b: ReturnType<typeof sheet>) => priceChanges(a, b).filter((p) => p.label.startsWith("Specialty"));
+
+  it.each(["academics", "craft", "performance", "science"])("%s: the first is free, the next costs 3", (skill) => {
+    const label = skill[0].toUpperCase() + skill.slice(1);
+    expect(bought(with_(skill, 2), with_(skill, 2, "Poetry", "Law"))).toEqual([
+      { label: `Specialty: ${label} (Poetry) (free first one)`, cost: 0 },
+      { label: `Specialty: ${label} (Law)`, cost: 3 },
+    ]);
+  });
+  it("every other skill's first costs 3", () => {
+    expect(bought(with_("stealth", 2), with_("stealth", 2, "Crowds"))).toEqual([{ label: "Specialty: Stealth (Crowds)", cost: 3 }]);
+  });
+  it("Craft without a dot costs 3, and becomes free with its first dot in the same session", () => {
+    expect(bought(with_("craft", 0), with_("craft", 0, "Sewing"))).toEqual([{ label: "Specialty: Craft (Sewing)", cost: 3 }]);
+    expect(bought(with_("craft", 0), with_("craft", 1, "Sewing"))).toEqual([{ label: "Specialty: Craft (Sewing) (free first one)", cost: 0 }]);
+  });
+  it("a skill that began with one has had its free one, a swap included; taking a new one off costs nothing", () => {
+    expect(bought(with_("academics", 2, "Law"), with_("academics", 2, "Poetry"))).toEqual([{ label: "Specialty: Academics (Poetry)", cost: 3 }]);
+    expect(bought(with_("academics", 2, "Law"), with_("academics", 2))).toEqual([]);
+  });
+  it("nextSpecialtyCost is what one more would add", () => {
+    expect(nextSpecialtyCost(with_("academics", 2), with_("academics", 2), "academics")).toBe(0);
+    expect(nextSpecialtyCost(with_("academics", 2), with_("academics", 2, "Law"), "academics")).toBe(3);
+    expect(nextSpecialtyCost(with_("stealth", 2), with_("stealth", 2), "stealth")).toBe(3);
+    expect(nextSpecialtyCost(with_("craft", 0), with_("craft", 0), "craft")).toBe(3);
   });
 });

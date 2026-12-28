@@ -16,7 +16,7 @@ export interface Purchase {
 export const TRAIT_COSTS: readonly { trait: string; cost: string; note?: string }[] = [
   { trait: "Increase an attribute", cost: "new level × 5" },
   { trait: "Increase a skill", cost: "new level × 3", note: "a new skill's first dot costs 3" },
-  { trait: "New specialty", cost: "3" },
+  { trait: "New specialty", cost: "3", note: "the first in Academics, Craft, Performance and Science is free once the skill has a dot" },
   { trait: "Clan Discipline", cost: "new level × 5" },
   { trait: "Other Discipline", cost: "new level × 7" },
   { trait: "Caitiff Discipline", cost: "new level × 6" },
@@ -61,10 +61,20 @@ function rated(before: Record<string, number>, after: Record<string, number>, ra
   });
 }
 
+/** Skills whose first specialty is free once they have a dot (1.14). */
+export const FREE_SPECIALTY_SKILLS: readonly string[] = ["academics", "craft", "performance", "science"];
+
+/** New specialties: 3 each, but the first is free in those skills when `before` had none there. */
 function specialties(before: Sheet, after: Sheet): Purchase[] {
   return Object.entries(after.specialties).flatMap(([skill, names]) => {
     const had = new Set((before.specialties[skill] ?? []).map(fold));
-    return names.filter((n) => !had.has(fold(n))).map((n) => ({ label: `Specialty: ${words(skill)} (${n})`, cost: 3 }));
+    const freeFirst = had.size === 0 && FREE_SPECIALTY_SKILLS.includes(skill) && (after.skills[skill] ?? 0) > 0;
+    return names
+      .filter((n) => !had.has(fold(n)))
+      .map((n, i) => {
+        const label = `Specialty: ${words(skill)} (${n})`;
+        return freeFirst && i === 0 ? { label: `${label} (free first one)`, cost: 0 } : { label, cost: 3 };
+      });
   });
 }
 
@@ -158,4 +168,11 @@ export function costOfEntry(start: Sheet, now: Sheet, section: AdvantageSection,
   const from = dotsIn(start);
   const back = { ...now, [section]: now[section].map((a) => (fold(a.name) === fold(name) ? { ...a, dots: from } : a)) };
   return { from, to: dotsIn(now), cost: Math.max(0, totalCost(priceChanges(start, now)) - totalCost(priceChanges(start, back))) };
+}
+
+/** What one more specialty in `skill` would add to a session that began at `start` and is at `now` (1.14): 0 or 3. */
+export function nextSpecialtyCost(start: Sheet, now: Sheet, skill: string): number {
+  // No name typed in a file can hold a line break, so this one is never on the sheet already.
+  const next = { ...now, specialties: { ...now.specialties, [skill]: [...(now.specialties[skill] ?? []), "one\nmore"] } };
+  return totalCost(priceChanges(start, next)) - totalCost(priceChanges(start, now));
 }

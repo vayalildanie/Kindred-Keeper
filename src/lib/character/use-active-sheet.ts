@@ -22,7 +22,7 @@ import { priceChanges, totalCost } from "@/lib/rules/xp";
 import { describeChanges, diffLists, diffSheets, mergeChanges, undoLast } from "@/lib/sheet/changes";
 import { diffStory, isSectionPath } from "@/lib/sheet/story-changes";
 import { readLists, rebuildDisciplines, type Entry, type ListName } from "@/lib/sheet/disciplines-section";
-import { GENERATIONS, THIN_BLOOD_GENERATIONS, bloodPotencyLimits } from "@/lib/sheet/limits";
+import { GENERATIONS, THIN_BLOOD_GENERATIONS, bloodPotencyLimits, specialtyLimit } from "@/lib/sheet/limits";
 import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
 import { canonicalKey } from "@/lib/sheet/names";
 import { findEntry } from "@/lib/powers/list";
@@ -89,7 +89,10 @@ export interface SheetActions {
   editAdvantage(section: AdvantageSection, name: string, change: { name?: string; dots?: number }): boolean;
   /** Removes a named merit, background, loresheet, or flaw; only while unlocked or spending. */
   removeAdvantage(section: AdvantageSection, name: string): void;
-  /** A Skill's specialties (1.13); only in ordinary unlocked editing, and free. */
+  /**
+   * A Skill's specialties (1.13); only while unlocked. 1.14: false when the skill holds no more (one per dot, Craft 5);
+   * while spending, 3 each, with a free first one in some skills.
+   */
   addSpecialty(skill: string, name: string): boolean;
   removeSpecialty(skill: string, name: string): void;
   /** Convictions (1.13), each with its touchstone or none (""); while unlocked, spending included. Always free. */
@@ -259,7 +262,7 @@ function spendResult(spending: Spending, now: Sheet, changes: Changes): string {
   const items = bought.map((b) => (b.cost === null ? b.label : `${b.label} (${b.cost} XP)`)).join(", ");
   // Powers, rites, removed advantages and flaws, and convictions cost nothing on their own, so priceChanges leaves them out: name them here.
   const lists = Object.fromEntries(Object.entries(changes).filter(([k, [before]]) => Array.isArray(before) || isSectionPath(k)));
-  const names = new Set(bought.map((b) => b.label.replace(/^Flaw: /, "").replace(/ \d+ → \d+$/, "").toLowerCase()));
+  const names = new Set(bought.map((b) => b.label.replace(/^(?:Flaw|Specialty): /, "").replace(/ (?:\d+ → \d+|\(free first one\))$/, "").toLowerCase()));
   const isBought = (name: string) => names.has(name.toLowerCase());
   const picked = describeChanges(lists, isBought);
   return `${items}. ${totalCost(bought)} spent${picked && `. ${picked}`}`;
@@ -428,13 +431,12 @@ function createStore(): Store {
     },
     removeAdvantage: (section, name) => build((t) => removeAdvantage(t, section, name)),
     addSpecialty: (skill, name) => {
-      if (current().spending !== null) return false;
+      const { sheet } = current();
+      const key = canonicalKey(skill);
+      if ((sheet.specialties[key] ?? []).length >= specialtyLimit(key, sheet.skills[key] ?? 0)) return false;
       return build((t) => addSpecialty(t, skill, name));
     },
-    removeSpecialty: (skill, name) => {
-      if (current().spending !== null) return;
-      build((t) => removeSpecialty(t, skill, name));
-    },
+    removeSpecialty: (skill, name) => build((t) => removeSpecialty(t, skill, name)),
     addConviction: (conviction, touchstone) => build((t) => addConviction(t, conviction, touchstone)),
     removeConviction: (index) => build((t) => removeConviction(t, index)),
     applyText: (text) => {

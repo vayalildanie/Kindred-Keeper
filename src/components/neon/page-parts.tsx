@@ -2,6 +2,7 @@ import type { ReceiptsOpen } from "./use-receipts-open";
 import { useRef, type ReactNode } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { ADVANTAGE_DOTS_MAX } from "@/lib/sheet/limits";
+import type { Sheet } from "@/lib/sheet/types";
 import { OwnDots, dotsText } from "./read-only";
 import type { Drafts } from "./use-drafts";
 import type { ReceiptFocus } from "./use-receipt-focus";
@@ -100,4 +101,10 @@ export function DotStepper({ value, onChange }: { value: number; onChange(v: num
       {value > 0 && <span className="hint">{value >= ADVANTAGE_DOTS_MAX ? `${dotsText(value)}, the most` : dotsText(value)}</span>}
     </div>
   );
+}
+
+/** "24 XP left", or "3 XP over": spending more than there is goes ahead. */
+export function xpLeft({ tracking }: Sheet): string {
+  const left = tracking.experience.earned - tracking.experience.spent;
+  return left < 0 ? `${-left} XP over` : `${left} XP left`;
 }

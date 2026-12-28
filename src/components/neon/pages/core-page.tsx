@@ -253,15 +253,13 @@ function TraitCard(
 export function CorePage(props: PageProps) {
   const { active, log, runCommand, receipts, focus } = props;
   const locked = active.locked;
-  // Specialties change only in ordinary editing (1.13).
-  const editing = !locked && active.spending === null;
   const [skill, setSkill] = useState<string | null>(null);
   const h = active.sheet.tracking.hunger;
   const latest = log.entries[0];
 
   return (
     <>
-      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : `Unlocked: tap to change dots, maximums and trackers. ${editing ? "Double-click or hold a skill to edit its specialties. " : ""}Lock to roll.`} />
+      <PageHead title="Core" sub={locked ? "Locked: trackers still change and save; dots and maximums are fixed. Tap a trait name to add it to the roll." : "Unlocked: tap to change dots, maximums and trackers. Double-click or hold a skill to edit its specialties. Lock to roll."} />
       {/* Phones only (hidden by CSS on wider screens, where the side panel shows the receipts). */}
       <section className={`latest${receipts.open ? "" : " folded"}`} aria-label="Latest receipts">
         <div className="lh">
@@ -317,10 +315,10 @@ export function CorePage(props: PageProps) {
         <TrackCard track="willpower" label="Willpower" active={active} locked={locked} />
         <HumanityCard active={active} />
         <TraitCard {...props} locked={locked} title="Attributes" note="9 attributes" group="attributes" keys={ATTRIBUTES} />
-        <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} onEdit={editing ? setSkill : undefined} />
+        <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} onEdit={locked ? undefined : setSkill} />
         <ShortcutsCard />
       </div>
-      {editing && skill !== null && (
+      {!locked && skill !== null && (
         <SpecialtyPicker
           key={skill}
           skill={skill}
