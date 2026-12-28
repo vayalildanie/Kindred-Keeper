@@ -14,6 +14,28 @@ describe("predator types reference (1.09)", () => {
     expect(new Set(PREDATOR_TYPES.map((p) => p.name)).size).toBe(18);
   });
 
+  it("keeps advantages, flaws and Humanity in their own fields", () => {
+    for (const p of PREDATOR_TYPES) {
+      expect(Array.isArray(p.advantages), p.name).toBe(true);
+      expect(Array.isArray(p.flaws), p.name).toBe(true);
+      expect(p, p.name).not.toHaveProperty("other_changes");
+      for (const text of [...p.advantages, ...p.flaws, ...(p.other ?? [])]) {
+        expect(typeof text, p.name).toBe("string");
+        expect(text, p.name).not.toMatch(/Humanity/);
+      }
+    }
+    const humanity = Object.fromEntries(PREDATOR_TYPES.filter((p) => p.humanity !== undefined).map((p) => [p.name, p.humanity]));
+    expect(humanity).toEqual({
+      Alleycat: -1,
+      "Blood Leech": -1,
+      Consensualist: 1,
+      Farmer: 1,
+      "Grim Reaper": 1,
+      Montero: -1,
+      Pursuer: -1,
+    });
+  });
+
   it("matches ignoring case and outer whitespace only, and leaves unknown as null", () => {
     expect(findPredatorType(" sandMAN ")?.name).toBe("Sandman");
     expect(findPredatorType("Sandman")?.name).toBe("Sandman");

@@ -2,8 +2,23 @@
 
 import { useId, useState } from "react";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
-import { PREDATOR_TYPES, findPredatorType } from "@/lib/predators/list";
+import { PREDATOR_TYPES, findPredatorType, type PredatorType } from "@/lib/predators/list";
 import { Card } from "./read-only";
+
+/** The creation reference by kind; a group with nothing in it is left out. */
+function referenceGroups(p: PredatorType): [title: string, items: string[]][] {
+  const groups: [string, string[]][] = [
+    // Specialties and Disciplines are a choice, so each shows on one line.
+    ["Specialty (choose one)", [p.specialties.join(" · ")]],
+    ["Discipline (one dot, choose one)", [p.disciplines.join(" · ")]],
+    ["Advantages", p.advantages],
+    ["Flaws", p.flaws],
+    ["Humanity", p.humanity ? [`${p.humanity > 0 ? "Gain" : "Lose"} ${Math.abs(p.humanity)}`] : []],
+    ["Other", p.other ?? []],
+    ["Notes", p.notes ?? []],
+  ];
+  return groups.filter(([, items]) => items.length > 0);
+}
 
 export function PredatorTypeCard({ active }: { active: ActiveSheet }) {
   const { sheet, locked, spending } = active;
@@ -96,20 +111,16 @@ export function PredatorTypeCard({ active }: { active: ActiveSheet }) {
               className={`pcard pred-ref${open ? "" : " shut"}`}
             >
               <h4 className="pc-k">Creation reference — not applied</h4>
-              <ul className="pred-list">
-                {matched.specialties.map((s) => (
-                  <li key={`sp:${s}`}>Specialty: {s}</li>
-                ))}
-                {matched.disciplines.map((d) => (
-                  <li key={`di:${d}`}>Discipline: {d}</li>
-                ))}
-                {matched.other_changes.map((c) => (
-                  <li key={`oc:${c}`}>{c}</li>
-                ))}
-                {(matched.notes ?? []).map((n) => (
-                  <li key={`nt:${n}`}>{n}</li>
-                ))}
-              </ul>
+              {referenceGroups(matched).map(([title, items]) => (
+                <div key={title} className="pred-group">
+                  <h5 className="pred-h">{title}</h5>
+                  <ul className="pred-list" aria-label={title}>
+                    {items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           </div>
           <p className="q">{matched.description}</p>

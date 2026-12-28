@@ -65,6 +65,53 @@ describe("Story Predator Type card (1.09)", () => {
     }
   });
 
+  it("groups the reference by specialty, Discipline, advantages, flaws, Humanity and other, hiding empty groups", async () => {
+    const all = ["Specialty (choose one)", "Discipline (one dot, choose one)", "Advantages", "Flaws", "Humanity", "Other", "Notes"];
+    for (const [name, expected] of [
+      [
+        "Blood Leech",
+        {
+          "Specialty (choose one)": ["Brawl (Kindred) · Stealth (Against Kindred)"],
+          "Discipline (one dot, choose one)": ["Celerity · Protean"],
+          Flaws: ["Choose one: Dark Secret (Diablerist, 2 dots) or Shunned (2 dots)", "Prey Exclusion (Mortals, 2 dots)"],
+          Humanity: ["Lose 1"],
+          Other: ["Gain 1 Blood Potency"],
+        },
+      ],
+      [
+        "Consensualist",
+        {
+          "Specialty (choose one)": ["Medicine (Phlebotomy) · Persuasion (Vessels)"],
+          "Discipline (one dot, choose one)": ["Auspex · Fortitude"],
+          Flaws: ["Dark Secret (Masquerade Breacher, 1 dot)", "Prey Exclusion (Non-consenting, 1 dot)"],
+          Humanity: ["Gain 1"],
+          Notes: ["Rare among ancillae and older Kindred"],
+        },
+      ],
+      [
+        "Sandman",
+        {
+          "Specialty (choose one)": ["Medicine (Anesthetics) · Stealth (Break-in)"],
+          "Discipline (one dot, choose one)": ["Auspex · Obfuscate"],
+          Advantages: ["Resources (1 dot)"],
+        },
+      ],
+    ] as [string, Record<string, string[]>][]) {
+      localStorage.clear();
+      setLocked(true);
+      seedMarguerite(MARGUERITE.replace("predator_type: Siren", `predator_type: ${name}`));
+      const { unmount } = render(<NeonShell />);
+      await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: "Story" }));
+      const details = within(screen.getByRole("main")).getByRole("region", { name: "Creation reference — not applied" });
+      for (const group of all) {
+        const list = within(details).queryByRole("list", { name: group });
+        const items = list ? within(list).getAllByRole("listitem").map((li) => li.textContent) : null;
+        expect(items, `${name}: ${group}`).toEqual(expected[group] ?? null);
+      }
+      unmount();
+    }
+  });
+
   it("shows imported unknown predator type alone without description or disclosure, and never offers it in the picker", async () => {
     const key = seedMarguerite(MARGUERITE.replace("predator_type: Siren", "predator_type: Velvet Shadow"));
     const main = await openStory();

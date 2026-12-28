@@ -13,7 +13,11 @@ export interface PredatorType {
   hunting_note?: string;
   specialties: string[];
   disciplines: string[];
-  other_changes: string[];
+  advantages: string[];
+  flaws: string[];
+  /** 1 gains a point of Humanity, -1 loses one; absent when it doesn't change. */
+  humanity?: number;
+  other?: string[];
   notes?: string[];
 }
 
