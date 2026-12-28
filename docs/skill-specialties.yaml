@@ -80,7 +80,7 @@ brawl:
   - Protean Beast Form Combat
 
 drive:
-  - All-Terain Vehicles
+  - All-Terrain Vehicles
   - Evasion
   - Motorcycles
   - Street Racing
@@ -125,7 +125,7 @@ stealth:
   - Crowds
   - Disguise
   - Hiding
-  - Shadowboxing
+  - Shadowing
   - Silent Movement
   - Urban
   - Wilderness
@@ -195,7 +195,7 @@ persuasion:
   - Fast Talk
   - Interrogation
   - Legal Argument
-  - Negotation
+  - Negotiation
   - Rhetoric
 
 streetwise:
@@ -238,7 +238,7 @@ finance:
   - Currency Manipulation
   - Fine Art
   - Forensic Accounting
-  - Money laundering
+  - Money Laundering
   - Stock Market
 
 investigation:
@@ -255,7 +255,7 @@ medicine:
   - Haematology
   - Pathology
   - Pharmacy
-  - Phlembotomy
+  - Phlebotomy
   - Surgery
   - Trauma Care
   - Veterinary
