@@ -59,72 +59,238 @@ performance:
 
 # Physical
 athletics:
-  - 
+  - Acrobatics
+  - Archery
+  - Climbing
+  - Endurance
+  - Jumping
+  - Parkour
+  - Swimming
+  - Throwing
 
 brawl:
-  - 
+  - Animals
+  - Armed Mortals
+  - Bar Fights
+  - Grappling
+  - Kindred
+  - Sporting Combat
+  - Unarmed Mortals
+  - Werewolves
+  - Protean Beast Form Combat
 
 drive:
-  - 
+  - All-Terain Vehicles
+  - Evasion
+  - Motorcycles
+  - Street Racing
+  - Stunts
+  - Tailing
+  - Trucks
+  - Vintage Models
 
 firearms:
-  - 
+  - Crossbows
+  - Gun Dealing
+  - Gunsmithing
+  - Handloading Ammunition
+  - Quick-Draw
+  - Sniper
+  - Trick Shooting
 
 larceny:
-  - 
+  - Alarms
+  - Forgery
+  - Grand Theft Auto
+  - Housebreaking
+  - Lockpicking
+  - Pickpocket
+  - Safecracking
+  - Security Analysis
 
 melee:
-  - 
+  - Axes
+  - Chains
+  - Clubs
+  - Fencing
+  - Disarming Blows
+  - Garotes
+  - Improvised Weapons
+  - Knives
+  - Stakes
+  - Swords
 
 stealth:
-  - 
+  - Ambushes
+  - Crowds
+  - Disguise
+  - Hiding
+  - Shadowboxing
+  - Silent Movement
+  - Urban
+  - Wilderness
 
 survival:
-  - 
+  - Desert
+  - Hunting
+  - Jungle
+  - Tracking
+  - Traps
+  - Shelters
+  - Urban Exploration
+  - Woodlands
 
 # Social
 animal_ken:
-  - 
+  - Attack Training
+  - Cats
+  - Dogs
+  - Falconry
+  - Horses
+  - Pacification
+  - Rats
+  - Snakes
+  - Stunt Training
+  - Wolves
 
 etiquette:
-  - 
+  - Anarch
+  - Camarilla
+  - Celebrities
+  - Corporate
+  - Elysium
+  - Feudal
+  - One-Percenter
+  - Secret Society
 
 insight:
-  - 
+  - Ambitions
+  - Desires
+  - Detect Lies
+  - Emotions
+  - Empathy
+  - Interrogation
+  - Motives
+  - Phobias
+  - Vices
 
 intimidation:
-  - 
+  - Extortion
+  - Insults
+  - Interrogation
+  - Physical Coercion
+  - Staredowns
+  - Veiled Threats
 
 leadership:
-  - 
+  - Command
+  - Inspiration
+  - Oratory
+  - Praxis
+  - Team Dynamics
+  - War Pack
 
 persuasion:
-  - 
+  - Bargaining
+  - Fast Talk
+  - Interrogation
+  - Legal Argument
+  - Negotation
+  - Rhetoric
 
 streetwise:
-  - 
+  - Arms Dealing
+  - Black Market
+  - Bribery
+  - Drugs
+  - Fence Stolen Goods
+  - Gangs
+  - Graffiti
+  - Personal Rep
+  - Sex Trade
+  - Urban Survival
 
 subterfuge:
-  - 
+  - Bluff
+  - Feign Mortality
+  - Impeccable Lies
+  - Innocence
+  - The Long Con
+  - Seduction
 
 # Mental
 awareness:
-  - 
+  - Ambushes
+  - Camouflage
+  - Concealed Objects
+  - Hearing
+  - Instincts
+  - Smell
+  - Sight
+  - Traps
+  - Wilderness
 
 finance:
-  - 
+  - Appraisal
+  - Banking
+  - Black Markets
+  - Corporate Finance
+  - Currency Manipulation
+  - Fine Art
+  - Forensic Accounting
+  - Money laundering
+  - Stock Market
 
 investigation:
-  - 
+  - Criminology
+  - Deduction
+  - Forensics
+  - Missing Persons
+  - Murder
+  - Paranormal Mysteries
+  - Traffic Analysis
 
 medicine:
-  - 
+  - First Aid
+  - Haematology
+  - Pathology
+  - Pharmacy
+  - Phlembotomy
+  - Surgery
+  - Trauma Care
+  - Veterinary
 
 occult:
-  - 
+  - Alchemy
+  - Blood Magic
+  - Faeries
+  - Ghosts
+  - Grimoires
+  - Infernalism
+  - Magi
+  - Necromancy
+  - Noddism
+  - Parapsychology
+  - Voudun
+  - Werewolves
 
 politics:
-  - 
+  - Anarchs
+  - Camarilla
+  - City Government
+  - Clan (specific)
+  - Diplomacy
+  - Media
+  - National Politics
+  - State Politics
+  - Municipal Politics
 
 technology:
-  - 
+  - Artillery
+  - Coding
+  - Computer Building
+  - Data Mining
+  - Hacking
+  - Networks
+  - Phones
+  - Surveillance Systems
