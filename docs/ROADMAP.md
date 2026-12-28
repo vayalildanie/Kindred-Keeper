@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-28 (1.13 live on `main`; 1.14 built on branch `predator-type-fields`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -48,6 +48,7 @@ The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and ru
   - The reader tells a blank value from a default (a blank attribute from a 1), so the guide knows a file is empty.
   - A fully commented template with a placeholder for every value of a vampire; `templates/examples/dracula.yaml`
     is the filled-in comparison.
+  - The 7 dots of advantages and 2 of flaws, taken out of Story in 1.14, belong to this guide.
   - `humanity: 5` short form: accept it, or warn (today it silently reads as 7).
   - Tapping a trait name on Core already adds it to the roll while locked (`addTrait` in `command.ts`, which
     also puts it inside brackets; unlocked there is no command line since 1.05). Confirm with the owner whether locked taps on the dots should do anything more.
@@ -60,10 +61,6 @@ The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and ru
   as editing is controlled and the file stays clean, keeping same-line comments; it builds on the fixed 1.04 shape
   (all 12 listed, ritual, ceremony and formula levels). Experience is charged by the spending session (Done), never
   blocking.
-- [ ] **Charge XP for a specialty while spending** (3 each, already priced in `xp.ts`). Since 1.13 specialties change only in
-  ordinary editing, for free, as the owner chose for now.
-- [ ] **Change an advantage's dots in place** (today: remove it and add it again; within one spending session only the
-  difference is charged).
 - [ ] **Left from 1.03, Willpower and Health:** Impaired dice penalties (today Core only shows an "Impaired" tag and
   `willpower` refuses when Impaired; no roll loses dice); optional aliases for `mend` and `rest`. (`mend agg` and
   `rest agg` shipped in 1.03.)
@@ -77,8 +74,9 @@ The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and ru
 - [ ] **Version 2.0, the finished app:** keep saved characters across updates (move them to the new format instead
   of download-then-remove); then retire the old-format notice.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
-- [ ] **Optional:** a custom domain, `kindred-keeper.app` (drops the `/Kindred-Keeper` path, so build without
-  `NEXT_PUBLIC_BASE_PATH`). Browsers keep characters per address: players must export before the move and import after
+- [ ] **Next after 1.14: move to `kindred-keeper.dev`** (the owner's Cloudflare domain; drops the `/Kindred-Keeper` path, so
+  build without `NEXT_PUBLIC_BASE_PATH`), with updates applied automatically and no "Update available" pop-up. It needs its own
+  design first. Browsers keep characters per address: players must export before the move and import after
   it, and reinstall the app if they installed it. See "What the agreement does not mention" in
   `docs/DARK-PACK-LEGAL-NOTES.md`.
 - [ ] **Rooms, shared commands and Google login (research only, not scheduled):** room codes, a Storyteller running
@@ -89,6 +87,12 @@ The one task list. Updated 2026-12-27 (1.13 live on `main`). Architecture and ru
 
 ## Done
 
+- [x] **1.14 (2026-12-28, built on branch `predator-type-fields`: generation, dots and limits):** generation sets the Blood
+  Potency range, and thin-bloods stay at 0; advantages and flaws change name and dots in place, 1 to 6, with no creation limit;
+  one specialty per dot (Craft 5), bought while spending with a free first one in four skills; Disciplines join a roll with a
+  tap; Command Shortcuts and Command Key fold; the predator description sits beside its name; Danny V, a thin-blood sample.
+  Spec: `docs/superpowers/specs/2026-12-28-v1.14-generation-dots-limits-design.md`,
+  plan: `docs/superpowers/plans/2026-12-28-v1.14-generation-dots-limits.md`.
 - [x] **1.13 (2026-12-27, live: specialties, convictions, advantages and flaws):** a double-click or
   a hold on a skill opens its specialties while editing; maximum Health and Willpower change only while unlocked or spending;
   convictions with touchstones, advantages and flaws can be added on Story; an advantage bought while spending costs 3 XP per

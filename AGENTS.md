@@ -195,7 +195,22 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Convictions & Touchstones (Story):** add and remove in any unlocked mode.
   - **Advantages and flaws (Story):** add in any unlocked mode. While spending, an advantage costs 3 XP per dot and a flaw 0;
     each is marked `from: play`, so it doesn't count toward the 7 and 2 creation dots. Removing one bought in the same session refunds it.
-- **Not done yet:** character creation (tabled), charging XP for a specialty, changing an advantage's dots in place, Impaired dice penalties, the deferred minor bugs. Full list:
+- **1.14 (2026-12-28, built on branch `predator-type-fields`):** spec `docs/superpowers/specs/2026-12-28-v1.14-generation-dots-limits-design.md`,
+  plan `docs/superpowers/plans/2026-12-28-v1.14-generation-dots-limits.md`, approved look `docs/mockups/v1.14-look.html`
+  (`sheet: 1.05`–`1.14` files all open, `min: "1.05"`).
+  - **Generation (Powers, ordinary editing only):** its own card, and it sets the Blood Potency range (`src/lib/sheet/limits.ts`,
+    `rules.json`). A thin-blood is always Blood Potency 0, 14th to 16th. A file outside the limits opens as written, with a note.
+  - **Advantages and flaws (Story):** a double-click or a hold on a name changes its dots (1 to 6) and, in ordinary editing, its name.
+    Only the dots held are shown. The 7 and 2 creation dots are gone (the owner's call for now): editing is free, spending tracks the cost.
+    A thin-blood can add thin-blood merits and flaws.
+  - **Specialties (Core):** one per dot, Craft up to 5. They open while spending too: 3 XP each, the first free in Academics, Craft,
+    Performance and Science once the skill has a dot.
+  - **Rolls:** while locked, a tap on a Discipline's name on Powers adds it to the roll.
+  - **Command Shortcuts** (Core, was Aliases) and **Command Key** (More) fold, remembered per device.
+  - **Predator type (Story):** the description sits beside the name; the creation reference is grouped, from separate fields in
+    `docs/predator-types.yaml`.
+  - **Danny V:** a thin-blood alchemist to try, `templates/examples/danny-v.yaml`.
+- **Not done yet:** character creation (tabled), Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
 ## Run it on a new machine

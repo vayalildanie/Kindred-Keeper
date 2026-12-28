@@ -17,7 +17,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 
 | File | What it does |
 | --- | --- |
-| `aliases.ts` | 1.07: single source of truth for the 9 three-letter attribute aliases (`ATTRIBUTE_ALIASES`), 27 skill aliases (`SKILL_ALIASES`: 23 three-letter + 4 four-letter `inti`, `perf`, `pers`, `stre`), `resolvePoolTrait` (exact Disciplines only), `expandSkillToken` (live expansion on `,`, `)`, space), and `completePoolToken` (Tab). |
+| `aliases.ts` | 1.07: single source of truth for the 9 three-letter attribute aliases (`ATTRIBUTE_ALIASES`), 27 skill aliases (`SKILL_ALIASES`: 23 three-letter + 4 four-letter `inti`, `perf`, `pers`, `stre`), `resolvePoolTrait` (exact Disciplines only), `expandSkillToken` (live expansion on `,`, `)`, space), and `completePoolToken` (Tab). 1.14: `disciplineRollName`, a Discipline's name as a roll takes it (Powers' tap). |
 | `command.ts` | `parseCommand`, `ALIASES` (`r` rouse, `rr` reroll, `u` undo, `wp` willpower, `bs` bloodsurge; add one per line), `completeAt` / `completeLast` (Tab), `addTrait` (a tapped trait name joins `(a, b)`), `addDiff` (the Diff chip: adds or raises the last roll's difficulty; null when it isn't a roll), `diffNumber` (where its digits are), `planPool` (live dice preview for `(pool)`; `() diff N` plans 0 dice), `QUICK_POOLS` (the three fixed pool chips), `HELP_LINES`. A typed pool + specialty stops at 30 dice (Blood Surge dice come on top); `xp` adds at most 100. |
 | `blood-surge.ts` | `surgeDice` and `mendAmount`: Blood Surge dice and Health mended, by Blood Potency, from the rules table. |
 | `dice.ts` | `newRoll` (normal dice, then Hunger dice = min(Hunger, pool); Blood Surge dice marked, normal ones first), `splitPool`, `summarizeRoll` (successes, criticals, messy criticals, bestial failures), `autoPicks` and `rerollNormal` for Willpower. |
@@ -26,7 +26,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 | `odds.ts` | 1.12: a roll's chances, counted exactly over the ten faces, never simulated. `chances(normal, hunger, difficulty, kept)`, `poolOdds` (a typed pool; null without a difficulty), `oddsText` (whole numbers out of 100). Outcomes follow `summarizeRoll`. |
 | `willpower.ts` | 1.12: the one rule for a Willpower re-roll, shared by the command, the preview and the chip. `planWillpower` (the dice, or why it can't run), `previewWillpower` (from typed text), `suggestWillpower` (the line the chip writes, and what to select), `willpowerOdds` (kept dice stay fixed). |
 | `ratings.ts`, `vitals.ts` | Damage box helpers used by the Core page. |
-| `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages, and flaws at 0), `costOfAdding` (1.13: what one more advantage would add to the session), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
+| `xp.ts` | Experience costs: `priceChanges(before, after)` lists what a change buys (attributes, skills, specialties, Disciplines, rites, Blood Potency, advantages, and flaws at 0), `costOfAdding` (1.13: what one more advantage would add to the session), `costOfEntry` (1.14: what one entry's dots have cost in the session), `nextSpecialtyCost` (1.14: 0 or 3), `totalCost`, `disciplineRate` (5 in clan, 6 Caitiff, 7 otherwise), `TRAIT_COSTS` (the table Advance shows). |
 
 ## Rules as implemented
 
@@ -60,7 +60,8 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
   success clears the stains, none costs 1 Humanity (stains clear either way). Refused with no stains. The roll log
   leaves no roll for `willpower` after it.
 - Experience (spending session, `xp.ts`): every level in between is charged (attribute × 5, skill × 3, Discipline
-  × 5 / 6 / 7, Blood Potency × 10); a new specialty 3; a ritual, ceremony or formula level × 3 (none without a
+  × 5 / 6 / 7, Blood Potency × 10); a new specialty 3, but the first in Academics, Craft, Performance or Science is free when the skill has a dot and began the
+  session with none (1.14); a ritual, ceremony or formula level × 3 (none without a
   level); since 1.05 part B, as many new rites as Discipline dots gained are free (the highest levels first,
   "(free with a dot)"); an advantage 3 per dot, by its name's total over merits, backgrounds and loresheets (1.13), so moving
   one between them is free. A new flaw is listed at 0 (1.13). Lowering, powers, play values, maximums and clan are free.

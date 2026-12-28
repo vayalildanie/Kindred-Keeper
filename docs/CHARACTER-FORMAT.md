@@ -56,7 +56,7 @@ That is a valid character: the `sheet:` line saying which KindredKeeper version 
 ```yaml
 predator_type: Siren      # how they hunt for blood
 generation: 12            # steps away from the first vampire; 4 to 16
-blood_potency: 1          # strength of their blood, 0 to 10
+blood_potency: 1          # strength of their blood; generation sets the range
 sire: Celeste Duval       # the vampire who turned them
 concept: Torch singer who never left the stage
 ambition: Own the city's best jazz club     # long-term goal
@@ -64,7 +64,22 @@ desire: Hear my old song on the radio       # what they want tonight
 ```
 
 - **Clan** is the vampire family they belong to. It decides which three disciplines come naturally to them. KindredKeeper knows the 14 clans plus **Caitiff** (no clan) and **Thin-blood** (very weak blood). Any other name still opens, with a note.
-- **Blood Potency** defaults to 1 (0 for Thin-blood). The app works out its effects for you.
+- **Generation** says how low and how high Blood Potency can go:
+
+| Generation | Blood Potency |
+| --- | --- |
+| 4th | 5 to 10 |
+| 5th | 4 to 9 |
+| 6th | 3 to 8 |
+| 7th | 3 to 7 |
+| 8th | 2 to 6 |
+| 9th | 2 to 5 |
+| 10th, 11th | 1 to 4 |
+| 12th, 13th | 1 to 3 |
+| 14th to 16th | 0 |
+
+- **Blood Potency** left blank is the allowed number closest to 1. A Thin-blood is always 0, of the 14th to 16th generation. With no generation, any number from 0 to 10 will do. The app works out its effects for you.
+- A number outside its range is kept as you wrote it, with a note. In the app, unlock the character and set the generation on Powers; while playing or spending experience it can't change.
 
 ## Attributes and skills
 
@@ -97,7 +112,10 @@ specialties:
   persuasion: [Seduction, Bargaining]
 ```
 
-A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets. In the app, unlock the character and double-click (or press and hold) the skill's name on Core to add or remove them; that's free.
+A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets.
+
+- **A skill holds one specialty per dot.** Craft holds up to 5, whatever its dots. More than that are kept, with a note.
+- In the app, unlock the character and double-click (or press and hold) the skill's name on Core to add or remove them. That's free, unless you are spending experience: then each costs 3 XP, except the first one in Academics, Craft, Performance or Science once that skill has a dot.
 
 ## Disciplines
 
@@ -191,9 +209,9 @@ flaws:
   Prey Exclusion (Mortals): 1
 ```
 
-- **Merits** are personal strengths, **backgrounds** are things and people they have, **loresheets** tie them to a piece of the setting, and **flaws** are drawbacks. Each is `Name: dots` (1 to 5); the names are yours to choose.
+- **Merits** are personal strengths, **backgrounds** are things and people they have, **loresheets** tie them to a piece of the setting, and **flaws** are drawbacks. Each is `Name: dots` (1 to 6); the names are yours to choose. In the app, unlock the character and double-click (or press and hold) one on Story to change its name or dots.
 - For a note, or for dots that came from somewhere else, use the long form with `dots`, and optionally `from` (`predator`, `clan_curse`, `thin_blood` or `play`) and `note`. The app writes `play` on anything you add while spending experience.
-- New characters usually spend 7 dots on merits, backgrounds and loresheets together, and take 2 dots of flaws. Anything with `from:` doesn't count. The app shows the totals as a guide and never blocks you.
+- The app shows how many dots each card adds up to, wherever they came from. There's no limit on the total.
 
 ## Convictions
 
