@@ -21,6 +21,8 @@ the Dark Pack.
 ## State
 - Live version **1.14** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
+- **2.0 is being built** on the local branch `v2.0-file-notes`; nothing of it is live. Its testing part is done, with a fix for
+  `undo` losing superficial damage (still in live 1.14). `docs/ROADMAP.md`, "Version 2.0", has what is left.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
 - Checked 2026-12-28 for the v1.14 patch: 89 Vitest files / 1,845 tests, lint 0 errors, types, the root and the Pages builds; Playwright
   185 passed, 46 skipped by design; Python 37 passed.

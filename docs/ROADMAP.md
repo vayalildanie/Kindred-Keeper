@@ -24,11 +24,24 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Arch
    Dice take an injected `rng`, so roll tests are exact.
 2. **Layout (Playwright):** `desktop` Chromium 1280×800, `phone` Pixel 7, `phone-webkit` iPhone 14. Specs assert
    invariants: no horizontal scroll, tap targets ≥ 44 px on phones, the right navigation per width.
-3. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
+3. **Many combinations:** every roll modifier, trait and price is tried, and random sequences of commands, spending sessions and
+   file edits (`fast-check`, a fixed seed in `npm test`) are compared with a second copy of the rules in `tests/support/`.
+4. **Before a release:** `npm run test:deep` (a new seed, 10 times the cases) and `npm run test:breaks` (each rule broken on
+   purpose in a copy; a test must notice).
+5. **Visual baselines** (`tests/e2e/visual.spec.ts`) only for signed-off screens; win32 only for now.
 
 ## Version 1.09 (Story editors and the Powers hover fix; layout entry under Done)
 
 [Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
+
+## Version 2.0 (in progress, branch `v2.0-file-notes`, not live)
+
+- [x] **Tests** (`superpowers/specs/2026-12-28-v2.0-testing-design.md`): rolls, commands, experience and character files, as
+  under Test method. They found one bug, live in 1.14 and fixed on the branch: `undo` and `redo` lost the superficial number
+  after damage turned superficial boxes aggravated.
+- [ ] **File notes** (`superpowers/specs/2026-12-28-v2.0-file-notes-design.md`): predator types, notes on Core, the switch on
+  More, a blank Thin-Blood, the template.
+- [ ] **The move to `kindred-keeper.dev`** on Cloudflare: not designed yet. 2.0 is released with it.
 
 ## Later
 

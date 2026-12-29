@@ -229,6 +229,8 @@ npm run dev                 # dev server at http://localhost:3000 (shows the Pre
 npm test                    # unit and component tests (Vitest); watch mode: npx vitest
 npm run check               # lint + typecheck + unit tests + production build (what CI runs first)
 npx playwright install --with-deps chromium webkit   # once per machine, for browser tests
+npm run test:deep           # the random checks again: a new seed and 10 times the cases (minutes; before a release)
+npm run test:breaks         # breaks one rule at a time in copies; every break must fail a test (about 4 minutes; before a release)
 npm run test:e2e            # browser tests: desktop Chrome, Pixel 7, iPhone 14 (builds and serves on :3123)
 npm run build && npm start  # static export to out/ (plus out/sw.js), served at http://localhost:3000
 ```
@@ -262,13 +264,19 @@ create that system's baselines once with `npx playwright test tests/e2e/visual.s
 8. Clan art: `scripts/trace-clan-art.mjs` turns PNGs into the SVGs in `public/clan-art/` and writes
    `src/lib/clan-logo-metrics.json`; `src/lib/clan-art.ts` sizes the rail logos.
 
-Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. Layers import one way:
+Tests mirror the source: `tests/unit/<area>/`, browser tests in `tests/e2e/`. `tests/support/` holds the V5 rules written a
+second time (dice, damage tracks, prices), sample characters and random-play helpers; `tests/breaks/breaks.ts` lists the
+deliberate breaks. Layers import one way:
 `lib/sheet` → `lib/rules` and `lib/storage` → `lib/character` → `components`.
 
 ## Rules that bite
 
 - **Test first.** Write the failing test, watch it fail, then make it pass. `npm run check` and `npm run test:e2e`
   must be green before a commit.
+- **A new rule brings its tests:** its edges by hand, a generated check (`fast-check`) where it has many combinations, and a
+  deliberate break in `tests/breaks/breaks.ts`. A break no test notices gets a test; `invisible` is only for one a player
+  could never see. `tests/support/` never imports a value from `src/lib/rules/`, or a wrong rule would agree with itself.
+- **`fc.assert` returns a promise** in `fast-check` 5: always `await` it, or a failing check passes.
 - **React Compiler is on.** Don't change `ref.current` while rendering (read, then write), and don't call storage
   reads during render: keep such values in `useState` and refresh them explicitly.
 - **Never rewrite the user's file wholesale.** Edits go through `src/lib/sheet/edit.ts`; a value the editor can't

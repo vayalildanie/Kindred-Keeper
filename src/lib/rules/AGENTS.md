@@ -82,3 +82,5 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 - Dice take an injected `rng`, so tests are exact. Never call `Math.random` here.
 - New commands: parse in `command.ts`, run in `run-command.ts`, a help line in `HELP_LINES`, the name in
   `COMMAND_NAMES` for Tab. Tests: `tests/unit/rules/`.
+- Dice, damage and prices are checked against a second copy of the V5 rules in `tests/support/`, typed from the rules and not
+  from this code. Changing a rule means changing both. A new command also joins `tests/unit/neon/command-sequences.test.tsx`.

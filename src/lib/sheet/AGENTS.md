@@ -39,4 +39,8 @@ folder, never the other way round.
   Python reader in `python/kk_sheet/` reads the same fixtures; change both readers together. Regenerate outputs with
   `npx tsx scripts/sheet-fixtures.ts --write` and review the diff.
 - A blank value means "use the default" (an attribute reads as 1, a skill as 0, Hunger as 1).
+- **A new edit function** gets an entry in `tests/support/file-edits.ts`: `every-edit.test.ts` runs each one on every fixture and
+  checks that nothing else in the character changed.
+- `schema/sheet-exports/` holds characters as the app exports them after play and editing; the Python reader reads them too.
+  Regenerate with `npx tsx scripts/sheet-exports.ts --write` and review the diff.
 - Tests: `tests/unit/sheet/`.
