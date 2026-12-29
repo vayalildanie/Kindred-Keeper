@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
  * A per-device convenience in localStorage ("open" | "closed"); open when unset or unreadable.
  * Same shape as use-rail-open.ts, one value for each card.
  */
-export type FoldKey = "kk.shortcuts" | "kk.commandKey";
+export type FoldKey = "kk.shortcuts" | "kk.commandKey" | "kk.traitCosts";
 
 const listeners = new Set<() => void>();
 const open = new Map<FoldKey, boolean>();

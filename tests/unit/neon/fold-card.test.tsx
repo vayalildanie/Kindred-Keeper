@@ -17,6 +17,7 @@ const heading = (name: string) => within(card(name)).getByRole("button", { name 
 describe.each([
   ["Command Shortcuts", "Core", "kk.shortcuts", "Attributes use their first 3 letters", "for typing inside (pool)"],
   ["Command Key", "More", "kk.commandKey", "Dice Rolling", "every command, with examples"],
+  ["Trait costs", "Advance", "kk.traitCosts", "new level × 10", "what each raise costs"],
 ])("%s folds (1.14)", (name, page, key, body, hint) => {
   it("starts open, folds to its heading, and remembers it on this device", async () => {
     const { unmount } = render(<NeonShell />);

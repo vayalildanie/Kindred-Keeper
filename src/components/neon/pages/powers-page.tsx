@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { findPredatorType } from "@/lib/predators/list";
 import { dropWithDot } from "@/lib/character/session-picks";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import { disciplineRollName } from "@/lib/rules/aliases";
@@ -49,15 +50,26 @@ function atTheTop({ clan, generation, bloodPotency }: Sheet): string | null {
   return generation === null ? null : `${bloodPotency} is the most for ${ordinal(generation)} generation.`;
 }
 
-/** Own-words summary of what the clan means for Disciplines (never a rule the app enforces). */
-function ClanCard({ clan }: { clan: Clan }) {
+/** "Sandman: Auspex or Obfuscate": one of these comes with the predator type. Null for none, or one the app doesn't know. */
+function predatorLine(predatorType: string | null): string | null {
+  const type = findPredatorType(predatorType);
+  if (!type || type.disciplines.length === 0) return null;
+  const last = type.disciplines[type.disciplines.length - 1];
+  const others = type.disciplines.slice(0, -1).join(", ");
+  return `${type.name}: ${others ? `${others} or ${last}` : last}`;
+}
+
+/** Own-words summary of what the clan and predator type mean for Disciplines (never a rule the app enforces). */
+function CommonCard({ clan, predatorType }: { clan: Clan; predatorType: string | null }) {
   let lines: string[];
   if (clan.kind === "caitiff") lines = ["Caitiff have no in-clan Disciplines. Any can be learned."];
   else if (clan.kind === "thin-blood") lines = ["Thin-blood Alchemy is yours. Other Disciplines usually come only through thin-blood Merits or your Storyteller."];
   else if (clan.kind === "custom") lines = ["Your clan isn't one the app knows, so it can't say which Disciplines are in clan."];
-  else lines = [`In clan: ${inClanDisciplines(clan).map(words).join(" · ")}. Any other Discipline is allowed.`];
+  else lines = [`In clan: ${inClanDisciplines(clan).map(words).join(" · ")}`];
+  const predator = predatorLine(predatorType);
+  if (predator) lines.push(predator);
   return (
-    <Card title="Clan Disciplines" className="s8">
+    <Card title="Common Disciplines" className="s8">
       {lines.map((l) => (
         <p key={l} className="clan-l">
           {l}
@@ -281,7 +293,7 @@ export function PowersPage({ active, addToCommand }: PageProps) {
     <>
       <PageHead title="Powers" sub={locked ? LOCKED_HINT : UNLOCKED_HINT} locked={locked} />
       <div className="grid">
-        <ClanCard clan={sheet.clan} />
+        <CommonCard clan={sheet.clan} predatorType={sheet.predatorType} />
         <Card
           title="Blood Potency"
           className="neon s4 tall"

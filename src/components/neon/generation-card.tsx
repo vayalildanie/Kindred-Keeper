@@ -42,7 +42,7 @@ export function GenerationCard({ active }: { active: ActiveSheet }) {
             )}
             {choices.map((g) => (
               <option key={g} value={g}>
-                {`${ordinal(g)} · Blood Potency ${limitsText(bloodPotencyLimits({ clan, generation: g }))}`}
+                {ordinal(g)}
               </option>
             ))}
           </select>

@@ -42,21 +42,22 @@ const dots = (name: string) => {
 describe("Powers page: clan card", () => {
   it("a known clan lists its Disciplines, with no costs", async () => {
     const main = await powers();
-    const clan = card(main, "Clan Disciplines");
-    expect(clan).toHaveTextContent("In clan: Auspex · Celerity · Presence. Any other Discipline is allowed.");
+    const clan = card(main, "Common Disciplines");
+    expect(clan).toHaveTextContent("In clan: Auspex · Celerity · Presence");
+    expect(clan).not.toHaveTextContent("Any other Discipline is allowed");
     expect(main).not.toHaveTextContent(/×|experience|teacher/);
   });
 
   it("Caitiff", async () => {
     const main = await powers(withClan("Caitiff"));
-    expect(card(main, "Clan Disciplines")).toHaveTextContent("Caitiff have no in-clan Disciplines. Any can be learned.");
+    expect(card(main, "Common Disciplines")).toHaveTextContent("Caitiff have no in-clan Disciplines. Any can be learned.");
     expect(main).not.toHaveTextContent("In clan");
     expect(main).not.toHaveTextContent("Out of clan");
   });
 
   it("thin-blood", async () => {
     const main = await powers(withClan("Thin-blood"));
-    expect(card(main, "Clan Disciplines")).toHaveTextContent(
+    expect(card(main, "Common Disciplines")).toHaveTextContent(
       "Thin-blood Alchemy is yours. Other Disciplines usually come only through thin-blood Merits or your Storyteller.",
     );
     expect(card(main, "Presence")).toHaveTextContent("Not one of the thin-bloods' Disciplines");
@@ -64,8 +65,27 @@ describe("Powers page: clan card", () => {
 
   it("a clan the app doesn't know", async () => {
     const main = await powers(withClan("Moonborn"));
-    expect(card(main, "Clan Disciplines")).toHaveTextContent("Your clan isn't one the app knows, so it can't say which Disciplines are in clan.");
+    expect(card(main, "Common Disciplines")).toHaveTextContent("Your clan isn't one the app knows, so it can't say which Disciplines are in clan.");
     expect(main).not.toHaveTextContent("Out of clan");
+  });
+});
+
+describe("Powers page: a predator type's Disciplines (1.14 patch)", () => {
+  const typed = (type: string, text = MARGUERITE) => `${text.replace(/^predator_type:.*\n/m, "")}\npredator_type: ${type}\n`;
+  const lines = (main: HTMLElement) => [...card(main, "Common Disciplines").querySelectorAll(".clan-l")].map((p) => p.textContent);
+
+  it.each([
+    ["Sandman", "Sandman: Auspex or Obfuscate"],
+    ["sandman", "Sandman: Auspex or Obfuscate"],
+    ["Bagger", "Bagger: Blood Sorcery (Tremere or Banu Haqim only), Oblivion (Hecata only) or Obfuscate"],
+  ])("%s adds its own line", async (type, line) => {
+    expect(lines(await powers(typed(type)))).toEqual(["In clan: Auspex · Celerity · Presence", line]);
+  });
+  it.each(["Velvet Shadow", ""])("no line for %j", async (type) => {
+    expect(lines(await powers(typed(type)))).toEqual(["In clan: Auspex · Celerity · Presence"]);
+  });
+  it("joins the Caitiff wording", async () => {
+    expect(lines(await powers(typed("Sandman", withClan("Caitiff"))))).toEqual(["Caitiff have no in-clan Disciplines. Any can be learned.", "Sandman: Auspex or Obfuscate"]);
   });
 });
 

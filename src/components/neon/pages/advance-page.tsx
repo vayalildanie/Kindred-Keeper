@@ -1,4 +1,5 @@
 import { TRAIT_COSTS, priceChanges, totalCost, type Purchase } from "@/lib/rules/xp";
+import { FoldCard } from "../fold-card";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useLockGuard } from "../use-lock-guard";
@@ -82,7 +83,7 @@ export function AdvancePage({ active }: PageProps) {
             )}
           </Card>
         )}
-        <Card title="Trait costs" className="s12">
+        <FoldCard title="Trait costs" hint="what each raise costs" storageKey="kk.traitCosts" className="s12">
           <table className="costs">
             <thead>
               <tr>
@@ -102,7 +103,7 @@ export function AdvancePage({ active }: PageProps) {
               ))}
             </tbody>
           </table>
-        </Card>
+        </FoldCard>
       </div>
     </>
   );

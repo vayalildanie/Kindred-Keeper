@@ -36,6 +36,10 @@ describe("predator types reference (1.09)", () => {
     });
   });
 
+  it("Roadside Killer's flaw has its dot (1.14 patch)", () => {
+    expect(findPredatorType("Roadside Killer")?.flaws).toEqual(["Prey Exclusion (locals, 1 dot)"]);
+  });
+
   it("matches ignoring case and outer whitespace only, and leaves unknown as null", () => {
     expect(findPredatorType(" sandMAN ")?.name).toBe("Sandman");
     expect(findPredatorType("Sandman")?.name).toBe("Sandman");

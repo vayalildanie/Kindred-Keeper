@@ -91,7 +91,8 @@ describe("its dots (1.14)", () => {
     expect(within(dialog()).getByRole("img", { name: "3 dots" })).toBeInTheDocument();
     for (let i = 0; i < 3; i++) await press("More dots");
     expect(within(dialog()).getByRole("button", { name: "More dots" })).toBeDisabled();
-    expect(dialog()).toHaveTextContent("6 dots, the most");
+    expect(dialog()).toHaveTextContent("6 dots");
+    expect(dialog()).not.toHaveTextContent("the most");
     expect(dialog()).toContainElement(document.activeElement as HTMLElement);
     for (let i = 0; i < 5; i++) await press("Fewer dots");
     expect(within(dialog()).getByRole("button", { name: "Fewer dots" })).toBeDisabled();

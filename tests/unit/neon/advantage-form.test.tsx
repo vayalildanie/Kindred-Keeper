@@ -186,7 +186,8 @@ describe("thin-blood merits and flaws, and up to 6 dots (1.14)", () => {
     await userEvent.type(field("Advantages", "Name"), "Haven");
     for (let i = 0; i < 5; i++) await press("Advantages", "More dots");
     expect(within(card("Advantages")).getByRole("button", { name: "More dots" })).toBeDisabled();
-    expect(card("Advantages")).toHaveTextContent("6 dots, the most");
+    expect(card("Advantages")).toHaveTextContent("6 dots");
+    expect(card("Advantages")).not.toHaveTextContent("the most");
     await press("Advantages", "Add");
     expect(loadText(key)).toContain("  Haven: 6\n");
   });

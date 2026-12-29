@@ -44,11 +44,10 @@ describe("the Generation card on Powers (1.14)", () => {
     expect(card()).toHaveTextContent("Thin-bloods always have Blood Potency 0.");
   });
 
-  it("editing: the list, each with its Blood Potency, and choosing one", async () => {
+  it("editing: the list, by name only, and choosing one", async () => {
     await powers();
     expect(options()).toHaveLength(14);
-    expect(options().slice(0, 2)).toEqual(["Not set", "4th · Blood Potency 5 to 10"]);
-    expect(options().at(-1)).toBe("16th · Blood Potency 0");
+    expect(options()).toEqual(["Not set", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th"]);
     expect(list()).toHaveValue("10");
     await userEvent.selectOptions(list()!, "8");
     expect(card()).toHaveTextContent("Blood Potency 2 to 6");
@@ -59,10 +58,10 @@ describe("the Generation card on Powers (1.14)", () => {
 
   it("editing a thin-blood: 14th to 16th, and an older one as written", async () => {
     await powers({ clan: "Thin-blood", gen: "12", bp: "0" });
-    expect(options()).toEqual(["Not set", "12th · outside the thin-blood range", "14th · Blood Potency 0", "15th · Blood Potency 0", "16th · Blood Potency 0"]);
+    expect(options()).toEqual(["Not set", "12th · outside the thin-blood range", "14th", "15th", "16th"]);
     expect(list()).toHaveValue("12");
     await userEvent.selectOptions(list()!, "15");
-    expect(options()).toEqual(["Not set", "14th · Blood Potency 0", "15th · Blood Potency 0", "16th · Blood Potency 0"]);
+    expect(options()).toEqual(["Not set", "14th", "15th", "16th"]);
   });
 
   it("spending: fixed, and says why", async () => {

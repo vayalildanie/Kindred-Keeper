@@ -165,7 +165,7 @@ predator_types:
     advantages:
       - Migrating Herd (2 additional dots)
     flaws:
-      - Prey Exclusion (locals)
+      - Prey Exclusion (locals, 1 dot)
 
   - name: Grim Reaper
     description: Feeds on people nearing death. Hospitals and hospices feature prominently in this vampire's unlife.

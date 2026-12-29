@@ -98,7 +98,7 @@ export function DotStepper({ value, onChange }: { value: number; onChange(v: num
       <button ref={more} type="button" aria-label="More dots" disabled={value >= ADVANTAGE_DOTS_MAX} onClick={() => step(value + 1)}>
         +
       </button>
-      {value > 0 && <span className="hint">{value >= ADVANTAGE_DOTS_MAX ? `${dotsText(value)}, the most` : dotsText(value)}</span>}
+      {value > 0 && <span className="hint">{dotsText(value)}</span>}
     </div>
   );
 }

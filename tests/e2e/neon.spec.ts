@@ -219,7 +219,7 @@ test("Powers: the clan card, and a dots tap that undo takes back", async ({ page
   await toggleLock(page);
   await go(page, "Powers");
   const main = page.getByRole("main");
-  await expect(main.getByRole("region", { name: "Clan Disciplines" })).toContainText("In clan: Auspex · Celerity · Presence.");
+  await expect(main.getByRole("region", { name: "Common Disciplines" })).toContainText("In clan: Auspex · Celerity · Presence");
   await main.getByRole("button", { name: "Set Presence to 3" }).click();
   // 1.05 part B: a new dot asks for its power; closing leaves it to choose later.
   await page.getByRole("dialog", { name: /Choose a Presence power/ }).getByRole("button", { name: "Close" }).click();
@@ -1395,7 +1395,7 @@ test("v1.14: a tap on a Discipline's name joins the roll, and the reference card
   await expectNoHorizontalScroll(page);
   await input(page).fill("");
 
-  for (const [name, on] of [["Command Shortcuts", "Core"], ["Command Key", "More"]]) {
+  for (const [name, on] of [["Command Shortcuts", "Core"], ["Command Key", "More"], ["Trait costs", "Advance"]]) {
     await go(page, on);
     const heading = main(page).getByRole("region", { name }).getByRole("button", { name });
     await heading.click();
@@ -1438,7 +1438,8 @@ test("v1.14: change an advantage's name and dots, then its dots while spending",
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
   for (let i = 0; i < 3; i++) await dialog.getByRole("button", { name: "More dots" }).click();
   await expect(dialog.getByRole("status")).toHaveText("3 → 6 dots costs 9 XP · 0 XP left");
-  await expect(dialog).toContainText("6 dots, the most");
+  await expect(dialog).toContainText("6 dots");
+  await expect(dialog).not.toContainText("the most");
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   await dialog.getByRole("button", { name: "Close" }).click();
   await go(page, "Advance");
