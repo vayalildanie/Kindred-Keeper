@@ -31,7 +31,14 @@ export function AdvantageEditor(props: { section: AdvantageSection; name: string
 
   function change(part: { name?: string; dots?: number }): boolean {
     const ok = actions.editAdvantage(section, name, part);
-    setProblem(ok ? null : "Your file writes this in a shape the app can't change. Export, fix it in a text editor, then import.");
+    const twice = sheet[section].filter((a) => a.name.toLowerCase() === name.toLowerCase()).length > 1;
+    setProblem(
+      ok
+        ? null
+        : twice
+          ? `Your file lists ${name} more than once. Export, rename one in a text editor, then import.`
+          : "Your file writes this in a shape the app can't change. Export, fix it in a text editor, then import.",
+    );
     return ok;
   }
   function saveName() {

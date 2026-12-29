@@ -89,7 +89,7 @@ export function editAdvantage(text: string, section: AdvantageSection, name: str
   if (!next.name) throw new Error("An advantage needs a name");
   if (list.some((a, i) => i !== at && a.name.toLowerCase() === next.name.toLowerCase())) throw new Error(`${next.name} is already in ${section}`);
 
-  if (change.dots !== undefined) writePath(s, [section, keyText(pair), ...(isMap(pair.value) ? ["dots"] : [])], String(next.dots));
+  if (change.dots !== undefined) writePath(s, [section, keyText(pair), ...(isMap(pair.value) ? ["dots"] : [])], String(next.dots), pair);
   if (change.name !== undefined) {
     const [from, to] = (entryNamed(s, section, name).pair.key as Node).range!;
     splice(s, from, to - from, yamlText(next.name));

@@ -36,6 +36,12 @@ describe("predator types reference (1.09)", () => {
     });
   });
 
+  it("spells Iron Gullet one way (1.14 patch)", () => {
+    const all = PREDATOR_TYPES.flatMap((p) => [...p.advantages, ...p.flaws]);
+    expect(all.filter((t) => /iron.?gullet/i.test(t)).every((t) => t.includes("Iron Gullet"))).toBe(true);
+    expect(all.filter((t) => t.includes("Iron Gullet"))).toHaveLength(2);
+  });
+
   it("Roadside Killer's flaw has its dot (1.14 patch)", () => {
     expect(findPredatorType("Roadside Killer")?.flaws).toEqual(["Prey Exclusion (locals, 1 dot)"]);
   });

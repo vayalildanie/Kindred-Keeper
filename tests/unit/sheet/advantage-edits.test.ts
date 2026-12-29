@@ -210,3 +210,22 @@ describe("editAdvantage (1.14)", () => {
     expect(list(t, "merits")).toEqual([{ name: "Day Drinker", dots: 1, from: "thin_blood", note: null }]);
   });
 });
+
+describe("editAdvantage: spellings that differ by a space, hyphen or underscore (1.14 patch)", () => {
+  const TWO = wrap("merits:\n  Iron Gullet: 3  # first\n  Iron-Gullet: 1  # second\n  Iron_Gullet: { dots: 2, note: x }\n  iron gullet s: { note: y }\n  iron-gullet s: { note: z }  # last\n");
+  test.each([
+    ["Iron Gullet", "Iron Gullet: 3  # first", "Iron Gullet: 5  # first"],
+    ["Iron-Gullet", "Iron-Gullet: 1  # second", "Iron-Gullet: 5  # second"],
+    ["Iron_Gullet", "{ dots: 2, note: x }", "{ dots: 5, note: x }"],
+    ["iron-gullet s", "{ note: z }  # last", "{ note: z, dots: 5 }  # last"],
+  ])("%s: only its own dots change", (name, from, to) => {
+    expect(editAdvantage(TWO, "merits", name, { dots: 5 })).toBe(TWO.replace(from, to));
+  });
+  test("a blank value beside its twin", () => {
+    const text = wrap("merits:\n  Iron Gullet: 3\n  Iron-Gullet:  # none yet\n");
+    expect(editAdvantage(text, "merits", "Iron-Gullet", { dots: 2 })).toBe(text.replace("Iron-Gullet:  #", "Iron-Gullet: 2  #"));
+  });
+  test("name and dots together", () => {
+    expect(editAdvantage(TWO, "merits", "Iron-Gullet", { name: "Bond", dots: 4 })).toBe(TWO.replace("Iron-Gullet: 1", "Bond: 4"));
+  });
+});

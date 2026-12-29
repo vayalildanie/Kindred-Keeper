@@ -189,3 +189,14 @@ describe("while spending (1.14)", () => {
     expect(price()).toBe("Flaws cost no XP and give none back. · 30 XP left");
   });
 });
+
+describe("one name, listed twice in capitals and small letters (1.14 patch)", () => {
+  it("can't be edited, and the message says why", async () => {
+    key = seedMarguerite(MARGUERITE.replace("  Resources: 2", "  haven: 1\n  Haven: 2"));
+    const before = loadText(key);
+    await edit("Haven");
+    await press("More dots");
+    expect(within(dialog()).getByRole("alert")).toHaveTextContent("Your file lists Haven more than once. Export, rename one in a text editor, then import.");
+    expect(loadText(key)).toBe(before);
+  });
+});

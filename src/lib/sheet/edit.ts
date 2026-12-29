@@ -112,12 +112,15 @@ export function insertSection(text: string, key: string, block: string): string 
   return done(s);
 }
 
-/** Sets a value at a canonical key path, creating missing maps and keys. */
-export function writePath(s: Source, path: string[], value: string): void {
+/**
+ * Sets a value at a canonical key path, creating missing maps and keys. `entry` is the pair to use for `path[1]`, for a
+ * section where two names read as the same key ("Iron Gullet", "Iron-Gullet").
+ */
+export function writePath(s: Source, path: string[], value: string, entry?: Pair): void {
   const doc = parseDocument(s.text, { version: "1.2", uniqueKeys: true });
   let map = doc.contents as YAMLMap;
   for (let i = 0; i < path.length; i++) {
-    const pair = find(map, path[i]);
+    const pair = i === 1 && entry ? entry : find(map, path[i]);
     const rest = path.slice(i + 1);
     const last = rest.length === 0;
 
