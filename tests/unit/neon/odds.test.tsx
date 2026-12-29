@@ -67,7 +67,7 @@ describe("the odds in About to roll (v1.12)", () => {
     await toMore();
     expect(oddsSwitch()).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("On: About to Roll shows your chances out of 100 when the roll has a difficulty.")).toBeInTheDocument();
-    expect(screen.getAllByRole("switch").map((s) => s.textContent)).toEqual(["Toggle Dice Symbols", "Calculate the odds", "Include Receipts"]);
+    expect(screen.getAllByRole("switch").map((s) => s.textContent)).toEqual(["Toggle Dice Symbols", "Calculate the odds", "Notes on Your File", "Include Receipts"]);
     await userEvent.click(oddsSwitch());
     expect(oddsSwitch()).toHaveAttribute("aria-checked", "false");
     expect(screen.getByText("Off: About to Roll shows the dice only.")).toBeInTheDocument();

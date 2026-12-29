@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { Warning } from "@/lib/sheet/types";
+import { useFileNotes } from "./use-file-notes";
 
 /** A card whose heading names it as a region (so pages are navigable by heading). */
 export function Card({ title, className = "", file, aside, children }: { title: ReactNode; className?: string; file?: boolean; aside?: ReactNode; children: ReactNode }) {
@@ -41,9 +42,10 @@ export function OwnDots({ value }: { value: number }) {
   );
 }
 
-/** Anything the reader warned about, in plain words. Nothing when there are no warnings. */
+/** Anything the reader warned about, in plain words. Nothing when there are no warnings, or when More turns the notes off (2.0). */
 export function FileNotes({ warnings }: { warnings: Warning[] }) {
-  if (warnings.length === 0) return null;
+  const notes = useFileNotes();
+  if (!notes.on || warnings.length === 0) return null;
   return (
     <Card title="Notes on your file" className="s12">
       <ul className="lst">

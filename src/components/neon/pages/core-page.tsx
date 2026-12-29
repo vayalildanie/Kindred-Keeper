@@ -8,6 +8,7 @@ import { cycleBox } from "@/lib/rules/ratings";
 import { countsFromTrack, trackFromCounts } from "@/lib/rules/vitals";
 import { DiceKey } from "../dice-key";
 import { FoldCard } from "../fold-card";
+import { FileNotes } from "../read-only";
 import { MiniReceipt } from "../receipt";
 import { ReceiptList } from "../receipt-list";
 import { Dots, PageHead, ReceiptsToggle, type PageProps } from "../page-parts";
@@ -319,6 +320,7 @@ export function CorePage(props: PageProps) {
         <HumanityCard active={active} />
         <TraitCard {...props} locked={locked} title="Attributes" note="9 attributes" group="attributes" keys={ATTRIBUTES} />
         <TraitCard {...props} locked={locked} title="Skills" note="27 skills" group="skills" keys={SKILLS} onEdit={locked ? undefined : setSkill} />
+        <FileNotes warnings={active.warnings} />
         <ShortcutsCard />
       </div>
       {!locked && skill !== null && (

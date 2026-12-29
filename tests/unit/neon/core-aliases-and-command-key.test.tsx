@@ -28,12 +28,14 @@ describe("Core page: Command Shortcuts reference card and mobile empty-receipt h
     expect(latest).not.toHaveTextContent("dex + stealth");
   });
 
-  it("renders the Command Shortcuts card at the very bottom of Core (directly after Skills)", () => {
+  it("renders the Command Shortcuts card at the very bottom of Core (after Skills, with only the file notes between)", () => {
     render(<NeonShell />);
     const skills = within(main()).getByRole("heading", { name: "Skills" }).closest("section");
     const aliases = within(main()).getByRole("region", { name: "Command Shortcuts" });
     expect(skills).not.toBeNull();
-    expect(skills!.nextElementSibling).toBe(aliases);
+    const notes = within(main()).getByRole("region", { name: "Notes on your file" });
+    expect(skills!.nextElementSibling).toBe(notes);
+    expect(notes.nextElementSibling).toBe(aliases);
     expect(aliases.nextElementSibling).toBeNull();
     // 1.14: its old name is gone.
     expect(main()).not.toHaveTextContent("Aliases");

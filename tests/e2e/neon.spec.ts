@@ -1563,3 +1563,20 @@ test("v2.0: a whole character survives play, editing, an export, an empty browse
   expect(await pages()).toEqual(before);
   expect(await download()).toBe(exported);
 });
+
+test("v2.0: notes on Core, and the switch on More turns them off for good", async ({ page }) => {
+  await withMarguerite(page);
+  const block = page.getByRole("region", { name: "Notes on your file" });
+  await go(page, "Core");
+  await expect(block).toContainText("Obfuscate is out of clan for Toreador");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await go(page, "More");
+  const sw = page.getByRole("switch", { name: "Notes on Your File" });
+  await expect(sw).toBeChecked();
+  await sw.click();
+  await expect(sw).not.toBeChecked();
+  await page.reload();
+  await go(page, "Core");
+  await expect(page.getByRole("heading", { name: /^Skills/ })).toBeVisible();
+  await expect(block).toHaveCount(0);
+});

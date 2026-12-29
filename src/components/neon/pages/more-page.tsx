@@ -12,6 +12,7 @@ import { FoldCard } from "../fold-card";
 import { PageHead, type PageProps } from "../page-parts";
 import { Card } from "../read-only";
 import { useDiceSymbols } from "../use-dice-symbols";
+import { useFileNotes } from "../use-file-notes";
 import { useOdds } from "../use-odds";
 import { useIncludeReceipts } from "../use-include-receipts";
 import { useLockGuard } from "../use-lock-guard";
@@ -199,6 +200,7 @@ export function MorePage({ active }: PageProps) {
   const lockGuard = useLockGuard(active);
   const diceSymbols = useDiceSymbols();
   const odds = useOdds();
+  const fileNotes = useFileNotes();
   const includeReceipts = useIncludeReceipts();
   // No files in or out while spending experience (1.05): the session is one receipt, closed by switching it off.
   const spending = active.spending !== null;
@@ -331,7 +333,7 @@ export function MorePage({ active }: PageProps) {
           {message?.kind === "ok" && (
             <div role="status">
               <p className="hint">{message.text}</p>
-              {message.notes.length > 0 && (
+              {fileNotes.on && message.notes.length > 0 && (
                 <ul className="lst">
                   {message.notes.map((n, i) => (
                     <li key={i} className="note">
@@ -390,6 +392,17 @@ export function MorePage({ active }: PageProps) {
             {odds.on
               ? "On: About to Roll shows your chances out of 100 when the roll has a difficulty."
               : "Off: About to Roll shows the dice only."}
+          </p>
+          <button type="button" role="switch" aria-checked={fileNotes.on} className="sw" onClick={fileNotes.toggle}>
+            <span className="sw-track" aria-hidden="true">
+              <span className="sw-knob" />
+            </span>
+            Notes on Your File
+          </button>
+          <p className="hint">
+            {fileNotes.on
+              ? "On: Core, Powers and Story list anything in the file that doesn't fit the rules."
+              : "Off: these notes are hidden on this device, for every character. A file that can't be opened still says why."}
           </p>
           <button type="button" role="switch" aria-checked={includeReceipts.on} className="sw" onClick={includeReceipts.toggle}>
             <span className="sw-track" aria-hidden="true">
