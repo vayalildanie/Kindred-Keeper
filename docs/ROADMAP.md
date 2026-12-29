@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch built on branch `v1.14-patch`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -87,7 +87,7 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch built on b
 
 ## Done
 
-- [x] **1.14 patch (2026-12-28, built on branch `v1.14-patch`):** advantages add and flaws subtract in a roll, by tap on Story or by name;
+- [x] **1.14 patch (2026-12-28, live):** advantages add and flaws subtract in a roll, by tap on Story or by name;
   Common Disciplines names the predator type's Disciplines; Trait costs fold; shorter generation list and dot wording; each spelling of a
   name can be edited; Blood Potency buttons keep keyboard focus. Spec: `docs/superpowers/specs/2026-12-28-v1.14-patch-design.md`,
   plan: `docs/superpowers/plans/2026-12-28-v1.14-patch.md`.

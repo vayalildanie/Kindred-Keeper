@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-28 (1.14 live on `main`; its patch built on branch `v1.14-patch`). Repo:
+Updated 2026-12-28 (1.14 live on `main`; its patch too). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -127,7 +127,7 @@ the Dark Pack.
   (`disciplineRollName`), advantages and flaws renamed and re-dotted in place, 1 to 6 (`editAdvantage`, `advantage-editor.tsx`),
   specialty limits and prices (`nextSpecialtyCost`), folding reference cards (`use-fold.ts`), the predator description beside its
   name, and `templates/examples/danny-v.yaml`. `sheet: 1.05`–`1.14` files all open.
-- **1.14 patch** (2026-12-28, built on branch `v1.14-patch`; spec `docs/superpowers/specs/2026-12-28-v1.14-patch-design.md`, plan
+- **1.14 patch** (2026-12-28, live; spec `docs/superpowers/specs/2026-12-28-v1.14-patch-design.md`, plan
   `docs/superpowers/plans/2026-12-28-v1.14-patch.md`): advantages add and flaws subtract in a roll, by tap on Story or by name (`advantageRollName`,
   `resolvePoolTrait`), Common Disciplines with the predator type's own line, Trait costs fold (`kk.traitCosts`), shorter wording, and
   `writePath` can be told which of two like-spelled entries to change. `sheet:` stays 1.14.
