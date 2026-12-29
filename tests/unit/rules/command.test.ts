@@ -789,3 +789,32 @@ describe("command words in any case (v1.08)", () => {
     ["Feed", { kind: "feed", amount: 1 }],
   ])("%s", (input, expected) => expect(parse(input)).toEqual(expected));
 });
+
+describe("advantages add and flaws subtract (1.14 patch)", () => {
+  const one = (name: string, dots: number) => ({ name, dots, from: null, note: null });
+  const with1 = (resolve: number, flaw: [string, number]): Sheet => ({
+    ...sheet,
+    attributes: { ...sheet.attributes, resolve },
+    tracking: { ...sheet.tracking, hunger: 0 },
+    merits: [],
+    backgrounds: [one("Haven", 2)],
+    loresheets: [],
+    flaws: [one(...flaw)],
+  });
+
+  it("names each with its dots, the flaw as a penalty", () => {
+    const sh = with1(3, ["Prey Exclusion (Mortals)", 1]);
+    expect(parse("(resolve, haven, prey exclusion) diff 2", sh)).toEqual({
+      kind: "roll",
+      pool: 4,
+      parts: [{ label: "Resolve 3", n: 3 }, { label: "Haven 2", n: 2 }, { label: "Prey Exclusion (Mortals) −1", n: -1 }],
+      difficulty: 2,
+    });
+    expect(planPool("(resolve, haven, prey exclusion) diff 2", sh)).toMatchObject({ total: 4, parts: ["Resolve 3", "Haven 2", "Prey Exclusion (Mortals) −1"] });
+  });
+  it.each(["(resolve, enemy)", "(enemy)", "(enemy, resolve)"])("%s never drops below 1 die", (line) => {
+    const sh = with1(1, ["Enemy", 3]);
+    expect(parse(line, sh)).toMatchObject({ kind: "roll", pool: 1 });
+    expect(planPool(line, sh)?.total).toBe(1);
+  });
+});

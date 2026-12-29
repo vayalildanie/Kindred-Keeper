@@ -152,8 +152,10 @@ function parsePool(
     const res = resolvePoolTrait(tok, sheet);
     if (!res.ok) throw new CommandError(res.message);
     const t = res.trait;
-    rawPool += t.dots;
-    parts.push({ label: `${t.label} ${t.dots}`, n: t.dots });
+    // A flaw is a penalty; parseMarked keeps the pool at 1 die or more.
+    const n = t.kind === "flaw" ? -t.dots : t.dots;
+    rawPool += n;
+    parts.push({ label: `${t.label} ${n < 0 ? "−" : ""}${t.dots}`, n });
     if (t.kind === "skill") skillKeys.push(t.key);
   }
   return { rawPool, parts, skillKeys };

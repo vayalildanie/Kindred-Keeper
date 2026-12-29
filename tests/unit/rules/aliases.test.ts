@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   ATTRIBUTE_ALIASES,
   SKILL_ALIASES,
+  advantageRollName,
   completePoolToken,
   disciplineRollName,
   expandSkillToken,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/rules/aliases";
 import { ATTRIBUTES, DISCIPLINES, SKILLS } from "@/lib/sheet/names";
 import { readSheet } from "@/lib/sheet/read";
-import type { Sheet } from "@/lib/sheet/types";
+import type { Advantage, Sheet } from "@/lib/sheet/types";
 
 function loadFixtureSheet(): Sheet {
   const raw = readFileSync(join(process.cwd(), "schema/sheet-fixtures/full-toreador/input.yaml"), "utf8");
@@ -287,5 +288,87 @@ describe("disciplineRollName: what a tap on a Discipline writes (1.14)", () => {
   it("null when the roll line would read something else", () => {
     expect(homemade("Awareness", "awareness")).toBeNull();
     for (const label of ["Fire, Walk", "Fire (Walk)", "Fire + Walk", "Fire; Walk"]) expect(homemade(label, "fire_walk")).toBeNull();
+  });
+});
+
+type Lists = Partial<Record<"merits" | "backgrounds" | "loresheets" | "flaws", Record<string, number>>>;
+/** The fixture's sheet with only these advantages and flaws. */
+function withLists(lists: Lists): Sheet {
+  const of = (o: Record<string, number> = {}): Advantage[] => Object.entries(o).map(([name, dots]) => ({ name, dots, from: null, note: null }));
+  return { ...sheet, merits: of(lists.merits), backgrounds: of(lists.backgrounds), loresheets: of(lists.loresheets), flaws: of(lists.flaws) };
+}
+const read = (word: string, sh: Sheet) => {
+  const r = resolvePoolTrait(word, sh);
+  return r.ok ? `${r.trait.kind}: ${r.trait.label} ${r.trait.dots}` : r.message;
+};
+
+describe("advantages and flaws in a pool (1.14 patch)", () => {
+  const full = withLists({
+    merits: { "Iron Gullet": 3 },
+    backgrounds: { Haven: 2 },
+    loresheets: { "Week of Nightmares": 1 },
+    flaws: { "Prey Exclusion (Mortals)": 1 },
+  });
+  it.each([
+    ["haven", "advantage: Haven 2"],
+    ["HAVEN", "advantage: Haven 2"],
+    ["iron gullet", "advantage: Iron Gullet 3"],
+    ["iron-gullet", "advantage: Iron Gullet 3"],
+    ["week of nightmares", "advantage: Week of Nightmares 1"],
+    ["prey exclusion", "flaw: Prey Exclusion (Mortals) 1"],
+    ["hav", 'I don\'t know "hav"'],
+    ["prey exclusion mortals", 'I don\'t know "prey exclusion mortals"'],
+    ["mortals", 'I don\'t know "mortals"'],
+  ])("%s", (word, says) => expect(read(word, full)).toBe(says));
+
+  it("an older meaning wins", () => {
+    const sh = withLists({ merits: { Occult: 4, Str: 4, Presence: 4 } });
+    expect(read("occult", sh)).toBe(`skill: Occult ${sheet.skills.occult}`);
+    expect(read("str", sh)).toBe(`attribute: Strength ${sheet.attributes.strength}`);
+    expect(read("presence", sh)).toMatch(/^discipline: Presence/);
+  });
+
+  it("two spellings: the standard one, whichever comes first", () => {
+    expect(read("haven", withLists({ backgrounds: { haven: 1, Haven: 2 } }))).toBe("advantage: Haven 2");
+    expect(read("haven", withLists({ backgrounds: { Haven: 2, haven: 1 } }))).toBe("advantage: Haven 2");
+    expect(read("iron gullet", withLists({ merits: { "Iron-Gullet": 1, "Iron Gullet": 3 } }))).toBe("advantage: Iron Gullet 3");
+    // A hyphen inside the brackets is part of the note, not of the spelling.
+    expect(read("mask", withLists({ merits: { mask: 1, "Mask (half-made)": 2 } }))).toBe("advantage: Mask (half-made) 2");
+  });
+  it("otherwise the first listed: merits, backgrounds, loresheets, flaws", () => {
+    expect(read("haven", withLists({ merits: { haven: 1 }, backgrounds: { haven: 2 } }))).toBe("advantage: haven 1");
+    expect(read("contacts", withLists({ backgrounds: { "Contacts (Police)": 1, "Contacts (Press)": 2 } }))).toBe("advantage: Contacts (Police) 1");
+  });
+});
+
+describe("advantageRollName: what a tap on an advantage or flaw writes (1.14 patch)", () => {
+  /** What each entry on the sheet writes, by name. */
+  const names = (lists: Lists) => {
+    const sh = withLists(lists);
+    return Object.fromEntries([...sh.merits, ...sh.backgrounds, ...sh.loresheets, ...sh.flaws].map((a) => [a.name, advantageRollName(a, sh)]));
+  };
+  it("its name in small letters, without what is in brackets", () => {
+    expect(names({ backgrounds: { Haven: 2, "Fame, Local; Old + New": 1, "Allies (Police) in Paris": 1 }, flaws: { "Prey Exclusion (Mortals)": 1 } })).toEqual({
+      Haven: "haven",
+      "Fame, Local; Old + New": "fame local old new",
+      "Allies (Police) in Paris": "allies in paris",
+      "Prey Exclusion (Mortals)": "prey exclusion",
+    });
+  });
+  it("its number when another entry holds the name, less for a flaw", () => {
+    expect(names({ backgrounds: { haven: 1, Haven: 2 } })).toEqual({ haven: "1", Haven: "haven" });
+    expect(names({ backgrounds: { "Contacts (Police)": 1, "Contacts (Press)": 2 } })).toEqual({ "Contacts (Police)": "contacts", "Contacts (Press)": "2" });
+    expect(names({ flaws: { "Prey Exclusion (Mortals)": 1, "Prey Exclusion (Locals)": 1 } })).toEqual({
+      "Prey Exclusion (Mortals)": "prey exclusion",
+      "Prey Exclusion (Locals)": "-1",
+    });
+  });
+  it("tells apart the same name and dots in two lists", () => {
+    const sh = withLists({ merits: { Mask: 1 }, flaws: { Mask: 1 } });
+    expect(advantageRollName(sh.merits[0], sh)).toBe("mask");
+    expect(advantageRollName(sh.flaws[0], sh)).toBe("-1");
+  });
+  it("null when it has no dots, no name to type, or the line would read something else", () => {
+    expect(names({ merits: { Haven: 0, Occult: 2, Str: 2, "3": 2, "+": 2, "(Mortals)": 2 } })).toEqual({ Haven: null, Occult: null, Str: null, "3": null, "+": null, "(Mortals)": null });
   });
 });

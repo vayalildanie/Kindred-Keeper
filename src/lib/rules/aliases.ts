@@ -3,7 +3,7 @@
  * live skill auto-expansion, and Tab completion inside parenthesized pools (v1.07).
  */
 import { ATTRIBUTES, DISCIPLINES, SKILLS, canonicalKey } from "@/lib/sheet/names";
-import type { Discipline, Sheet } from "@/lib/sheet/types";
+import type { Advantage, Discipline, Sheet } from "@/lib/sheet/types";
 
 export interface TraitAliasEntry {
   key: string;
@@ -16,7 +16,8 @@ export interface ResolvedTrait {
   key: string;
   label: string;
   dots: number;
-  kind: "attribute" | "skill" | "discipline";
+  /** A flaw's dots are a penalty: the pool takes them away (1.14 patch). */
+  kind: "attribute" | "skill" | "discipline" | "advantage" | "flaw";
 }
 
 const COLLISION_SKILLS = new Set(["intimidation", "performance", "persuasion", "streetwise"]);
@@ -44,11 +45,31 @@ export const SKILL_ALIASES: readonly TraitAliasEntry[] = SKILLS.map((key) => {
   };
 });
 
+/** A name without its brackets: "Prey Exclusion (Mortals)" is "Prey Exclusion", and "(Mortals)" is a note on it. */
+const withoutNote = (name: string): string => name.replace(/\([^()]*\)/g, " ").trim();
+
+/** How an advantage or flaw is written in the roll line: small letters, with the characters a pool uses as spaces. */
+const rollWords = (name: string): string =>
+  withoutNote(name)
+    .toLowerCase()
+    .replace(/[\s,()+;_-]+/g, " ")
+    .trim();
+
+/** The advantage or flaw a roll name means: the standard spelling ("Haven", "Iron Gullet") if there is one, else the first listed. */
+function advantageNamed(word: string, sheet: Sheet): Advantage | null {
+  const want = rollWords(word);
+  if (!want) return null;
+  const hits = [...sheet.merits, ...sheet.backgrounds, ...sheet.loresheets, ...sheet.flaws].filter((a) => rollWords(a.name) === want);
+  return hits.find((a) => /^\p{Lu}[^-_]*$/u.test(withoutNote(a.name))) ?? hits[0] ?? null;
+}
+
 /**
  * Resolves a single trait token inside a parenthesized dice pool against `sheet`.
  * - Attributes resolve by exact full name or exact 3-letter alias (`str`..`res`).
  * - Skills resolve by exact full name or unambiguous prefix of length >= `minPrefix`.
  * - Disciplines resolve ONLY by exact canonical name (never by prefix).
+ * - Merits, backgrounds, loresheets and flaws come last, by full name without its brackets, so they never change what
+ *   an older name or alias means (1.14 patch).
  */
 export function resolvePoolTrait(
   word: string,
@@ -131,6 +152,14 @@ export function resolvePoolTrait(
     };
   }
 
+  const entry = advantageNamed(trimmed, sheet);
+  if (entry) {
+    return {
+      ok: true,
+      trait: { key: rollWords(entry.name), label: entry.name, dots: entry.dots, kind: sheet.flaws.includes(entry) ? "flaw" : "advantage" },
+    };
+  }
+
   if (w === "per") {
     return { ok: false, message: '"per" could be performance or persuasion' };
   }
@@ -189,4 +218,17 @@ export function disciplineRollName(d: Discipline, sheet: Sheet): string | null {
   const name = d.label.toLowerCase();
   const read = resolvePoolTrait(name, sheet);
   return read.ok && read.trait.kind === "discipline" && read.trait.key === d.key ? name : null;
+}
+
+/**
+ * What a tap on an advantage or flaw writes in the roll line (1.14 patch): its name, or its number (below 0 for a flaw)
+ * when another entry holds that name. Null when it has no dots or no name to type, or the line would read something else.
+ */
+export function advantageRollName(a: Advantage, sheet: Sheet): string | null {
+  const name = rollWords(a.name);
+  if (a.dots <= 0 || !name || /^\d+$/.test(name)) return null;
+  const read = resolvePoolTrait(name, sheet);
+  if (!read.ok || (read.trait.kind !== "advantage" && read.trait.kind !== "flaw")) return null;
+  if (advantageNamed(name, sheet) === a) return name;
+  return String(sheet.flaws.includes(a) ? -a.dots : a.dots);
 }
