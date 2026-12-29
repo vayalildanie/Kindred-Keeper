@@ -39,8 +39,8 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Arch
 - [x] **Tests** (`superpowers/specs/2026-12-28-v2.0-testing-design.md`): rolls, commands, experience and character files, as
   under Test method. They found one bug, live in 1.14 and fixed on the branch: `undo` and `redo` lost the superficial number
   after damage turned superficial boxes aggravated.
-- [ ] **File notes** (`superpowers/specs/2026-12-28-v2.0-file-notes-design.md`): predator types, notes on Core, the switch on
-  More, a blank Thin-Blood, the template.
+- [x] **File notes** (`superpowers/specs/2026-12-28-v2.0-file-notes-design.md`): predator types, notes on Core, the switch on
+  More, a blank Thin-Blood, format 2.0 and the template.
 - [ ] **The move to `kindred-keeper.dev`** on Cloudflare: not designed yet. 2.0 is released with it.
 
 ## Later

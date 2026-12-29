@@ -6,6 +6,10 @@ Changes get auto-saved to your yaml, and a neon esthetic customized for each cla
 
 **Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
 
+**Version 2.0** (being built, not live yet). The notes on your file now know your predator type: a Discipline it offers no longer gets
+an out-of-clan note, and a missing specialty is pointed out. They show on Core too, and More can turn them off. A new character
+starts as a Thin-blood.
+
 **Version 1.14.** Generation now sets how low and how high Blood Potency can go, on Powers. Double-click or hold an
 advantage or flaw on Story to change its name or its dots, up to 6. A skill holds one specialty per dot (Craft up to 5), and
 you can buy them while spending XP. Tap a Discipline to add it to your roll. Character files marked `sheet: 1.05` to

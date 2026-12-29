@@ -28,7 +28,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-27 | `specs/2026-12-27-v1.13-specialties-convictions-design.md` (specialties on Core, maximums while locked, convictions, advantages and flaws; look: `docs/mockups/v1.13-look.html`) | `plans/2026-12-27-v1.13-specialties-convictions.md` | Done (1.13, live) |
 | 2026-12-28 | `specs/2026-12-28-v1.14-generation-dots-limits-design.md` (Blood Potency by generation, editing advantages and flaws, specialty limits and prices, Disciplines in rolls, folding cards; look: `docs/mockups/v1.14-look.html`) | `plans/2026-12-28-v1.14-generation-dots-limits.md` | Done (1.14, live) |
 | 2026-12-28 | `specs/2026-12-28-v1.14-patch-design.md` (advantages and flaws in rolls, Common Disciplines, folding Trait costs, wording) | `plans/2026-12-28-v1.14-patch.md` | Done (1.14 patch, live) |
-| 2026-12-28 | `specs/2026-12-28-v2.0-file-notes-design.md` (predator types in the file notes, notes on Core, the switch on More, template) | `plans/2026-12-28-v2.0-file-notes.md` | Approved; being built on `v2.0-file-notes` |
+| 2026-12-28 | `specs/2026-12-28-v2.0-file-notes-design.md` (predator types in the file notes, notes on Core, the switch on More, template) | `plans/2026-12-28-v2.0-file-notes.md` | Built on `v2.0-file-notes`, not live |
 | 2026-12-28 | `specs/2026-12-28-v2.0-testing-design.md` (testing strategy: rolls, experience, character files; the `undo` damage fix) | `plans/2026-12-28-v2.0-testing.md` | Built on `v2.0-file-notes`, not live |
 | 2026-12-24 | `specs/2026-12-24-connectivity-rooms-research.md` (rooms, shared commands, Google login on Firebase) | none | Research only; not scheduled |
 

@@ -216,6 +216,16 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     Disciplines" on Powers (was Clan Disciplines) also names the predator type's Disciplines; Trait costs fold; the generation list shows
     names only; "6 dots" has no "the most"; each spelling of a name (`Iron Gullet`, `Iron-Gullet`) can be edited; Blood Potency − / +
     keep keyboard focus at a limit.
+- **2.0 (built on `v2.0-file-notes`, not live: it is released with the move to `kindred-keeper.dev`):** specs
+  `docs/superpowers/specs/2026-12-28-v2.0-testing-design.md` and `2026-12-28-v2.0-file-notes-design.md`, plans of the same names
+  (`sheet: 1.05`–`1.14` and `2.0` files all open, `min: "1.05"`).
+  - **Notes on your file** (Core too, since 2.0, between Skills and Command Shortcuts): a Discipline the predator type offers gets no
+    out-of-clan note (it still costs the out-of-clan price), and a missing predator type specialty gets one
+    (`src/lib/predators/offers.ts`, from `docs/predator-types.yaml`; the Python reader does the same).
+  - **More → Settings → "Notes on Your File"** hides them on that device (`kk.fileNotes`), never in the character file.
+  - **A new character is a Thin-blood**, locked, with no notes. Leaving Thin-blood starts Blood Potency at 1.
+  - **`undo` and `redo` keep superficial damage** when damage turned boxes aggravated (lost in 1.14).
+  - **Tests:** a second copy of the V5 rules, random play, spending and file edits, deliberate breaks; see "Rules that bite".
 - **Not done yet:** character creation (tabled), Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
