@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-28 (1.14 live on `main`; its patch too). Repo:
+Updated 2026-12-29 (2.0 live on `main`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -11,7 +11,7 @@ moved from `Documents/kindredKeeper/Kindred-Keeper/` to `Documents/Kindred-Keepe
 A PWA character keeper for Vampire: The Masquerade 5th Edition. Each character is a hand-editable YAML file;
 the app reads it, lets you tap to change tracked values (Hunger, Health, Willpower, Humanity, dots, XP) and
 roll dice from a command line, and writes changes back into the same text without touching comments or layout.
-Installable and offline, hosted on GitHub Pages. Free and non-commercial: MIT for the original code, Paradox material under
+Installable and offline, hosted on GitHub Pages and Cloudflare. Free and non-commercial: MIT for the original code, Paradox material under
 the Dark Pack.
 
 ## Read first
@@ -19,11 +19,11 @@ the Dark Pack.
 `docs/AGENT-CONTEXT.md`.
 
 ## State
-- Live version **1.14** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
+- Live version **2.0** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
-- **2.0 is being built** on the local branch `v2.0-file-notes`; nothing of it is live. Built: the testing
-  strategy, a fix for `undo` losing superficial damage (still in live 1.14), and the file notes with format 2.0. `docs/ROADMAP.md`, "Version 2.0", has what is left.
-- Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
+- **2.0**: the testing strategy, a fix for `undo` losing superficial damage, and the file notes with format 2.0. Being finished:
+  `kindred-keeper.dev` (`docs/superpowers/specs/2026-12-29-v2.0-domain-design.md`).
+- Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys there and to Cloudflare after CI passes.
 - Checked 2026-12-29 for 2.0 on its branch: 106 Vitest files / 2,299 tests, lint 0 errors, types, the root and the Pages builds; Playwright
   194 passed, 46 skipped by design; Python 50 passed; `test:deep` passed; `test:breaks` 41 of 44 noticed, the other 3 invisible.
 - Checked 2026-12-28 for the v1.14 patch: 89 Vitest files / 1,845 tests, lint 0 errors, types, the root and the Pages builds; Playwright
@@ -135,7 +135,6 @@ the Dark Pack.
   `docs/superpowers/plans/2026-12-28-v1.14-patch.md`): advantages add and flaws subtract in a roll, by tap on Story or by name (`advantageRollName`,
   `resolvePoolTrait`), Common Disciplines with the predator type's own line, Trait costs fold (`kk.traitCosts`), shorter wording, and
   `writePath` can be told which of two like-spelled entries to change. `sheet:` stays 1.14.
-- After 1.14: move the site to `kindred-keeper.dev` with automatic updates (own design first; see `docs/ROADMAP.md`).
 - Next: see `docs/ROADMAP.md` (character creation is tabled).
 
 ## Carry-forward notes
@@ -191,7 +190,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 1.14 (2.0 is built on the branch `v2.0-file-notes` and waits for the domain move) and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 2.0 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.

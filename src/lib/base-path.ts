@@ -1,5 +1,5 @@
 /**
- * The sub-path the site is served from: "" at the root (local dev, tests), "/Kindred-Keeper" on GitHub Pages.
+ * The sub-path the site is served from: "" at the root (local dev, tests, kindred-keeper.dev), "/Kindred-Keeper" on GitHub Pages.
  * Set at build time with NEXT_PUBLIC_BASE_PATH (next.config.ts passes the same value to Next's `basePath`, which
  * covers Next's own links and scripts). Use withBase() for every other absolute URL: public files, the manifest,
  * the service worker.

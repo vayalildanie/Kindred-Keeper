@@ -25,7 +25,7 @@ A Vampire: The Masquerade 5th Edition character keeper. Next.js 16 PWA; this fol
 ### 2. Stay a real PWA (done; a Lighthouse installability check in CI is still open)
 - Done: `src/app/manifest.ts`, icons from `npm run icons` (`scripts/make-icons.mjs`), a hand-written worker generated after `next build` (a static export to `out/`) by `scripts/build-sw.mjs` from `scripts/sw.template.js` (`out/sw.js`, cache `kk-<build id>`, scoped to the base path from `NEXT_PUBLIC_BASE_PATH`; GitHub Pages uses `/Kindred-Keeper`), `src/lib/pwa/register-sw.ts`, the Update available prompt, and offline and update tests in `tests/e2e/offline.spec.ts` and `tests/unit/pwa/`. Serwist was not used. `npm run build` now also writes the worker, so always build with it.
 - Precache the app shell, fonts and clan art. HTML network-first with cache fallback; static assets cache-first with a versioned cache name. Never cache anything that lets stale JS read a newer document schema.
-- Needs HTTPS: GitHub Pages provides it. The offline reload test lives in `tests/e2e/offline.spec.ts`.
+- Needs HTTPS: GitHub Pages and Cloudflare provide it. The offline reload test lives in `tests/e2e/offline.spec.ts`.
 - Every write goes through `src/lib/sheet/edit.ts` and is re-read with `readSheet`; storage refuses text that does not open.
 
 ### 3. Repo rules

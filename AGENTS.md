@@ -42,7 +42,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
 - **Clan art:** the header badge shows the clan symbol and the page rail shows the clan's name lettering, both lit
   in the clan colour. Every logo is sized so its letters are the same height.
 - **Dev tools:** a "Preview clan" bar (dev server only) to try any clan's colours and art without editing a file.
-- **Hosting:** static export, deployed to GitHub Pages after CI passes on `main`.
+- **Hosting:** static export, deployed after CI passes on `main` to GitHub Pages and (since 2.0) to Cloudflare for `kindred-keeper.dev`.
 - **1.03 (2026-12-01):**
   - **Dice symbols:** More → Settings → "Toggle Dice Symbols" shows the Dark Pack dice symbols on receipt dice
     (`public/dice-art/`, traced by `scripts/trace-dice-art.mjs`).
@@ -216,7 +216,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     Disciplines" on Powers (was Clan Disciplines) also names the predator type's Disciplines; Trait costs fold; the generation list shows
     names only; "6 dots" has no "the most"; each spelling of a name (`Iron Gullet`, `Iron-Gullet`) can be edited; Blood Potency − / +
     keep keyboard focus at a limit.
-- **2.0 (built on `v2.0-file-notes`, not live: it is released with the move to `kindred-keeper.dev`):** specs
+- **2.0 (2026-12-29, live on GitHub Pages; `kindred-keeper.dev` is being connected, see `docs/superpowers/specs/2026-12-29-v2.0-domain-design.md`):** specs
   `docs/superpowers/specs/2026-12-28-v2.0-testing-design.md` and `2026-12-28-v2.0-file-notes-design.md`, plans of the same names
   (`sheet: 1.05`–`1.14` and `2.0` files all open, `min: "1.05"`).
   - **Notes on your file** (Core too, since 2.0, between Skills and Command Shortcuts): a Discipline the predator type offers gets no
@@ -247,7 +247,9 @@ npm run build && npm start  # static export to out/ (plus out/sw.js), served at 
 
 **Deploy:** pushing to `main` runs CI; when it passes, `.github/workflows/pages.yml` builds with
 `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper` and publishes `out/` to https://vayalildanie.github.io/Kindred-Keeper/.
-The site is a static export (no server code); any absolute URL to a public file must go through `withBase()`
+`.github/workflows/cloudflare.yml` builds the same commit for the root address and publishes it to the Cloudflare Worker
+`kindred-keeper` (`wrangler.jsonc`, `public/_headers`); the domain is connected in Cloudflare's dashboard. Both publish only this
+repository's own pushes. The site is a static export (no server code); any absolute URL to a public file must go through `withBase()`
 (`src/lib/base-path.ts`). To try the Pages build locally (PowerShell): `$env:NEXT_PUBLIC_BASE_PATH='/Kindred-Keeper';
 npm run build; npm start`, then open http://localhost:3000/Kindred-Keeper/.
 

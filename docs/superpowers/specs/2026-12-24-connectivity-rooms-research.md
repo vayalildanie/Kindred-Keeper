@@ -9,7 +9,7 @@ Firebase facts were read from Google's own pages on 2026-12-24 (see Sources); ch
 - A central online database that records the commands run and who ran them.
 - Rooms joined with a room code. Once a player is in a room, the DM can run commands on that player's character.
 - Firebase as a simple online database, and possibly a Google login.
-- It should suit the site once it lives on a domain the owner buys (`kindred-keeper.app`).
+- It should suit the site once it lives on a domain the owner buys (`kindred-keeper.dev`).
 - Room for a chat later.
 
 Expected size: one table, about 10 people at most.
@@ -154,7 +154,7 @@ An estimate for a four-hour session: 6 people, 200 commands, 30 of them sent by 
 
 ## The domain
 
-- **Buy and move first, then add rooms.** Browsers keep characters per address, so moving to `kindred-keeper.app` already
+- **Buy and move first, then add rooms.** Browsers keep characters per address, so moving to `kindred-keeper.dev` already
   makes every player export and import once. Login doesn't change that, because characters stay on the device.
 - Each address that offers the login must be on Firebase's list of authorised domains: the GitHub Pages address, the new
   domain, and `localhost` for development.
@@ -162,7 +162,7 @@ An estimate for a four-hour session: 6 people, 200 commands, 30 of them sent by 
   Firebase Hosting or adds a workaround. Test the pop-up in the installed app on an iPhone or iPad early: this
   research didn't confirm that it works there, and it could change the plan.
 - Google's login window will say "Continue to: *project*.firebaseapp.com". Showing our own name instead means pointing a
-  subdomain such as `auth.kindred-keeper.app` at Firebase Hosting. The site itself can stay where it is.
+  subdomain such as `auth.kindred-keeper.dev` at Firebase Hosting. The site itself can stay where it is.
 
 ## Privacy and licence
 

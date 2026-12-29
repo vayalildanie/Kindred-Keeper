@@ -1,0 +1,14 @@
+{
+  // The site on Cloudflare: only the files in out/, no server code. Published by .github/workflows/cloudflare.yml.
+  // The domain is connected in the dashboard (Settings, Domains & Routes), so no "routes" here: the token may not change them.
+  "name": "kindred-keeper",
+  "compatibility_date": "2026-12-01",
+  // The temporary kindred-keeper.<account>.workers.dev address. Turned off once kindred-keeper.dev works.
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-29 (2.0 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -13,7 +13,7 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Arch
 | Storage | Browser only (localStorage, `kk.sheet.*` keys). The stored value is the user's YAML text; taps edit single values and keep comments and layout. Since 1.05 the receipts (rolls, taps, editing stretches, spending sessions; 30 at most) live in that text too, in a `receipts:` section the app writes. |
 | PWA | Installable, offline after first visit, update prompt. Hand-written service worker (`scripts/sw.template.js`, built by `scripts/build-sw.mjs`). |
 | Second reader | `python/kk_sheet/` reads the same files; `schema/sheet-fixtures/` keeps it in step with the TypeScript reader. |
-| Hosting | **GitHub Pages**: static export built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes on `main`. Players' data stays in their own browsers. |
+| Hosting | **GitHub Pages**: static export built with `NEXT_PUBLIC_BASE_PATH=/Kindred-Keeper`, published by `.github/workflows/pages.yml` after CI passes on `main`. Since 2.0 also **Cloudflare**, built for the root address, by `cloudflare.yml`. Players' data stays in their own browsers. |
 | Releases | Named "Kindred-Keeper version X" in commits and `APP_VERSION` (set by `app` in `src/lib/sheet/data/format.json`, exported from `src/config/site.ts`, shown on More). |
 | Saved characters before 2.0 | **Test data.** The app is a proof of concept until version 2.0: a format change may remove characters saved by an older version, after a notice that offers a download (owner, 2026-12-03). Keep that notice; don't build migrations for old saved characters. Keeping characters across updates is a 2.0 goal. |
 | Import and export | **YAML only.** JSON is out of the plan: no JSON import, export or notice (the pre-YAML notice was removed 2026-12-03; old `kk.doc.*` keys are simply ignored). |
@@ -34,14 +34,16 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Arch
 
 [Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
 
-## Version 2.0 (in progress, branch `v2.0-file-notes`, not live)
+## Version 2.0 (live on GitHub Pages since 2026-12-29; the domain in progress)
 
 - [x] **Tests** (`superpowers/specs/2026-12-28-v2.0-testing-design.md`): rolls, commands, experience and character files, as
   under Test method. They found one bug, live in 1.14 and fixed on the branch: `undo` and `redo` lost the superficial number
   after damage turned superficial boxes aggravated.
 - [x] **File notes** (`superpowers/specs/2026-12-28-v2.0-file-notes-design.md`): predator types, notes on Core, the switch on
   More, a blank Thin-Blood, format 2.0 and the template.
-- [ ] **The move to `kindred-keeper.dev`** on Cloudflare: not designed yet. 2.0 is released with it.
+- [ ] **`kindred-keeper.dev`** on Cloudflare, beside GitHub Pages (`superpowers/specs/2026-12-29-v2.0-domain-design.md`): the publishing is built; left are the domain, `www`,
+  the live check, and turning off the temporary address.
+- [ ] **Updates applied automatically**, without the "Update available" pop-up: wished for with the domain, not designed yet.
 
 ## Later
 
@@ -87,11 +89,6 @@ The one task list. Updated 2026-12-28 (1.14 live on `main`; its patch too). Arch
 - [ ] **Version 2.0, the finished app:** keep saved characters across updates (move them to the new format instead
   of download-then-remove); then retire the old-format notice.
 - [ ] **PWA finish:** precache `/character-template.yaml`; Lighthouse installability check in CI; Linux visual baselines.
-- [ ] **Next after 1.14: move to `kindred-keeper.dev`** (the owner's Cloudflare domain; drops the `/Kindred-Keeper` path, so
-  build without `NEXT_PUBLIC_BASE_PATH`), with updates applied automatically and no "Update available" pop-up. It needs its own
-  design first. Browsers keep characters per address: players must export before the move and import after
-  it, and reinstall the app if they installed it. See "What the agreement does not mention" in
-  `docs/DARK-PACK-LEGAL-NOTES.md`.
 - [ ] **Rooms, shared commands and Google login (research only, not scheduled):** room codes, a Storyteller running
   commands on players' characters, a log per player, chat later, on Firebase. Research and the owner's open questions:
   `docs/superpowers/specs/2026-12-24-connectivity-rooms-research.md`.

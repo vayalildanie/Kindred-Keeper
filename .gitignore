@@ -66,3 +66,6 @@ __pycache__/
 
 # Local Claude Code settings/scratch
 .claude/
+
+# wrangler (Cloudflare) scratch files
+/.wrangler/

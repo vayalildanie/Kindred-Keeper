@@ -29,7 +29,7 @@ page) about anything it doesn't list.
 
 - **Domain names.** Fan websites are allowed, and nothing forbids a custom domain. Keep Paradox's trademarks
   ("Vampire", "Masquerade", "World of Darkness", clan names) out of the name, so it can't look official.
-  `kindred-keeper.app` has none of them. "Kindred" is an ordinary English word, though Vampire uses it too. A domain
+  `kindred-keeper.dev` has none of them. "Kindred" is an ordinary English word, though Vampire uses it too. A domain
   you pay for doesn't make the site commercial; charging visitors would.
 - **Public code repositories.** See "Still open" below.
 - **AI-made content.** Not mentioned either way.
@@ -40,7 +40,7 @@ Draft message for the owner to send (nobody has sent it):
 > Dark Pack. It shows the Dark Pack logo and notice. Two things the agreement doesn't mention: (1) the source code is
 > public on GitHub, and the repository includes symbols traced from your free asset pack, kept in separate folders
 > marked as yours and not open source. Is that all right, or should the art stay out of the repository? (2) I'd like to
-> move the site to its own domain, kindred-keeper.app. Is that name fine with you? Thank you!
+> move the site to its own domain, kindred-keeper.dev. Is that name fine with you? Thank you!
 
 ## App icon
 
@@ -75,8 +75,8 @@ the site. Put the new drawing at `assets/logo/kindred-mark.png` and run `npm run
 | Item | Allowed? | Notes |
 | --- | --- | --- |
 | Free character creator and keeper, web, PWA or downloadable | Yes | Named in the agreement. Must stay free. |
-| Hosting on GitHub Pages, free | Yes | Non-commercial. |
-| Own domain (`kindred-keeper.app`) | As far as we can tell | Not mentioned in the agreement. The site must stay free. |
+| Hosting on GitHub Pages and Cloudflare, free | Yes | Non-commercial. |
+| Own domain (`kindred-keeper.dev`) | As far as we can tell | Not mentioned in the agreement. The site must stay free. |
 | Donation link (Ko-fi, Patreon) | Yes | For time and materials only. Do not gate features behind it. |
 | In-app purchases, ads, paid tier, paid hosting | No | Needs a separate licence. |
 | Clan, discipline and merit names; dot ratings; ids | Yes | Names are trademarks used under the licence. Keep the notice visible. |
