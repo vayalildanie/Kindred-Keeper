@@ -71,4 +71,6 @@ export const BREAKS: readonly Break[] = [
     to: 'superficial: Math.min(target("superficial"), sheet.tracking[track].max - sheet.tracking[track].aggravated),',
     tests: [TRACK],
   },
+  { file: "src/lib/predators/offers.ts", from: "if (!limit) return true;", to: "return true;", tests: ["tests/unit/predators/offers.test.ts"] },
+  { file: "src/lib/predators/offers.ts", from: "specialties[canonicalKey(name)] ?? []", to: "Object.values(specialties).flat()", tests: ["tests/unit/predators/offers.test.ts"] },
 ];

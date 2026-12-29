@@ -61,6 +61,7 @@ skills:
 # ---- Specialties ---------------------------------------------------------------
 specialties:
   politics: [Old Nobility]
+  persuasion: [Seduction]   # from his predator type, Siren
 
 # ---- Disciplines (left empty for this sample) ----------------------------------
 disciplines:

@@ -791,6 +791,23 @@ describe("adding advantages and flaws (1.13)", () => {
   });
 });
 
+describe("useActiveSheet: the predator type's specialty note (2.0)", () => {
+  const note = (r: { current: ActiveSheet | null }) => loaded(r).warnings.find((w) => w.code === "predator-specialty")?.message;
+  it("comes and goes with the specialty and the type, and undo takes the change back", () => {
+    const key = withMarguerite();
+    const { result } = renderHook(() => useActiveSheet());
+    expect(note(result)).toBeUndefined();
+    act(() => loaded(result).actions.removeSpecialty("persuasion", "Seduction"));
+    expect(note(result)).toBe("Siren gives a specialty: Persuasion (Seduction) or Subterfuge (Seduction); neither is on this sheet");
+    act(() => loaded(result).actions.setPredatorType("Sandman"));
+    expect(note(result)).toMatch(/^Sandman gives a specialty: /);
+    act(() => loaded(result).actions.setLocked(true));
+    const back = undoLast(loadText(key)!);
+    const r = readSheet(back.ok ? back.text : "");
+    expect(r.ok && r.warnings.map((w) => w.code)).toEqual(["out-of-clan"]);
+  });
+});
+
 describe("generation and Blood Potency limits (1.14)", () => {
   /** Marguerite is 12th generation with Blood Potency 1. */
   function start(from: { gen?: string; bp?: string; clan?: string; locked?: boolean; spending?: boolean } = {}) {

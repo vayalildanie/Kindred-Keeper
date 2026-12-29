@@ -68,6 +68,7 @@ skills:
 # ---- Specialties ---------------------------------------------------------------
 specialties:
   politics: [Old Nobility]
+  persuasion: [Seduction]   # from his predator type, Siren
   animal_ken: [Wolves]
   occult: [Blood Magic]
   craft: ["Locks: old"]

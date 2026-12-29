@@ -132,7 +132,7 @@ export function readSheet(text: string): ReadResult {
     warn("not-a-section", [key], v, `${key} should be "name: value" lines, one per line with a space after each colon; kept as written`);
     sheet.extras.push({ key: keyText(pair), value: plain(v) });
   }
-  sheet.disciplines = readDisciplines(section("disciplines"), clan, warn);
+  sheet.disciplines = readDisciplines(section("disciplines"), clan, warn, sheet.predatorType);
   for (const s of ["merits", "backgrounds", "loresheets", "flaws"] as const) sheet[s] = readAdvantages(section(s), s, warn);
   sheet.convictions = readConvictions(section("convictions"), warn);
   if (clan.kind === "thin-blood") checkThinBlood(sheet, warn);

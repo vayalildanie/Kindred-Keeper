@@ -22,6 +22,11 @@ describe("template and guide", () => {
     const r = readSheet(tpl().replace(/^name:.*$/m, "name: Test").replace(/^clan:.*$/m, "clan: Brujah"));
     expect(r.ok && r.warnings).toEqual([]);
   });
+  test.each(["dracula", "dracula-xp-test"])("%s has the specialty its predator type gives (2.0)", (name) => {
+    const r = readSheet(readFileSync(join(APP, `templates/examples/${name}.yaml`), "utf8"));
+    expect(r.ok && r.sheet.specialties.persuasion).toEqual(["Seduction"]);
+    expect(r.ok && r.warnings.map((w) => w.code)).not.toContain("predator-specialty");
+  });
   test("untouched template does not open (name and clan are blank) and says why", () => {
     const r = readSheet(tpl());
     expect(r.ok).toBe(false);

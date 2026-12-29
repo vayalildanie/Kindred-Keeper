@@ -1,4 +1,6 @@
 /** Identity fields, attributes, skills and specialties. */
+import { findPredatorType } from "@/lib/predators/list";
+import { missingSpecialty } from "@/lib/predators/offers";
 import { THIN_BLOOD_GENERATIONS, bloodPotencyLimits, limitsText, ordinal, specialtyLimit } from "./limits";
 import { ATTRIBUTES, SKILLS, canonicalKey, keyWords } from "./names";
 import { dotValue, optionalInt } from "./numbers";
@@ -51,6 +53,8 @@ export function readTraits(root: unknown, sheet: Pick<Sheet, "clan">, warn: Warn
       warn("too-many-specialties", ["specialties", key], p.key, `${keyWords(key)} has ${list.length} specialties but holds ${holds}; kept as written`);
     }
   }
+  const missing = missingSpecialty(findPredatorType(predatorType), specialties);
+  if (missing !== null) warn("predator-specialty", ["predator_type"], findPair(root, "predator_type")?.key, missing);
 
   const generation = optionalInt(value("generation"), 4, 16, ["generation"], warn);
   const limits = bloodPotencyLimits({ clan: sheet.clan, generation });

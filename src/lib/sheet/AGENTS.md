@@ -26,7 +26,8 @@ rest. Pure TypeScript: no React, no storage, no browser APIs. Everything else in
 
 ## May import
 
-Only the `yaml` package and other files in this folder. Storage (`src/lib/storage/`), rules and React import *this*
+Only the `yaml` package, other files in this folder and, since 2.0, `src/lib/predators/` (what a predator type offers), which
+itself imports only `names.ts`, types and `yaml`. Storage (`src/lib/storage/`), rules and React import *this*
 folder, never the other way round.
 
 ## Rules that bite

@@ -22,6 +22,7 @@ export type WarningCode =
   | "max-differs"
   | "xp-overspent"
   | "predator-thin-blood"
+  | "predator-specialty"
   | "bad-id"
   | "not-a-section"
   | "bad-receipt";

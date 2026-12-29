@@ -1,0 +1,39 @@
+# A Siren offers Presence and Fortitude, so neither gets an out-of-clan note; Potence does.
+sheet: 1.05
+name: Ana
+clan: Tremere
+predator_type:  siren  # any capitals
+
+skills:
+  subterfuge: 1
+specialties:
+  Subterfuge: [" seduction "]
+
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 3
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 1
+  presence:
+    dots: 1
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []

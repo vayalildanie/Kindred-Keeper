@@ -1,5 +1,7 @@
 /** Disciplines (1.04): all 12 listed, each a section with dots, powers and its own lists. */
 import { isMap, isScalar, isSeq, type Pair } from "yaml";
+import { findPredatorType } from "@/lib/predators/list";
+import { offersDiscipline } from "@/lib/predators/offers";
 import { DISCIPLINES, canonicalKey, inClanDisciplines } from "./names";
 import { dotValue, optionalInt } from "./numbers";
 import type { Clan, Discipline, Path, Power, Rite } from "./types";
@@ -88,8 +90,9 @@ export function readRites(node: unknown, path: Path, dots: number, label: string
   return out;
 }
 
-export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipline[] {
+export function readDisciplines(node: unknown, clan: Clan, warn: Warn, predatorType: string | null): Discipline[] {
   const out: Discipline[] = [];
+  const predator = findPredatorType(predatorType);
   for (const p of pairs(node)) {
     const raw = keyText(p);
     const key = canonicalKey(raw);
@@ -134,7 +137,8 @@ export function readDisciplines(node: unknown, clan: Clan, warn: Warn): Discipli
       warn("misplaced-list", [...path, "method"], findPair(p.value, "method")?.key, "method belongs under Thin-blood Alchemy; kept as written");
     }
 
-    if (d.outOfClan && d.dots > 0) warn("out-of-clan", path, p.key, `${d.label} is out of clan for ${clan.label}`);
+    // Still out of clan (and priced so), but the predator type offers it, so there is nothing to point out (2.0).
+    if (d.outOfClan && d.dots > 0 && !offersDiscipline(predator, key, clan)) warn("out-of-clan", path, p.key, `${d.label} is out of clan for ${clan.label}`);
     out.push(d);
   }
   return out;

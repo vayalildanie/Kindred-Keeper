@@ -290,7 +290,7 @@ def read_sheet(source: str) -> dict:
             continue
         r.warn("not-a-section", [key], Where(root, hit[0]), "should be name: value lines")
         extras.append({"key": str(hit[0]), "value": plain(hit[1])})
-    sheet["disciplines"] = _disciplines(r, get(root, "disciplines"), clan)
+    sheet["disciplines"] = _disciplines(r, get(root, "disciplines"), clan, find_predator(sheet["predatorType"]))
     for s in ("merits", "backgrounds", "loresheets", "flaws"):
         sheet[s] = _advantages(r, get(root, s), s)
     sheet["convictions"] = _convictions(r, root)
@@ -312,6 +312,53 @@ def read_sheet(source: str) -> dict:
             extras.append({"key": str(k), "value": plain(v)})
     sheet["extras"] = extras
     return {"ok": True, "sheet": sheet, "warnings": r.warnings}
+
+
+def _predators() -> list[dict]:
+    path = Path(__file__).resolve().parents[2] / "docs" / "predator-types.yaml"
+    return YAML(typ="safe").load(path.read_text(encoding="utf-8"))["predator_types"]
+
+
+PREDATORS = {p["name"].lower(): p for p in _predators()}
+
+
+def find_predator(name: str | None) -> dict | None:
+    return PREDATORS.get(name.strip().lower()) if name else None
+
+
+def _split(entry: str) -> tuple[str, str | None]:
+    """"Blood Sorcery (Tremere or Banu Haqim only)": its name, and the text in brackets."""
+    m = re.match(r"^([^()]+?)\s*(?:\(([^()]*)\))?$", entry.strip())
+    return (m.group(1), m.group(2)) if m else (entry.strip(), None)
+
+
+def _offers(predator: dict | None, key: str, clan: dict) -> bool:
+    """Whether the predator type offers this Discipline to this clan (same rules as src/lib/predators/offers.ts)."""
+    for entry in (predator or {}).get("disciplines") or []:
+        name, inside = _split(entry)
+        if canonical_key(name) != key:
+            continue
+        limit = re.match(r"^(.*)\s+only$", inside or "", re.I)
+        if limit is None:
+            return True
+        clans = [resolve_clan(c)["key"] for c in re.split(r"\s+or\s+", limit.group(1), flags=re.I)]
+        if clan["key"] is not None and clan["key"] in clans:
+            return True
+    return False
+
+
+def _misses_specialty(predator: dict | None, specialties: dict) -> bool:
+    entries = (predator or {}).get("specialties") or []
+    for entry in entries:
+        name, inside = _split(entry)
+        own = specialties.get(canonical_key(name), [])
+        # "specific animal" leaves the choice open: any specialty in that skill counts.
+        if inside is None or re.match(r"specific\b", inside, re.I):
+            if own:
+                return False
+        elif inside.strip().lower() in [s.strip().lower() for s in own]:
+            return False
+    return bool(entries)
 
 
 def _traits(r: Reader, root: dict, sheet: dict, extras: list) -> None:
@@ -352,6 +399,8 @@ def _traits(r: Reader, root: dict, sheet: dict, extras: list) -> None:
                 r.warn("specialty-no-dots", ["specialties", key], Where(sm, raw, True), "skill has no dots")
             elif len(items) > holds:
                 r.warn("too-many-specialties", ["specialties", key], Where(sm, raw, True), "more specialties than it holds")
+    if _misses_specialty(find_predator(predator), specialties):
+        r.warn("predator-specialty", ["predator_type"], at(root, "predator_type", True), "the predator type's specialty is missing")
 
     generation = r.opt_int(get(root, "generation"), 4, 16, ["generation"], at(root, "generation"))
     lo, hi = (0, 0) if thin else RULES["generation"].get(str(generation), (0, 10))
@@ -454,7 +503,7 @@ def _disciplines_error(root: dict) -> dict | None:
     return None
 
 
-def _disciplines(r: Reader, m: Any, clan: dict) -> list[dict]:
+def _disciplines(r: Reader, m: Any, clan: dict, predator: dict | None) -> list[dict]:
     out: list[dict] = []
     if not isinstance(m, dict):
         return out
@@ -492,7 +541,7 @@ def _disciplines(r: Reader, m: Any, clan: dict) -> list[dict]:
                 r.warn("misplaced-list", path + [lst], at(v, lst, True), "misplaced list")
         if key != "thin_blood_alchemy" and d["method"] is not None:
             r.warn("misplaced-list", path + ["method"], at(v, "method", True), "misplaced method")
-        if d["outOfClan"] and d["dots"] > 0:
+        if d["outOfClan"] and d["dots"] > 0 and not _offers(predator, key, clan):
             r.warn("out-of-clan", path, Where(m, raw, True), "out of clan")
         out.append(d)
     return out
