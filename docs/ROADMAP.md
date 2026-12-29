@@ -1,6 +1,6 @@
 # KindredKeeper roadmap
 
-The one task list. Updated 2026-12-28 (1.13 live on `main`; 1.14 built on branch `predator-type-fields`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
+The one task list. Updated 2026-12-28 (1.14 live on `main`). Architecture and rules: `docs/AGENT-CONTEXT.md`. Character file format:
 `docs/CHARACTER-FORMAT.md`. Hand-off for a new chat: `docs/HANDOFF.md`. Specs and plans: `docs/superpowers/README.md`.
 
 ## Decisions
@@ -87,7 +87,7 @@ The one task list. Updated 2026-12-28 (1.13 live on `main`; 1.14 built on branch
 
 ## Done
 
-- [x] **1.14 (2026-12-28, built on branch `predator-type-fields`: generation, dots and limits):** generation sets the Blood
+- [x] **1.14 (2026-12-28, live: generation, dots and limits):** generation sets the Blood
   Potency range, and thin-bloods stay at 0; advantages and flaws change name and dots in place, 1 to 6, with no creation limit;
   one specialty per dot (Craft 5), bought while spending with a free first one in four skills; Disciplines join a roll with a
   tap; Command Shortcuts and Command Key fold; the predator description sits beside its name; Danny V, a thin-blood sample.

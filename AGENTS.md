@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.13 live on `main`: specialties, convictions, advantages and flaws)
+## What is done (1.14 live on `main`: generation, dots and limits)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -195,7 +195,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Convictions & Touchstones (Story):** add and remove in any unlocked mode.
   - **Advantages and flaws (Story):** add in any unlocked mode. While spending, an advantage costs 3 XP per dot and a flaw 0;
     each is marked `from: play`, so it doesn't count toward the 7 and 2 creation dots. Removing one bought in the same session refunds it.
-- **1.14 (2026-12-28, built on branch `predator-type-fields`):** spec `docs/superpowers/specs/2026-12-28-v1.14-generation-dots-limits-design.md`,
+- **1.14 (2026-12-28, live):** spec `docs/superpowers/specs/2026-12-28-v1.14-generation-dots-limits-design.md`,
   plan `docs/superpowers/plans/2026-12-28-v1.14-generation-dots-limits.md`, approved look `docs/mockups/v1.14-look.html`
   (`sheet: 1.05`–`1.14` files all open, `min: "1.05"`).
   - **Generation (Powers, ordinary editing only):** its own card, and it sets the Blood Potency range (`src/lib/sheet/limits.ts`,
