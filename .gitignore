@@ -58,6 +58,9 @@ __pycache__/
 # Paradox-owned art for local development only; never committed or published (docs/DARK-PACK-LEGAL-NOTES.md)
 /assets/dark-pack/
 
+# Copies that npm run test:breaks breaks on purpose
+/.breaks/
+
 # Superpowers scratch (mockups, plan ledgers)
 .superpowers/
 

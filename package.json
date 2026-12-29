@@ -8,6 +8,7 @@
     "start": "node scripts/serve-out.mjs",
     "lint": "eslint",
     "test": "vitest run",
+    "test:breaks": "tsx scripts/test-breaks.ts",
     "test:deep": "node scripts/test-deep.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "gen:clans": "tsx scripts/gen-clan-css.ts",

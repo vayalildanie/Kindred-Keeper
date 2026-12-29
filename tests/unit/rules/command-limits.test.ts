@@ -116,9 +116,11 @@ describe("damage", () => {
         for (const type of ["superficial", "aggravated"] as const) {
           for (const amount of range(1, 7)) {
             const line = `dmg ${amount}${type === "aggravated" ? " agg" : ""}${name === "willpower" ? " wp" : ""}`;
-            const got = run(line, track(name, superficial, aggravated)).now[name];
+            const got = run(line, track(name, superficial, aggravated));
             const want = damaged(5, superficial, aggravated, type, amount);
-            if (got.superficial !== want.superficial || got.aggravated !== want.aggravated) wrong.push(`${superficial}/${aggravated} ${line}`);
+            if (got.now[name].superficial !== want.superficial || got.now[name].aggravated !== want.aggravated) wrong.push(`${superficial}/${aggravated} ${line}`);
+            // The numbers in the file too: the reader would hide more damage than boxes.
+            if (got.text !== undefined && !got.text.includes(track(name, want.superficial, want.aggravated))) wrong.push(`${superficial}/${aggravated} ${line}, in the file`);
           }
         }
       }
