@@ -812,6 +812,16 @@ describe("advantages add and flaws subtract (1.14 patch)", () => {
     });
     expect(planPool("(resolve, haven, prey exclusion) diff 2", sh)).toMatchObject({ total: 4, parts: ["Resolve 3", "Haven 2", "Prey Exclusion (Mortals) −1"] });
   });
+  it("refuses a minus before a name", () => {
+    expect(parse("(resolve, -haven)", with1(2, ["Enemy", 1]))).toEqual({ kind: "error", message: 'I don\'t know "-haven"' });
+  });
+  it("Blood Surge dice go on top of the 1 die left", () => {
+    const sh = with1(1, ["Enemy", 3]);
+    const surge = planPool("(resolve, enemy) bs", sh)!.surge;
+    expect(surge).toBeGreaterThan(0);
+    expect(planPool("(resolve, enemy) bs", sh)!.total).toBe(1 + surge);
+    expect(planPool("(resolve, enemy)", sh, 2)!.total).toBe(3);
+  });
   it.each(["(resolve, enemy)", "(enemy)", "(enemy, resolve)"])("%s never drops below 1 die", (line) => {
     const sh = with1(1, ["Enemy", 3]);
     expect(parse(line, sh)).toMatchObject({ kind: "roll", pool: 1 });

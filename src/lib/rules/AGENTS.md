@@ -37,7 +37,7 @@ command's receipt (1.05: receipts live in the character file; `undo` is `undoLas
 - A word in a pool is tried in this order (`resolvePoolTrait` in `aliases.ts`): attribute, skill, Discipline, alias or skill prefix, then
   (1.14 patch) merits, backgrounds, loresheets and flaws by full name. Brackets in a name are a note and are left out; of two entries with
   one name, the standard spelling wins (a capital first, no hyphens), else the first listed. A flaw's dots are taken off the pool, which
-  never drops below 1 die. `advantageRollName` is what a tap writes: the name, or a number when another entry holds the name.
+  never drops below 1 die. A minus before a name (`-haven`) is refused; a typed penalty is a number. `advantageRollName` is what a tap writes: the name, or a number when another entry holds the name.
 - `specialty`: adds +1 die (at most 1 per roll) when at least one Skill in the pool has an entry in
   `sheet.specialties`; refused otherwise. The bonus die joins `pool` before Hunger replacement and Willpower numbering.
 - Inline `bs` (`(pool) bs`): refused if a standalone Blood Surge is already waiting; otherwise rolls 1 Blood Surge

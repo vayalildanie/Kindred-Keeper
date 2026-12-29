@@ -328,6 +328,17 @@ describe("advantages and flaws in a pool (1.14 patch)", () => {
     expect(read("presence", sh)).toMatch(/^discipline: Presence/);
   });
 
+  it.each(["-haven", "- haven", "-prey exclusion", "-iron gullet"])("a minus before a name is refused, not ignored: %s", (word) => {
+    expect(read(word, full)).toBe(`I don't know "${word}"`);
+  });
+  it.each(["- 3", "3-", "3"])("a name that is only a number never joins: %s", (word) => {
+    expect(read(word, withLists({ merits: { "3": 2 } }))).toBe(`I don't know "${word}"`);
+  });
+  it("brackets inside brackets, and one never closed, are still a note", () => {
+    expect(read("contacts", withLists({ backgrounds: { "Contacts (Police (NYPD))": 2 } }))).toBe("advantage: Contacts (Police (NYPD)) 2");
+    expect(read("allies", withLists({ backgrounds: { "Allies (Paris": 1 } }))).toBe("advantage: Allies (Paris 1");
+  });
+
   it("two spellings: the standard one, whichever comes first", () => {
     expect(read("haven", withLists({ backgrounds: { haven: 1, Haven: 2 } }))).toBe("advantage: Haven 2");
     expect(read("haven", withLists({ backgrounds: { Haven: 2, haven: 1 } }))).toBe("advantage: Haven 2");

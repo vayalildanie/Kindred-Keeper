@@ -46,7 +46,15 @@ export const SKILL_ALIASES: readonly TraitAliasEntry[] = SKILLS.map((key) => {
 });
 
 /** A name without its brackets: "Prey Exclusion (Mortals)" is "Prey Exclusion", and "(Mortals)" is a note on it. */
-const withoutNote = (name: string): string => name.replace(/\([^()]*\)/g, " ").trim();
+function withoutNote(name: string): string {
+  let rest = name;
+  // Innermost pairs first, so brackets inside brackets go too; then one that was never closed, to the end.
+  for (let was = ""; was !== rest; ) {
+    was = rest;
+    rest = rest.replace(/\([^()]*\)/g, " ");
+  }
+  return rest.replace(/\(.*$/, " ").trim();
+}
 
 /** How an advantage or flaw is written in the roll line: small letters, with the characters a pool uses as spaces. */
 const rollWords = (name: string): string =>
@@ -58,7 +66,8 @@ const rollWords = (name: string): string =>
 /** The advantage or flaw a roll name means: the standard spelling ("Haven", "Iron Gullet") if there is one, else the first listed. */
 function advantageNamed(word: string, sheet: Sheet): Advantage | null {
   const want = rollWords(word);
-  if (!want) return null;
+  // "-haven" isn't Haven: ignoring the minus would add dice the player meant to take away. A number is never a name.
+  if (!want || /^\d+$/.test(want) || word.trim().startsWith("-")) return null;
   const hits = [...sheet.merits, ...sheet.backgrounds, ...sheet.loresheets, ...sheet.flaws].filter((a) => rollWords(a.name) === want);
   return hits.find((a) => /^\p{Lu}[^-_]*$/u.test(withoutNote(a.name))) ?? hits[0] ?? null;
 }
@@ -226,7 +235,7 @@ export function disciplineRollName(d: Discipline, sheet: Sheet): string | null {
  */
 export function advantageRollName(a: Advantage, sheet: Sheet): string | null {
   const name = rollWords(a.name);
-  if (a.dots <= 0 || !name || /^\d+$/.test(name)) return null;
+  if (a.dots <= 0 || !name) return null;
   const read = resolvePoolTrait(name, sheet);
   if (!read.ok || (read.trait.kind !== "advantage" && read.trait.kind !== "flaw")) return null;
   if (advantageNamed(name, sheet) === a) return name;
