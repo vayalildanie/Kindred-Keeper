@@ -82,6 +82,8 @@ export function diffLists(beforeText: string, afterText: string): Changes {
   return out;
 }
 
+const isDamagePath = (path: string) => TRACKS.some((t) => path === `${t}.superficial` || path === `${t}.aggravated`);
+
 const isListPath = (path: string) => {
   const [head, , tail] = path.split(".");
   return head === "disciplines" && (LIST_NAMES as readonly string[]).includes(tail);
@@ -142,20 +144,14 @@ export function describeChanges(changes: Changes, isNamed?: (name: string) => bo
     .join(", ");
 }
 
-/** Sets one path to `value` in `text`, reading the current sheet for the other half of a track. */
+/** Sets one path to `value` in `text`. A track's damage is two numbers, set together by `applyReceiptChanges`. */
 function setPath(text: string, path: string, value: ChangeValue): string {
   if ((TRACKED as readonly string[]).includes(path)) return setTracked(text, path as TrackedField, Number(value));
   if (path === "clan") return setClan(text, String(value));
   if (path === "generation") return setGeneration(text, value === NOT_SET ? null : Number(value));
   if (path === "blood_potency") return setBloodPotency(text, Number(value));
   const [head, key, tail] = path.split(".");
-  if (head === "health" || head === "willpower") {
-    if (key === "max") return setTrackMax(text, head, Number(value));
-    const r = readSheet(text);
-    if (!r.ok) throw new Error(r.error.message);
-    const t = r.sheet.tracking[head];
-    return setTrack(text, head, { superficial: t.superficial, aggravated: t.aggravated, [key]: Number(value) });
-  }
+  if ((head === "health" || head === "willpower") && key === "max") return setTrackMax(text, head, Number(value));
   if (head === "attributes" || head === "skills") return setTrait(text, head, key, Number(value));
   if (head === "disciplines" && tail === "dots") return setDisciplineDots(text, key, Number(value));
   throw new Error(`Unknown change ${path}`);
@@ -193,7 +189,17 @@ function applyReceiptChanges(
   try {
     for (const [path, [before, after]] of changes) {
       if (isStoryPath(path)) out = dir === "undo" ? applyStoryChange(out, path, before, after) : applyStoryChange(out, path, after, before);
-      else if (!isListPath(path)) out = setPath(out, path, dir === "undo" ? before : after);
+      else if (!isListPath(path) && !isDamagePath(path)) out = setPath(out, path, dir === "undo" ? before : after);
+    }
+    // Both damage numbers of a track in one step: set one at a time, there can be more damage than boxes halfway.
+    for (const track of TRACKS) {
+      const target = (part: "superficial" | "aggravated") => {
+        const change = receipt.changes?.[`${track}.${part}`];
+        return change ? Number(change[dir === "undo" ? 0 : 1]) : sheet.tracking[track][part];
+      };
+      if (changes.some(([path]) => isDamagePath(path) && path.startsWith(track))) {
+        out = setTrack(out, track, { superficial: target("superficial"), aggravated: target("aggravated") });
+      }
     }
     // Every list changes in one rebuild of the disciplines section.
     const edits: Record<string, DisciplineEdit> = {};

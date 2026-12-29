@@ -162,3 +162,18 @@ describe("remorse in the roll log (1.03)", () => {
     expect(tracking().humanity).toEqual({ rating: 7, stains: 1 });
   });
 });
+
+describe("damage past the last empty box (2.0)", () => {
+  it("undo and redo of dmg 7 give both numbers back", async () => {
+    render(<NeonShell />);
+    await type("dmg 2");
+    expect(tracking().health).toMatchObject({ max: 5, superficial: 3, aggravated: 0 });
+    await type("dmg 7");
+    expect(tracking().health).toMatchObject({ superficial: 0, aggravated: 5 });
+    await type("undo");
+    expect(tracking().health).toMatchObject({ superficial: 3, aggravated: 0 });
+    await type("redo");
+    expect(tracking().health).toMatchObject({ superficial: 0, aggravated: 5 });
+    expect(note()).toHaveTextContent("Redid dmg 7");
+  });
+});

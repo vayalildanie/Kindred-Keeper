@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import { describeChanges, diffLists, diffSheets, mergeChanges, redoReceipt, undoLast } from "@/lib/sheet/changes";
 import { readLists, rebuildDisciplines } from "@/lib/sheet/disciplines-section";
 import { editAdvantage, removeAdvantage } from "@/lib/sheet/advantage-edits";
-import { setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTracked, setTrait } from "@/lib/sheet/edit";
+import { setClan, setDisciplineDots, setNotes, setStoryText, setTrack, setTrackMax, setTracked, setTrait } from "@/lib/sheet/edit";
 import { diffStory } from "@/lib/sheet/story-changes";
 import { addConviction, addSpecialty, removeConviction, removeSpecialty } from "@/lib/sheet/list-edits";
 import { disciplinesSection } from "@/lib/sheet/blank";
 import { readSheet } from "@/lib/sheet/read";
 import { writeReceipts, type SavedReceipt } from "@/lib/sheet/receipts";
+import { small } from "../../support/samples";
 
 const BASE = readFileSync(join(process.cwd(), "tests/e2e/fixtures/marguerite.yaml"), "utf8").replace(/\r\n/g, "\n");
 const sheetOf = (t: string) => {
@@ -434,5 +435,29 @@ describe("a changed advantage in words (1.14)", () => {
   it("a raise that is named already is left out; a lowering never is", () => {
     expect(words(editAdvantage(start, "backgrounds", "Haven", { dots: 3 }), () => true)).toBe("");
     expect(words(editAdvantage(start, "backgrounds", "Herd", { dots: 2 }), () => true)).toBe("Backgrounds: Herd 3 → 2");
+  });
+});
+
+describe("damage that turns superficial boxes aggravated (2.0)", () => {
+  const back = (before: string, after: string, track: "health" | "willpower") => {
+    const text = writeReceipts(after, [receipt(1, "damage", diffSheets(sheetOf(before), sheetOf(after)))]);
+    const undone = undoLast(text);
+    if (!undone.ok) throw new Error(undone.message);
+    return { text, undone, now: sheetOf(undone.text).tracking[track] };
+  };
+
+  it.each(["health", "willpower"] as const)("undo and redo of %s damage give both numbers back", (track) => {
+    const before = small(`${track}: { max: 5, superficial: 3, aggravated: 0 }`);
+    const { text, undone, now } = back(before, setTrack(before, track, { superficial: 0, aggravated: 5 }), track);
+    expect(now).toMatchObject({ superficial: 3, aggravated: 0 });
+    expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });
+  });
+
+  it("the maximum and the damage changed in one stretch both come back", () => {
+    const before = small("health: { max: 5, superficial: 3, aggravated: 0 }");
+    const after = setTrack(setTrackMax(before, "health", 6), "health", { superficial: 0, aggravated: 6 });
+    const { text, undone, now } = back(before, after, "health");
+    expect(now).toMatchObject({ max: 5, superficial: 3, aggravated: 0 });
+    expect(redoReceipt(undone.text, undone.undone)).toMatchObject({ ok: true, text });
   });
 });
