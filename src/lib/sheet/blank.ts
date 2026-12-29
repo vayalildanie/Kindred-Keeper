@@ -21,7 +21,7 @@ export function disciplinesSection(entries: Record<string, string> = {}): string
   return `disciplines:\n${keys.map((k) => `  ${k}:\n${indent(body(k))}\n`).join("")}`;
 }
 
-/** A blank character that opens with no warnings. */
-export function blankSheetText(name = "New character", clan = "Caitiff"): string {
+/** A blank character that opens with no warnings: a Thin-blood since 2.0. */
+export function blankSheetText(name = "New character", clan = "Thin-blood"): string {
   return `sheet: ${FORMAT_APP}\nname: ${name}\nclan: ${clan}\n\n${disciplinesSection()}`;
 }

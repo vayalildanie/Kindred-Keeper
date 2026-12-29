@@ -1580,3 +1580,15 @@ test("v2.0: notes on Core, and the switch on More turns them off for good", asyn
   await expect(page.getByRole("heading", { name: /^Skills/ })).toBeVisible();
   await expect(block).toHaveCount(0);
 });
+
+test("v2.0: a first visit opens a locked Thin-blood, and choosing a clan gives Blood Potency 1", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("banner")).toContainText("New character");
+  await expect(page.getByRole("banner")).toContainText(/thin-blood/i);
+  await expect(page.getByRole("region", { name: "Notes on your file" })).toHaveCount(0);
+  await toggleLock(page);
+  await go(page, "Story");
+  await page.getByRole("combobox", { name: /clan/i }).selectOption({ label: "Brujah" });
+  await go(page, "Powers");
+  await expect(page.getByRole("region", { name: "Blood Potency" }).locator(".huge")).toHaveText("1");
+});

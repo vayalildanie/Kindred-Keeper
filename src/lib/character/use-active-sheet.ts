@@ -382,7 +382,10 @@ function createStore(): Store {
       build((t, sheet) => {
         const next = setClan(t, label);
         const r = readSheet(next);
-        return r.ok && r.sheet.clan.kind === "thin-blood" ? withinLimits(next, sheet.bloodPotency) : next;
+        if (!r.ok) return next;
+        if (r.sheet.clan.kind === "thin-blood") return withinLimits(next, sheet.bloodPotency);
+        // Leaving Thin-blood: 0 was the clan's, not a choice, so start from 1 (2.0).
+        return sheet.clan.kind === "thin-blood" ? withinLimits(next, 1) : next;
       });
     },
     setStoryField: (field, value) => {

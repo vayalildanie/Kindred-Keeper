@@ -808,6 +808,56 @@ describe("useActiveSheet: the predator type's specialty note (2.0)", () => {
   });
 });
 
+describe("useActiveSheet: a new character is a Thin-blood (2.0)", () => {
+  const fresh = (text: string = STARTER_TEXT) => {
+    const key = createSheet(text);
+    setActiveKey(key);
+    setLocked(false);
+    const { result } = renderHook(() => useActiveSheet());
+    const c = () => loaded(result);
+    return { key, c, now: () => [c().sheet.clan.key, c().sheet.bloodPotency] };
+  };
+  /** The character after `undo`, opened again unlocked. */
+  const undone = (key: string) => {
+    const back = undoLast(loadText(key)!);
+    if (!back.ok) throw new Error(back.message);
+    return back.text;
+  };
+
+  it("a first visit opens one, locked, with no notes", () => {
+    const c = loaded(renderHook(() => useActiveSheet()).result);
+    expect([c.sheet.name, c.sheet.clan.kind, c.sheet.bloodPotency, c.locked, c.warnings]).toEqual(["New character", "thin-blood", 0, true, []]);
+  });
+
+  it("a clan brings Blood Potency 1 and a predator type; undo goes back, and the next clan brings 1 again", () => {
+    const { key, c, now } = fresh();
+    act(() => c().actions.setClan("Brujah"));
+    expect(now()).toEqual(["brujah", 1]);
+    act(() => c().actions.setPredatorType("Siren"));
+    expect(c().sheet.predatorType).toBe("Siren");
+    act(() => c().actions.setLocked(true));
+    const back = undone(key);
+    const r = readSheet(back);
+    expect(r.ok && [r.sheet.clan.kind, r.sheet.bloodPotency, r.sheet.predatorType]).toEqual(["thin-blood", 0, null]);
+    const again = fresh(back);
+    act(() => again.c().actions.setClan("Toreador"));
+    expect(again.now()).toEqual(["toreador", 1]);
+  });
+
+  it("a 14th generation Thin-blood stays at 0, which that generation requires", () => {
+    const { c, now } = fresh();
+    act(() => c().actions.setGeneration(14));
+    act(() => c().actions.setClan("Brujah"));
+    expect(now()).toEqual(["brujah", 0]);
+  });
+
+  it("only leaving Thin-blood sets it: a Brujah written at 0 keeps 0", () => {
+    const { c, now } = fresh(STARTER_TEXT.replace(/^clan: .*$/m, "clan: Brujah\nblood_potency: 0"));
+    act(() => c().actions.setClan("Toreador"));
+    expect(now()).toEqual(["toreador", 0]);
+  });
+});
+
 describe("generation and Blood Potency limits (1.14)", () => {
   /** Marguerite is 12th generation with Blood Potency 1. */
   function start(from: { gen?: string; bp?: string; clan?: string; locked?: boolean; spending?: boolean } = {}) {
@@ -908,7 +958,7 @@ describe("generation and Blood Potency limits (1.14)", () => {
     expect(now()[1]).toBe(1);
   });
 
-  it("becoming a thin-blood sets Blood Potency to 0 in the same change; leaving changes only the clan", () => {
+  it("becoming a thin-blood sets Blood Potency to 0 in the same change; leaving sets it to 1 (2.0)", () => {
     const { key, c, now } = start({ bp: "3" });
     const before = loadText(key)!;
     act(() => c().actions.setClan("Thin-blood"));
@@ -916,7 +966,7 @@ describe("generation and Blood Potency limits (1.14)", () => {
     expect(receipts(c())).toHaveLength(1);
     expect(undoLast(loadText(key)!)).toMatchObject({ ok: true, text: before });
     act(() => c().actions.setClan("Brujah"));
-    expect(now()).toEqual([12, 0]);
+    expect(now()).toEqual([12, 1]);
   });
 
   it("spending: charged up to the limit and no further", () => {

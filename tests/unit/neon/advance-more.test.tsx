@@ -161,6 +161,18 @@ describe("More page", () => {
     expect(spy).toHaveBeenCalledWith("marguerite-vale.yaml", loadText(key), "text/yaml");
   });
 
+  it("New character, even while unlocked, is a locked Thin-blood with no notes on any page (2.0)", async () => {
+    setLocked(false);
+    seedMarguerite();
+    await userEvent.click(within(await open("More")).getByRole("button", { name: "New character" }));
+    expect(screen.getByRole("banner")).toHaveTextContent(/New character.*Thin-blood/i);
+    expect(screen.getByRole("button", { name: "Lock editing" })).toHaveAttribute("aria-pressed", "true");
+    for (const page of ["Core", "Powers", "Story"]) {
+      await userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page }));
+      expect(screen.queryByRole("region", { name: "Notes on your file" }), page).toBeNull();
+    }
+  });
+
   it("switches characters and deletes with confirmation", async () => {
     seedMarguerite();
     const main = await open("More");
