@@ -43,6 +43,15 @@ function clanStatus(d: Discipline, clan: Clan): "in" | "out" | null {
   return inClanDisciplines(clan).includes(d.key) ? "in" : "out";
 }
 
+/** A − or + that stays focusable at its limit, where it does nothing: `disabled` would drop the keyboard's place. */
+function StepButton({ label, sign, off, onPress }: { label: string; sign: string; off: boolean; onPress(): void }) {
+  return (
+    <button type="button" aria-label={label} aria-disabled={off} onClick={() => !off && onPress()}>
+      {sign}
+    </button>
+  );
+}
+
 /** Why Blood Potency can't go higher, at the top of its range; null anywhere else, and when nothing limits it. */
 function atTheTop({ clan, generation, bloodPotency }: Sheet): string | null {
   if (bloodPotency !== bloodPotencyLimits({ clan, generation }).max) return null;
@@ -300,12 +309,8 @@ export function PowersPage({ active, addToCommand }: PageProps) {
           aside={
             !locked && (
               <div className="step">
-                <button type="button" aria-label="Lower Blood Potency" disabled={sheet.bloodPotency <= limits.min} onClick={() => active.actions.setBloodPotency(sheet.bloodPotency - 1)}>
-                  −
-                </button>
-                <button type="button" aria-label="Raise Blood Potency" disabled={sheet.bloodPotency >= limits.max} onClick={() => active.actions.setBloodPotency(sheet.bloodPotency + 1)}>
-                  +
-                </button>
+                <StepButton label="Lower Blood Potency" sign="−" off={sheet.bloodPotency <= limits.min} onPress={() => active.actions.setBloodPotency(sheet.bloodPotency - 1)} />
+                <StepButton label="Raise Blood Potency" sign="+" off={sheet.bloodPotency >= limits.max} onPress={() => active.actions.setBloodPotency(sheet.bloodPotency + 1)} />
               </div>
             )
           }

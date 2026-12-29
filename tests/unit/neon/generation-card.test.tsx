@@ -77,24 +77,36 @@ describe("Blood Potency keeps to the generation (1.14)", () => {
     await powers({ bp: "3" });
     expect(card("Blood Potency")).not.toHaveTextContent("the most for");
     await userEvent.click(button("Raise Blood Potency"));
-    expect(button("Raise Blood Potency")).toBeDisabled();
-    expect(button("Lower Blood Potency")).toBeEnabled();
+    expect(button("Raise Blood Potency")).toHaveAttribute("aria-disabled", "true");
+    expect(button("Lower Blood Potency")).toHaveAttribute("aria-disabled", "false");
     expect(card("Blood Potency")).toHaveTextContent("4 is the most for 10th generation.");
+  });
+  it("the keyboard keeps its place at the limit, and pressing again does nothing", async () => {
+    await powers({ bp: "3" });
+    button("Raise Blood Potency").focus();
+    await userEvent.keyboard("{Enter}{Enter}{Enter}");
+    expect(button("Raise Blood Potency")).toHaveFocus();
+    expect(button("Raise Blood Potency")).toHaveAttribute("aria-disabled", "true");
+    expect(card("Blood Potency").querySelector(".huge")).toHaveTextContent(/^4$/);
+    button("Lower Blood Potency").focus();
+    await userEvent.keyboard("{Enter}{Enter}{Enter}{Enter}{Enter}");
+    expect(button("Lower Blood Potency")).toHaveFocus();
+    expect(card("Blood Potency").querySelector(".huge")).toHaveTextContent(/^1$/);
   });
   it("at the bottom, Lower is off", async () => {
     await powers();
-    expect(button("Lower Blood Potency")).toBeDisabled();
+    expect(button("Lower Blood Potency")).toHaveAttribute("aria-disabled", "true");
   });
   it("above the limit, only down", async () => {
     await powers({ gen: "13", bp: "5" });
-    expect(button("Raise Blood Potency")).toBeDisabled();
+    expect(button("Raise Blood Potency")).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(button("Lower Blood Potency"));
     expect(card("Blood Potency").querySelector(".huge")).toHaveTextContent(/^4$/);
   });
   it("a thin-blood stays at 0", async () => {
     await powers({ clan: "Thin-blood", gen: "15", bp: "0" });
-    expect(button("Raise Blood Potency")).toBeDisabled();
-    expect(button("Lower Blood Potency")).toBeDisabled();
+    expect(button("Raise Blood Potency")).toHaveAttribute("aria-disabled", "true");
+    expect(button("Lower Blood Potency")).toHaveAttribute("aria-disabled", "true");
     expect(card("Blood Potency")).toHaveTextContent("Thin-bloods stay at 0.");
   });
   it("locked: no line", async () => {

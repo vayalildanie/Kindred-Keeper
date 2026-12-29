@@ -533,7 +533,7 @@ button.rc-top{padding:0;font:10.5px var(--mono);color:var(--mute)}
 .gen-l{margin:0;font-size:13px;font-weight:600}.gen-l b{color:var(--text)}
 .gen-row .hint{margin:2px 0 0}
 .gen .clan-pick{margin-top:14px}
-.step button:disabled{opacity:.35;cursor:default}
+.step button:disabled,.step button[aria-disabled="true"]{opacity:.35;cursor:default}
 .dadd{min-height:28px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-shadow:inherit;text-align:left;cursor:pointer}
 .dadd:hover{color:var(--tube);text-decoration:underline;text-underline-offset:4px}
 .dadd:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
