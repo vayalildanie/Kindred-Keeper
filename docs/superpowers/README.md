@@ -27,6 +27,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-24 | `specs/2026-12-24-v1.12-odds-willpower-notes-design.md` (odds, Willpower preview and chip, half-typed Diff, × on the preview, Notes; look: `docs/mockups/v1.12-look.html`) | `plans/2026-12-24-v1.12-odds-willpower-notes.md` | Done (1.12, live) |
 | 2026-12-27 | `specs/2026-12-27-v1.13-specialties-convictions-design.md` (specialties on Core, maximums while locked, convictions, advantages and flaws; look: `docs/mockups/v1.13-look.html`) | `plans/2026-12-27-v1.13-specialties-convictions.md` | Done (1.13, live) |
 | 2026-12-28 | `specs/2026-12-28-v1.14-generation-dots-limits-design.md` (Blood Potency by generation, editing advantages and flaws, specialty limits and prices, Disciplines in rolls, folding cards; look: `docs/mockups/v1.14-look.html`) | `plans/2026-12-28-v1.14-generation-dots-limits.md` | Done (1.14, live) |
+| 2026-12-28 | `specs/2026-12-28-v1.14-patch-design.md` (advantages and flaws in rolls, Common Disciplines, folding Trait costs, wording) | `plans/2026-12-28-v1.14-patch.md` | Built (1.14 patch, on branch `v1.14-patch`) |
 | 2026-12-24 | `specs/2026-12-24-connectivity-rooms-research.md` (rooms, shared commands, Google login on Firebase) | none | Research only; not scheduled |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;

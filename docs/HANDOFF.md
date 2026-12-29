@@ -1,6 +1,6 @@
 # Kindred Keeper: handoff for a new agent
 
-Updated 2026-12-28 (1.14 live on `main`, merged 2026-12-28). Repo:
+Updated 2026-12-28 (1.14 live on `main`; its patch built on branch `v1.14-patch`). Repo:
 github.com/vayalildanie/Kindred-Keeper (this folder is the root).
 Split out with its full history from the owner's private workspace repo, which keeps the old inspiration
 reference, research reports and real character files; none of them belongs here. On 2026-12-03 the working copy
@@ -22,6 +22,8 @@ the Dark Pack.
 - Live version **1.14** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
+- Checked 2026-12-28 for the v1.14 patch: 89 Vitest files / 1,835 tests, lint 0 errors, types, the root and the Pages builds; Playwright
+  185 passed, 46 skipped by design; Python 37 passed.
 - Checked 2026-12-28 for v1.14: 88 Vitest files / 1,792 tests, lint 0 errors, types, the root and the Pages builds;
   Playwright 182 passed, 46 skipped by design; Python 37 passed. Run the browser projects one after the other with nothing
   beside them: side by side, WebKit clicks timed out on a machine short of memory.
@@ -124,8 +126,11 @@ the Dark Pack.
   generation (`limits.ts`, both readers), a Generation card on Powers (`generation-card.tsx`), Disciplines tapped into a roll
   (`disciplineRollName`), advantages and flaws renamed and re-dotted in place, 1 to 6 (`editAdvantage`, `advantage-editor.tsx`),
   specialty limits and prices (`nextSpecialtyCost`), folding reference cards (`use-fold.ts`), the predator description beside its
-  name, and `templates/examples/danny-v.yaml`. `sheet: 1.05`–`1.14` files all open. Still for the owner: Roadside Killer's flaw
-  "Prey Exclusion (locals)" has no dots in `docs/predator-types.yaml`.
+  name, and `templates/examples/danny-v.yaml`. `sheet: 1.05`–`1.14` files all open.
+- **1.14 patch** (2026-12-28, built on branch `v1.14-patch`; spec `docs/superpowers/specs/2026-12-28-v1.14-patch-design.md`, plan
+  `docs/superpowers/plans/2026-12-28-v1.14-patch.md`): advantages add and flaws subtract in a roll, by tap on Story or by name (`advantageRollName`,
+  `resolvePoolTrait`), Common Disciplines with the predator type's own line, Trait costs fold (`kk.traitCosts`), shorter wording, and
+  `writePath` can be told which of two like-spelled entries to change. `sheet:` stays 1.14.
 - After 1.14: move the site to `kindred-keeper.dev` with automatic updates (own design first; see `docs/ROADMAP.md`).
 - Next: see `docs/ROADMAP.md` (character creation is tabled).
 

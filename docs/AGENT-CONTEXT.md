@@ -70,8 +70,8 @@ This section is the distilled result of an early research report (2026-11-24, `V
 | Generation | Distance from the first vampire (4th-16th); a childe is sire's +1; sets the Blood Potency range and thin-blood status (1.14, `limits.ts`) | Optional, nullable integer |
 | Discipline | Power set rated 0-5 dots. Powers have their own level (and amalgam prerequisites). Rituals, ceremonies and Alchemy formulae are separate lists | Creation: 2 dots + 1 dot in two in-clan disciplines, +1 dot from predator type (may be out of clan) |
 | Predator type | Feeding style: grants a discipline dot, a specialty, some advantage/flaw dots, sometimes a Humanity change | Creation-required; nullable; off for Thin-blood |
-| Advantages | Umbrella for Merits, Backgrounds, Loresheets (needs a `kind` field); 7 dots at creation | Creation; warn only |
-| Flaws | Drawbacks, 2 dots at creation (needs an origin tag: budget, predator, clan curse) | Creation; warn only |
+| Advantages | Umbrella for Merits, Backgrounds, Loresheets (needs a `kind` field); 1 to 6 dots each | No creation limit since 1.14; the 7 dots belong to the later creation guide |
+| Flaws | Drawbacks, 1 to 6 dots each (`from:` says where one came from); a penalty in a roll (1.14 patch) | No creation limit since 1.14; the 2 dots belong to the later creation guide |
 | Convictions + Touchstones | 1-3 personal rules, each paired with a Touchstone (a living mortal per most sources) | Creation; optional to display |
 | Ambition / Desire | Long-term goal / short-term want, text | Creation; text only |
 | Specialty | Free-text focus on a skill (free ones come from Academics, Craft, Performance, Science, one any, one predator) | Creation |
@@ -101,6 +101,7 @@ Never charged: play values, maximums, clan, experience earned, Discipline powers
 Free and non-commercial. No payments, ads or in-app purchases. Show the Dark Pack logo, the exact copyright notice, and a "not official material" statement in the app. No verbatim rulebook text. Names, dot ratings and ids are fine.
 
 ## State and next steps
+- Version 1.14 patch (built on branch `v1.14-patch`, 2026-12-28): `resolvePoolTrait` reads merits, backgrounds, loresheets and flaws last, by name without brackets; `parsePool` subtracts a flaw; `advantageRollName` is what a tap on Story writes. The app stays 1.14 and the file format is the same.
 - Version 1.14 (live since 2026-12-28): `limits.ts` reads the Blood Potency ranges by generation from `rules.json`; the readers only add notes, and the store and the controls enforce. Generation changes in ordinary editing (`setGeneration`, `generation-card.tsx`) and is one of the values receipts track. `editAdvantage` renames or re-dots one entry in place; `costOfEntry` and `nextSpecialtyCost` price through `priceChanges`. The 7 and 2 creation dots are gone for now.
 - Version 1.13 (live since 2026-12-27): `list-edits.ts` adds and removes one specialty or conviction and `advantage-edits.ts` adds an advantage or flaw, each checked by re-reading; `story-changes.ts` undoes them as section snapshots. Core's specialties open by double-click or hold (`use-press.ts`) and are free; an advantage added while spending is charged by its name's total dots and marked `from: play`; a flaw is listed at 0. Suggestions: `docs/skill-specialties.yaml`, bundled by `npm run gen:specialties`.
 - Version 1.12 (live since 2026-12-25): `odds.ts` counts a roll's chances exactly and `willpower.ts` is the one rule for which dice Willpower re-rolls (command, preview and chip all use it); "About to roll" shows both; the odds have a per-device switch (`use-odds.ts`, `kk.odds`); Notes keep every blank line (`setNotes` in `edit.ts`) and grow to 15 lines.

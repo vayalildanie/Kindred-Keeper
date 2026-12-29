@@ -212,6 +212,9 @@ flaws:
 - **Merits** are personal strengths, **backgrounds** are things and people they have, **loresheets** tie them to a piece of the setting, and **flaws** are drawbacks. Each is `Name: dots` (1 to 6); the names are yours to choose. In the app, unlock the character and double-click (or press and hold) one on Story to change its name or dots.
 - For a note, or for dots that came from somewhere else, use the long form with `dots`, and optionally `from` (`predator`, `clan_curse`, `thin_blood` or `play`) and `note`. The app writes `play` on anything you add while spending experience.
 - The app shows how many dots each card adds up to, wherever they came from. There's no limit on the total.
+- **In a roll:** while the character is locked, tap a name on Story, or type it: `(resolve, iron gullet)`. Merits, backgrounds and loresheets add their dots. Flaws subtract theirs, and a pool never drops below 1 die.
+- **Words in brackets are a note for you**, not part of the name you type: `Prey Exclusion (Mortals)` is `prey exclusion`. Capitals and hyphens don't matter.
+- When two entries share a name (`Contacts (Police)` and `Contacts (Press)`, or `haven` and `Haven`), the typed name means the one spelled with a capital first and spaces, not hyphens; if that doesn't settle it, the first listed. Tapping the other puts its number in the roll. A name that is also a skill, attribute or Discipline always means that instead.
 
 ## Convictions
 

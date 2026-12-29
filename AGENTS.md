@@ -210,6 +210,12 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
   - **Predator type (Story):** the description sits beside the name; the creation reference is grouped, from separate fields in
     `docs/predator-types.yaml`.
   - **Danny V:** a thin-blood alchemist to try, `templates/examples/danny-v.yaml`.
+  - **Patch (2026-12-28, built on branch `v1.14-patch`):** spec `docs/superpowers/specs/2026-12-28-v1.14-patch-design.md`, plan
+    `docs/superpowers/plans/2026-12-28-v1.14-patch.md`. While locked, a tap on Story adds an advantage's dots to the roll, or subtracts a flaw's (never
+    below 1 die). The roll line reads the name without anything in brackets: "Prey Exclusion (Mortals)" is `prey exclusion`. "Common
+    Disciplines" on Powers (was Clan Disciplines) also names the predator type's Disciplines; Trait costs fold; the generation list shows
+    names only; "6 dots" has no "the most"; each spelling of a name (`Iron Gullet`, `Iron-Gullet`) can be edited; Blood Potency − / +
+    keep keyboard focus at a limit.
 - **Not done yet:** character creation (tabled), Impaired dice penalties, the deferred minor bugs. Full list:
   `docs/ROADMAP.md`.
 
