@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   StorageError,
@@ -67,6 +69,15 @@ describe("YAML sheet storage", () => {
     expect(localStorage.getItem("kk.sheet.old-1")).toBeNull();
     expect(JSON.parse(localStorage.getItem("kk.sheet.index")!).map((e: { storageKey: string }) => e.storageKey)).toEqual([now]);
     expect(oldFormatSheets()).toEqual([]);
+  });
+
+  it.each(["1.05", "1.14"])("a character saved as %s, receipts included, loads unchanged with no old-format notice (2.0)", (version) => {
+    const text = readFileSync(join(process.cwd(), "schema/sheet-exports/kitchen-sink/input.yaml"), "utf8").replace(/^sheet: .*$/m, `sheet: ${version}`);
+    const key = createSheet(text);
+    expect(text).toContain("receipts:");
+    expect(loadText(key)).toBe(text);
+    expect(oldFormatSheets()).toEqual([]);
+    expect(listSheets()).toMatchObject([{ storageKey: key, name: "Ilse Brandt", readable: true }]);
   });
 
   it("marks unreadable stored text", () => {

@@ -27,6 +27,16 @@ describe("template and guide", () => {
     expect(r.ok && r.sheet.specialties.persuasion).toEqual(["Seduction"]);
     expect(r.ok && r.warnings.map((w) => w.code)).not.toContain("predator-specialty");
   });
+  test("following its own example, a Siren with Seduction under Persuasion, opens with no notes (2.0)", () => {
+    const filled = tpl()
+      .replace(/^name:.*$/m, "name: Test")
+      .replace(/^clan:.*$/m, "clan: Brujah")
+      .replace(/^predator_type:.*$/m, "predator_type: Siren")
+      .replace(/^  persuasion:.*$/m, "  persuasion: 1")
+      .replace("  # persuasion: [Seduction]", "  persuasion: [Seduction]");
+    const r = readSheet(filled);
+    expect(r.ok && [r.sheet.predatorType, r.sheet.specialties, r.warnings]).toEqual(["Siren", { persuasion: ["Seduction"] }, []]);
+  });
   test("untouched template does not open (name and clan are blank) and says why", () => {
     const r = readSheet(tpl());
     expect(r.ok).toBe(false);
@@ -41,8 +51,8 @@ describe("template and guide", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
   test.each([
-    ["template", "templates/character.yaml", "1.14"],
-    ["public template", "public/character-template.yaml", "1.14"],
+    ["template", "templates/character.yaml", "2.0"],
+    ["public template", "public/character-template.yaml", "2.0"],
     ["Dracula", "templates/examples/dracula.yaml", "1.05"],
   ])("the %s starts with sheet: %s and lists all 12 Disciplines", (_, f, ver) => {
     const t = readFileSync(join(APP, f), "utf8");

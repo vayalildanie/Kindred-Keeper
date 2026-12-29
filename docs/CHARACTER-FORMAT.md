@@ -15,7 +15,7 @@ Three rules cover almost every mistake:
 ## The required lines
 
 ```yaml
-sheet: 1.05
+sheet: 2.0
 name: Marguerite Vale
 clan: Toreador
 disciplines:
@@ -64,6 +64,7 @@ desire: Hear my old song on the radio       # what they want tonight
 ```
 
 - **Clan** is the vampire family they belong to. It decides which three disciplines come naturally to them. KindredKeeper knows the 14 clans plus **Caitiff** (no clan) and **Thin-blood** (very weak blood). Any other name still opens, with a note.
+- **Predator type** is how they feed. It gives one specialty and one Discipline dot: a Siren, for example, takes Seduction and a dot of Fortitude or Presence. The app doesn't add them for you, but its notes say when the specialty is missing. A Thin-blood has no predator type.
 - **Generation** says how low and how high Blood Potency can go:
 
 | Generation | Blood Potency |
@@ -115,6 +116,7 @@ specialties:
 A specialty is a narrower focus inside a skill you have dots in. Write one or several in square brackets.
 
 - **A skill holds one specialty per dot.** Craft holds up to 5, whatever its dots. More than that are kept, with a note.
+- **Your predator type gives one of them.** A Siren takes Seduction, under `persuasion` or `subterfuge`. If it's missing, the app says so under **Notes on your file** (on Core, Powers and Story); **Notes on Your File** under More → Settings turns those notes off on that device.
 - In the app, unlock the character and double-click (or press and hold) the skill's name on Core to add or remove them. That's free, unless you are spending experience: then each costs 3 XP, except the first one in Academics, Craft, Performance or Science once that skill has a dot.
 
 ## Disciplines
@@ -161,7 +163,7 @@ presence:                 needs a dots: line
 (animalism left out)      "Disciplines missing: Animalism" — list all 12
 ```
 
-A discipline outside your clan's three is never refused. While editing is unlocked, the Powers page notes it ("Not one of Toreador's Disciplines").
+A discipline outside your clan's three is never refused. While editing is unlocked, the Powers page notes it ("Not one of Toreador's Disciplines"). **Notes on your file** lists it too once it has dots, unless your predator type offers it: a Siren's Presence gets no note there, but still costs the out-of-clan price.
 
 ### When the app picks a power for you
 
@@ -284,9 +286,9 @@ You don't write this section, and you don't need to read it. Leave it at the end
 
 ## Which version a file is for
 
-The first line, `sheet: 1.05`, says which KindredKeeper version the file is written for. Leave it as the template has it. A file written for an older version (`sheet: 1.04` or older, `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: the app says which version the file is for, and you copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
+The first line, `sheet: 2.0`, says which KindredKeeper version the file is written for. Leave it as the template has it. Files marked `sheet: 1.05` up to `sheet: 2.0` open. A file written for an older version (`sheet: 1.04` or older, `sheet: kindredkeeper/1`, or no `sheet:` line) doesn't open any more: the app says which version the file is for, and you copy your character into the new template. A file for a newer version than your app asks you to reload the app to update.
 
-Until KindredKeeper 2.0 the app is still being built, and a new format can mean characters saved in your browser by an older version are removed after the app offers you a download. Keep your `.yaml` files: they are your copy of the character.
+Your browser keeps its own copy of each character, and clearing its data removes it. Keep your `.yaml` files: they are your copy of the character.
 
 ## Changing a character later
 

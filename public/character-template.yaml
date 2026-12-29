@@ -1,4 +1,4 @@
-sheet: 1.14            # the KindredKeeper version this file is for; leave it as it is
+sheet: 2.0             # the KindredKeeper version this file is for; leave it as it is
 # KindredKeeper character sheet (Vampire: The Masquerade 5th Edition)
 #
 # Fill in what you know and leave the rest blank. The sheet: line, the name, the
@@ -11,7 +11,7 @@ sheet: 1.14            # the KindredKeeper version this file is for; leave it as
 # ---- Who they are -----------------------------------------------------------
 name:                 # the character's name
 clan:                 # one of the 14 clans, or Caitiff, or Thin-blood
-predator_type:        # how they feed, e.g. Siren, Alleycat (leave blank for Thin-blood)
+predator_type:        # how they feed, e.g. Siren, Alleycat (leave blank for Thin-blood); gives one specialty and one Discipline dot
 generation:           # a number from 4 to 16 (13 is a common choice for a new vampire; 14 to 16 for a Thin-blood)
 blood_potency:        # the generation sets its range (13th: 1 to 3); leave blank for the usual one (Thin-blood is 0)
 sire:                 # who made them a vampire
@@ -62,8 +62,11 @@ skills:
   technology:
 
 # ---- Specialties: a narrower focus inside a skill you have dots in ------------
+# Your predator type gives one of these: a Siren takes Seduction, under persuasion
+# or subterfuge. The app reminds you under "Notes on your file" if it's missing;
+# More > Settings turns those notes off.
 specialties:
-  # performance: [Singing]
+  # persuasion: [Seduction]
 
 # ---- Disciplines: blood powers, 0 to 5 dots ------------------------------------
 # Every Discipline stays listed: change dots: to how many you have (0 if none).
