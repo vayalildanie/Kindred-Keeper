@@ -88,7 +88,10 @@ describe("Core page: Command Shortcuts reference card and mobile empty-receipt h
     expect(aliases.textContent).toMatch(/never auto-completed/i);
     expect(aliases).toHaveTextContent("dominate");
     expect(aliases).toHaveTextContent("blood sorcery");
-    expect(aliases).toHaveTextContent(/or tap a Discipline's name on Powers\.$/);
+    expect(aliases).toHaveTextContent(/or tap a Discipline's name on Powers\./);
+    expect(aliases).toHaveTextContent(
+      "Advantages add their dots and flaws subtract theirs. Type the name without anything in brackets (Prey Exclusion (Mortals) is prey exclusion), or tap it on Story.",
+    );
   });
 });
 

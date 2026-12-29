@@ -1407,6 +1407,25 @@ test("v1.14: a tap on a Discipline's name joins the roll, and the reference card
   }
 });
 
+test("v1.14: an advantage and a flaw join a roll", async ({ page }, testInfo) => {
+  await withMarguerite(page);
+  await go(page, "Story");
+  await main(page).getByRole("button", { name: "Resources", exact: true }).click();
+  await main(page).getByRole("button", { name: "Enemy (Rival Singer)", exact: true }).click();
+  await expect(input(page)).toHaveValue("(resources, enemy)");
+  if (isPhone(testInfo)) await expectTapTargets(page, ".advn", 44);
+  await expectNoHorizontalScroll(page);
+  await input(page).press("Enter");
+  // 2 dots less 1: one die, with both named in full.
+  const parts = page.getByText("Resources 2 + Enemy (Rival Singer) −1 = 1 dice").filter({ visible: true });
+  await go(page, "Core");
+  await expect(parts.first()).toBeVisible();
+  await page.reload();
+  await input(page).fill("reroll");
+  await input(page).press("Enter");
+  await expect(parts.first()).toBeVisible();
+});
+
 test("v1.14: change an advantage's name and dots, then its dots while spending", async ({ page }, testInfo) => {
   await page.goto("/");
   const rich = TEXT.replace(/earned: \d+, spent: \d+/, "earned: 24, spent: 15");

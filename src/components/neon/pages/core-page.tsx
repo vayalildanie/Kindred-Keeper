@@ -191,6 +191,9 @@ function ShortcutsCard() {
       <p className="hint akey-disc">
         <b>Disciplines</b> are never auto-completed and must be typed out explicitly (e.g. <code>dominate</code>, <code>blood sorcery</code>), or tap a Discipline&apos;s name on Powers.
       </p>
+      <p className="hint akey-disc">
+        <b>Advantages</b> add their dots and <b>flaws</b> subtract theirs. Type the name without anything in brackets (Prey Exclusion (Mortals) is <code>prey exclusion</code>), or tap it on Story.
+      </p>
     </FoldCard>
   );
 }

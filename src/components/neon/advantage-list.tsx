@@ -29,23 +29,44 @@ function EntryName({ section, name, onEdit }: { section: AdvantageSection; name:
   );
 }
 
-/** One section of merits, backgrounds, loresheets or flaws. While `editable`, each opens and can be removed. */
+/** A name that a tap adds to the roll line, or takes from it for a flaw (1.14 patch). */
+function RollName({ section, name, onTap }: { section: AdvantageSection; name: string; onTap(): void }) {
+  return (
+    <button type="button" className="n2 advn" title={section === "flaws" ? "Subtract from the roll" : "Add to the roll"} onClick={onTap}>
+      {name}
+    </button>
+  );
+}
+
+/**
+ * One section of merits, backgrounds, loresheets or flaws. While `editable`, each opens and can be removed; while locked,
+ * a tap puts what `rollName` says in the roll line, and a name it has nothing for is plain text.
+ */
 export function AdvantageList(props: {
   list: Advantage[];
   section: AdvantageSection;
   editable: boolean;
   onEdit(section: AdvantageSection, name: string): void;
   onRemove(section: AdvantageSection, name: string): void;
+  rollName(a: Advantage): string | null;
+  onAdd(name: string): void;
 }) {
-  const { list, section, editable, onEdit, onRemove } = props;
+  const { list, section, editable, onEdit, onRemove, rollName, onAdd } = props;
   if (list.length === 0) return <p className="none">None in your file.</p>;
   return (
     <ul className="lst">
       {list.map((a) => {
         const origin = originText(a, section);
+        const roll = editable ? null : rollName(a);
         return (
           <li key={a.name}>
-            {editable ? <EntryName section={section} name={a.name} onEdit={onEdit} /> : <span className="n2">{a.name}</span>}
+            {editable ? (
+              <EntryName section={section} name={a.name} onEdit={onEdit} />
+            ) : roll !== null ? (
+              <RollName section={section} name={a.name} onTap={() => onAdd(roll)} />
+            ) : (
+              <span className="n2">{a.name}</span>
+            )}
             <OwnDots value={a.dots} />
             {origin && <span className="tag">{origin}</span>}
             {a.note && <span className="note">{a.note}</span>}

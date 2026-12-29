@@ -36,10 +36,10 @@ async function edit(name: string, mode: "editing" | "spending" = "editing") {
 }
 
 describe("opening an advantage or flaw (1.14)", () => {
-  it("locked, names are plain text", async () => {
+  it("locked, a double-click opens nothing", async () => {
     await story("locked");
-    expect(within(page()).queryByRole("button", { name: "Resources" })).toBeNull();
-    expect(page()).toHaveTextContent("Resources");
+    await userEvent.dblClick(entry("Resources"));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it.each(["editing", "spending"] as const)("%s: a double-click, a hold or Enter opens it; one click doesn't", async (mode) => {

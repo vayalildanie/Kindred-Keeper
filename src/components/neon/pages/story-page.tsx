@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { advantageRollName } from "@/lib/rules/aliases";
 import type { ActiveSheet } from "@/lib/character/use-active-sheet";
 import type { StoryField } from "@/lib/sheet/edit";
 import { CLANS, canonicalKey } from "@/lib/sheet/names";
@@ -116,7 +117,7 @@ function ClanCard({ active }: Pick<PageProps, "active">) {
 /** Every dot on a card, wherever it came from (1.14: no creation limits). */
 const totalDots = (...lists: Advantage[][]) => lists.flat().reduce((n, a) => n + a.dots, 0);
 
-export function StoryPage({ active, drafts }: PageProps) {
+export function StoryPage({ active, drafts, addToCommand }: PageProps) {
   const { sheet, warnings } = active;
   const advantageDots = totalDots(sheet.merits, sheet.backgrounds, sheet.loresheets);
   const flawDots = totalDots(sheet.flaws);
@@ -124,10 +125,11 @@ export function StoryPage({ active, drafts }: PageProps) {
   const [editing, setEditing] = useState<{ section: AdvantageSection; name: string } | null>(null);
   const edit = (section: AdvantageSection, name: string) => setEditing({ section, name });
   const help = active.locked
-    ? "Notes save as you type. Unlock editing to change character details."
+    ? "Notes save as you type. Tap an advantage to add its dots to the roll, or a flaw to subtract them. Unlock editing to change character details."
     : `Double-click or hold an advantage or flaw to change its ${active.spending ? "dots" : "name or dots"}.`;
   const [pending, setPending] = useState<{ section: AdvantageSection; name: string } | null>(null);
   const askRemove = (section: AdvantageSection, name: string) => setPending({ section, name });
+  const entry = { onEdit: edit, onRemove: askRemove, rollName: (a: Advantage) => advantageRollName(a, sheet), onAdd: addToCommand };
   const structuredNotes = sheet.notes === null ? sheet.extras.find((x) => canonicalKey(x.key) === "notes") : undefined;
   const extras = structuredNotes ? sheet.extras.filter((x) => x !== structuredNotes) : sheet.extras;
   return (
@@ -154,13 +156,13 @@ export function StoryPage({ active, drafts }: PageProps) {
           }
         >
           <h4 className="sub">Merits</h4>
-          <AdvantageList list={sheet.merits} section="merits" editable={editable} onEdit={edit} onRemove={askRemove} />
+          <AdvantageList list={sheet.merits} section="merits" editable={editable} {...entry} />
           <h4 className="sub">Backgrounds</h4>
-          <AdvantageList list={sheet.backgrounds} section="backgrounds" editable={editable} onEdit={edit} onRemove={askRemove} />
+          <AdvantageList list={sheet.backgrounds} section="backgrounds" editable={editable} {...entry} />
           {sheet.loresheets.length > 0 && (
             <>
               <h4 className="sub">Loresheets</h4>
-              <AdvantageList list={sheet.loresheets} section="loresheets" editable={editable} onEdit={edit} onRemove={askRemove} />
+              <AdvantageList list={sheet.loresheets} section="loresheets" editable={editable} {...entry} />
             </>
           )}
           <AdvantageForm kind="advantage" active={active} drafts={drafts} />
@@ -176,7 +178,7 @@ export function StoryPage({ active, drafts }: PageProps) {
             </span>
           }
         >
-          <AdvantageList list={sheet.flaws} section="flaws" editable={editable} onEdit={edit} onRemove={askRemove} />
+          <AdvantageList list={sheet.flaws} section="flaws" editable={editable} {...entry} />
           <AdvantageForm kind="flaw" active={active} drafts={drafts} />
         </Card>
         {extras.map((x) => (
