@@ -30,7 +30,7 @@ Specs say what to build and why; plans are the step-by-step tasks that built it.
 | 2026-12-28 | `specs/2026-12-28-v1.14-patch-design.md` (advantages and flaws in rolls, Common Disciplines, folding Trait costs, wording) | `plans/2026-12-28-v1.14-patch.md` | Done (1.14 patch, live) |
 | 2026-12-28 | `specs/2026-12-28-v2.0-file-notes-design.md` (predator types in the file notes, notes on Core, the switch on More, template) | `plans/2026-12-28-v2.0-file-notes.md` | Done (2.0, live) |
 | 2026-12-28 | `specs/2026-12-28-v2.0-testing-design.md` (testing strategy: rolls, experience, character files; the `undo` damage fix) | `plans/2026-12-28-v2.0-testing.md` | Done (2.0, live) |
-| 2026-12-29 | `specs/2026-12-29-v2.0-domain-design.md` (`kindred-keeper.dev` on Cloudflare, published by GitHub beside GitHub Pages) | none | Publishing built; domain not connected yet |
+| 2026-12-29 | `specs/2026-12-29-v2.0-domain-design.md` (`kindred-keeper.dev` on Cloudflare, published by GitHub beside GitHub Pages) | none | Done (2.0, live) |
 | 2026-12-24 | `specs/2026-12-24-connectivity-rooms-research.md` (rooms, shared commands, Google login on Firebase) | none | Research only; not scheduled |
 
 Older specs and plans (the JSON-era design of 2026-11-05 and the four plans of 2026-11-10) were removed in 1.02;

@@ -76,6 +76,9 @@ describe("the site at kindred-keeper.dev", () => {
     expect(settings()).not.toHaveProperty("routes");
     expect(settings()).not.toHaveProperty("route");
   });
+  it("answers at the domain only, not at a second workers.dev address", () => {
+    expect(settings()).toMatchObject({ workers_dev: false, preview_urls: false });
+  });
   it("only files whose names change with their content are kept for long", () => {
     const rules = read("public/_headers").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"));
     expect(rules).toEqual(["/_next/static/*", "  Cache-Control: public, max-age=31536000, immutable"]);

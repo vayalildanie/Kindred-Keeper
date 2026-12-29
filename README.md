@@ -4,9 +4,10 @@ A fun little Character Sheet Manager for your beloved Kindred Characters (for *V
 
 Changes get auto-saved to your yaml, and a neon esthetic customized for each clan. 
 
-**Use it:** https://vayalildanie.github.io/Kindred-Keeper/ (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
+**Use it:** https://kindred-keeper.dev (add it to your home screen; your characters stay in your own browser, so use More → Export now and then as a backup).
+The same app is also at https://vayalildanie.github.io/Kindred-Keeper/. Each address keeps its own characters: to move one, export it at the old address and import it at the new one.
 
-**Version 2.0** (being built, not live yet). The notes on your file now know your predator type: a Discipline it offers no longer gets
+**Version 2.0** (live since 2026-12-29). The notes on your file now know your predator type: a Discipline it offers no longer gets
 an out-of-clan note, and a missing specialty is pointed out. They show on Core too, and More can turn them off. A new character
 starts as a Thin-blood.
 

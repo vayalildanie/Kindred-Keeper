@@ -34,15 +34,15 @@ The one task list. Updated 2026-12-29 (2.0 live on `main`). Architecture and rul
 
 [Confirmed design](superpowers/specs/2026-12-10-v1.09-story-editors-design.md) · [Native TDD implementation plan](superpowers/plans/2026-12-10-v1.09-story-editors.md). Implemented and verified: Notes journal at the top of Story (editable in every mode, surviving purchase undo), Concept/Sire/Ambition/Desire editors (unlocked only), reference-only Predator Type picker (`docs/predator-types.yaml`, 18 types, custom names preserved on import), remove-only advantages/flaws with confirmation and no XP cost/refund, and Powers/Predator Type card layering below the sticky header. Paid flaw buy-off waits for the XP-calculator redesign.
 
-## Version 2.0 (live on GitHub Pages since 2026-12-29; the domain in progress)
+## Version 2.0 (live since 2026-12-29)
 
 - [x] **Tests** (`superpowers/specs/2026-12-28-v2.0-testing-design.md`): rolls, commands, experience and character files, as
   under Test method. They found one bug, live in 1.14 and fixed on the branch: `undo` and `redo` lost the superficial number
   after damage turned superficial boxes aggravated.
 - [x] **File notes** (`superpowers/specs/2026-12-28-v2.0-file-notes-design.md`): predator types, notes on Core, the switch on
   More, a blank Thin-Blood, format 2.0 and the template.
-- [ ] **`kindred-keeper.dev`** on Cloudflare, beside GitHub Pages (`superpowers/specs/2026-12-29-v2.0-domain-design.md`): the publishing is built; left are the domain, `www`,
-  the live check, and turning off the temporary address.
+- [x] **`kindred-keeper.dev`** on Cloudflare, beside GitHub Pages (`superpowers/specs/2026-12-29-v2.0-domain-design.md`): live, with `www`
+  redirected. The Cloudflare token expires after a year: publishing there then stops until the owner replaces it.
 - [ ] **Updates applied automatically**, without the "Update available" pop-up: wished for with the domain, not designed yet.
 
 ## Later

@@ -21,9 +21,9 @@ the Dark Pack.
 ## State
 - Live version **2.0** (`app` in `src/lib/sheet/data/format.json`, `min: "1.05"`, exported as
   `APP_VERSION` from `src/config/site.ts`, shown on More).
-- **2.0**: the testing strategy, a fix for `undo` losing superficial damage, and the file notes with format 2.0. Being finished:
+- **2.0**: the testing strategy, a fix for `undo` losing superficial damage, the file notes with format 2.0, and
   `kindred-keeper.dev` (`docs/superpowers/specs/2026-12-29-v2.0-domain-design.md`).
-- Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys there and to Cloudflare after CI passes.
+- Live at https://kindred-keeper.dev (Cloudflare) and https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys to both after CI passes.
 - Checked 2026-12-29 for 2.0 on its branch: 106 Vitest files / 2,299 tests, lint 0 errors, types, the root and the Pages builds; Playwright
   194 passed, 46 skipped by design; Python 50 passed; `test:deep` passed; `test:breaks` 41 of 44 noticed, the other 3 invisible.
 - Checked 2026-12-28 for the v1.14 patch: 89 Vitest files / 1,845 tests, lint 0 errors, types, the root and the Pages builds; Playwright
@@ -190,7 +190,7 @@ credits. Keep moving; ask only for merges, pushes and other outward-facing steps
 
 > Continue **Kindred Keeper** (github.com/vayalildanie/Kindred-Keeper): a free, offline Next.js 16 PWA that keeps
 > Vampire: The Masquerade 5th Edition characters as hand-editable YAML files, with a Neon Nocturne look.
-> It is at version 2.0 and live at https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
+> It is at version 2.0 and live at https://kindred-keeper.dev and https://vayalildanie.github.io/Kindred-Keeper/ (pushes to `main` deploy after
 > CI). Read `AGENTS.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` and `docs/AGENT-CONTEXT.md` first, then run
 > `npm ci`, `npm run check` and `npm run test:e2e` to confirm a green start.
 > Goal for this session: <pick from ROADMAP "Next" or "Later", e.g. Skill Specialties / Story editors, or Impaired penalties>.

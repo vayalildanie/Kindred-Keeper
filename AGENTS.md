@@ -15,7 +15,7 @@ hand-editable **YAML file**. The app reads it, lets you tap to change tracked va
 line, and writes every change back into the same text, keeping the user's comments and layout byte for byte.
 The look is **Neon Nocturne**: dark, with the character's clan colour glowing through the interface.
 
-## What is done (1.14 live on `main`: generation, dots and limits)
+## What is done (2.0 live on `main`: file notes, tests and kindred-keeper.dev)
 
 Characters are **test data until version 2.0**. While the app is a proof of concept, a format change may drop
 characters saved by an older version (the app offers a download first, then removes them). Keeping characters
@@ -216,7 +216,7 @@ safely across updates is a 2.0 goal; until then, don't add migrations for old sa
     Disciplines" on Powers (was Clan Disciplines) also names the predator type's Disciplines; Trait costs fold; the generation list shows
     names only; "6 dots" has no "the most"; each spelling of a name (`Iron Gullet`, `Iron-Gullet`) can be edited; Blood Potency − / +
     keep keyboard focus at a limit.
-- **2.0 (2026-12-29, live on GitHub Pages; `kindred-keeper.dev` is being connected, see `docs/superpowers/specs/2026-12-29-v2.0-domain-design.md`):** specs
+- **2.0 (2026-12-29, live at https://kindred-keeper.dev and on GitHub Pages, see `docs/superpowers/specs/2026-12-29-v2.0-domain-design.md`):** specs
   `docs/superpowers/specs/2026-12-28-v2.0-testing-design.md` and `2026-12-28-v2.0-file-notes-design.md`, plans of the same names
   (`sheet: 1.05`–`1.14` and `2.0` files all open, `min: "1.05"`).
   - **Notes on your file** (Core too, since 2.0, between Skills and Command Shortcuts): a Discipline the predator type offers gets no
