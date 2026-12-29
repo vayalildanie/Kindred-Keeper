@@ -115,5 +115,15 @@ describe("the switch on More (2.0)", () => {
     });
     await userEvent.click(toggle());
     expect(toggle()).not.toBeChecked();
+    // It lasts until a reload, on every page and back on More.
+    for (const name of ["Core", "Powers", "Story"]) {
+      await go(name);
+      expect(block(), name).toBeNull();
+    }
+    await go("More");
+    expect(toggle()).not.toBeChecked();
+    await userEvent.click(toggle());
+    await go("Core");
+    expect(block()).not.toBeNull();
   });
 });

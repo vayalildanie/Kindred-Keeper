@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { PREDATOR_TYPES, findPredatorType } from "@/lib/predators/list";
 import { missingSpecialty, offersDiscipline } from "@/lib/predators/offers";
+import { suggestionsFor } from "@/lib/specialties/list";
 import { CLANS, DISCIPLINES, SKILLS, canonicalKey, resolveClan } from "@/lib/sheet/names";
 
 const offers = (type: string, key: string, clan: string) => offersDiscipline(findPredatorType(type), key, resolveClan(clan));
@@ -37,9 +38,32 @@ describe("the specialty a predator type gives", () => {
     expect(missing("Siren", { occult: ["Seduction"] })).not.toBeNull();
     expect(missing("Siren", { persuasion: ["Bargaining"] })).not.toBeNull();
   });
+  it("spaces and hyphens don't matter, and either side of an \"or\" will do", () => {
+    expect(missing("Bagger", { larceny: ["Lockpicking"] })).toBeNull();
+    expect(missing("Sandman", { stealth: ["Break in"] })).toBeNull();
+    for (const name of ["Ambushes", "traps", "Ambushes or Traps"]) expect(missing("Trapdoor", { stealth: [name] }), name).toBeNull();
+    expect(missing("Trapdoor", { stealth: ["or"] })).not.toBeNull();
+    expect(missing("Trapdoor", { stealth: ["Hiding"] })).not.toBeNull();
+  });
   it('"specific …" takes any specialty in that skill', () => {
     expect(missing("Farmer", { animal_ken: ["Wolves"] })).toBeNull();
     expect(missing("Farmer", { survival: ["Wolves"] })).not.toBeNull();
+  });
+  // Core's own suggestion for the skill must never leave the note behind.
+  it("a suggestion that is the same words counts", () => {
+    const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+    let same = 0;
+    for (const type of PREDATOR_TYPES) {
+      for (const entry of type.specialties) {
+        const [, skill, inside] = /^([^()]+) \(([^()]+)\)$/.exec(entry)!;
+        for (const { label } of suggestionsFor(canonicalKey(skill), []).left) {
+          if (!inside.split(" or ").some((name) => letters(name) === letters(label))) continue;
+          same++;
+          expect(missingSpecialty(type, { [canonicalKey(skill)]: [label] }), `${type.name}: ${label}`).toBeNull();
+        }
+      }
+    }
+    expect(same).toBeGreaterThan(3);
   });
   it("no type gives none", () => expect(missingSpecialty(null, {})).toBeNull());
 });

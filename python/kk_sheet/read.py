@@ -347,6 +347,11 @@ def _offers(predator: dict | None, key: str, clan: dict) -> bool:
     return False
 
 
+def _fold(s: str) -> str:
+    """"Lockpicking" is "Lock Picking"."""
+    return re.sub(r"[\s-]+", "", s.lower())
+
+
 def _misses_specialty(predator: dict | None, specialties: dict) -> bool:
     entries = (predator or {}).get("specialties") or []
     for entry in entries:
@@ -356,7 +361,7 @@ def _misses_specialty(predator: dict | None, specialties: dict) -> bool:
         if inside is None or re.match(r"specific\b", inside, re.I):
             if own:
                 return False
-        elif inside.strip().lower() in [s.strip().lower() for s in own]:
+        elif {_fold(n) for n in [inside, *re.split(r"\s+or\s+", inside, flags=re.I)]} & {_fold(s) for s in own}:
             return False
     return bool(entries)
 

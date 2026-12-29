@@ -24,12 +24,15 @@ export function offersDiscipline(type: PredatorType | null, key: string, clan: C
 /** The note when none of the type's specialties is on the sheet; null when one is, or there is no type. */
 export function missingSpecialty(type: PredatorType | null, specialties: Record<string, string[]>): string | null {
   if (type === null || type.specialties.length === 0) return null;
-  const fold = (s: string) => s.trim().toLowerCase();
+  // "Lockpicking" is "Lock Picking", and "Ambushes or Traps" is either one.
+  const fold = (s: string) => s.toLowerCase().replace(/[\s-]+/g, "");
   const held = type.specialties.some((entry) => {
     const { name, inside } = split(entry);
     const own = specialties[canonicalKey(name)] ?? [];
     // "specific animal" leaves the choice open: any specialty in that skill counts.
-    return inside === null || /^specific\b/i.test(inside) ? own.length > 0 : own.some((s) => fold(s) === fold(inside));
+    if (inside === null || /^specific\b/i.test(inside)) return own.length > 0;
+    const names = [inside, ...inside.split(/\s+or\s+/i)].map(fold);
+    return own.some((s) => names.includes(fold(s)));
   });
   if (held) return null;
   const list = type.specialties;

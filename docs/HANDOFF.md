@@ -24,8 +24,8 @@ the Dark Pack.
 - **2.0 is being built** on the local branch `v2.0-file-notes`; nothing of it is live. Built: the testing
   strategy, a fix for `undo` losing superficial damage (still in live 1.14), and the file notes with format 2.0. `docs/ROADMAP.md`, "Version 2.0", has what is left.
 - Live at https://vayalildanie.github.io/Kindred-Keeper/; every push to `main` deploys after CI passes.
-- Checked 2026-12-29 for 2.0 on its branch: 106 Vitest files / 2,284 tests, lint 0 errors, types, the root and the Pages builds; Playwright
-  194 passed, 46 skipped by design; Python 48 passed; `test:deep` passed; `test:breaks` 40 of 43 noticed, the other 3 invisible.
+- Checked 2026-12-29 for 2.0 on its branch: 106 Vitest files / 2,299 tests, lint 0 errors, types, the root and the Pages builds; Playwright
+  194 passed, 46 skipped by design; Python 50 passed; `test:deep` passed; `test:breaks` 41 of 44 noticed, the other 3 invisible.
 - Checked 2026-12-28 for the v1.14 patch: 89 Vitest files / 1,845 tests, lint 0 errors, types, the root and the Pages builds; Playwright
   185 passed, 46 skipped by design; Python 37 passed.
 - Checked 2026-12-28 for v1.14: 88 Vitest files / 1,792 tests, lint 0 errors, types, the root and the Pages builds;

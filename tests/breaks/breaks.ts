@@ -73,4 +73,5 @@ export const BREAKS: readonly Break[] = [
   },
   { file: "src/lib/predators/offers.ts", from: "if (!limit) return true;", to: "return true;", tests: ["tests/unit/predators/offers.test.ts"] },
   { file: "src/lib/predators/offers.ts", from: "specialties[canonicalKey(name)] ?? []", to: "Object.values(specialties).flat()", tests: ["tests/unit/predators/offers.test.ts"] },
+  { file: "src/lib/sheet/edit.ts", from: 'writePath(s, ["tracking", track, "max"], String(max));', to: 'writePath(s, ["tracking", track, "max"], String(max)); writePath(s, ["tracking", "hunger"], "0");', tests: [EVERY_EDIT] },
 ];

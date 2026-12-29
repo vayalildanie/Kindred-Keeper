@@ -19,13 +19,17 @@ function read(): boolean {
 }
 
 let on: boolean | null = null;
+/** False when storage refused the choice: then only this page load remembers it. */
+let stored = true;
 
 function setOn(next: boolean) {
   on = next;
   try {
     localStorage.setItem(KEY, next ? "on" : "off");
+    stored = true;
   } catch {
     // Storage blocked: the choice lasts until reload.
+    stored = false;
   }
   for (const l of listeners) l();
 }
@@ -35,7 +39,7 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener);
     // Re-read on the next mount, so a fresh page (or test) sees what storage holds now.
-    if (listeners.size === 0) on = null;
+    if (listeners.size === 0 && stored) on = null;
   };
 }
 

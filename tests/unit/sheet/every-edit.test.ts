@@ -33,7 +33,7 @@ describe.each(SAMPLES)("$name", ({ name, text }) => {
   it.each([
     ["as written", text],
     ["with Windows line endings and a byte-order mark", windows(text)],
-  ])("each edit changes its own part and nothing else, %s", (_, start) => {
+  ])("each edit makes its own change and no other, %s", (_, start) => {
     const wrong: string[] = [];
     const refused: string[] = [];
     for (const e of FILE_EDITS) {
