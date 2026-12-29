@@ -1,0 +1,161 @@
+# Every field the format has, on an invented character. Tests fail when a new field is missing here.
+sheet: 1.05
+name: Ilse Brandt  # invented
+clan: Tremere  # the Usurpers
+predator_type: Scene Queen
+generation: 11  # three steps from Caine's better children
+blood_potency: 2
+sire: Oskar Lind
+concept: "Night-shift librarian: \"quiet, please\""
+ambition: Read the sealed wing
+desire: 'Don''t be noticed tonight'
+notes: |
+  Night one: # this is text, not a comment
+
+  - met Oskar's envoy
+  - owes a favour: small
+
+attributes:
+  strength: 1
+  dexterity: 2  # fast hands
+  stamina: 2
+  charisma: 2
+  manipulation: 3
+  composure: 3
+  intelligence: 4
+  wits: 3
+  resolve: 2
+
+skills:
+  athletics: 1
+  craft: 1
+  stealth: 2
+  etiquette: 2
+  persuasion: 1
+  academics: 3
+  investigation: 2
+  occult: 3  # the sealed wing
+
+specialties:
+  craft: [Bookbinding]
+  etiquette: [The opera set]
+  academics: [Research, "History: Vienna"]
+  occult:
+    - Warding  # from Oskar
+
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 1
+    powers: [Heightened Senses]
+  blood_sorcery:
+    dots: 2  # the clan's gift
+    powers:
+      - name: Corrosive Vitae
+        level: 1
+        rouse: 1
+        note: only on locks
+      - name: House Working
+        level: 2
+        pool: Intelligence + Blood Sorcery
+        rouse: 1
+        requires: A quiet room
+        note: "invented: ask first"
+    rituals:
+      - name: Ward against Ghouls
+        level: 1
+        note: on the reading room door
+      - Invented Rite
+  celerity:
+    dots: 0
+  dominate:
+    dots: 1
+    powers:
+      - name: Cloud Memory
+        level: 1
+  fortitude:
+    dots: 0
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies:
+      - name: Invented Ceremony
+        level: 1
+        note: seen, not learned
+  potence:
+    dots: 0
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 0
+    method: Fixatio
+    formulae:
+      - name: Invented Formula
+        level: 1
+        note: in a borrowed book
+
+merits:
+  Bookworm: 2  # invented
+  Lucky Day: { dots: 1, from: thin_blood, note: "borrowed, not owned" }
+backgrounds:
+  Haven (Archive): 2
+  Fame: { dots: 1, from: predator }
+  Mawla: { dots: 1, from: play, note: Oskar's teacher }
+loresheets:
+  The Sealed Wing: { dots: 1, note: invented }
+flaws:
+  Known Face: { dots: 1, from: clan_curse }
+  Borrowed Trouble: { dots: 1, from: thin_blood }
+
+convictions:
+  - conviction: Never burn a book  # not even a bad one
+    touchstone: Mara, who runs the day desk
+  - Pay every debt
+
+haven_rules:
+  doors: [front, "side: locked"]
+  quiet: true
+favourite_number: 7
+
+tracking:
+  hunger: 2  # last fed on Tuesday
+  health: { max: 6, superficial: 1, aggravated: 1 }
+  willpower: { max: 5, superficial: 2, aggravated: 0 }
+  humanity: { rating: 7, stains: 1 }
+  experience: { earned: 30, spent: 12 }
+  id: kk-51de0a
+
+receipts:  # written by KindredKeeper; newest last, 30 at most
+  - no: 1
+    time: "2026-12-07T21:15"
+    kind: "roll"
+    input: "(wits, occult) diff 3 + bs"
+    result: "Success: 3 successes vs 3"
+    changes: { "hunger": [1, 2] }
+    roll: { difficulty: 3, rerolled: false, dice: [7, 2, 3, 8, "s4", "hs1", "h6"] }
+    parts: ["Wits 3", "Occult 3", "Blood Surge +2"]
+    rouse: { dice: [4], hunger_before: 1, hunger_after: 2 }
+    surge: 0
+  - no: 2
+    time: "2026-12-07T21:16"
+    kind: "willpower"
+    input: "willpower 2 3"
+    result: "Critical Win"
+    changes: { "willpower.superficial": [1, 2] }
+    roll: { difficulty: 3, rerolled: true, dice: [7, 10, 10, 8, "s4", "hs1", "h6"] }
+    reroll_of: 1
+  - no: 3
+    time: "2026-12-07T21:40"
+    kind: "edit"
+    input: "editing"
+    result: "Dominate 0 → 1"
+    changes:
+      "disciplines.dominate.dots": [0, 1]
+      "disciplines.dominate.powers":
+        - []
+        - [{ name: "Cloud Memory", level: 1 }]
+    open: true

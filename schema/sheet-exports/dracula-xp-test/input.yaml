@@ -1,0 +1,244 @@
+sheet: 1.05
+# KindredKeeper test character: Dracula as an elder with plenty of experience left to spend.
+# Made up for trying the Powers page and, later, spending experience. Import it from More → Import .yaml.
+# It has no id line on purpose, so it imports as a new character next to any other Dracula.
+#
+# What it shows off on Powers:
+#   - in-clan Disciplines (Tzimisce: Animalism, Dominate, Protean) and out-of-clan ones (Fortitude, Presence,
+#     Blood Sorcery), so the "Not one of Tzimisce's Disciplines" note shows while editing is unlocked;
+#   - an amalgam power (Enduring Beasts: Fortitude, needs Animalism 1);
+#   - a ritual with a level, under Blood Sorcery;
+#   - a dot with no power named yet (Animalism 3 lists two powers);
+#   - six Disciplines at 0 dots, in the "Not learned yet" rows.
+# Experience: 300 earned, 85 spent, so 215 left to spend.
+
+# ---- Who they are -----------------------------------------------------------
+name: Dracula (XP test)
+clan: Tzimisce
+predator_type: "It's \"new\": # text"
+generation:
+blood_potency: 3
+sire: "It's \"new\": # text"
+concept: "It's \"new\": # text"
+ambition: "It's \"new\": # text"
+desire: "It's \"new\": # text"
+
+# ---- Attributes: 1 to 5 dots each -------------------------------------------
+attributes:
+  strength: 3
+  dexterity: 3
+  stamina: 4
+  charisma: 4
+  manipulation: 4
+  composure: 3
+  intelligence: 3
+  wits: 4
+  resolve: 4
+
+# ---- Skills: 0 to 5 dots ------------------------------------------------------
+skills:
+  athletics: 2
+  brawl: 2
+  craft: 1
+  drive: 0
+  firearms: 0
+  larceny: 0
+  melee: 3
+  stealth: 2
+  survival: 1
+  animal_ken: 3
+  etiquette: 3
+  insight: 2
+  intimidation: 3
+  leadership: 3
+  performance: 0
+  persuasion: 2
+  streetwise: 0
+  subterfuge: 3
+  academics: 2
+  awareness: 2
+  finance: 1
+  investigation: 1
+  medicine: 1
+  occult: 3
+  politics: 3
+  science: 0
+  technology: 0
+
+# ---- Specialties ---------------------------------------------------------------
+specialties:
+  politics: [Old Nobility]
+  animal_ken: [Wolves]
+  occult: [Blood Magic]
+  craft: ["Locks: old"]
+
+# ---- Disciplines: every one listed, dots 0 when not learned -------------------
+disciplines:
+  animalism:
+    dots: 3
+    powers:
+      - name: Sense the Beast
+        level: 1
+      - name: Feral Whispers
+        level: 2
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 1
+    powers:
+      - name: Corrosive Vitae
+        level: 1
+    rituals:
+      - name: Wake with Evening's Freshness
+        level: 1
+  celerity:
+    dots: 0
+  dominate:
+    dots: 4
+    powers:
+      - name: Cloud Memory
+        level: 1
+      - name: Mesmerize
+        level: 2
+      - name: Forgetful Mind
+        level: 3
+      - name: Rationalize
+        level: 4
+  fortitude:
+    dots: 3
+    powers:
+      - name: Resilience
+        level: 1
+      - name: Enduring Beasts
+        level: 2
+        requires: Animalism 1
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 2
+    powers:
+      - name: Lethal Body
+        level: 1
+        note: "a: b"
+  presence:
+    dots: 1
+    powers:
+      - name: Awe
+  protean:
+    dots: 2
+    powers:
+      - name: Eyes of the Beast
+        level: 1
+      - name: Feral Weapons
+        level: 2
+  thin_blood_alchemy:
+    dots: 0
+    formulae: []
+
+# ---- Advantages and flaws ------------------------------------------------------
+merits:
+  Renamed (Twice): 5
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+backgrounds:
+  Renamed (Twice): 5
+  Retainers: 2
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+loresheets: { Renamed (Twice): { dots: 5, from: play, note: "a, b" } }
+flaws:
+  Renamed (Twice): 5
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+
+# ---- Convictions ----------------------------------------------------------------
+convictions:
+  - conviction: Never break a promise made under his own roof
+    touchstone: Mina, the archivist who keeps his letters
+  - conviction: "Never: lie"
+    touchstone: "Ada # 2"
+notes: |
+  One: # not a comment
+
+  - two
+
+# ---- Play tracking ------------------------------------------------------------------
+# Health max = Stamina 3 + 3 = 6. Willpower max = Composure 3 + Resolve 4 = 7.
+tracking:
+  hunger: 5
+  health:    { max: 7, superficial: 1, aggravated: 2 }
+  willpower: { max: 8, superficial: 0, aggravated: 0 }
+  humanity:  { rating: 5, stains: 0 }
+  experience: { earned: 47, spent: 9 }
+  id: kk-e4b0a7
+
+receipts:  # written by KindredKeeper; newest last, 30 at most
+  - no: 1
+    time: "2026-12-28T21:15"
+    kind: "roll"
+    input: "(dex, stealth) diff 2 + bs"
+    result: "Blood Surge Rouse: rolled 8 (Hunger holds at 4). Success: 4 successes vs 2"
+    roll: { difficulty: 2, rerolled: false, dice: [5, "s9", "s6", "s2", "h10", "h7", "h4", "h3"] }
+    parts: ["Dexterity 3", "Stealth 2", "Blood Surge 3"]
+    rouse: { dice: [8], hunger_before: 4, hunger_after: 4 }
+  - no: 2
+    time: "2026-12-28T21:15"
+    kind: "willpower"
+    input: "willpower"
+    result: "Willpower re-roll. Success: 5 successes vs 2"
+    changes: { "willpower.superficial": [1, 2] }
+    roll: { difficulty: 2, rerolled: true, dice: [1, "s9", "s6", "s8", "h10", "h7", "h4", "h3"] }
+    parts: ["Willpower re-roll"]
+  - no: 3
+    time: "2026-12-28T21:15"
+    kind: "bloodsurge"
+    input: "bs"
+    result: "Blood Surge: rolled 5. Hunger rises to 5. +3 dice on your next roll"
+    changes: { "hunger": [4, 5] }
+    rouse: { dice: [5], hunger_before: 4, hunger_after: 5 }
+    surge: 3
+  - no: 4
+    time: "2026-12-28T21:15"
+    kind: "rouse"
+    input: "rouse 2"
+    result: "Rouse check: rolled 2, 9. Hunger 5: frenzy risk"
+    rouse: { dice: [2, 9], hunger_before: 5, hunger_after: 5 }
+  - no: 5
+    time: "2026-12-28T21:15"
+    kind: "damage"
+    input: "dmg 2"
+    result: "Health: 3 superficial, 2 aggravated of 7"
+    changes: { "health.superficial": [1, 3] }
+  - no: 6
+    time: "2026-12-28T21:15"
+    kind: "mend"
+    input: "mend"
+    result: "Mend: rolled 6. Hunger holds at 5. Health: 1 superficial left (healed 2)"
+    changes: { "health.superficial": [3, 1] }
+    rouse: { dice: [6], hunger_before: 5, hunger_after: 5 }
+  - no: 7
+    time: "2026-12-28T21:15"
+    kind: "stain"
+    input: "stain 1"
+    result: "Stains 3"
+    changes: { "humanity.stains": [2, 3] }
+  - no: 8
+    time: "2026-12-28T21:15"
+    kind: "remorse"
+    input: "remorse"
+    result: "Remorse: failed. Humanity drops to 5; stains cleared"
+    changes: { "humanity.rating": [6, 5], "humanity.stains": [3, 0] }
+    roll: { difficulty: 0, rerolled: false, dice: [3] }
+    parts: ["Remorse: 1 empty Humanity box"]
+  - no: 9
+    time: "2026-12-28T21:15"
+    kind: "rest"
+    input: "rest"
+    result: "Rest: Willpower recovers 2 (Resolve 4). 0 superficial left"
+    changes: { "willpower.superficial": [2, 0] }
+  - no: 10
+    time: "2026-12-28T21:15"
+    kind: "xp"
+    input: "xp +3"
+    result: "Experience earned 47"
+    changes: { "experience.earned": [44, 47] }

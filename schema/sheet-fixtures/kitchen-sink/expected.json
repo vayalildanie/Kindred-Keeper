@@ -1,0 +1,506 @@
+{
+  "name": "Ilse Brandt",
+  "clan": {
+    "label": "Tremere",
+    "key": "tremere",
+    "kind": "clan"
+  },
+  "predatorType": "Scene Queen",
+  "generation": 11,
+  "bloodPotency": 2,
+  "sire": "Oskar Lind",
+  "concept": "Night-shift librarian: \"quiet, please\"",
+  "ambition": "Read the sealed wing",
+  "desire": "Don't be noticed tonight",
+  "notes": "Night one: # this is text, not a comment\n\n- met Oskar's envoy\n- owes a favour: small\n",
+  "attributes": {
+    "strength": 1,
+    "dexterity": 2,
+    "stamina": 2,
+    "charisma": 2,
+    "manipulation": 3,
+    "composure": 3,
+    "intelligence": 4,
+    "wits": 3,
+    "resolve": 2
+  },
+  "skills": {
+    "athletics": 1,
+    "brawl": 0,
+    "craft": 1,
+    "drive": 0,
+    "firearms": 0,
+    "larceny": 0,
+    "melee": 0,
+    "stealth": 2,
+    "survival": 0,
+    "animal_ken": 0,
+    "etiquette": 2,
+    "insight": 0,
+    "intimidation": 0,
+    "leadership": 0,
+    "performance": 0,
+    "persuasion": 1,
+    "streetwise": 0,
+    "subterfuge": 0,
+    "academics": 3,
+    "awareness": 0,
+    "finance": 0,
+    "investigation": 2,
+    "medicine": 0,
+    "occult": 3,
+    "politics": 0,
+    "science": 0,
+    "technology": 0
+  },
+  "specialties": {
+    "craft": [
+      "Bookbinding"
+    ],
+    "etiquette": [
+      "The opera set"
+    ],
+    "academics": [
+      "Research",
+      "History: Vienna"
+    ],
+    "occult": [
+      "Warding"
+    ]
+  },
+  "disciplines": [
+    {
+      "key": "animalism",
+      "label": "Animalism",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "auspex",
+      "label": "Auspex",
+      "dots": 1,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Heightened Senses",
+          "level": null,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "blood_sorcery",
+      "label": "Blood Sorcery",
+      "dots": 2,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Corrosive Vitae",
+          "level": 1,
+          "pool": null,
+          "rouse": 1,
+          "requires": null,
+          "note": "only on locks"
+        },
+        {
+          "name": "House Working",
+          "level": 2,
+          "pool": "Intelligence + Blood Sorcery",
+          "rouse": 1,
+          "requires": "A quiet room",
+          "note": "invented: ask first"
+        }
+      ],
+      "rituals": [
+        {
+          "name": "Ward against Ghouls",
+          "level": 1,
+          "note": "on the reading room door"
+        },
+        {
+          "name": "Invented Rite",
+          "level": null,
+          "note": null
+        }
+      ],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "celerity",
+      "label": "Celerity",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "dominate",
+      "label": "Dominate",
+      "dots": 1,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Cloud Memory",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "fortitude",
+      "label": "Fortitude",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "obfuscate",
+      "label": "Obfuscate",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "oblivion",
+      "label": "Oblivion",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [
+        {
+          "name": "Invented Ceremony",
+          "level": 1,
+          "note": "seen, not learned"
+        }
+      ],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "potence",
+      "label": "Potence",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "presence",
+      "label": "Presence",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "protean",
+      "label": "Protean",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "thin_blood_alchemy",
+      "label": "Thin-blood Alchemy",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [
+        {
+          "name": "Invented Formula",
+          "level": 1,
+          "note": "in a borrowed book"
+        }
+      ],
+      "method": "Fixatio"
+    }
+  ],
+  "merits": [
+    {
+      "name": "Bookworm",
+      "dots": 2,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Lucky Day",
+      "dots": 1,
+      "from": "thin_blood",
+      "note": "borrowed, not owned"
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "Haven (Archive)",
+      "dots": 2,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Fame",
+      "dots": 1,
+      "from": "predator",
+      "note": null
+    },
+    {
+      "name": "Mawla",
+      "dots": 1,
+      "from": "play",
+      "note": "Oskar's teacher"
+    }
+  ],
+  "loresheets": [
+    {
+      "name": "The Sealed Wing",
+      "dots": 1,
+      "from": null,
+      "note": "invented"
+    }
+  ],
+  "flaws": [
+    {
+      "name": "Known Face",
+      "dots": 1,
+      "from": "clan_curse",
+      "note": null
+    },
+    {
+      "name": "Borrowed Trouble",
+      "dots": 1,
+      "from": "thin_blood",
+      "note": null
+    }
+  ],
+  "convictions": [
+    {
+      "conviction": "Never burn a book",
+      "touchstone": "Mara, who runs the day desk"
+    },
+    {
+      "conviction": "Pay every debt",
+      "touchstone": null
+    }
+  ],
+  "tracking": {
+    "hunger": 2,
+    "health": {
+      "max": 6,
+      "superficial": 1,
+      "aggravated": 1,
+      "formula": 5
+    },
+    "willpower": {
+      "max": 5,
+      "superficial": 2,
+      "aggravated": 0,
+      "formula": 5
+    },
+    "humanity": {
+      "rating": 7,
+      "stains": 1
+    },
+    "experience": {
+      "earned": 30,
+      "spent": 12
+    },
+    "id": "kk-51de0a"
+  },
+  "extras": [
+    {
+      "key": "haven_rules",
+      "value": {
+        "doors": [
+          "front",
+          "side: locked"
+        ],
+        "quiet": true
+      }
+    },
+    {
+      "key": "favourite_number",
+      "value": 7
+    }
+  ],
+  "receipts": [
+    {
+      "no": 1,
+      "time": "2026-12-07T21:15",
+      "kind": "roll",
+      "input": "(wits, occult) diff 3 + bs",
+      "result": "Success: 3 successes vs 3",
+      "changes": {
+        "hunger": [
+          1,
+          2
+        ]
+      },
+      "roll": {
+        "dice": [
+          {
+            "value": 7,
+            "hunger": false
+          },
+          {
+            "value": 2,
+            "hunger": false
+          },
+          {
+            "value": 3,
+            "hunger": false
+          },
+          {
+            "value": 8,
+            "hunger": false
+          },
+          {
+            "value": 4,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 1,
+            "hunger": true,
+            "surge": true
+          },
+          {
+            "value": 6,
+            "hunger": true
+          }
+        ],
+        "difficulty": 3,
+        "rerolled": false
+      },
+      "parts": [
+        "Wits 3",
+        "Occult 3",
+        "Blood Surge +2"
+      ],
+      "rouse": {
+        "dice": [
+          4
+        ],
+        "hungerBefore": 1,
+        "hungerAfter": 2
+      },
+      "surge": 0
+    },
+    {
+      "no": 2,
+      "time": "2026-12-07T21:16",
+      "kind": "willpower",
+      "input": "willpower 2 3",
+      "result": "Critical Win",
+      "changes": {
+        "willpower.superficial": [
+          1,
+          2
+        ]
+      },
+      "roll": {
+        "dice": [
+          {
+            "value": 7,
+            "hunger": false
+          },
+          {
+            "value": 10,
+            "hunger": false
+          },
+          {
+            "value": 10,
+            "hunger": false
+          },
+          {
+            "value": 8,
+            "hunger": false
+          },
+          {
+            "value": 4,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 1,
+            "hunger": true,
+            "surge": true
+          },
+          {
+            "value": 6,
+            "hunger": true
+          }
+        ],
+        "difficulty": 3,
+        "rerolled": true
+      },
+      "rerollOf": 1
+    },
+    {
+      "no": 3,
+      "time": "2026-12-07T21:40",
+      "kind": "edit",
+      "input": "editing",
+      "result": "Dominate 0 → 1",
+      "changes": {
+        "disciplines.dominate.dots": [
+          0,
+          1
+        ],
+        "disciplines.dominate.powers": [
+          [],
+          [
+            {
+              "name": "Cloud Memory",
+              "level": 1
+            }
+          ]
+        ]
+      },
+      "open": true
+    }
+  ]
+}

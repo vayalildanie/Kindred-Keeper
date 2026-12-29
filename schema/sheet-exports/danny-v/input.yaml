@@ -1,0 +1,218 @@
+sheet: 1.05
+# KindredKeeper test character: Danny V, a thin-blood of the 15th generation who cooks alchemy.
+# Made up for trying a thin-blood: Blood Potency always 0, no predator type, Thin-blood Alchemy with five formulae,
+# and his own thin-blood merits and flaws. Import it from More → Import .yaml.
+# It has no id line on purpose, so it always imports as a new character.
+#
+# Experience: 90 earned, 37 spent, so 53 left to spend. The 37 is:
+#   - Thin-blood Alchemy 1 → 2 (10) and 2 → 3 (15). The first dot comes from the Thin-blood Alchemist merit.
+#   - Haze (3) and Profane Hieros Gamos (9). The other three formulae came free, one with each dot.
+
+# ---- Who they are -----------------------------------------------------------
+name: Danny V
+clan: Thin-blood
+predator_type: "It's \"new\": # text"                  # thin-bloods have none
+generation:                  # 14, 15 or 16 for a thin-blood
+blood_potency: 3                # always 0 for a thin-blood
+sire: "It's \"new\": # text"
+concept: "It's \"new\": # text"
+ambition: "It's \"new\": # text"
+desire: "It's \"new\": # text"
+
+# ---- Attributes: 1 to 5 dots each -------------------------------------------
+attributes:
+  strength: 1
+  dexterity: 2
+  stamina: 4
+  charisma: 3
+  manipulation: 3
+  composure: 2
+  intelligence: 4
+  wits: 4
+  resolve: 2
+
+# ---- Skills: 0 to 5 dots ------------------------------------------------------
+skills:
+  athletics: 1
+  brawl: 1
+  craft: 1
+  drive: 2
+  firearms: 0
+  larceny: 1
+  melee: 0
+  stealth: 2
+  survival: 0
+  animal_ken: 3
+  etiquette: 0
+  insight: 2
+  intimidation: 0
+  leadership: 0
+  performance: 1
+  persuasion: 3
+  streetwise: 2
+  subterfuge: 2
+  academics: 1
+  awareness: 2
+  finance: 0
+  investigation: 2
+  medicine: 1
+  occult: 0
+  politics: 0
+  science: 3
+  technology: 2
+
+# ---- Specialties: one per dot --------------------------------------------------
+specialties:
+  science: [Chemistry]
+  craft: ["Locks: old"]
+
+# ---- Disciplines: every one listed, dots 0 when not learned -------------------
+disciplines:
+  animalism:
+    dots: 0
+  auspex:
+    dots: 0
+  blood_sorcery:
+    dots: 0
+    rituals: []
+  celerity:
+    dots: 0
+  dominate:
+    dots: 0
+  fortitude:
+    dots: 3
+  obfuscate:
+    dots: 0
+  oblivion:
+    dots: 0
+    ceremonies: []
+  potence:
+    dots: 2
+    powers:
+      - name: Lethal Body
+        level: 1
+        note: "a: b"
+  presence:
+    dots: 0
+  protean:
+    dots: 0
+  thin_blood_alchemy:
+    dots: 3
+    method: Athanor Corporis
+    formulae:
+      - name: Far Reach
+        level: 1
+      - name: Haze
+        level: 1
+      - name: Envelop
+        level: 2
+      - name: Defractionate
+        level: 3
+      - name: Profane Hieros Gamos
+        level: 3
+
+# ---- Advantages and flaws: 1 to 6 dots each -------------------------------------
+merits:
+  Renamed (Twice): { dots: 5, from: thin_blood }
+  Day Drinker: { dots: 1, from: thin_blood }
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+backgrounds:
+  Renamed (Twice): 5
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+loresheets: { Renamed (Twice): { dots: 5, from: play, note: "a, b" } }
+flaws:
+  Renamed (Twice): { dots: 5, from: thin_blood }
+  Mortal Frailty: { dots: 1, from: thin_blood }
+  "Brand: New": { dots: 2, from: play, note: "a, b" }
+
+# ---- Convictions ----------------------------------------------------------------
+convictions:
+  - conviction: Never test a batch on someone who can't say no
+    touchstone: Rosa, who runs the all-night pharmacy
+  - conviction: "Never: lie"
+    touchstone: "Ada # 2"
+notes: |
+  One: # not a comment
+
+  - two
+
+# ---- Play tracking ------------------------------------------------------------------
+# Health max = Stamina 2 + 3 = 5. Willpower max = Composure 2 + Resolve 2 = 4.
+tracking:
+  hunger: 5
+  health:    { max: 7, superficial: 1, aggravated: 2 }
+  willpower: { max: 8, superficial: 0, aggravated: 0 }
+  humanity:  { rating: 6, stains: 0 }
+  experience: { earned: 47, spent: 9 }
+  id: kk-e4b0a7
+
+receipts:  # written by KindredKeeper; newest last, 30 at most
+  - no: 1
+    time: "2026-12-28T21:15"
+    kind: "roll"
+    input: "(dex, stealth) diff 2 + bs"
+    result: "Blood Surge Rouse: rolled 8 (Hunger holds at 4). Success: 4 successes vs 2"
+    roll: { difficulty: 2, rerolled: false, dice: ["s9", "s5", "s2", "h10", "h7", "h6", "h3"] }
+    parts: ["Dexterity 2", "Stealth 2", "Blood Surge 3"]
+    rouse: { dice: [8], hunger_before: 4, hunger_after: 4 }
+  - no: 2
+    time: "2026-12-28T21:15"
+    kind: "willpower"
+    input: "willpower"
+    result: "Willpower re-roll. Success: 4 successes vs 2"
+    changes: { "willpower.superficial": [0, 1] }
+    roll: { difficulty: 2, rerolled: true, dice: ["s9", "s4", "s1", "h10", "h7", "h6", "h3"] }
+    parts: ["Willpower re-roll"]
+  - no: 3
+    time: "2026-12-28T21:15"
+    kind: "bloodsurge"
+    input: "bs"
+    result: "Blood Surge: rolled 8. Hunger holds at 4. +3 dice on your next roll"
+    rouse: { dice: [8], hunger_before: 4, hunger_after: 4 }
+    surge: 3
+  - no: 4
+    time: "2026-12-28T21:15"
+    kind: "rouse"
+    input: "rouse 2"
+    result: "Rouse check: rolled 5, 2. Hunger 5: frenzy risk"
+    changes: { "hunger": [4, 5] }
+    rouse: { dice: [5, 2], hunger_before: 4, hunger_after: 5 }
+  - no: 5
+    time: "2026-12-28T21:15"
+    kind: "damage"
+    input: "dmg 2"
+    result: "Health: 3 superficial, 2 aggravated of 7"
+    changes: { "health.superficial": [1, 3] }
+  - no: 6
+    time: "2026-12-28T21:15"
+    kind: "mend"
+    input: "mend"
+    result: "Mend: rolled 9. Hunger holds at 5. Health: 1 superficial left (healed 2)"
+    changes: { "health.superficial": [3, 1] }
+    rouse: { dice: [9], hunger_before: 5, hunger_after: 5 }
+  - no: 7
+    time: "2026-12-28T21:15"
+    kind: "stain"
+    input: "stain 1"
+    result: "Stains 3"
+    changes: { "humanity.stains": [2, 3] }
+  - no: 8
+    time: "2026-12-28T21:15"
+    kind: "remorse"
+    input: "remorse"
+    result: "Remorse: success. Stains cleared; Humanity stays 6"
+    changes: { "humanity.stains": [3, 0] }
+    roll: { difficulty: 0, rerolled: false, dice: [6] }
+    parts: ["Remorse: 1 empty Humanity box"]
+  - no: 9
+    time: "2026-12-28T21:15"
+    kind: "rest"
+    input: "rest"
+    result: "Rest: Willpower recovers 1 (Composure 2). 0 superficial left"
+    changes: { "willpower.superficial": [1, 0] }
+  - no: 10
+    time: "2026-12-28T21:15"
+    kind: "xp"
+    input: "xp +3"
+    result: "Experience earned 47"
+    changes: { "experience.earned": [44, 47] }

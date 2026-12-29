@@ -1,0 +1,31 @@
+[
+  {
+    "code": "rite-level-high",
+    "path": [
+      "disciplines",
+      "oblivion",
+      "ceremonies",
+      0
+    ],
+    "line": 84
+  },
+  {
+    "code": "rite-level-high",
+    "path": [
+      "disciplines",
+      "thin_blood_alchemy",
+      "formulae",
+      0
+    ],
+    "line": 97
+  },
+  {
+    "code": "max-differs",
+    "path": [
+      "tracking",
+      "health",
+      "max"
+    ],
+    "line": 126
+  }
+]

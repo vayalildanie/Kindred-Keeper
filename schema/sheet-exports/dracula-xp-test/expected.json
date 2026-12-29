@@ -1,0 +1,669 @@
+{
+  "name": "Dracula (XP test)",
+  "clan": {
+    "label": "Tzimisce",
+    "key": "tzimisce",
+    "kind": "clan"
+  },
+  "predatorType": "It's \"new\": # text",
+  "generation": null,
+  "bloodPotency": 3,
+  "sire": "It's \"new\": # text",
+  "concept": "It's \"new\": # text",
+  "ambition": "It's \"new\": # text",
+  "desire": "It's \"new\": # text",
+  "notes": "One: # not a comment\n\n- two\n",
+  "attributes": {
+    "strength": 3,
+    "dexterity": 3,
+    "stamina": 4,
+    "charisma": 4,
+    "manipulation": 4,
+    "composure": 3,
+    "intelligence": 3,
+    "wits": 4,
+    "resolve": 4
+  },
+  "skills": {
+    "athletics": 2,
+    "brawl": 2,
+    "craft": 1,
+    "drive": 0,
+    "firearms": 0,
+    "larceny": 0,
+    "melee": 3,
+    "stealth": 2,
+    "survival": 1,
+    "animal_ken": 3,
+    "etiquette": 3,
+    "insight": 2,
+    "intimidation": 3,
+    "leadership": 3,
+    "performance": 0,
+    "persuasion": 2,
+    "streetwise": 0,
+    "subterfuge": 3,
+    "academics": 2,
+    "awareness": 2,
+    "finance": 1,
+    "investigation": 1,
+    "medicine": 1,
+    "occult": 3,
+    "politics": 3,
+    "science": 0,
+    "technology": 0
+  },
+  "specialties": {
+    "politics": [
+      "Old Nobility"
+    ],
+    "animal_ken": [
+      "Wolves"
+    ],
+    "occult": [
+      "Blood Magic"
+    ],
+    "craft": [
+      "Locks: old"
+    ]
+  },
+  "disciplines": [
+    {
+      "key": "animalism",
+      "label": "Animalism",
+      "dots": 3,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Sense the Beast",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Feral Whispers",
+          "level": 2,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "auspex",
+      "label": "Auspex",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "blood_sorcery",
+      "label": "Blood Sorcery",
+      "dots": 1,
+      "outOfClan": true,
+      "powers": [
+        {
+          "name": "Corrosive Vitae",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [
+        {
+          "name": "Wake with Evening's Freshness",
+          "level": 1,
+          "note": null
+        }
+      ],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "celerity",
+      "label": "Celerity",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "dominate",
+      "label": "Dominate",
+      "dots": 4,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Cloud Memory",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Mesmerize",
+          "level": 2,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Forgetful Mind",
+          "level": 3,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Rationalize",
+          "level": 4,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "fortitude",
+      "label": "Fortitude",
+      "dots": 3,
+      "outOfClan": true,
+      "powers": [
+        {
+          "name": "Resilience",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Enduring Beasts",
+          "level": 2,
+          "pool": null,
+          "rouse": null,
+          "requires": "Animalism 1",
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "obfuscate",
+      "label": "Obfuscate",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "oblivion",
+      "label": "Oblivion",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "potence",
+      "label": "Potence",
+      "dots": 2,
+      "outOfClan": true,
+      "powers": [
+        {
+          "name": "Lethal Body",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": "a: b"
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "presence",
+      "label": "Presence",
+      "dots": 1,
+      "outOfClan": true,
+      "powers": [
+        {
+          "name": "Awe",
+          "level": null,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "protean",
+      "label": "Protean",
+      "dots": 2,
+      "outOfClan": false,
+      "powers": [
+        {
+          "name": "Eyes of the Beast",
+          "level": 1,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        },
+        {
+          "name": "Feral Weapons",
+          "level": 2,
+          "pool": null,
+          "rouse": null,
+          "requires": null,
+          "note": null
+        }
+      ],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    },
+    {
+      "key": "thin_blood_alchemy",
+      "label": "Thin-blood Alchemy",
+      "dots": 0,
+      "outOfClan": true,
+      "powers": [],
+      "rituals": [],
+      "ceremonies": [],
+      "formulae": [],
+      "method": null
+    }
+  ],
+  "merits": [
+    {
+      "name": "Renamed (Twice)",
+      "dots": 5,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Brand: New",
+      "dots": 2,
+      "from": "play",
+      "note": "a, b"
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "Renamed (Twice)",
+      "dots": 5,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Retainers",
+      "dots": 2,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Brand: New",
+      "dots": 2,
+      "from": "play",
+      "note": "a, b"
+    }
+  ],
+  "loresheets": [
+    {
+      "name": "Renamed (Twice)",
+      "dots": 5,
+      "from": "play",
+      "note": "a, b"
+    }
+  ],
+  "flaws": [
+    {
+      "name": "Renamed (Twice)",
+      "dots": 5,
+      "from": null,
+      "note": null
+    },
+    {
+      "name": "Brand: New",
+      "dots": 2,
+      "from": "play",
+      "note": "a, b"
+    }
+  ],
+  "convictions": [
+    {
+      "conviction": "Never break a promise made under his own roof",
+      "touchstone": "Mina, the archivist who keeps his letters"
+    },
+    {
+      "conviction": "Never: lie",
+      "touchstone": "Ada # 2"
+    }
+  ],
+  "tracking": {
+    "hunger": 5,
+    "health": {
+      "max": 7,
+      "superficial": 1,
+      "aggravated": 2,
+      "formula": 7
+    },
+    "willpower": {
+      "max": 8,
+      "superficial": 0,
+      "aggravated": 0,
+      "formula": 7
+    },
+    "humanity": {
+      "rating": 5,
+      "stains": 0
+    },
+    "experience": {
+      "earned": 47,
+      "spent": 9
+    },
+    "id": "kk-e4b0a7"
+  },
+  "extras": [],
+  "receipts": [
+    {
+      "no": 1,
+      "time": "2026-12-28T21:15",
+      "kind": "roll",
+      "input": "(dex, stealth) diff 2 + bs",
+      "result": "Blood Surge Rouse: rolled 8 (Hunger holds at 4). Success: 4 successes vs 2",
+      "roll": {
+        "dice": [
+          {
+            "value": 5,
+            "hunger": false
+          },
+          {
+            "value": 9,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 6,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 2,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 10,
+            "hunger": true
+          },
+          {
+            "value": 7,
+            "hunger": true
+          },
+          {
+            "value": 4,
+            "hunger": true
+          },
+          {
+            "value": 3,
+            "hunger": true
+          }
+        ],
+        "difficulty": 2,
+        "rerolled": false
+      },
+      "parts": [
+        "Dexterity 3",
+        "Stealth 2",
+        "Blood Surge 3"
+      ],
+      "rouse": {
+        "dice": [
+          8
+        ],
+        "hungerBefore": 4,
+        "hungerAfter": 4
+      }
+    },
+    {
+      "no": 2,
+      "time": "2026-12-28T21:15",
+      "kind": "willpower",
+      "input": "willpower",
+      "result": "Willpower re-roll. Success: 5 successes vs 2",
+      "changes": {
+        "willpower.superficial": [
+          1,
+          2
+        ]
+      },
+      "roll": {
+        "dice": [
+          {
+            "value": 1,
+            "hunger": false
+          },
+          {
+            "value": 9,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 6,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 8,
+            "hunger": false,
+            "surge": true
+          },
+          {
+            "value": 10,
+            "hunger": true
+          },
+          {
+            "value": 7,
+            "hunger": true
+          },
+          {
+            "value": 4,
+            "hunger": true
+          },
+          {
+            "value": 3,
+            "hunger": true
+          }
+        ],
+        "difficulty": 2,
+        "rerolled": true
+      },
+      "parts": [
+        "Willpower re-roll"
+      ]
+    },
+    {
+      "no": 3,
+      "time": "2026-12-28T21:15",
+      "kind": "bloodsurge",
+      "input": "bs",
+      "result": "Blood Surge: rolled 5. Hunger rises to 5. +3 dice on your next roll",
+      "changes": {
+        "hunger": [
+          4,
+          5
+        ]
+      },
+      "rouse": {
+        "dice": [
+          5
+        ],
+        "hungerBefore": 4,
+        "hungerAfter": 5
+      },
+      "surge": 3
+    },
+    {
+      "no": 4,
+      "time": "2026-12-28T21:15",
+      "kind": "rouse",
+      "input": "rouse 2",
+      "result": "Rouse check: rolled 2, 9. Hunger 5: frenzy risk",
+      "rouse": {
+        "dice": [
+          2,
+          9
+        ],
+        "hungerBefore": 5,
+        "hungerAfter": 5
+      }
+    },
+    {
+      "no": 5,
+      "time": "2026-12-28T21:15",
+      "kind": "damage",
+      "input": "dmg 2",
+      "result": "Health: 3 superficial, 2 aggravated of 7",
+      "changes": {
+        "health.superficial": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "no": 6,
+      "time": "2026-12-28T21:15",
+      "kind": "mend",
+      "input": "mend",
+      "result": "Mend: rolled 6. Hunger holds at 5. Health: 1 superficial left (healed 2)",
+      "changes": {
+        "health.superficial": [
+          3,
+          1
+        ]
+      },
+      "rouse": {
+        "dice": [
+          6
+        ],
+        "hungerBefore": 5,
+        "hungerAfter": 5
+      }
+    },
+    {
+      "no": 7,
+      "time": "2026-12-28T21:15",
+      "kind": "stain",
+      "input": "stain 1",
+      "result": "Stains 3",
+      "changes": {
+        "humanity.stains": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "no": 8,
+      "time": "2026-12-28T21:15",
+      "kind": "remorse",
+      "input": "remorse",
+      "result": "Remorse: failed. Humanity drops to 5; stains cleared",
+      "changes": {
+        "humanity.rating": [
+          6,
+          5
+        ],
+        "humanity.stains": [
+          3,
+          0
+        ]
+      },
+      "roll": {
+        "dice": [
+          {
+            "value": 3,
+            "hunger": false
+          }
+        ],
+        "difficulty": 0,
+        "rerolled": false
+      },
+      "parts": [
+        "Remorse: 1 empty Humanity box"
+      ]
+    },
+    {
+      "no": 9,
+      "time": "2026-12-28T21:15",
+      "kind": "rest",
+      "input": "rest",
+      "result": "Rest: Willpower recovers 2 (Resolve 4). 0 superficial left",
+      "changes": {
+        "willpower.superficial": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "no": 10,
+      "time": "2026-12-28T21:15",
+      "kind": "xp",
+      "input": "xp +3",
+      "result": "Experience earned 47",
+      "changes": {
+        "experience.earned": [
+          44,
+          47
+        ]
+      }
+    }
+  ]
+}

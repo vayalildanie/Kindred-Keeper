@@ -1501,3 +1501,65 @@ test("v1.14: a free first specialty, then a paid one", async ({ page }, testInfo
   if (isPhone(testInfo)) await expectTapTargets(page, ".pick .rm-btn", 44);
   await expectNoHorizontalScroll(page);
 });
+
+test("v2.0: a whole character survives play, editing, an export, an empty browser and an import", async ({ page }) => {
+  test.slow();
+  const sink = readFileSync(join(__dirname, "../../schema/sheet-fixtures/kitchen-sink/input.yaml"));
+  await page.goto("/");
+  await importFile(page, { name: "ilse.yaml", mimeType: "text/yaml", buffer: sink });
+  await expect(page.getByRole("banner")).toContainText("Ilse Brandt");
+
+  await go(page, "Core");
+  await main(page).getByRole("button", { name: /^Health box 3/ }).click();
+  await input(page).fill("(wits, occult) diff 3 + specialty");
+  await input(page).press("Enter");
+  await expect(page.locator("article.rc").filter({ visible: true }).first()).toContainText("No.0005");
+
+  await toggleLock(page);
+  await go(page, "Core");
+  await main(page).getByRole("button", { name: "Set Stealth to 3" }).click();
+  const stealth = page.locator(".tn.edit", { hasText: "Stealth" });
+  await stealth.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(450);
+  await stealth.dblclick();
+  await page.getByRole("textbox", { name: "Your own specialty" }).fill('Stacks: "after hours"');
+  await page.getByRole("textbox", { name: "Your own specialty" }).press("Enter");
+  await page.keyboard.press("Escape");
+  await go(page, "Story");
+  await main(page).getByRole("button", { name: "Add a conviction" }).click();
+  await main(page).getByRole("textbox", { name: "Conviction", exact: true }).fill("Return what I borrow # always");
+  await main(page).getByRole("textbox", { name: "Touchstone (optional)" }).fill("Jonas");
+  await main(page).getByRole("button", { name: "Add", exact: true }).click();
+  await main(page).getByRole("textbox", { name: "Notes" }).fill("Night two:\n\n- the wing is open 💀");
+  await toggleLock(page);
+
+  /** What every page shows about the character. */
+  const pages = async () => {
+    const shown: Record<string, string> = {};
+    for (const name of ["Core", "Powers", "Story", "Advance"]) {
+      await go(page, name);
+      const fields = await main(page).locator("input, textarea, select").evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value));
+      shown[name] = `${await main(page).innerText()}\n${fields.join("\n")}`;
+    }
+    await go(page, "More");
+    shown.More = await page.locator(".chars .cur").innerText();
+    return shown;
+  };
+  const download = async () => {
+    await go(page, "More");
+    const [file] = await Promise.all([page.waitForEvent("download"), main(page).getByRole("button", { name: "Export .yaml" }).click()]);
+    return readFileSync((await file.path())!, "utf8");
+  };
+
+  const before = await pages();
+  const exported = await download();
+  expect(exported).toContain("- the wing is open 💀");
+
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole("banner")).toContainText("New character");
+  await importFile(page, { name: "ilse-brandt.yaml", mimeType: "text/yaml", buffer: Buffer.from(exported) });
+  await expect(page.getByRole("banner")).toContainText("Ilse Brandt");
+  expect(await pages()).toEqual(before);
+  expect(await download()).toBe(exported);
+});
